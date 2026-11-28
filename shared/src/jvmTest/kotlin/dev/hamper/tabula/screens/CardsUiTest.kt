@@ -1,0 +1,89 @@
+package dev.hamper.tabula.screens
+
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import dev.hamper.tabula.App
+import dev.hamper.tabula.AppState
+import dev.hamper.tabula.Env
+import dev.hamper.tabula.Nav
+import dev.hamper.tabula.compat.media.SilentPlayer
+import dev.hamper.tabula.compat.time.*
+import dev.hamper.tabula.data.NewCardsADay
+import dev.hamper.tabula.platform.installJvmAssets
+import dev.hamper.tabula.state.MemoryStateFile
+import dev.hamper.tabula.state.Store
+import dev.hamper.tabula.ui.TabulaTheme
+import dev.hamper.tabula.ui.ThemeMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/**
+ * Kartičky from Dnes: the row says how many, a card turns on a tap, "Viem" keeps it for tomorrow and goes on,
+ * "Neviem" brings it back later in the round; leaving keeps what was answered and the row counts what is left.
+ */
+@OptIn(ExperimentalTestApi::class)
+class CardsUiTest {
+    @Before fun setUp() {
+        Env.install(debug = true, clipsGuestToken = "", versionName = "test")
+        installJvmAssets()
+        ClipLibrary.load()
+    }
+
+    private fun ComposeUiTest.tap(text: String) { onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick(); waitForIdle() }
+    private fun ComposeUiTest.shows(text: String) = onAllNodes(hasText(text, substring = true) or hasContentDescription(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    @Test fun aRoundFromDnes() = runDesktopComposeUiTest(width = 400, height = 1400) {
+        val store = Store(MemoryStateFile())
+        store.pickCourse("dml")
+        store.statsNoticed = true
+        store.terms[store.course.test.id] = LocalDate.now().plusDays(30).atStartOfDay()
+        store.finishLesson("dml-tc-delitelnost")
+        val app = AppState()
+        setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
+        waitForIdle()
+        assertTrue("Dnes has the cards' row", shows("Kartičky") && shows("$NewCardsADay nových"))
+        tap("Kartičky")
+        assertTrue(app.stack.last() is Nav.Cards)
+        assertTrue("the first card's front", shows("kartička\u00A01\u00A0z\u00A0$NewCardsADay"))
+        tap("Otočiť")
+        tap("Viem")
+        val first = store.cards.entries.single()
+        assertEquals("known: back tomorrow", LocalDate.now().plusDays(1), first.value.due)
+        assertTrue("the next card", shows("kartička\u00A02\u00A0z\u00A0$NewCardsADay"))
+        tap("Otočiť")
+        tap("Neviem")
+        assertEquals(2, store.cards.size)
+        assertTrue("a missed card comes again in the round", shows("kartička\u00A03\u00A0z\u00A0${NewCardsADay + 1}"))
+        // left in the middle: the answers stay, the row counts what is left of today
+        onAllNodes(hasContentDescription("Zavrieť kartičky")).onFirst().performClick(); waitForIdle()
+        assertEquals(1, app.stack.size)
+        assertTrue("the row counts what is left", shows("${NewCardsADay - 2} nových"))
+        assertTrue("card answers are not answers of the record", store.attempts.isEmpty())
+    }
+
+    @Test fun beforeTheTest() = runDesktopComposeUiTest(width = 400, height = 1400) {
+        val store = Store(MemoryStateFile())
+        store.pickCourse("dml")
+        store.statsNoticed = true
+        store.terms[store.course.test.id] = LocalDate.now().plusDays(30).atStartOfDay()
+        val app = AppState()
+        app.tab = dev.hamper.tabula.Tab.Nacvik
+        setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
+        waitForIdle()
+        tap("Kartičky na ${store.course.test.acc}")
+        val all = dev.hamper.tabula.data.cardsForTest(store.course, store.cards, LocalDate.now()).size
+        assertTrue("every card of the test, not ten", all > NewCardsADay && shows("kartička\u00A01\u00A0z\u00A0$all"))
+        tap("Otočiť")
+        assertTrue("the back has the exact statement or its fold", shows("Celé znenie") || shows("Skriptá"))
+        tap("Viem")
+        assertTrue(shows("kartička\u00A02\u00A0z\u00A0$all"))
+    }
+}

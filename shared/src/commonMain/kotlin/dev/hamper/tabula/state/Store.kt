@@ -109,6 +109,11 @@ class Store(private val file: StateFile) {
      */
     private var reviewDay = ""
     private val reviewed = mutableStateListOf<String>()
+    /**
+     * Kartičky (data/Cards.kt): per card its step and the day it comes back. Apart from [attempts] on purpose: what the
+     * student says about a card is not an answer the app checked, so it never makes anything mastered.
+     */
+    val cards = mutableStateMapOf<String, dev.hamper.tabula.data.CardState>()
 
     /** Bumped on every change, so screens that compute from history recompose. */
     var version by mutableIntStateOf(0)
@@ -166,6 +171,7 @@ class Store(private val file: StateFile) {
             // an install from before the day list: its answers say which days it learned on
             if (!o.has("days")) runCatching { (attempts.map { it.at } + mocks.map { it.at }).map { dayOf(it) }.distinct().sorted().forEach { activeDays += it } }
             runCatching { o.optJSONObject("reviewed")?.let { r -> reviewDay = r.optString("day", ""); r.optJSONArray("keys")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { reviewed += it } } } }
+            runCatching { o.optJSONObject("cards")?.let { m -> m.keys().forEach { k -> runCatching { m.getJSONObject(k).run { cards[k] = dev.hamper.tabula.data.CardState(getInt("s"), LocalDate.parse(getString("d")), LocalDate.parse(getString("f"))) } } } } }
             runCatching { o.optJSONArray("unwritten")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { unwritten += it } } }
         }
     }
@@ -187,6 +193,7 @@ class Store(private val file: StateFile) {
         put("doneOn", JSONObject().apply { doneOn.forEach { (k, v) -> put(k, v) } })
         put("touched", JSONObject().apply { lessonTouched.forEach { (k, v) -> put(k, v) } })
         put("gaps", JSONArray(lessonGaps.toList()))
+        if (cards.isNotEmpty()) put("cards", JSONObject().apply { cards.forEach { (k, v) -> put(k, JSONObject().put("s", v.step).put("d", v.due.toString()).put("f", v.seen.toString())) } })
         if (reviewDay.isNotEmpty()) put("reviewed", JSONObject().put("day", reviewDay).put("keys", JSONArray(reviewed.toList())))
         put("attempts", JSONArray().apply { attempts.forEach { put(JSONObject().put("k", it.key).put("t", it.at).put("ok", it.ok).put("aided", it.aided)) } })
         put("mistakes", JSONArray().apply { mistakes.forEach { put(JSONObject().put("k", it.key).put("title", it.title).put("detail", it.detail).put("route", it.route).put("t", it.at)) } })
@@ -296,6 +303,13 @@ class Store(private val file: StateFile) {
         val t = LocalDate.now().toString()
         if (reviewDay != t) { reviewDay = t; reviewed.clear() }
         if (key !in reviewed) reviewed += key
+        save()
+    }
+
+    /** A card answered "Viem" ([known]) or "Neviem" (data/Cards.kt): its next day; a day with learning, never a mastered item. */
+    fun cardAnswered(id: String, known: Boolean, today: LocalDate = LocalDate.now()) {
+        cards[id] = if (known) dev.hamper.tabula.data.cardKnown(cards[id], today) else dev.hamper.tabula.data.cardUnknown(cards[id], today)
+        markActive()
         save()
     }
 

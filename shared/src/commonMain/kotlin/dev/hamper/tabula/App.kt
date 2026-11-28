@@ -41,6 +41,8 @@ import dev.hamper.tabula.compat.currentTimeMillis
 import dev.hamper.tabula.compat.synchronized
 import dev.hamper.tabula.res.*
 import dev.hamper.tabula.res.Res
+import dev.hamper.tabula.compat.time.LocalDate
+import dev.hamper.tabula.compat.time.*
 import kotlin.concurrent.Volatile
 import dev.hamper.tabula.platform.LocalPlatform
 import dev.hamper.tabula.state.StateFile
@@ -75,6 +77,9 @@ sealed interface Nav {
     /** "Zmiešané opakovanie" (Test → Všetky cvičenia): more than today's dose for whoever wants it. */
     data object ReviewMix : Nav
     data class ReviewEnd(val n: Int, val today: Boolean = false) : Nav
+    /** Kartičky (screens/Cards.kt): today's round, or every card of the test ([test]); [more] the next new ones; [round] tells rounds apart. */
+    data class Cards(val test: Boolean, val more: Boolean = false, val round: Int = 0) : Nav
+    data class CardsEnd(val n: Int, val test: Boolean, val round: Int) : Nav
     /** One problem of the test, below the tab "Test" (screens/TestTab.kt). */
     data class TestProblem(val n: Int) : Nav
     /** Every exercise of the course, below the tab "Test" (what Nácvik listed). */
@@ -152,6 +157,7 @@ class AppState {
             }
             "review" -> push(Nav.Review)
             "mix" -> push(Nav.ReviewMix)
+            "karticky" -> push(Nav.Cards(test = parts.getOrNull(1) == "test"))
             // the plan was folded into the tab "Test" (18. 11.); an old link lands there
             "plan" -> { home(); tab = Tab.Nacvik }
             "priklad" -> parts.getOrNull(1)?.toIntOrNull()?.let { push(Nav.TestProblem(it)) }
@@ -317,6 +323,19 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, close
             // nothing due: a round of none said "Kolo opakovania máš. 0 položiek"; it says what comes here instead
             else if (key.n == 0) RoundEndScreen("Teraz nie je čo opakovať.", "Chyby a úlohy, ktoré išli s pomocou, sa sem vrátia, keď nejaké budú.", null, null, onDone = { app.pop() })
                 else RoundEndScreen("Kolo opakovania máš.", "${key.n} ${slovakPlural(key.n, "položka", "položky", "položiek")}. Čo išlo bez pomoci dvakrát za sebou, z opakovania zmizne.", null, null, onDone = { app.pop() })
+            is Nav.Cards -> CardsScreen(store, key.test, key.more, report, { app.pop() }) { app.swap(Nav.CardsEnd(it, key.test, key.round)) }
+            // the round's end: what comes back tomorrow, and "Ešte 10" while new cards are left (no settings, no count to pick)
+            is Nav.CardsEnd -> {
+                val offered = remember { offeredCards(store.course) }
+                val left = remember { moreCards(offered, store.cards).size }
+                val tomorrow = remember { cardsDueOn(offered, store.cards, LocalDate.now().plusDays(1)) }
+                val back = if (tomorrow > 0) "Zajtra sa ${slovakPlural(tomorrow, "vráti", "vrátia", "vráti")} $tomorrow ${slovakPlural(tomorrow, "kartička", "kartičky", "kartičiek")}." else "Zajtra sa nevráti žiadna."
+                RoundEndScreen(
+                    if (key.test) "Kartičky na ${store.course.test.acc} máš." else if (key.round == 0) "Kartičky na dnes máš." else "Ďalšie kartičky máš.", back,
+                    if (left > 0 && !key.test) "Ešte ${minOf(left, NewCardsADay)}" else null, if (left > 0 && !key.test) ({ app.swap(Nav.Cards(test = false, more = true, round = key.round + 1)) }) else null,
+                    onDone = { app.pop() },
+                )
+            }
             is Nav.TestProblem -> TestProblemScreen(store, key.n, { app.pop() }, route)
             Nav.Practice -> PracticeScreen(store, { app.pop() }, route)
             Nav.Topics -> TestTopicsScreen(store, { app.pop() }, route)

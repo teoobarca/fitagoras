@@ -165,9 +165,12 @@ fun TodayScreen(store: Store, bottom: Dp, onRoute: (String) -> Unit) {
         // today's review: the first row while there is something in it; done, it is gone until tomorrow
         val dose = remember(store.version, today, course.id) { reviewToday(store, today, course) }
         val review = reviewRow(dose)
+        // the cards of the day, a row of their own beside the review (screens/Cards.kt); gone once done for today
+        val cards = remember(store.version, today, course.id) { cardsRow(cardsTodayOf(store, course, today)) }
+        val own = listOfNotNull(review, cards)
         // before the test the lesson the test's card displaced waits on the Cesta: one thing now, not a second choice
         // under it (student, 19. 11.: "mám spraviť aj Vektorový priestor?")
-        val more = remember(store.version, today, next?.id, unfinished, review) { listOfNotNull(review) + unfinishedRows(store, unfinished) + todayMore(store, today, next).take((if (unfinished.isEmpty()) 3 else 2) - (if (review != null) 1 else 0)) }
+        val more = remember(store.version, today, next?.id, unfinished, own) { own + unfinishedRows(store, unfinished) + todayMore(store, today, next).take(((if (unfinished.isEmpty()) 3 else 2) - own.size).coerceAtLeast(0)) }
         // a new student gets a welcome, not a list: nothing of theirs to bring back yet (before the test the card above
         // is their one thing, and the welcome's "the first lesson above" would point at nothing)
         if (fresh) { if (pre == null) EmptyMore(course.test.word) }

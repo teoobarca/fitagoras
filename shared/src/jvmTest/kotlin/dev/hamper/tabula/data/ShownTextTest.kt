@@ -107,6 +107,7 @@ class ShownTextTest {
         for (exam in File("src/commonMain/composeResources/files/test").listFiles()!!.map { it.nameWithoutExtension }) scan("test page $exam", testPage(exam))
         scan("test topics", TestTopicsByExam)
         scan("clips", ClipLibrary.all)
+        scan("cards", CardDeck.all)
 
         // the sentences written in the screens' code; a literal without a space is a key or an asset name, never copy
         val code = File("src/commonMain/kotlin/dev/hamper/tabula").walkTopDown()

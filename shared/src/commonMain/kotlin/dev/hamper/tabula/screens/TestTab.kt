@@ -286,6 +286,9 @@ fun TestTabScreen(store: Store, bottom: Dp, onRoute: (String) -> Unit) {
         Spacer(Modifier.height(6.dp))
         if (now?.route?.let { it.startsWith("mock:") || it == "papers" } != true) Quiet(wholeTestLabel(course), { onRoute(wholeTestRoute(store)) }, color = c.lesson.text)
         testPage(course.test.id)?.let { page -> Quiet(page.title, { onRoute("temy") }, color = c.lesson.text) }
+        // every card the test covers, whatever their spacing (screens/Cards.kt): one quiet line, like the page about the test
+        val cards = androidx.compose.runtime.remember(course.id, course.test.id, store.version) { cardsForTest(course, store.cards, today).size }
+        if (cards > 0) Quiet("Kartičky na ${course.test.acc}", { onRoute("karticky:test") }, color = c.lesson.text)
         Quiet("Všetky cvičenia", { onRoute("cvicenia") }, color = c.lesson.text)
     }
 }

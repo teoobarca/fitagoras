@@ -122,6 +122,9 @@ class MathSourceTest {
                 }
             }
             assets.listFiles { f -> f.name.startsWith("clips") && f.name.endsWith(".json") }!!.forEach { walk(it.name, JSONArray(it.readText())) }
+            // the cards (data/Cards.kt) and the items only they and references quote (RefNames)
+            for ((_, cards) in cardFiles()) for (k in cards) { c.t(k.id, k.front); c.t(k.id, k.back) }
+            for ((course, names) in RefNames) for (n in names) n.lines.forEach { c.line("$course ${n.kind} ${n.number}", it) }
             c
         }
     }

@@ -45,6 +45,7 @@ class RefNamesTest {
             add(w, pp.text); add(w, pp.answer); add(w, pp.drill); pp.checklist.forEach { add(w, it.text); add(w, it.fix) }; sol(w, pp.solution)
             pp.parts.forEach { part -> add(w, part.label); add(w, part.text); part.checklist.forEach { add(w, it.text); add(w, it.fix) }; sol(w, part.solution) }
         }
+        for ((_, cards) in cardFiles()) for (k in cards) if (k.course == c.id) { add(k.id, k.front); add(k.id, k.back) }
         for (ti in c.templates) {
             val gen = Generators[ti.gen] ?: continue
             repeat(4) { seed ->

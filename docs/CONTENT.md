@@ -412,6 +412,27 @@ Teo's rule for all of it: **don't spam it; the line and the marker must not dist
 
 `ReadingTest` checks all of this.
 
+## Kartičky (cards, `files/cards/`, `CardsTest`)
+
+Teo, 28. 11.: flip cards for learning definitions and theorems, inside the app; our own source, never a downloaded deck.
+One file per course and chapter, `shared/src/commonMain/composeResources/files/cards/<course>-<chapter>.json`
+(`{"course", "chapter", "skip": [{"ref", "why"}], "cards": [...]}`), one card a line: `id` (`<course>-<chapter>-<slug>`,
+stored in the record, never renamed), `lecture` (the schedule code, TČ3: a card is offered once a lecture covered it),
+`ref` (the textbook number in Czech, "Věta 6.12", "Lemma 6.1, bod 3"), `kind` (`znenie` the whole statement from its name,
+for what the tests ask to write out; `cast` one assumption, condition or side; `pozor` a typical confusion; `priklad`
+numbers, with `checks` that `CardsTest` recomputes; `otazka` the textbook's question), `front` and `back` (Slovak, math in
+`§…§`, the statement's words as the textbook has them). The exact statement and the link to the item's page come from the
+app's reference data through `ref`, never from the card: an item the app has no card for gets a `RefName` quote first
+(`data/dml/RefNames.kt`). One fact a card, its set or field and its conditions stated; no "why is it defined so" questions;
+nothing beyond the textbook.
+
+A new chapter is a new file and nothing else: `python3 -I scripts/karticky.py <official deck.apkg> --chapter <n>` lists the
+deck's items no card names (the faculty's decks are a checklist, not a source to copy: their whole-statement cards are too
+big to recall), the file's `skip` says what is left out on purpose and why. `CardsTest` checks ids, refs, lectures, short
+fronts, leftover HTML and every example's numbers; the cards are part of `MathSourceTest`, `RefNamesTest`,
+`TerminologyTest` and `ShownTextTest`. Card answers live apart from the learning record (`Store.cards`): they never make an
+item mastered or count towards the test.
+
 ## Before saying ready
 
 [SYSTEM.md](SYSTEM.md), "Verification" and "Before saying ready": during work only the test classes of what you changed

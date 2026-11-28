@@ -84,6 +84,11 @@ class LookShots : Shots() {
         // today's review dose worked through: its row on Dnes is gone, the round's end says it is done for today
         "opakovanie-hotovo" to { _, s -> seed(s, diofant = false); reviewedToday(s) },
         "opakovanie-koniec" to { a, s -> seed(s); reviewedToday(s); a.push(Nav.ReviewEnd(5, today = true)) },
+        // Kartičky (screens/Cards.kt): the row on Dnes, a card's front, its back with the exact statement open, the end
+        "karticky-dnes" to { _, s -> seed(s, diofant = false); cards(s) },
+        "karticky" to { a, s -> seed(s); cards(s); a.push(Nav.Cards(test = false)) },
+        "karticky-rub" to { a, s -> seed(s); cards(s); a.push(Nav.Cards(test = false)) },
+        "karticky-koniec" to { a, s -> seed(s); cards(s); a.push(Nav.CardsEnd(12, test = false, round = 0)) },
         "aktualizacia" to { _, s ->
             seed(s)
             s.release = dev.hamper.tabula.system.Release(99999, "1.4.0", "2026-11-18", "0".repeat(64), 31_000_000, "https://fitagoras.hamper.dev/fitagoras.apk", "Nový vzhľad a nový názov: FITagoras.")
@@ -96,9 +101,9 @@ class LookShots : Shots() {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         for ((name, setup) in cases) if (only == null || only.any { name == it }) {
             // the end screen rises in on a stagger the capture does not wait for: shown as with "Remove animations"
-            val still = name == "koniec" || name == "opakovanie-koniec"
+            val still = name == "koniec" || name == "opakovanie-koniec" || name == "karticky-koniec"
             if (still) android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
-            try { shoot(name) { Seeded(setup) } } finally { if (still) android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
+            try { shoot(name) { androidx.compose.runtime.CompositionLocalProvider(dev.hamper.tabula.screens.LocalCardsTurned provides (name == "karticky-rub"), dev.hamper.tabula.ui.LocalUnfoldAll provides (name == "karticky-rub")) { Seeded(setup) } } } finally { if (still) android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
         }
     }
 
@@ -124,6 +129,16 @@ class LookShots : Shots() {
                 }
             }
         } finally { android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
+    }
+
+    /** Cards seen before: two back today (the theorem on inverses first, it waits longest), three back tomorrow. */
+    private fun cards(s: Store) {
+        fun day(n: Long) = dev.hamper.tabula.compat.time.LocalDate.parse(LocalDate.now().plusDays(n).toString())
+        s.cards.clear()
+        s.cards["dml-6-inverze-existence"] = dev.hamper.tabula.data.CardState(1, day(-1), day(-2))
+        s.cards["dml-6-kongruence-vs-mod"] = dev.hamper.tabula.data.CardState(2, day(0), day(-4))
+        for (id in listOf("dml-6-delitelnost-znenie", "dml-6-delitelnost-k", "dml-6-gcd-n0")) s.cards[id] = dev.hamper.tabula.data.CardState(1, day(1), day(-1))
+        s.save()
     }
 
     /** Every thing of today's review dose answered right in today's round, a minute ago. */
@@ -153,7 +168,7 @@ class LookShots : Shots() {
     private fun seed(s: Store, full: Boolean = true, diofant: Boolean = true) {
         s.courseId = "dml"
         s.attempts.clear(); s.mistakes.clear(); s.lessonsDone.clear(); s.lessonAt.clear(); s.activeDays.clear(); s.doneOn.clear()
-        s.mocks.clear(); s.vouched.clear(); s.unwritten.clear(); s.forgetReviewed(); s.release = null
+        s.mocks.clear(); s.vouched.clear(); s.unwritten.clear(); s.cards.clear(); s.forgetReviewed(); s.release = null
         // no lesson open from an earlier capture (the store outlives it): finishing drops a lesson's run
         LessonById.keys.forEach { s.finishLesson(it) }
         // and no quick way before the test begun (data/BeforeTest.kt)

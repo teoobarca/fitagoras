@@ -225,6 +225,20 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(after > before + 1, f"ťuk v obsahu preskočí na krok, po obnovení stránky tam ostane ({before} → {after})")
         await skip.close()
 
+        # Kartičky before the test (screens/Cards.kt): a round opens, a card turns, "Viem" moves on and is kept
+        cards = await ctx.new_page()
+        await cards.goto(url + "#course:dml", wait_until="commit")
+        await ready(cards)
+        await cards.evaluate("() => { location.hash = 'karticky:test' }")
+        check(await has(cards, "Zavrieť kartičky", 6000) and await has(cards, "Otočiť", 4000), "kartičky na písomku sa otvoria")
+        await tap(cards, "Otočiť", 1200)
+        check(await has(cards, "Viem", 4000) and await has(cards, "Neviem"), "ťuk otočí kartičku: Viem a Neviem")
+        await shot(cards, f"{engine}-5-karticka")
+        await tap(cards, "Viem", 1500)
+        kept = await cards.evaluate("() => (localStorage.getItem('fitest.state') || '').includes('\"cards\"')")
+        check(await has(cards, "Otočiť", 4000) and kept, "„Viem“ ide na ďalšiu kartičku a odpoveď je uložená")
+        await cards.close()
+
         # offline: the service worker has the whole build once it is active
         await page.wait_for_timeout(1500)
         controlled = await page.evaluate("() => navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller)")
