@@ -30,8 +30,8 @@ import dev.hamper.tabula.res.Res
 /*
  * Kartičky (data/Cards.kt): a card, a tap turns it, "Viem" or "Neviem". Nothing else on the screen: no grades, no
  * dialogs, the round can be left at any moment and every answer is already kept. "Neviem" brings the card back a few
- * cards later in the same round. The back says the answer, then the exact statement one tap away ("Celé znenie") with
- * its number, and the item's own page.
+ * cards later in the same round. The back says the answer, then the exact statement with its number, and the item's own
+ * page.
  */
 
 /** Screenshots only: the first card of a round opens turned (app/src/test, LookShots), as LocalUnfoldAll opens folds. */
@@ -88,8 +88,8 @@ fun CardsScreen(store: Store, test: Boolean, more: Boolean, onReport: (String) -
 }
 
 /**
- * One card: the question, and once [turned] the answer under it, then the exact statement folded ("Celé znenie") and
- * the way to the item's page. A tap on the front turns it, like the button.
+ * One card: the question, and once [turned] the answer under it, then the exact statement with its number and the way to
+ * the item's page. A tap on the front turns it, like the button.
  */
 @Composable
 fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit) {
@@ -123,8 +123,10 @@ fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit) {
         if (turned && target != null) {
             Spacer(Modifier.height(12.dp))
             val label = cardSource(card, target)
+            // the exact statement under the short answer, never a tap away (Teo, 28. 11.: "pointa kartičiek je, že sú
+            // presné"): the answer is ours, the statement with its number the textbook's; a long one scrolls with the card
             if (card.kind == CardKind.Whole) Label(label, Modifier.padding(start = 4.dp))
-            else Unfold("Celé znenie", key = "card:${card.id}") { SourceCard(label, plain = true) { SourceLines(cardLines(target)) } }
+            else SourceCard(label, plain = true) { SourceLines(cardLines(target)) }
             CardLink(card, target)
         }
     }
@@ -163,23 +165,4 @@ private fun CardLink(card: StudyCard, t: RefTarget) {
             AppColumn { full(route) { open = false } }
         }
     }
-}
-
-/* ---- Dnes and the tab Test ---------------------------------------------------------------------------------------- */
-
-/** Today's cards of the open course, for the row on Dnes. */
-fun cardsTodayOf(store: Store, course: Course = store.course, today: LocalDate = LocalDate.now()): CardsToday =
-    cardsToday(offeredCards(course), store.cards, today)
-
-/**
- * "Kartičky" on Dnes, a row like "Opakovanie na dnes": how many come back and how many are new, about 15 s a card.
- * Null when nothing waits today. It is its own row: the review's dose of five is not touched.
- */
-fun cardsRow(t: CardsToday): MoreTask? {
-    if (t.size == 0) return null
-    val parts = listOfNotNull(
-        t.due.size.takeIf { it > 0 }?.let { "$it na zopakovanie" },
-        t.fresh.size.takeIf { it > 0 }?.let { "$it ${slovakPlural(it, "nová", "nové", "nových")}" },
-    )
-    return MoreTask("Kartičky", parts.joinToString(", ").replaceFirstChar { it.uppercase() }, "karticky", Motif.Card, ((t.size + 3) / 4).coerceAtLeast(1))
 }

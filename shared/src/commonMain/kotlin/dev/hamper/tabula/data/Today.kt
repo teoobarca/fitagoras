@@ -13,7 +13,7 @@ package dev.hamper.tabula.data
  */
 data class LessonState(val id: String, val done: Boolean, val begun: Boolean, val touched: Long?, val left: Int, val gaps: Boolean = false, val forTest: Boolean = false)
 
-/** The hero lesson (null: none left to offer) and the older unfinished ones for "Dnes ešte", the newest first. */
+/** The hero lesson (null: none left to offer) and the older unfinished ones, the newest first. */
 data class TodayChoice(val hero: String?, val unfinished: List<String>)
 
 /** How long an untouched unfinished lesson stays on Dnes; after that only the Cesta shows it. */

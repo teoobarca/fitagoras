@@ -2,8 +2,8 @@
 # basic path a student takes, in WebKit as an iPhone and in Chromium as an Android phone. Exit code 0 only when all of
 # it holds:
 #   - the splash shows while loading and goes once the first screen is drawn;
-#   - Dnes offers the next lesson; a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
-#   - the address keeps the open lesson, a reload comes back into it, and the browser's back leaves it for Dnes;
+#   - Domov offers the next lesson and Kartičky; a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
+#   - the address keeps the open lesson, a reload comes back into it, and the browser's back leaves it for Domov;
 #   - the progress survives the reload (localStorage);
 #   - the lesson's bar opens its contents and a tap there jumps to a step ahead, nothing answered;
 #   - offline, a second visit opens from the service worker;
@@ -16,7 +16,7 @@
 #     sentence over the frame instead of the picture (light and dark, and a wide window, where it sits in the column and
 #     its fullscreen still fills the window);
 #   - in a computer's window (1440 x 900, 1024 x 768) the app is a column at most COLUMN px wide in the middle
-#     (ui/AppColumn.kt): the tabs, Dnes's button and a lesson's controls stay in it, and the wheel beside it scrolls it.
+#     (ui/AppColumn.kt): the tabs, Domov's button and a lesson's controls stay in it, and the wheel beside it scrolls it.
 #
 #   scripts/web.sh && uvx --with playwright==1.64.0 python scripts/web-check.py [--shots DIR] [--app URL]
 #
@@ -167,7 +167,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         took = await ready(page)
         check(True, f"prvá obrazovka nakreslená, úvodná zmizla ({took:.1f} s)")
         await shot(page, f"{engine}-1-dnes")
-        check(await has(page, "Začať lekciu", 4000), "Dnes ponúka lekciu")
+        check(await has(page, "Začať lekciu", 4000), "Domov ponúka lekciu")
 
         await tap(page, "Začať lekciu", 1500)
         check(await has(page, "Zavrieť lekciu", 4000), "lekcia sa otvorí")
@@ -190,7 +190,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(await has(page, "Zavrieť lekciu", 4000), "po obnovení stránky je študent späť v lekcii")
         await shot(page, f"{engine}-3-po-obnoveni")
         await page.go_back()
-        check(await gone(page, "Zavrieť lekciu") and await has(page, "Dnes", 4000), "späť (gesto, tlačidlo) vráti na Dnes")
+        check(await gone(page, "Zavrieť lekciu") and await has(page, "Domov", 4000), "späť (gesto, tlačidlo) vráti na Domov")
         check("#" not in page.url, "adresa je zas bez lekcie")
 
         # a link straight into the lesson (a new tab): back leaves the lesson, and a second back doesn't open it again
@@ -202,7 +202,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         ok = await gone(link, "Zavrieť lekciu")
         await link.go_back()
         await link.wait_for_timeout(1500)
-        check(ok and not await has(link, "Zavrieť lekciu") and await has(link, "Dnes"), "z lekcie z odkazu späť na Dnes a tam ostane")
+        check(ok and not await has(link, "Zavrieť lekciu") and await has(link, "Domov"), "z lekcie z odkazu späť na Domov a tam ostane")
         await link.close()
 
         # the contents under the lesson's bar: every step listed, a tap goes there without answering
@@ -225,10 +225,15 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(after > before + 1, f"ťuk v obsahu preskočí na krok, po obnovení stránky tam ostane ({before} → {after})")
         await skip.close()
 
-        # Kartičky before the test (screens/Cards.kt): a round opens, a card turns, "Viem" moves on and is kept
+        # Kartičky (screens/Cards.kt): on Domov of DML, a tap opens today's round; the round before the test opens, a card
+        # turns, "Viem" moves on and is kept
         cards = await ctx.new_page()
         await cards.goto(url + "#course:dml", wait_until="commit")
         await ready(cards)
+        check(await has(cards, "Kartičky", 4000), "Domov ponúka kartičky")
+        await tap(cards, "Kartičky", 1500)
+        check(await has(cards, "Zavrieť kartičky", 4000), "kartičky z Domova sa otvoria")
+        await tap(cards, "Zavrieť kartičky", 1200)
         await cards.evaluate("() => { location.hash = 'karticky:test' }")
         check(await has(cards, "Zavrieť kartičky", 6000) and await has(cards, "Otočiť", 4000), "kartičky na písomku sa otvoria")
         await tap(cards, "Otočiť", 1200)
@@ -247,7 +252,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         await page.reload(wait_until="commit")
         try:
             await ready(page)
-            check(await has(page, "Dnes", 4000), "bez siete sa appka otvorí")
+            check(await has(page, "Domov", 4000), "bez siete sa appka otvorí")
         except Exception as e:  # noqa: BLE001 - the failure is the finding
             check(False, f"bez siete sa appka otvorí ({str(e).splitlines()[0]})")
         await shot(page, f"{engine}-4-offline")
@@ -512,7 +517,7 @@ async def wide(p, engine: str, url: str) -> None:
             await has(page, "Začať lekciu", 4000)
             left, right = await spread(page)
             check(right - left <= COLUMN and abs((left + right) / 2 - w / 2) <= 2,
-                  f"{w}x{h}: Dnes v strede, nie širšia než {COLUMN} px ({left:.0f} až {right:.0f})")
+                  f"{w}x{h}: Domov v strede, nie širšia než {COLUMN} px ({left:.0f} až {right:.0f})")
             start = await page.get_by_role("button", name="Začať lekciu").first.bounding_box()
             check(start is not None and start["width"] <= COLUMN and abs(start["x"] + start["width"] / 2 - w / 2) <= 2,
                   f"{w}x{h}: tlačidlo lekcie v stĺpci ({start and round(start['width'])} px)")

@@ -81,11 +81,11 @@ class LookShots : Shots() {
         "gem" to { a, s -> seed(s); s.courseId = "la1"; lesson(a, s, LessonById.getValue(gemLesson).steps.indexOfFirst { it is Step.Explore && it.pic is Pic.Gem }, id = gemLesson) },
         "hodnotenie" to { a, s -> seed(s); a.push(Nav.MockGrade(s.course.papers.first().id)) },
         "opakovanie" to { a, s -> seed(s); a.push(Nav.Review) },
-        // today's review dose worked through: its row on Dnes is gone, the round's end says it is done for today
+        // today's review dose worked through: its tile on Domov says so, the round's end says it is done for today
         "opakovanie-hotovo" to { _, s -> seed(s, diofant = false); reviewedToday(s) },
         "opakovanie-koniec" to { a, s -> seed(s); reviewedToday(s); a.push(Nav.ReviewEnd(5, today = true)) },
-        // Kartičky (screens/Cards.kt): the row on Dnes, a card's front, its back with the exact statement open, the end
-        "karticky-dnes" to { _, s -> seed(s, diofant = false); cards(s) },
+        // Kartičky (screens/Cards.kt): the tile on Domov with cards due, a card's front, its back with the exact statement open, the end
+        "karticky-domov" to { _, s -> seed(s, diofant = false); cards(s) },
         "karticky" to { a, s -> seed(s); cards(s); a.push(Nav.Cards(test = false)) },
         "karticky-rub" to { a, s -> seed(s); cards(s); a.push(Nav.Cards(test = false)) },
         "karticky-koniec" to { a, s -> seed(s); cards(s); a.push(Nav.CardsEnd(12, test = false, round = 0)) },
@@ -185,7 +185,7 @@ class LookShots : Shots() {
         val l = LessonById.getValue(kong)
         s.restartLesson(l); repeat(5) { s.run(l).next() }; s.lessonAt[kong] = 5
         fun ex(gen: String) = Generators.getValue(gen)(Random(0))
-        // last Friday twice wrong: the weak spot of "Dnes ešte"
+        // last Friday twice wrong: a mistake Opakovanie brings back
         val inj = ex("dml-mz-injsurj")
         val friday = (1L..7L).first { LocalDate.now().minusDays(it).dayOfWeek == java.time.DayOfWeek.FRIDAY }
         s.attempts += Attempt("gen:${inj.template}", ms(friday, 16), false, false)

@@ -121,7 +121,7 @@ class AppState {
         if (route == null || route == "none") return
         val parts = route.split(':')
         when (parts[0]) {
-            "home", "dnes" -> { home(); tab = Tab.Dnes }
+            "home", "dnes", "domov" -> { home(); tab = Tab.Dnes }
             "cesta" -> { home(); tab = Tab.Cesta }
             "nacvik" -> { home(); tab = Tab.Nacvik }
             "lesson" -> {
@@ -206,7 +206,7 @@ fun App(app: AppState, store: Store, clips: ClipHost, onMockStart: () -> Unit, o
         if (closeConfirm.value) AlertDialog(
             onDismissRequest = { closeConfirm.value = false },
             title = { Text("Prerušiť lekciu?", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("Vrátiš sa na ten istý krok z Dnes alebo z Cesty.", style = MaterialTheme.typography.bodyMedium) },
+            text = { Text("Vrátiš sa na ten istý krok z Domova alebo z Cesty.", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = { TextButton({ closeConfirm.value = false; dev.hamper.tabula.system.Telemetry.lessonLeft(); app.home() }) { Text("Prerušiť") } },
             dismissButton = { TextButton({ closeConfirm.value = false }) { Text("Pokračovať") } },
             containerColor = c.card, shape = RoundedCornerShape(24.dp), modifier = Modifier.widthIn(max = DialogWidth),
@@ -449,7 +449,7 @@ private fun Bar(tab: Tab, onTab: (Tab) -> Unit, modifier: Modifier) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(BarHeight - 1.dp).padding(horizontal = 8.dp)) {
             val items = listOf(
-                Triple(Tab.Dnes, "Dnes", Res.drawable.ic_today to Res.drawable.ic_today_fill),
+                Triple(Tab.Dnes, "Domov", Res.drawable.ic_home to Res.drawable.ic_home_fill),
                 Triple(Tab.Cesta, "Cesta", Res.drawable.ic_route to Res.drawable.ic_route_fill),
                 // "Test" in every course (Teo, 19. 11.: "prečo sa to v rôznych predmetoch volá inak?"); what the exam
                 // itself is called ("2. písomka z DML") stays in the sentences about it

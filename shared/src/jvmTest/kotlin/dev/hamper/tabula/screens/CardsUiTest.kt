@@ -40,7 +40,7 @@ class CardsUiTest {
     private fun ComposeUiTest.tap(text: String) { onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick(); waitForIdle() }
     private fun ComposeUiTest.shows(text: String) = onAllNodes(hasText(text, substring = true) or hasContentDescription(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
 
-    @Test fun aRoundFromDnes() = runDesktopComposeUiTest(width = 400, height = 1400) {
+    @Test fun aRoundFromDomov() = runDesktopComposeUiTest(width = 400, height = 1400) {
         val store = Store(MemoryStateFile())
         store.pickCourse("dml")
         store.statsNoticed = true
@@ -49,7 +49,7 @@ class CardsUiTest {
         val app = AppState()
         setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
         waitForIdle()
-        assertTrue("Dnes has the cards' row", shows("Kartičky") && shows("$NewCardsADay nových"))
+        assertTrue("Domov has Kartičky", shows("Kartičky") && shows("$NewCardsADay nových"))
         tap("Kartičky")
         assertTrue(app.stack.last() is Nav.Cards)
         assertTrue("the first card's front", shows("kartička\u00A01\u00A0z\u00A0$NewCardsADay"))

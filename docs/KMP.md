@@ -69,7 +69,7 @@ fades it out after the app's second frame, so nothing blinks between them. The s
 (`#lesson:<id>`, the routes of `AppState.open`), replaced rather than added, so a reload comes back into the lesson.
 
 Before an upload: `uvx --with playwright==1.64.0 python scripts/web-check.py` serves `build/web/` and walks splash →
-Dnes → lesson → reload → back → offline in WebKit (iPhone) and Chromium (Android); exit code 0 only when all holds and
+Domov → lesson → reload → back → offline in WebKit (iPhone) and Chromium (Android); exit code 0 only when all holds and
 the console stays clean. Upload the hashed wasm and the resources before `index.html`, `fitest.js` and `sw.js`, so
 nobody gets a page that asks for wasm files not yet on the server.
 
