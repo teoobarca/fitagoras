@@ -111,6 +111,23 @@ async def tap(page, name: str, wait: int = 900, exact: bool = False) -> None:
     await page.wait_for_timeout(wait)
 
 
+async def tap_in_list(page, name: str, wait: int = 900) -> None:
+    """A tap at a button that may sit below the fold of a scrolling list: the wheel brings it into the window first."""
+    el = page.get_by_role("button", name=name).first
+    await el.wait_for(state="attached", timeout=15000)
+    height = page.viewport_size["height"]
+    for _ in range(40):
+        b = await el.bounding_box()
+        if b and b["y"] >= 0 and b["y"] + b["height"] <= height - 8:
+            break
+        await page.mouse.move(page.viewport_size["width"] / 2, height / 2)
+        await page.mouse.wheel(0, 240 if not b or b["y"] > 0 else -240)
+        await page.wait_for_timeout(250)
+    b = await el.bounding_box()
+    await page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+    await page.wait_for_timeout(wait)
+
+
 async def has(page, name: str, wait: int = 0) -> bool:
     """Whether the screen offers that button, waiting up to [wait] ms for it (animations, a slow software renderer)."""
     end = time.time() + wait / 1000
@@ -242,8 +259,9 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         # starts from it; a topic gone through whole opens from its row; the round before the test opens, a card turns
         # and "Viem" goes on and is kept; a fill-in card fills its blanks in; a typed value is judged, wrong and right
         import json as _json
-        dml_cards = _json.load(open(os.path.join(ROOT, "shared/src/commonMain/composeResources/files/cards/dml-6.json")))
-        topic = (dml_cards.get("topics") or {}).get("TČ1", "Teória čísel 1")
+        # the first topic of the list (the first lectured chapter that has cards), so it is on the first screen
+        dml_cards = _json.load(open(os.path.join(ROOT, "shared/src/commonMain/composeResources/files/cards/dml-2.json")))
+        topic = (dml_cards.get("topics") or {})["VL1"]
         cards = await ctx.new_page()
         await cards.goto(url + "#course:dml", wait_until="commit")
         await ready(cards)
@@ -254,7 +272,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         await tap(cards, "Začať", 1500)
         check(await has(cards, "Zavrieť kartičky", 4000), "„Začať“ otvorí kartičky na dnes")
         await tap(cards, "Zavrieť kartičky", 1200)
-        await tap(cards, topic, 1500)
+        await tap_in_list(cards, topic, 1500)  # with every lectured chapter listed, a topic can sit below the fold
         check(await has(cards, "Zavrieť kartičky", 4000) and await card_turn(cards) is not None, "téma sa otvorí celá")
         await tap(cards, "Zavrieť kartičky", 1200)
         await cards.evaluate("() => { location.hash = 'karticky:test' }")
