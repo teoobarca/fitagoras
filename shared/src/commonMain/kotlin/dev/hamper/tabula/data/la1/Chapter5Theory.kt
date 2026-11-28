@@ -67,7 +67,7 @@ internal val k5Znamienko = Concept(
 internal val k5Varovanie515 = Quote("Skriptá, Varování 5.15",
     listOf(
         p("""Hned na tomto místě zdůrazněme, že analog křížového, ani Sarrusova, pravidla **neplatí** pro matice větších rozměrů. Jako příklad vezměme matici"""),
-        b("""\mathbf{A} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}\in \mathbb{R}^{4,4}."""),
+        b("""\mathbf{A} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}\softbreak[1]\in \mathbb{R}^{4,4}."""),
         p("""Jediná permutace §\pi \in S_4§, která nám dá nenulový sčítanec v definiční sumě je §\pi = (2, 1, 3, 4)§. Tato permutace má znaménko rovné §-1§, a proto §\det \mathbf{A} = -1\cdot 1^4 = -1§. Kdybychom ovšem brali pouze „křížové“ součiny prvků, dostali bychom §\det \mathbf{A} = 0§."""),
         p("""To by nemělo být překvapivé. Křížem na způsob Sarrusova pravidla vyčerpáme v tomto případě pouze §4+4=8§ permutací. Množina §S_4§ má ale §4! = 24§ prvků!"""),
     ))
@@ -113,10 +113,11 @@ internal val k5pRegularita = Proof(
     null,
     m("""Myšlienka: kroky GEM nemenia, či je determinant nulový. Regulárnu maticu GEM dovedie na §\mathbf{E}§, singulárnu na maticu s nulovým riadkom. Nech §\mathbf{A}\in T^{n,n}§."""),
     listOf(
-        r("(⇒) Nech §\\mathbf{A}§ je regulárna. Kam ju dovedie GEM?", 1,
+        r("Kam dovedie GEM regulárnu §\\mathbf{A}§?", 1,
             c("""§\mathbf{A}\sim\mathbf{E}§, preto §\det\mathbf{A}=\det\mathbf{E}§.""", """GEM determinant mení: (G1) znamienko, (G2) násobí číslom. Rovnosť determinantov z §\mathbf{A}\sim\mathbf{E}§ neplynie."""),
             c("""§h(\mathbf{A})=n§, preto sa dá GEM previesť na jednotkovú maticu: §\mathbf{A}\sim\mathbf{E}§ (Věta 3.35)."""),
-            c("""§\det\mathbf{A}\neq 0§ podľa definície regulárnej matice.""", """Definícia regulárnej matice hovorí o inverznej matici (Definice 3.23), nie o determinante. Klouda: „To není definice, to je prostě ekvivalentní vlastnost.“""")),
+            c("""§\det\mathbf{A}\neq 0§ podľa definície regulárnej matice.""", """Definícia regulárnej matice hovorí o inverznej matici (Definice 3.23), nie o determinante. Klouda: „To není definice, to je prostě ekvivalentní vlastnost.“"""),
+            given = "(⇒): nech §\\mathbf{A}§ je regulárna."),
         r("Čo z toho pre §\\det\\mathbf{A}§?", 2,
             c("""§\det\mathbf{A}=1§""", """GEM môže zmeniť hodnotu aj znamienko. Z §\det\mathbf{E}=1§ plynie len, že §\det\mathbf{A}§ nie je nula."""),
             c("""§\det\mathbf{A}\neq 0§, lebo §\mathbf{A}§ nemá nulový riadok.""", """Matica bez nulového riadku môže mať nulový determinant, napríklad s dvoma rovnakými riadkami (Věta 5.19, bod 1)."""),
@@ -178,7 +179,7 @@ internal val k5tSlozenie = Theorem(
         listOf(p("""Nechť §\pi,\sigma\in S_{n}§,""")),
         listOf(p("""potom platí:"""), b("""\sgn (\pi \circ \sigma) = \sgn \pi \cdot \sgn \sigma.""")),
         core = """\sgn(\pi\circ\sigma)=\sgn\pi\cdot\sgn\sigma""",
-        rest = listOf(p("""Speciálně, složíme-li nějakou permutaci §\pi§ s transpozicí §\tau§, změní se znaménko:"""), b("""\sgn  (\pi \circ \tau) = \sgn  (\tau \circ \pi) = - \sgn  \pi.""")),
+        rest = listOf(p("""Speciálně, složíme-li nějakou permutaci §\pi§ s transpozicí §\tau§, změní se znaménko:"""), b("""\sgn  (\pi \circ \tau) \softbreak[1]= \sgn  (\tau \circ \pi) \softbreak[1]= - \sgn  \pi.""")),
     ),
     "Znamienko zloženia je súčin znamienok. Prehodenie dvoch čísel (transpozícia) znamienko otočí.",
     noProof(PermsNotRequired, "Krásenský, 10. prednáška (46:14); Klouda, 9. prednáška (44:19)"),

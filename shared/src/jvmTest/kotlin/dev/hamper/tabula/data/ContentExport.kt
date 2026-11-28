@@ -7,6 +7,7 @@ import dev.hamper.tabula.data.dml.DmlNumbers
 import dev.hamper.tabula.data.dml.DmlSets
 import dev.hamper.tabula.data.la1.La1Chapter3
 import dev.hamper.tabula.data.la1.La1Chapter4
+import dev.hamper.tabula.data.la1.La1Chapter5
 import dev.hamper.tabula.la.Frac
 import dev.hamper.tabula.ui.firstSentence
 import java.io.File
@@ -57,6 +58,7 @@ val ExportChapters: List<ExportChapter> by lazy {
         ),
         topicChapter(La1, La1Chapter3, "LA1, kapitola 3: Hodnost a regularita matic", "kurz/la1/kap3-hodnost-regularita.md"),
         topicChapter(La1, La1Chapter4, "LA1, kapitola 4: Frobeniova věta a lineární variety", "kurz/la1/kap4-frobenius.md"),
+        topicChapter(La1, La1Chapter5, "LA1, kapitola 5: Determinant matice", "kurz/la1/kap5-determinant.md"),
         topicChapter(Dml, DmlInduction, "DML, kapitola 4: Důkazy a matematická indukce", "kurz/dml/kap4-dukazy-indukce.md"),
         topicChapter(Dml, DmlSets, "DML, kapitola 5: Množiny a zobrazení", "kurz/dml/kap5-mnoziny-zobrazeni.md"),
         topicChapter(Dml, DmlNumbers, "DML, kapitola 6: Teorie čísel", "kurz/dml/kap6-teorie-cisel.md"),

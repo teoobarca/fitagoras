@@ -183,15 +183,16 @@ private fun k5ProductVariant(r: Random): Exercise {
     val order = (0 until 4).shuffled(r)
     val sgn = p.sgn()
     val prod = productTex(p, order)
-    val text = "Uvažujme matici \$\\mathbf{B}=$LetterMatrix\\in\\mathbb{R}^{4,4}$. Která permutace odpovídá součinu \$$prod$? Jaké má znaménko? Napište ještě nějaký jeden sčítanec, který má opačné znaménko. Které permutaci odpovídá?"
+    // the exam's further questions (its sign, a summand of the other sign) are the parts below, so the first answer stays on screen
+    val text = "Uvažujme matici \$\\mathbf{B}=$LetterMatrix\\in\\mathbb{R}^{4,4}$. Která permutace odpovídá součinu \$$prod$?"
     val asWritten = order.map { p[it] }
     val colsToRows = p.inverse()
     val swapped = p.toMutableList().also { val t = it[0]; it[0] = it[1]; it[1] = t }
     return Exercise(
-        "la1-k5-scitanec", "Sčítanec z definície determinantu", "Šablóna zo skúšok 6. 1. 2025 (variant Dirichlet) a 14. 1. 2026 (variant Jarník), príklad B",
+        "la1-k5-scitanec", "Sčítanec z definície determinantu", "Skúšky 6. 1. 2025 a 14. 1. 2026, príklad B",
         text,
         parts = listOf(
-            { _ -> Part("Permutace, která odpovídá součinu \$$prod$:", Answer.Numbers((1..4).map { "\\pi($it)" }, null, p.map { it.q() }, "\$\\pi=${p.tex()}$", diagnose = diagnosis(Field.R, p.map { it.q() }, listOf(
+            { _ -> Part("Permutace, která odpovídá součinu:", Answer.Numbers((1..4).map { "\\pi($it)" }, null, p.map { it.q() }, "\$\\pi=${p.tex()}$", diagnose = diagnosis(Field.R, p.map { it.q() }, listOf(
                 (if (asWritten != p) asWritten.map { it.q() } else null) to "Stĺpce si čítal v poradí činiteľov. Činitele zoraď podľa riadkov: §\\pi(k)§ je stĺpec prvku z §k§-teho riadku.",
                 (if (colsToRows != p) colsToRows.map { it.q() } else null) to "Prečítal si riadky podľa stĺpcov, to je §\\pi^{-1}§. Na mieste §k§ má byť stĺpec prvku z §k§-teho riadku.",
             )) { "Na mieste §k§ je stĺpec prvku z §k§-teho riadku. Napríklad §${letter(0, p[0] - 1)}§ je v 1. riadku a ${p[0]}. stĺpci." }),
