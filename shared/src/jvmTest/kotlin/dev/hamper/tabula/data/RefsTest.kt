@@ -30,9 +30,9 @@ class RefsTest {
     }
 
     @Test fun courses_resolve_on_their_own_numbering() {
-        // DML numbers each kind on its own: Definice 5.1 and Věta 5.5 are different things than in LA1
-        assertTrue(dml.find("Definice 5.1").single().target is RefTarget.Def)
-        assertTrue(ids(la1, "Definice 5.1").isEmpty())
+        // DML numbers each kind on its own: its Definice 6.1 is a thing LA1's numbering does not have
+        assertTrue(dml.find("Definice 6.1").single().target is RefTarget.Def)
+        assertTrue(ids(la1, "Definice 6.1").isEmpty())
     }
 
     @Test fun every_numbered_item_is_reachable() {

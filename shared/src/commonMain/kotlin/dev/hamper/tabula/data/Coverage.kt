@@ -445,7 +445,7 @@ fun recordingSpan(anchor: String): IntRange? {
 val EnumerateAnswers = setOf("Enumerate")
 
 /** What the current tests need: LA1 chapters 2 to 4 (2nd test and exam), DML induction, sets and maps, number theory. */
-val CoverageScope: Map<String, Set<String>> = mapOf("la1" to setOf("S2", "S3", "S4"), "dml" to setOf("MI", "MZ", "TČ"))
+val CoverageScope: Map<String, Set<String>> = mapOf("la1" to setOf("S2", "S3", "S4", "S5"), "dml" to setOf("MI", "MZ", "TČ"))
 
 /** The report as lines, one per gap first, then the counts per course: tests and exams apart from practice sources. */
 fun CoverageReport.lines(): List<String> = buildList {

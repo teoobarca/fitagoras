@@ -36,7 +36,8 @@ Citácie a surové zdroje: [kurz/README.md](../README.md). Čísla tvrdení: [ci
 | 2 | [kap2-zakladni-pojmy.md](kap2-zakladni-pojmy.md) | `chap-03.woo` | 2, S2 | staré súbory kapitoly 2 (`Lessons.kt` …) | všetky paralelky (P3 až P6) |
 | 3 | [kap3-hodnost-regularita.md](kap3-hodnost-regularita.md) | `chap-04.woo` | 3, S3 | `la1-k3` | všetky paralelky (P6 až P8) |
 | 4 | [kap4-frobenius.md](kap4-frobenius.md) | `chap-05.woo` | 4, S4 | `la1-k4` | Kleprlík takmer celá (P8, bez sústavy k variete); Krásenský a Klouda len Frobeniova veta, časť o riešiteľnosti; Klouda P8 je 18. 11. |
-| 5, 6 | (determinant, vlastné čísla) | `chap-06.woo`, `chap-07.woo` | 5, 6 | | nie |
+| 5 | [kap5-determinant.md](kap5-determinant.md) | `chap-06.woo` | 5, S5 | `la1-k5` | k 28. 11.: Klouda (P9) a Krásenský (P10) po determinant transpozície, bez rozvoja; Kleprlík (P9) po definíciu a 2×2 |
+| 6 | (vlastné čísla) | `chap-07.woo` | 6, S6 | | nie |
 
 ## Paralelky
 
@@ -75,6 +76,9 @@ Proseminár: spoločné video z roku 22/23 (staršie 21/22); autor sa v titulkoc
 | la1-P7-par3-krasensky | 3675636464@sirius.fit.cvut.cz | Krásenský J. | 6. 11. 2026 | Hodnosť a regularita matíc (slajdy 3) | áno | done |
 | la1-P8-par1-kleprlik | 3675636164@sirius.fit.cvut.cz | Kleprlík L. | 10. 11. 2026 | Frobeniova veta a lineárne variety (slajdy 4) | áno | done |
 | la1-P8-par3-krasensky | 3675636465@sirius.fit.cvut.cz | Krásenský J. | 13. 11. 2026 | Frobeniova veta a lineárne variety (slajdy 4) | áno | done |
+| la1-P9-par1-kleprlik | 3675636165@sirius.fit.cvut.cz | Kleprlík L. | 24. 11. 2026 | Lineárne variety, determinant (slajdy 4 a 5) | áno | done |
+| la1-P9-par2-klouda | 3675636333@sirius.fit.cvut.cz | Klouda K. | 25. 11. 2026 | Determinant (slajdy 5) | áno | partial |
+| la1-P10-par3-krasensky | 3675636467@sirius.fit.cvut.cz | Krásenský J. | 27. 11. 2026 | Lineárne variety, determinant (slajdy 4 a 5) | áno | done |
 | la1-prosem2122-01 | youtube-quA56qwOdQk | proseminár | YouTube | Proseminář 1 (21/22) | **chýbajú** | done |
 | la1-prosem2122-02 | youtube-AuL9bk5mOFA | proseminár | YouTube | Proseminář 2 (21/22) | **chýbajú** | done |
 | la1-prosem2122-03 | youtube-bcFzhk0Vfbc | proseminár | YouTube | Proseminář 3 (21/22) | **chýbajú** | done |

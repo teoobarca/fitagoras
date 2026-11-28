@@ -209,3 +209,52 @@
 4.31	Remark	poznamka-rovnice-variety	O (ne)parametrickém vyjádření variety	1977
 4.32	Example	priklad-varieta-nalezeni-parametrickeho-vyjadreni		2050
 4.33	Example	priklad-varieta-zadana-vektory		2089
+5.1	Definition	dfn-permutace	Permutace	194
+5.2	Example	priklad-permutace		211
+5.3	Remark	poznamka-znaceni-permutaci	O značení permutací	242
+5.4	Remark	poznamka-permutace-identita	O identické permutaci	270
+5.5	Definition	dfn-transpozice-cisel	Transpozice (čísel)	289
+5.6	Definition	dfn-znamenko-permutace	Znaménko permutace	340
+5.7	Warning	varovani-nejednoznacnost-inverze	Pozor na dvojí význam	358
+5.8	Example	priklad-inverze-v-permutaci-poprve		366
+5.9	Example	priklad-inverze-v-permutaci-podruhe		385
+5.10	Example	priklad-znamenko-transpozice		396
+5.11	Lemma	lemma-skladani-permutace-transpozice	O znaménku složení permutace a transpozice	405
+5.12	Definition	dfn-determinant	Determinant	471
+5.13	Example	priklad-determinan-2x2		537
+5.14	Example	priklad-determinant-3x3		674
+5.15	Warning	varovani-neSarrus-4x4	Opravdu ne!	708
+5.16	Remark	poznamka-neefektivnost-definice-determinantu	O neefektivnosti výpočtu z definice	732
+5.17	Theorem	veta-determinant-snadne	O determinantu jednoduchých matic	771
+5.18	Example	priklad-determinant-specialnich-matic		811
+5.19	Theorem	veta-determinant-zakladni	O základních vlastnostech determinantu	860
+5.20	Remark	poznamka-plati-pro-sloupce	O analogii tvrzení o determinantu pro sloupce	932
+5.21	Corollary	dusledek-determinant-gem	O vztahu determinantu a GEM	1010
+5.22	Remark	poznamka-GEM-determinant-beze-zmeny	O pracné možnosti neměnění determinantu při GEM	1195
+5.23	Example	priklad-determinant-a-gem		1204
+5.24	Theorem	veta-determinant-regularita	O determinantu regulární matice	1305
+5.25	Theorem	veta-determinant-soucin	O determinantu součinu matic	1330
+5.26	Lemma	lemma-determinant-soucin	O determinantu součinu speciálních matic	1345
+5.27	Corollary	dusl-determinant-inverze	O determinantu inverzní matice	1426
+5.28	Theorem	veta-determinant-transpozice	O determinantu transpozice	1469
+5.29	Procedure	algo-vypocet-determinantu	Výpočet determinantu	1530
+5.30	Remark	poznamka-vypocentni-vylepseni-determinant-GEMem	O výhodnosti výpočtu determinantu pomocí GEM	1541
+5.31	Example	priklad-determinant-3x3-GEMem		1560
+5.32	Remark	poznamka-znaceni-podmatice	Značení speciální podmatice	1648
+5.33	Example	priklad-vybrane-podmatice		1656
+5.34	Theorem	veta-determinant-rozvoj	O rozvoji determinantu podle $k$-tého sloupce	1685
+5.35	Remark	poznamka-rozovoji-dle-radku	O rozvoji podle řádku	1747
+5.36	Remark	poznamka-rozvijejte-chytre	Dělejte rozvoj determinantu chytře	1754
+5.37	Example	priklad-determinant-4x4		1762
+5.38	Example	priklad-determinant-4x4-parametr		1824
+5.39	Definition	dfn-adjungovana-matice	Adjungovaná matice	1955
+5.40	Theorem	veta-soucin-matice-a-adjungovane	O vlastnostech adjungované matice	1984
+5.41	Corollary	dusl-inverze-pomoci-adjungovane	O vztahu adjungované matice a inverzní matice	2032
+5.42	Remark	poznamka-inverze-adjungovana-2x2	O inverzi matice $2\times 2$	2045
+5.43	Example	priklad-inverzni-pomoci-adjungovane		2067
+5.44	Proposition	tvrz-celociselna-inverze-celociselne-matice	O celočíselné inverzi	2141
+5.45	Theorem	veta-Cramerovo-pravidlo	Cramerovo pravidlo	2155
+5.46	Remark	poznamka-permutce-grupa	O grupě permutací	2238
+5.47	Theorem	veta-skladani-permutaci	O znaménku složení permutací	2249
+5.48	Example	priklad-vypocet-znamenka-vzorcem		2298
+5.49	Corollary	dusledek-znamenko-inverzni-permutace	O vztahu znaménka permutace a její inverze	2316

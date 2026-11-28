@@ -38,8 +38,14 @@ class DomainTest {
     private fun needsDomain(visible: String, evidence: String, typed: Boolean) =
         typed || concrete.containsMatchIn(visible) || concrete.containsMatchIn(evidence) || cancellation.containsMatchIn(evidence)
 
+    // A permutation written as the course writes it, π = (3,1,5,2,4), is a map of {1, …, n}, not a vector: its domain is
+    // the S_n (or the set n̂) it belongs to, and no field enters (LA1 Definice 5.1). Matrices still need their field.
+    private val permutationDomain = Regex("""S_\{?(?:\d+|n)\}?|\\hat\{(?:\d+|n)\}""")
+    private val anyMatrix = Regex("""\\begin\{[pbv]?matrix""")
+
     private fun inspect(id: String, visible: String, evidence: String = visible, typed: Boolean = false) {
         if (!needsDomain(visible, evidence, typed)) return
+        if (permutationDomain.containsMatchIn(visible) && !anyMatrix.containsMatchIn("$visible $evidence")) return
         val algebra = (typed || cancellation.containsMatchIn(evidence)) && !id.contains("dml") ||
             Regex("""\\begin\{[pbv]matrix""").containsMatchIn(evidence) ||
             (!id.contains("dml") && concrete.containsMatchIn(evidence))
