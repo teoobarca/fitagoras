@@ -17,4 +17,5 @@ val La1Chapter5 = Topic(
     proofs = K5Proofs,
     generators = K5Generators,
     templates = K5Templates,
+    generatedProblem = ::k5GeneratedProblem,
 )
