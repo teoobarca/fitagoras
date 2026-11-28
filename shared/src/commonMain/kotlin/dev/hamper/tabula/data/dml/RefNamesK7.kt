@@ -9,7 +9,7 @@ import dev.hamper.tabula.data.dsl.p
  * Numbered items of DML chapter 7 the cards ask that the app has no card for, quoted word for word (see [RefName]),
  * as far as the relations are lectured (REL1, up to Pozorování 7.6). The textbook's tables of the properties
  * (Definice 7.10, Pozorování 7.5 and 7.6) are one item a row, the property, then its formula and set relation; the
- * small pictures of Pozorování 7.6 are drawn as arrows, a loop as an arrow from a vertex to itself; the overbrace of
+ * small pictures of Definice 7.5 and Pozorování 7.6 are drawn as arrows, a loop as an arrow from a vertex to itself; the overbrace of
  * the n-th power is an underset (the engine has no overbrace).
  */
 val DmlRefNamesK7: List<RefName> = listOf(
@@ -38,6 +38,7 @@ val DmlRefNamesK7: List<RefName> = listOf(
     RefName("def", "7.5", "diagramu relácie", "Diagram relácie", listOf(
         p("""Buď §R\subseteq X\times Y§ definovaná na různých neprázdných konečných množinách §X\neq Y§. **Diagram relace §R\subseteq X\times Y§** definujeme jako orientovaný bipartitní graf §(X, Y, R)§. Jeho vrcholy jsou tedy všechny prvky množin §X§ a §Y§ (případné společné prvky jsou v grafu dvakrát) a z vrcholu §x\in X§ do §y\in Y§ vede šipka právě tehdy, pokud §xRy§."""),
         p("""Buď §R\subseteq X\times X§ relace na neprázdné konečné množině §X§. **Diagram relace §R\subseteq X\times X§** definujeme jako orientovaný graf §(X, R)§. Jeho vrcholy jsou tedy všechny prvky množiny §X§ a z vrcholu §a\in X§ do §b\in X§ vede šipka právě tehdy, pokud §aRb§."""),
+        p("""Poznamenejme, že vyskytují-li se pro nějaké prvky §a,b\in X, a\neq b§ v relaci obě dvojice §(a,b),(b,a)§, dáváme přednost minimalistickému znázornění §a\leftrightarrow b§ namísto druhého možného §a\rightarrow b§, §b\rightarrow a§."""),
     )),
     RefName("poznamka", "7.4", "o zjednotení, prieniku a porovnaní relácií", "Zjednotenie, prienik a porovnanie relácií", listOf(
         p("""Na relace (se stejnými levými a stejnými pravými obory) můžeme aplikovat operace **sjednocení** i **průniku**. Není to nic neobvyklého, přece jen relace je množinou. Pro libovolné relace §(R,X,Y)§ a §(S,X,Y)§ tedy jsou definovány"""),
