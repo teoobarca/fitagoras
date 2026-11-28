@@ -72,6 +72,20 @@ import dev.hamper.tabula.res.*
 fun nextLesson(store: Store, course: Course = store.course): LessonDef? = todayOf(store, course).first
 
 /**
+ * What the reminder and the home-screen widget say about the lessons, in the words of Domov's lesson card: [label]
+ * ("Rozrobená", "Ďalšia lekcia") and the lesson's [name], [started] for the button's word, the [route] it opens
+ * ("lesson" picks the lesson when tapped, so a stale widget still opens the right one). A fact to choose from, never
+ * the day's plan (Teo, 28. 11.). Every lesson [done]: what Domov offers then, the test's papers.
+ */
+data class LessonNote(val label: String, val name: String, val started: Boolean, val done: Boolean, val route: String)
+
+fun lessonNote(store: Store, course: Course = store.course): LessonNote {
+    val l = nextLesson(store, course) ?: return LessonNote("Lekcie hotové", "Nácvik ${course.test.word.gen}", started = false, done = true, route = "papers")
+    val started = store.inProgress(l)
+    return LessonNote(if (started) "Rozrobená" else "Ďalšia lekcia", l.name, started, done = false, route = "lesson")
+}
+
+/**
  * Dnes's choice for [course] from the record (data/Today.kt, todayChoice): the hero lesson and the older unfinished
  * ones. The order is the plan's: the test's lessons first while any is left, then the rest of the course.
  */

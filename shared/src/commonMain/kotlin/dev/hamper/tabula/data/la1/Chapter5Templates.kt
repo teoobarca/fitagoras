@@ -178,9 +178,19 @@ fun k5ScitanecExercise(r: Random): Exercise = when (r.nextInt(4)) {
 
 /** Skúška 6. 1. 2025 a 14. 1. 2026, B: the permutation of a product of letters, its sign, a summand of the other sign. */
 private fun k5ProductVariant(r: Random): Exercise {
-    var p = r.perm(4)
-    while (p.inversions().isEmpty()) p = r.perm(4)
-    val order = (0 until 4).shuffled(r)
+    val (p, order) = r.productDraw()
+    return k5ProductVariant(p, order)
+}
+
+/** A permutation of S_4 with an inversion and the order the exam writes its product in. */
+private fun Random.productDraw(): Pair<Perm, List<Int>> {
+    var p = perm(4)
+    while (p.inversions().isEmpty()) p = perm(4)
+    return p to (0 until 4).shuffled(this)
+}
+
+/** The product variant for the permutation [p] of the product written in [order]. */
+private fun k5ProductVariant(p: Perm, order: List<Int>): Exercise {
     val sgn = p.sgn()
     val prod = productTex(p, order)
     // the exam's further questions (its sign, a summand of the other sign) are the parts below, so the first answer stays on screen
@@ -487,7 +497,13 @@ val PravidlaPostup = postup(
 /** One task: the expression, its value, and the usual wrong values. */
 private class Rule(val expr: String, val value: Frac, val mistakes: List<Pair<Frac, String>>, val split: String, val splitSay: String)
 
-fun k5PravidlaExercise(r: Random): Exercise {
+fun k5PravidlaExercise(r: Random): Exercise = k5PravidlaExercise(r, exam = false)
+
+/**
+ * [exam]: only what the exams' problem D asks (skúšky 6. 1. 2025, 14. 1. 2026, 2. 2. 2026): over Z_p, a multiple of
+ * A^{-1}, A^T A or A^T. The draws are the same as without it, a draw outside that is skipped.
+ */
+private fun k5PravidlaExercise(r: Random, exam: Boolean): Exercise {
     while (true) {
         val f: Field = listOf(Field.Zp(5), Field.Zp(7), Field.Zp(3), Field.R).random(r)
         val n = r.pick(2, 4)
@@ -514,6 +530,7 @@ fun k5PravidlaExercise(r: Random): Exercise {
                 "\\det(\\mathbf{A}^{$k}\\mathbf{B}^{-1})=(\\det\\mathbf{A})^{$k}(\\det\\mathbf{B})^{-1}", "Výraz rozložím, lebo determinant súčinu je súčin determinantov (Věta 5.25). Inverzná matica má prevrátený determinant, preto §\\det\\mathbf{B}^{-1}=(\\det\\mathbf{B})^{-1}§ (Důsledek 5.27).")
         }
         if (kind == 4 && e.isZero) continue
+        if (exam && (f !is Field.Zp || kind > 2)) continue
         // a mistake that lands on the right number would pass unnoticed (α^n = α, d = d⁻¹ in a small field)
         if (rule.mistakes.any { (v, _) -> f.norm(v) == f.norm(rule.value) }) continue
         if (f is Field.R && (!rule.value.isInt && rule.value.den > 9)) continue
@@ -608,6 +625,45 @@ fun k5ParameterExercise(r: Random): Exercise {
             hint = "Sarrusovo pravidlo s mnohočlenmi, potom korene: regulárna je mimo nich.",
         )
     }
+}
+
+/* ---- the determinant on a generated exam ---------------------------------------------------------------------- */
+
+/**
+ * A problem of a generated exam: the parts of skúška 14. 1. 2026 (Jarník), príklad 4, that have numbers, B (4 b) and
+ * C (3 b), with new ones, as kapitola 4 takes 17. 12. 2025, př. 2B. The definition (A) and the proof of Důsledek 5.27
+ * (D) stay with the cards and the proofs; expansion along a column, the adjugate and Cramer are not lectured yet.
+ */
+internal fun k5GeneratedProblem(r: Random): PaperProblem {
+    val (p, order) = r.productDraw()
+    val sum = k5ProductVariant(p, order)
+    val swapped = p.toMutableList().also { val t = it[0]; it[0] = it[1]; it[1] = t }
+    val rules = k5PravidlaExercise(r, exam = true)
+    val value = (rules.parts[0](emptyList()).answer as Answer.Numbers).shown
+    return paperProblem(1, "Determinant: sčítanec a pravidlá", 16, listOf(
+        PaperPart(
+            "", sum.prompt + " Jaké má znaménko? Napište ještě nějaký jeden sčítanec, který má opačné znaménko. Které permutaci odpovídá?", 4,
+            listOf(
+                Rubric("Permutácia súčinu: činitele zoradené podľa riadkov, §\\pi(k)§ je stĺpec prvku z §k§-teho riadku".replace('§', '$'), 2, "la1-k5-scitanec"),
+                Rubric("Znamienko z počtu inverzií, §\\sgn\\pi=(-1)^{I_\\pi}§".replace('§', '$'), 1, "la1-k5-scitanec"),
+                Rubric("Sčítanec s opačným znamienkom a jeho permutácia (napríklad prehodením dvoch čísel)", 1, "la1-k5-scitanec"),
+            ),
+            sum.solution(emptyList()),
+            m("§\\pi=${p.tex()}§, §I_\\pi=${p.inversions().size}§, §\\sgn\\pi=${signTex(p.sgn())}§; s opačným znamienkom napríklad §${(0 until 4).joinToString("\\cdot ") { letter(it, swapped[it] - 1) }}§ pre §\\sigma=${swapped.tex()}§ (správna je každá permutácia s opačným znamienkom)."),
+            estimate = false,
+        ),
+        PaperPart(
+            "", rules.prompt, 3,
+            listOf(
+                Rubric("Rozklad na determinanty: súčin (Věta 5.25), transpozícia (Věta 5.28), inverzia (Důsledek 5.27)", 1, "la1-k5-pravidla"),
+                Rubric("Násobok matice §n\\times n§ dá §\\alpha^n§, nie §\\alpha§".replace('§', '$'), 1, "la1-k5-pravidla"),
+                Rubric("Dopočítané v telese zo zadania (modulo §p§, inverzný prvok)".replace('§', '$'), 1, "la1-k5-pravidla"),
+            ),
+            rules.solution(emptyList()),
+            value + ".",
+            estimate = false,
+        ),
+    ))
 }
 
 internal val K5Generators: Map<String, (Random) -> Exercise> = mapOf(

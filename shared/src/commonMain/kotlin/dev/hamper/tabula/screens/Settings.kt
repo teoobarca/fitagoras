@@ -137,13 +137,13 @@ fun SettingsScreen(store: Store, onBack: () -> Unit, onReport: (String) -> Unit)
             }
 
             if (!web) Group("Pripomienka a widget") {
-                ToggleRow(Res.drawable.ic_bell, "Pripomienka", "Oznámenie s dnešným plánom", store.reminder) { on ->
+                ToggleRow(Res.drawable.ic_bell, "Pripomienka", "Rozrobená lekcia, kartičky a kedy je test", store.reminder) { on ->
                     if (!on) { store.reminder = false; store.save() }
                     else if (platform.remindersAllowed()) { store.reminder = true; store.save(); platform.scheduleReminder() }
                     else ask()
                 }
                 Divider()
-                NavRow(Res.drawable.ic_widgets, "Pridať widget na plochu", "Dni do testu a čo je dnes na rade") {
+                NavRow(Res.drawable.ic_widgets, "Pridať widget na plochu", "Dni do testu a rozrobená lekcia") {
                     platform.pinWidget()
                 }
             }

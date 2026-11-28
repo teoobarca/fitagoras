@@ -73,7 +73,8 @@ class TableStageLayoutTest {
                 // the step really moved (a squeezed arrow would leave it at the start and pass everything above)
                 val total = tableStageSteps(w)
                 val want = if (s + 1 == total && w.result.isNotEmpty()) "Výsledok" else "${s + 1} z $total"
-                assertEquals("$where at ${fontScale}x", want, lines.first().layoutInput.text.text)
+                // the counter is set with ui.Text, which keeps "1 z 8" whole with no-break spaces
+                assertEquals("$where at ${fontScale}x", want, lines.first().layoutInput.text.text.replace('\u00A0', ' '))
                 for (tag in listOf("table-prev", "table-next")) {
                     val b = rule.onNodeWithTag(tag, useUnmergedTree = true).getBoundsInRoot()
                     assertTrue("$where at ${fontScale}x: $tag is ${b.right - b.left} wide", b.right - b.left >= 39.dp && b.right <= 230.dp)

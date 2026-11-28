@@ -36,6 +36,19 @@ REACHED = {
     "3": ["p1s13", "p1s31", "p2s00", "p2s24", "p2s41", "p3s00", "p3s17", "p4s05"],
 }
 
+# LA1: slide sets a lecture went through, read from its recording where the course page has no mark yet (that page is
+# behind a login, so these are not shown as its "reached"). (parallel, teaching week) -> sets.
+HEARD = {
+    # 19. 11. from the captions: Kleprlík (P8, 10. 11.) left Věta 4.23 and the equations of a variety for the next
+    # lecture ("příště si ukážeme"), so his 24. 11. finishes kapitola 4 (S4) before the determinant
+    ("1", 10): ["S4", "S5"],
+    # Krásenský, 20. 11.: varieties (slides 4), the determinant only announced at the end
+    ("3", 9): ["S4"],
+    # Krásenský, 27. 11.: varieties finished (to 14:33), then permutations, the determinant and regularity up to the
+    # expansion along a column (slides 5); slides 6 not begun
+    ("3", 10): ["S4", "S5"],
+}
+
 
 def reached_codes(parallel, week):
     """Slide sets a past LA1 lecture went through: from where the previous one stopped to where this one did."""
@@ -102,7 +115,8 @@ def main(plans: Path):
                 label, topic = m.group(1), m.group(2)
                 d = SEMESTER_START + timedelta(days=7 * (week - 1) + wd)
                 got = reached_codes(p, week) if course == "BI-LA1" else None
-                cs = ", ".join(f'"{x}"' for x in (got[0] if got else codes(course, label, topic, plan)))
+                heard = HEARD.get((p, week)) if course == "BI-LA1" else None
+                cs = ", ".join(f'"{x}"' for x in (got[0] if got else heard or codes(course, label, topic, plan)))
                 mark = f'"{got[1]}"' if got else "null"
                 out.append(f"            Lecture(\"{label}\", {week}, LocalDate.parse(\"{d}\"), listOf({cs}), reached = {mark}),")
             out.append("        ),")
