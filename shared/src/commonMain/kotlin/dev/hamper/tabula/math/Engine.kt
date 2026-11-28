@@ -284,7 +284,7 @@ private class P(val s: String) {
             // \\mathrm: upright letters of the math font (MathJax); \\text: the words of the text around
             "mathrm" -> Atom(braced(), Cls.Ord, Kind.Upright)
             "text" -> Txt(braced())
-            "gcd", "lcm", "max", "min", "deg", "det", "rank", "ker" -> Fn(n)
+            "gcd", "lcm", "max", "min", "deg", "det", "rank", "ker", "sgn" -> Fn(n)
             "bmod" -> Row(listOf(Fn("mod")), Cls.Bin)
             "overline", "bar" -> Over(arg())
             "sqrt" -> {
