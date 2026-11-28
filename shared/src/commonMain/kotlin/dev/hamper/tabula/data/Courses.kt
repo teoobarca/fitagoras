@@ -181,7 +181,7 @@ val La1: Course = Course(
     clipLecturer = "Lineárna algebra", clipTeacher = "Klouda",
     paperHeader = Header,
     topics = La1Topics,
-    generatedNote = "Príklad 1 a 2 so šablónami testov, definície a dôkaz z minulých testov",
+    generatedNote = "Šablóny minulých testov a skúšok, nové čísla",
 )
 
 /** Lazy: Dml.kt reads values of this file (PisomkaWord) while it initialises, so an eager list could catch Dml still null. */
