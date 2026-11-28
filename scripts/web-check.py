@@ -131,6 +131,18 @@ async def gone(page, name: str, wait: int = 4000) -> bool:
     return True
 
 
+async def card_turn(page, wait: int = 4000) -> str | None:
+    """The button that turns the card on screen: "Otočiť", or "Odkryť" on a fill-in card (the core comes first)."""
+    end = time.time() + wait / 1000
+    while True:
+        for name in ("Odkryť", "Otočiť"):
+            if await page.get_by_role("button", name=name, exact=True).count() > 0:
+                return name
+        if time.time() >= end:
+            return None
+        await page.wait_for_timeout(200)
+
+
 async def ready(page) -> float:
     t = time.time()
     await page.get_by_role("button").first.wait_for(state="attached", timeout=60000)
@@ -243,16 +255,17 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(await has(cards, "Zavrieť kartičky", 4000), "„Začať“ otvorí kartičky na dnes")
         await tap(cards, "Zavrieť kartičky", 1200)
         await tap(cards, topic, 1500)
-        check(await has(cards, "Zavrieť kartičky", 4000) and await has(cards, "Otočiť", 2000), "téma sa otvorí celá")
+        check(await has(cards, "Zavrieť kartičky", 4000) and await card_turn(cards) is not None, "téma sa otvorí celá")
         await tap(cards, "Zavrieť kartičky", 1200)
         await cards.evaluate("() => { location.hash = 'karticky:test' }")
-        check(await has(cards, "Zavrieť kartičky", 6000) and await has(cards, "Otočiť", 4000), "kartičky na písomku sa otvoria")
-        await tap(cards, "Otočiť", 1200)
+        turn = await card_turn(cards, 6000)
+        check(await has(cards, "Zavrieť kartičky", 6000) and turn is not None, "kartičky na písomku sa otvoria")
+        await tap(cards, turn or "Otočiť", 1200, exact=True)
         check(await has(cards, "Viem", 4000) and await has(cards, "Neviem"), "ťuk otočí kartičku: Viem a Neviem")
         await shot(cards, f"{engine}-5-karticka")
         await tap(cards, "Viem", 1500)
         kept = await cards.evaluate("() => (localStorage.getItem('fitest.state') || '').includes('\"cards\"')")
-        check(await has(cards, "Otočiť", 4000) and kept, "„Viem“ ide na ďalšiu kartičku a odpoveď je uložená")
+        check(await card_turn(cards) is not None and kept, "„Viem“ ide na ďalšiu kartičku a odpoveď je uložená")
         await tap(cards, "Zavrieť kartičky", 1200)
         await cards.evaluate("() => { location.hash = 'karticky:karta:dml-6-delitelnost-dopln' }")
         check(await has(cards, "Odkryť", 6000), "kartička „Doplň“ sa otvorí s prázdnymi miestami")
