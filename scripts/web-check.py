@@ -3,7 +3,7 @@
 # it holds:
 #   - the splash shows while loading and goes once the first screen is drawn;
 #   - Domov offers the next lesson and Kartičky; Kartičky opens its start (today's round, a whole topic, the test's cards),
-#     a fill-in card fills its blanks in; a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
+#     a fill-in card fills its blanks in, a typed value is judged; a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
 #   - the address keeps the open lesson, a reload comes back into it, and the browser's back leaves it for Domov;
 #   - the progress survives the reload (localStorage);
 #   - the lesson's bar opens its contents and a tap there jumps to a step ahead, nothing answered;
@@ -228,7 +228,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
 
         # Kartičky (screens/Cards.kt): on Domov of DML a tap opens the start, where the student picks: today's round
         # starts from it; a topic gone through whole opens from its row; the round before the test opens, a card turns
-        # and "Viem" goes on and is kept; a fill-in card fills its blanks in
+        # and "Viem" goes on and is kept; a fill-in card fills its blanks in; a typed value is judged, wrong and right
         import json as _json
         dml_cards = _json.load(open(os.path.join(ROOT, "shared/src/commonMain/composeResources/files/cards/dml-6.json")))
         topic = (dml_cards.get("topics") or {}).get("TČ1", "Teória čísel 1")
@@ -260,6 +260,16 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(await has(cards, "Viem", 4000), "„Odkryť“ doplní prázdne miesta: Viem a Neviem")
         await shot(cards, f"{engine}-5-dopln")
         await tap(cards, "Zavrieť kartičky", 1200)
+        await cards.evaluate("() => { location.hash = 'karticky:karta:dml-6-zbytek-zaporne' }")
+        check(await has(cards, "Skontrolovať", 6000), "kartička s odpoveďou ponúkne klávesnicu")
+        await tap(cards, "4", 400, exact=True)
+        await tap(cards, "Skontrolovať", 1200)
+        check(await has(cards, "Pokračovať", 4000) and not await has(cards, "Viem"), "zlá odpoveď ukáže správnu a počíta sa ako „Neviem“")
+        await tap(cards, "Pokračovať", 1200)
+        await tap(cards, "3", 400, exact=True)
+        await tap(cards, "Skontrolovať", 1200)
+        check(await has(cards, "Viem", 4000), "dobrá odpoveď otočí kartičku s „Viem“")
+        await shot(cards, f"{engine}-5-odpoved")
         await cards.close()
 
         # offline: the service worker has the whole build once it is active

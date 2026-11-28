@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -33,11 +41,15 @@ import dev.hamper.tabula.res.Res
  * lectured topic in full. A round: a card, a tap turns it, "Viem" or "Neviem". Nothing else on the screen: no grades,
  * no dialogs, the round can be left at any moment and every answer is already kept. "Neviem" brings the card back a
  * few cards later in the same round. The back says the answer, then the exact statement with its number, and the
- * item's own page. A fill-in card fills its blanks when it turns.
+ * item's own page. A card with a value to type offers the keypad first, turning stays one tap; a fill-in card fills its
+ * blanks when it turns.
  */
 
 /** Screenshots only: the first card of a round opens turned (app/src/test, LookShots), as LocalUnfoldAll opens folds. */
 val LocalCardsTurned = compositionLocalOf { false }
+
+/** Screenshots only: the first card of a round opens with this typed in and checked ("9", "9;-12"). */
+val LocalCardsTyped = compositionLocalOf<String?> { null }
 
 /** How far back in the round a card answered "Neviem" comes again: after this many others (or at the end). */
 private const val AgainAfter = 3
@@ -147,7 +159,10 @@ private fun CardsRow(title: String, sub: String, onClick: () -> Unit) {
     }
 }
 
-/** A round of cards of the open course ([scope]: see [cardRound]). [onDone] gets how many cards were turned. */
+/**
+ * A round of cards of the open course ([scope]: see [cardRound]). [onDone] gets how many cards were turned. A value
+ * typed and checked counts at once: right, the back confirms it and "Viem" is the next step; wrong, it is a "Neviem".
+ */
 @Composable
 fun CardsScreen(store: Store, scope: String, onReport: (String) -> Unit, onClose: () -> Unit, onDone: (Int) -> Unit) {
     val today = remember { LocalDate.now() }
@@ -156,29 +171,102 @@ fun CardsScreen(store: Store, scope: String, onReport: (String) -> Unit, onClose
     val queue = remember { mutableStateListOf<String>().apply { addAll(cardRound(course, scope, store.cards, today).map { it.id }) } }
     var i by remember { mutableIntStateOf(0) }
     val turned0 = LocalCardsTurned.current
+    val typed0 = LocalCardsTyped.current
     var turned by remember { mutableStateOf(turned0) }
     var seen by remember { mutableStateOf(setOf<String>()) }
     if (i >= queue.size) { LaunchedEffect(Unit) { onDone(seen.size) }; return }
     val card = byId.getValue(queue[i])
+    val ans = card.answer
+    // the typed value of this card: one field a value, the field being typed in, and the verdict once checked
+    val fields = remember(i) { mutableStateListOf<String>().apply { ans?.values?.forEach { _ -> add("") } } }
+    var field by remember(i) { mutableIntStateOf(0) }
+    var verdict by remember(i) { mutableStateOf<Boolean?>(null) }
+    // "Neviem" so many times in a row before this time: the way to the item's page leads the back
+    val explain = remember(i) { (store.cards[card.id]?.miss ?: 0) >= MissesToExplain }
+    val next: () -> Unit = { turned = false; i++ }
     val answer: (Boolean) -> Unit = { known ->
         // dated when tapped: a round left open over midnight answers for the new day
         store.cardAnswered(card.id, known, LocalDate.now())
         seen = seen + card.id
         if (!known) queue.add((i + 1 + AgainAfter).coerceAtMost(queue.size), card.id)
-        turned = false
-        i++
+        next()
+    }
+    val check: () -> Unit = check@{
+        val a = ans ?: return@check
+        val vals = fields.map(::parseFrac)
+        if (vals.any { it == null }) return@check
+        val ok = vals == a.expected
+        verdict = ok
+        turned = true
+        // a wrong value is a "Neviem" at once: leaving the round now keeps it so
+        if (!ok) { store.cardAnswered(card.id, false, LocalDate.now()); seen = seen + card.id; queue.add((i + 1 + AgainAfter).coerceAtMost(queue.size), card.id) }
+    }
+    if (typed0 != null && i == 0 && ans != null && verdict == null) LaunchedEffect(Unit) {
+        typed0.split(';').forEachIndexed { k, s -> if (k < fields.size) fields[k] = s.trim() }
+        verdict = fields.map(::parseFrac) == ans.expected
+        turned = true
+    }
+    val key: (String) -> Unit = { k ->
+        val a = ans!!
+        val s = fields[field]
+        fields[field] = when (k) {
+            "⌫" -> s.dropLast(1)
+            "−" -> if (s.startsWith("−")) s.drop(1) else "−$s"
+            "/" -> if ('/' in s || s.isEmpty()) s else "$s/"
+            else -> if (a.p != null) k else if (s.length < 6) s + k else s
+        }
+        if (a.p != null && k != "⌫" && field < fields.size - 1) field++
+    }
+    val typing = ans != null && !turned && verdict == null
+    // the web: space or Enter turns, 1 or ← "Neviem", 2 or → "Viem"; a value is typed on the keys it has
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(i) { runCatching { focus.requestFocus() } }
+    val keys = Modifier.focusRequester(focus).focusable().onPreviewKeyEvent { e ->
+        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        val digit = when (e.key) { Key.Zero -> "0"; Key.One -> "1"; Key.Two -> "2"; Key.Three -> "3"; Key.Four -> "4"; Key.Five -> "5"; Key.Six -> "6"; Key.Seven -> "7"; Key.Eight -> "8"; Key.Nine -> "9"; else -> null }
+        when {
+            typing && digit != null -> { if (ans!!.p == null || digit.toInt() < ans.p) key(digit); true }
+            typing && e.key == Key.Minus -> { if (ans!!.p == null) key("−"); true }
+            typing && e.key == Key.Slash -> { if (ans!!.fractions) key("/"); true }
+            typing && e.key == Key.Backspace -> { key("⌫"); true }
+            typing && e.key == Key.Enter -> { check(); true }
+            !turned && (e.key == Key.Spacebar || e.key == Key.Enter) -> { turned = true; true }
+            turned && verdict == false && (e.key == Key.Spacebar || e.key == Key.Enter) -> { next(); true }
+            turned && verdict != false && (e.key == Key.One || e.key == Key.DirectionLeft) -> { answer(false); true }
+            turned && verdict != false && (e.key == Key.Two || e.key == Key.DirectionRight) -> { answer(true); true }
+            else -> false
+        }
     }
     // a reference to the card's own item opens nothing: on the front it would show the answer (the frame reads this)
     CompositionLocalProvider(LocalReadingSelf provides setOfNotNull(card.target?.id)) {
     StepFrame(
-        i + 1, queue.size, onClose, closeLabel = "Zavrieť kartičky", unit = "kartička",
+        i + 1, queue.size, onClose, modifier = keys, closeLabel = "Zavrieť kartičky", unit = "kartička",
         trailing = { ReportButton { onReport("card:${card.id}") } },
         footer = {
-            if (!turned) Cta(if (card.kind == CardKind.Fill) "Odkryť" else "Otočiť", { turned = true })
-            else ButtonRow { Second("Neviem", { answer(false) }); Cta("Viem", { answer(true) }) }
+            when {
+                typing -> {
+                    KeyPad(Pad, off = padOff(ans!!.p, ans.fractions), onKey = key)
+                    Spacer(Modifier.height(10.dp))
+                    ButtonRow { Second("Otočiť", { turned = true }); Cta("Skontrolovať", check, enabled = fields.all { parseFrac(it) != null }) }
+                }
+                !turned -> Cta(if (card.kind == CardKind.Fill) "Odkryť" else "Otočiť", { turned = true })
+                verdict == false -> Cta("Pokračovať", next)
+                else -> ButtonRow { Second("Neviem", { answer(false) }); Cta("Viem", { answer(true) }) }
+            }
         },
     ) {
-        key(i) { CardView(card, turned) { turned = true } }
+        key(i) {
+            CardView(card, turned, onTurn = { if (!typing) turned = true }, explain = explain, typed = verdict?.let { ok -> ok to fields.joinToString("; ") }) {
+                if (ans != null && verdict == null && !turned) {
+                    Spacer(Modifier.height(14.dp))
+                    CellRows(ans.values.size, MaterialTheme.typography.titleLarge, 8.dp) { k, m ->
+                        val l = ans.labels[k]
+                        // a named cell asks "x = ?"; one unnamed value just "?"
+                        Choice(if (fields[k].isEmpty()) "$$l$" else fields[k].replace("-", "−"), { field = k }, m.bump(fields[k]), state = if (field == k) Pick.Picked else Pick.Idle, center = true, minHeight = 56.dp, style = MaterialTheme.typography.titleLarge, tag = "card$k=${ans.expected[k]}", hint = fields[k].isEmpty() && l != "?")
+                    }
+                }
+            }
+        }
     }
     }
 }
@@ -186,10 +274,11 @@ fun CardsScreen(store: Store, scope: String, onReport: (String) -> Unit, onClose
 /**
  * One card: the question, and once [turned] the answer under it, then the exact statement with its number and the way to
  * the item's page. A tap on the front turns it, like the button. A fill-in card is its statement with blanks, filled in
- * when it turns.
+ * when it turns. [typed]: a value typed and checked (right or not, as typed); [input] the cells to type into, under the
+ * front; [explain]: missed many times in a row, the item's page is the back's main action.
  */
 @Composable
-fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit) {
+fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit, explain: Boolean = false, typed: Pair<Boolean, String>? = null, input: @Composable ColumnScope.() -> Unit = {}) {
     val c = T.c
     val target = card.target
     val still = calm()
@@ -212,11 +301,17 @@ fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit) {
                 // the same lines blank or filled in: turning moves no word (data/Cards.kt, fillLines)
                 SourceLines(remember(card.id, turned) { fillLines(cardLines(target!!), card.blanks, shown = turned) })
             } else Rich(card.front, style = if (turned) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, color = if (turned) c.ink2 else c.ink)
+            input()
             AnimatedVisibility(turned && !fill, enter = if (still) fadeIn(snap()) else fadeIn(Motion.fade()) + expandVertically(Motion.settle(), expandFrom = Alignment.Top)) {
                 Column {
                     Spacer(Modifier.height(14.dp))
                     Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
                     Spacer(Modifier.height(14.dp))
+                    if (typed != null) {
+                        val (ok, as0) = typed
+                        Rich(if (ok) "Správne." else "Tvoja odpoveď: ${as0.split(';').joinToString(", ") { "$" + it.trim().replace("−", "-") + "$" }}.", style = MaterialTheme.typography.titleMedium, color = if (ok) c.lesson.text else c.badInk)
+                        Spacer(Modifier.height(6.dp))
+                    }
                     if (card.back.isNotBlank()) Rich(card.back, style = MaterialTheme.typography.bodyLarge, color = c.ink)
                     // the whole statement is the answer itself: shown, not folded
                     if (card.kind == CardKind.Whole && target != null) {
@@ -233,7 +328,7 @@ fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit) {
             // presné"): the answer is ours, the statement with its number the textbook's; a long one scrolls with the card
             if (card.kind == CardKind.Whole || fill) Label(label, Modifier.padding(start = 4.dp))
             else SourceCard(label, plain = true) { SourceLines(cardLines(target)) }
-            CardLink(card, target)
+            CardLink(card, target, explain)
         }
     }
 }
@@ -256,16 +351,20 @@ fun cardSource(card: StudyCard, t: RefTarget): String {
     return "Skriptá · $own$point"
 }
 
-/** The item's page (its why and examples, a theorem's proof), over the round, which stays where it was. */
+/**
+ * The item's page (its why and examples, a theorem's proof), over the round, which stays where it was. A quiet link;
+ * after [MissesToExplain] "Neviem" in a row ([lead]) a button, the back's way out of learning it by heart.
+ */
 @Composable
-private fun CardLink(card: StudyCard, t: RefTarget) {
+private fun CardLink(card: StudyCard, t: RefTarget, lead: Boolean) {
     val route = card.link ?: return
     val full = LocalFullCard.current ?: return
     var open by remember { mutableStateOf(false) }
     // "Otvoriť vetu": the kind of its own number in the accusative (veta → vetu, lema → lemu)
     val kind = if (t is RefTarget.Def) "definíciu" else theoremLabel((t as RefTarget.Thm).t).substringBefore(' ').lowercase().let { if (it.endsWith("a")) it.dropLast(1) + "u" else it }
     val word = "Otvoriť $kind"
-    Quiet(word, { open = true }, color = T.c.lesson.text, icon = Res.drawable.ic_chevron)
+    if (lead) { Spacer(Modifier.height(10.dp)); Second(word, { open = true }, icon = Res.drawable.ic_chevron) }
+    else Quiet(word, { open = true }, color = T.c.lesson.text, icon = Res.drawable.ic_chevron)
     if (open) androidx.compose.ui.window.Dialog({ open = false }, dev.hamper.tabula.compat.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         CompositionLocalProvider(LocalStepMotion provides null, LocalStepNav provides null, LocalStepBarTap provides null, LocalStepPieces provides null, LocalStepReason provides null) {
             AppColumn { full(route) { open = false } }

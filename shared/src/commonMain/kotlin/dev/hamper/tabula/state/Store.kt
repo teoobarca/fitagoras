@@ -129,7 +129,7 @@ class Store(private val file: StateFile) {
         runCatching {
             val o = JSONObject(raw)
             // first, on its own: a damaged entry further down (attempts, mocks) must not cost the cards
-            runCatching { o.optJSONObject("cards")?.let { m -> m.keys().forEach { k -> runCatching { m.getJSONObject(k).run { cards[k] = dev.hamper.tabula.data.CardState(getInt("s"), LocalDate.parse(getString("d")), LocalDate.parse(getString("f"))) } } } } }
+            runCatching { o.optJSONObject("cards")?.let { m -> m.keys().forEach { k -> runCatching { m.getJSONObject(k).run { cards[k] = dev.hamper.tabula.data.CardState(getInt("s"), LocalDate.parse(getString("d")), LocalDate.parse(getString("f")), optInt("m", 0)) } } } } }
             theme = ThemeMode.entries.firstOrNull { it.name == o.optString("theme") } ?: ThemeMode.System
             o.optString("course").takeIf { it.isNotEmpty() }?.let { courseId = it }
             o.optJSONObject("parallels")?.let { m -> m.keys().forEach { parallels[it] = m.getString(it) } }
@@ -194,7 +194,7 @@ class Store(private val file: StateFile) {
         put("doneOn", JSONObject().apply { doneOn.forEach { (k, v) -> put(k, v) } })
         put("touched", JSONObject().apply { lessonTouched.forEach { (k, v) -> put(k, v) } })
         put("gaps", JSONArray(lessonGaps.toList()))
-        if (cards.isNotEmpty()) put("cards", JSONObject().apply { cards.forEach { (k, v) -> put(k, JSONObject().put("s", v.step).put("d", v.due.toString()).put("f", v.seen.toString())) } })
+        if (cards.isNotEmpty()) put("cards", JSONObject().apply { cards.forEach { (k, v) -> put(k, JSONObject().put("s", v.step).put("d", v.due.toString()).put("f", v.seen.toString()).apply { if (v.miss > 0) put("m", v.miss) }) } })
         if (reviewDay.isNotEmpty()) put("reviewed", JSONObject().put("day", reviewDay).put("keys", JSONArray(reviewed.toList())))
         put("attempts", JSONArray().apply { attempts.forEach { put(JSONObject().put("k", it.key).put("t", it.at).put("ok", it.ok).put("aided", it.aided)) } })
         put("mistakes", JSONArray().apply { mistakes.forEach { put(JSONObject().put("k", it.key).put("title", it.title).put("detail", it.detail).put("route", it.route).put("t", it.at)) } })

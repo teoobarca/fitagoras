@@ -1,6 +1,7 @@
 package dev.hamper.tabula.data
 
 import dev.hamper.tabula.compat.json.JSONObject
+import dev.hamper.tabula.la.Frac
 import dev.hamper.tabula.compat.time.*
 import dev.hamper.tabula.platform.Assets
 import dev.hamper.tabula.platform.ResourceIndex
@@ -42,12 +43,13 @@ enum class CardKind(val key: String) {
  * lectured in (TČ3); [ref] the textbook item it is about, as the textbook numbers it ("Věta 6.12", "Lemma 6.1, bod 3");
  * [front] and [back] text with \$math\$; [checks] the facts of an [CardKind.Example] a test recomputes ("inv(3,7)=5").
  * [core]: one of the cards a student most needs (docs/CONTENT.md, "Kartičky"): new ones come core first. [blanks]: the
- * parts of the exact statement a [CardKind.Fill] card leaves blank ([fillLines]).
+ * parts of the exact statement a [CardKind.Fill] card leaves blank ([fillLines]). [answer]: the value that can be typed
+ * before the card turns.
  */
 data class StudyCard(
     val id: String, val course: String, val chapter: Int, val lecture: String, val ref: String, val kind: CardKind,
     val front: String, val back: String, val checks: List<String> = emptyList(),
-    val core: Boolean = false, val blanks: List<String> = emptyList(),
+    val core: Boolean = false, val blanks: List<String> = emptyList(), val answer: CardAnswer? = null,
 ) {
     /** The textbook item the card belongs to: "Lemma 6.1" of "Lemma 6.1, bod 3", "Otázka 1.15" of "Otázka 1.15, a)". */
     val item: String get() = ref.substringBefore(',').trim()
@@ -59,6 +61,19 @@ data class StudyCard(
     val target: RefTarget? get() = refKind?.let { k -> refNumber?.let { n -> RefIndexes[course]?.get(k, n) } }
     /** Its page in the app (a definition or a theorem), null when the item is only quoted. */
     val link: String? get() = target?.route?.takeIf { it.isNotEmpty() }
+}
+
+/**
+ * A value typed before the card turns, on the keypad of the app's exercises: [values] exact numbers ("5", "-1/2"), one
+ * cell each, [labels] what each cell is (TeX, "x"), [p] the ℤ_p keypad (digits below p) when the answer is in ℤ_p.
+ */
+data class CardAnswer(val values: List<String>, val labels: List<String>, val p: Int? = null) {
+    /** The exact numbers; in ℤ_p each one in 0..p-1. */
+    val expected: List<Frac> get() = values.map { v -> v.trim().replace("−", "-").let { t -> if ('/' in t) t.split('/').let { (a, b) -> Frac.of(a.trim().toLong(), b.trim().toLong()) } else Frac.of(t.toLong()) } }
+    /** Some value is no integer: the keypad offers the fraction bar. */
+    val fractions: Boolean get() = expected.any { it.den != 1L }
+    /** How the right answer is written: "$x=9$, $y=-12$", or "$5$" for one unnamed cell. */
+    val shown: String get() = values.indices.joinToString(", ") { k -> val v = values[k].trim(); if (labels[k] == "?") "$$v$" else "$${labels[k]}=$v$" }
 }
 
 /** The cards of every course, read once from files/cards/ (an empty list until the files can be read). */
@@ -85,8 +100,8 @@ object CardDeck {
 
     /**
      * One file: `{"course": "dml", "chapter": 6, "topics"?, "skip"?, "cards": [{"id", "lecture", "ref", "kind", "front", "back",
-     * "checks"?, "core"?, "blanks"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not
-     * read here.
+     * "checks"?, "core"?, "blanks"?, "answer"?, "label"?, "p"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the
+     * review, not read here. "answer" and "label" list one value per cell, separated by ";".
      */
     fun parse(json: String): List<StudyCard> {
         val o = JSONObject(json)
@@ -96,18 +111,29 @@ object CardDeck {
         fun list(c: JSONObject, k: String) = c.optJSONArray(k)?.let { ch -> (0 until ch.length()).map { ch.getString(it) } }.orEmpty()
         return (0 until a.length()).map { i ->
             val c = a.getJSONObject(i)
+            val answer = c.optString("answer").takeIf { it.isNotBlank() }?.let { v ->
+                val values = v.split(';').map { it.trim() }
+                val labels = c.optString("label").takeIf { it.isNotBlank() }?.split(';')?.map { m(it.trim()).trim('$') } ?: values.map { "?" }
+                CardAnswer(values, labels, c.optInt("p", 0).takeIf { it > 0 })
+            }
             StudyCard(
                 c.getString("id"), course, chapter, c.getString("lecture"), c.getString("ref"),
                 CardKind.of(c.getString("kind")) ?: error("card ${c.getString("id")}: unknown kind ${c.getString("kind")}"),
                 m(c.getString("front")), m(c.getString("back")), list(c, "checks"),
-                core = c.optBoolean("core"), blanks = list(c, "blanks").map(::m),
+                core = c.optBoolean("core"), blanks = list(c, "blanks").map(::m), answer = answer,
             )
         }
     }
 }
 
-/** What the student said about one card: [step] successes in a row (0 after "Neviem"), [due] when it comes back, [seen] its first day. */
-data class CardState(val step: Int, val due: LocalDate, val seen: LocalDate)
+/**
+ * What the student said about one card: [step] successes in a row (0 after "Neviem"), [due] when it comes back, [seen]
+ * its first day, [miss] "Neviem" in a row (0 once known; records before 1.6.15 have none and load with 0).
+ */
+data class CardState(val step: Int, val due: LocalDate, val seen: LocalDate, val miss: Int = 0)
+
+/** "Neviem" this many times in a row: the back leads with the way to the item's page. */
+const val MissesToExplain = 3
 
 /** Days until a known card comes back, one step further with each "Viem" in a row (Teo's design, 28. 11.). */
 val CardSteps = listOf(1, 3, 7, 16, 35)
@@ -121,12 +147,13 @@ const val NewCardsADay = 10
  */
 fun cardKnown(s: CardState?, today: LocalDate): CardState = when {
     s == null -> CardState(1, today.plusDays(CardSteps[0]), today)
-    s.due > today -> s
+    // not due: the spacing stays; the misses in a row end, the student knew it
+    s.due > today -> s.copy(miss = 0)
     else -> (s.step + 1).coerceAtMost(CardSteps.size).let { n -> CardState(n, today.plusDays(CardSteps[n - 1]), s.seen) }
 }
 
-/** "Neviem": back to the first step and due tomorrow (the round shows it once more today). */
-fun cardUnknown(s: CardState?, today: LocalDate): CardState = CardState(0, today.plusDays(1), s?.seen ?: today)
+/** "Neviem": back to the first step and due tomorrow (the round shows it once more today); one more miss in a row. */
+fun cardUnknown(s: CardState?, today: LocalDate): CardState = CardState(0, today.plusDays(1), s?.seen ?: today, (s?.miss ?: 0) + 1)
 
 /** Is [card] lectured by [now] in any parallel, and its item offered (only what has been lectured, docs/CONTENT.md)? */
 fun cardLectured(card: StudyCard, course: Course, now: LocalDateTime): Boolean =

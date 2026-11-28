@@ -117,6 +117,7 @@ class CardsTest {
             val t = c.target
             if (t == null) { bad += "${c.id}: a fill-in card needs the item's exact statement (${c.ref})"; continue }
             if (c.blanks.isEmpty() || c.blanks.size > MaxBlanks) bad += "${c.id}: ${c.blanks.size} blanks (1 to $MaxBlanks)"
+            if (c.answer != null) bad += "${c.id}: a fill-in card has no typed answer"
             val lines = dev.hamper.tabula.screens.cardLines(t)
             val spans = blankSpans(lines, c.blanks)
             spans.forEachIndexed { k, sp -> if (sp == null) bad += "${c.id}: blank '${c.blanks[k]}' is not exactly once in ${c.ref} (a longer piece with [[ ]] around the blank)" }
@@ -209,6 +210,25 @@ class CardsTest {
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
+    /**
+     * A value typed before the card turns: numbers the keypad can type (in ℤ_p digits below p), as many labels as values,
+     * and the value is what the card's own checks compute: one of them holds with exactly it on the right ([Check]).
+     */
+    @Test fun typed_answers_are_recomputed() {
+        val bad = ArrayList<String>()
+        for (c in cards) {
+            val a = c.answer ?: continue
+            if (a.labels.size != a.values.size) { bad += "${c.id}: ${a.values.size} values, ${a.labels.size} labels"; continue }
+            val exp = runCatching { a.expected }.getOrElse { bad += "${c.id}: '${a.values}' are not numbers"; continue }
+            if (a.p != null && (a.p !in 2..10 || exp.any { it.den != 1L || it.num !in 0 until a.p })) bad += "${c.id}: in Z_${a.p} a value is one digit below ${a.p}"
+            if (exp.any { it.num.toString().length > 6 }) bad += "${c.id}: a value longer than the keypad takes"
+            val v = Check.value(if (a.values.size == 1) a.values[0] else a.values.joinToString(",", "[", "]"))
+            if (c.checks.none { ch -> runCatching { Check.holds(ch) && Check.value(ch.substringAfter('=')) == v }.getOrDefault(false) }) bad += "${c.id}: no check of the card computes ${a.values}"
+            for (l in a.labels) if (l != "?") dev.hamper.tabula.math.unknownCommands(l).takeIf { it.isNotEmpty() }?.let { bad += "${c.id}: label $l: $it" }
+        }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
     @Test fun spacing() {
         val d = LocalDate.of(2026, 11, 28)
         // "Viem" on each due day: back after 1, 3, 7, 16, 35 days, then every 35
@@ -216,13 +236,18 @@ class CardsTest {
         var day = d
         val gaps = (1..7).map { s = cardKnown(s, day); val gap = daysBetween(day, s!!.due); day = s!!.due; gap }
         assertEquals(listOf(1, 3, 7, 16, 35, 35, 35), gaps)
-        // "Neviem": the first step again, tomorrow; the day it was first seen stays
+        // "Neviem": the first step again, tomorrow, one miss in a row; the day it was first seen stays
         val missed = cardUnknown(s, day)
-        assertEquals(CardState(0, day.plusDays(1), d), missed)
+        assertEquals(CardState(0, day.plusDays(1), d, 1), missed)
         // "Viem" before it is due (a topic gone through in full, the round before the test, or later the same day) changes
-        // nothing
-        assertEquals(missed, cardKnown(missed, day))
+        // nothing but the misses in a row
+        assertEquals(missed.copy(miss = 0), cardKnown(missed, day))
         assertEquals(CardState(1, day.plusDays(2), d), cardKnown(missed, day.plusDays(1)))
+        // "Neviem" in a row counts, "Viem" ends it
+        var m: CardState? = null
+        repeat(MissesToExplain) { m = cardUnknown(m, d) }
+        assertEquals(MissesToExplain, m!!.miss)
+        assertEquals(0, cardKnown(m, d.plusDays(1)).miss)
     }
 
     @Test fun ten_new_a_day_and_due_ones_first() {
@@ -284,8 +309,10 @@ class CardsTest {
 
     /** Card answers are kept with the record, an old record without them loads, and they never count as answers. */
     @Test fun kept_apart_from_mastery() = kotlinx.coroutines.runBlocking {
-        val file = MemoryStateFile("""{"v":2,"lessonsDone":["dml-tc-delitelnost"]}""")
+        // a record of 1.6.14: cards without the misses in a row
+        val file = MemoryStateFile("""{"v":2,"lessonsDone":["dml-tc-delitelnost"],"cards":{"dml-6-gcd-n0":{"s":2,"d":"2026-12-01","f":"2026-11-25"}}}""")
         val store = Store(file)
+        assertEquals(CardState(2, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 11, 25), 0), store.cards["dml-6-gcd-n0"])
         val c = cards.first { it.ref == "Definice 6.1" }
         store.cardAnswered(c.id, true, LocalDate.of(2026, 11, 28))
         assertTrue("a card is not an attempt", store.attempts.isEmpty())

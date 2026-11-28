@@ -95,13 +95,16 @@ class LookShots : Shots() {
         "karticky-start" to { a, s -> seed(s); cards(s); a.push(Nav.CardsStart) },
         "karticky-start-novy" to { a, s -> seed(s); s.courseId = "la1"; a.push(Nav.CardsStart) },
         "karticky-start-hotovo" to { a, s -> seed(s); s.courseId = "la1"; allSeen(s); a.push(Nav.CardsStart) },
-        // a fill-in card blank and filled in (a definition; a long theorem; one with a matrix)
+        // a fill-in card blank and filled in (a definition; a long theorem; one with a matrix), a typed value: the keypad, right, wrong
         "karticky-dopln" to { a, s -> seed(s); a.push(Nav.Cards("karta:dml-6-delitelnost-dopln")) },
         "karticky-dopln-rub" to { a, s -> seed(s); a.push(Nav.Cards("karta:dml-6-delitelnost-dopln")) },
         "karticky-dopln-dlha" to { a, s -> seed(s); a.push(Nav.Cards("karta:$LongFill")) },
         "karticky-dopln-dlha-rub" to { a, s -> seed(s); a.push(Nav.Cards("karta:$LongFill")) },
         "karticky-dopln-matica" to { a, s -> seed(s); s.courseId = "la1"; a.push(Nav.Cards("karta:$MatrixFill")) },
         "karticky-dopln-matica-rub" to { a, s -> seed(s); s.courseId = "la1"; a.push(Nav.Cards("karta:$MatrixFill")) },
+        "karticky-odpoved" to { a, s -> seed(s); a.push(Nav.Cards("karta:$TypedCard")) },
+        "karticky-odpoved-dobre" to { a, s -> seed(s); a.push(Nav.Cards("karta:$TypedCard")) },
+        "karticky-odpoved-zle" to { a, s -> seed(s); a.push(Nav.Cards("karta:$TypedCard")) },
         "aktualizacia" to { _, s ->
             seed(s)
             s.release = dev.hamper.tabula.system.Release(99999, "1.4.0", "2026-11-18", "0".repeat(64), 31_000_000, "https://fitagoras.hamper.dev/fitagoras.apk", "Nový vzhľad a nový názov: FITagoras.")
@@ -116,7 +119,8 @@ class LookShots : Shots() {
             // the end screen rises in on a stagger the capture does not wait for: shown as with "Remove animations"
             val still = name == "koniec" || name == "opakovanie-koniec" || name == "karticky-koniec"
             if (still) android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
-            try { shoot(name) { androidx.compose.runtime.CompositionLocalProvider(dev.hamper.tabula.screens.LocalCardsTurned provides (name.startsWith("karticky") && name.endsWith("-rub")), dev.hamper.tabula.ui.LocalUnfoldAll provides (name == "karticky-rub")) { Seeded(setup) } } } finally { if (still) android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
+            val typed = mapOf("karticky-odpoved-dobre" to TypedRight, "karticky-odpoved-zle" to TypedWrong)[name]
+            try { shoot(name) { androidx.compose.runtime.CompositionLocalProvider(dev.hamper.tabula.screens.LocalCardsTurned provides (name.startsWith("karticky") && name.endsWith("-rub")), dev.hamper.tabula.screens.LocalCardsTyped provides typed, dev.hamper.tabula.ui.LocalUnfoldAll provides (name == "karticky-rub")) { Seeded(setup) } } } finally { if (still) android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
         }
     }
 
@@ -155,9 +159,12 @@ class LookShots : Shots() {
     }
 
     private companion object {
-        /** The cards of the fill-in shots (files/cards/). */
+        /** The cards of the fill-in and typed-answer shots (files/cards/). */
         const val LongFill = "dml-6-gcd-dopln"
         const val MatrixFill = "la1-1-sucet-matic-dopln"
+        const val TypedCard = "dml-6-zbytek-zaporne"
+        const val TypedRight = "3"
+        const val TypedWrong = "-2"
     }
 
     /** Every card of the open course seen a week ago and known, back in a few days: nothing left for today. */

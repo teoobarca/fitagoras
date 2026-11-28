@@ -461,6 +461,14 @@ formula or covers whole formulas and words; in TeX it never cuts a command, a br
 word and that every formula of it is drawable; `MathSourceTest` and `OverflowScan` take the blank and filled-in lines too.
 Id: the `znenie` card's slug with `-dopln`; placed right before the item's `znenie` card.
 
+**A typed answer (`"answer"`, `"label"`, `"p"`).** A card whose answer is one determined number or a short tuple (a
+remainder, a gcd, an inverse in ℤ_p, coordinates) offers the exercises' keypad before it turns; turning without typing is
+one tap. Right: the back confirms it, "Viem" is the next step; wrong: the back shows the right answer and it counts as
+"Neviem". `"answer": "-1; 2; 3"` (one value a cell, integers or fractions), `"label": "a_1; a_2; a_3"` (TeX, one a cell; none
+for one unnamed number), `"p": 7` for the ℤ_p keypad (each value one digit below p). `CardsTest`: the value is the right
+side of one of the card's own `checks` that holds, so the checker recomputes it. Never for yes/no, sets, matrices, all
+solutions or one of many.
+
 **A new chapter** is a new file and nothing else:
 
 1. `python3 -I scripts/karticky.py <official deck.apkg> --chapter <n>` lists the deck's items no card names (the faculty's
@@ -471,13 +479,17 @@ Id: the `znenie` card's slug with `-dopln`; placed right before the item's `znen
 3. A `dopln` card for every `znenie` card, every definition with `why` parts and every statement with `==key words==`,
    right before its `znenie` card.
 4. Mark the core: the `znenie` and `dopln` cards of what the tests ask word for word, one central fact for every other item.
-5. `topics` when the course's names of the chapter's lecture codes say too little.
-6. `./gradlew :shared:jvmTest --tests '*.CardsTest' --tests '*.MathSourceTest'`, then the screenshots of a fill-in card
+5. `"answer"` on the examples and questions with one determined number, its value the right side of a check.
+6. `topics` when the course's names of the chapter's lecture codes say too little.
+7. `./gradlew :shared:jvmTest --tests '*.CardsTest' --tests '*.MathSourceTest'`, then the screenshots of a fill-in card
    (`:app:snap -Psnap.test=LookShots -Psnap.only=karticky-dopln,karticky-dopln-rub` with its id in LookShots, light and
    dark, 320 dp) and `:app:snap -Psnap.test=OverflowScan*`.
 
-`CardsTest` checks ids, refs, lectures, short fronts, leftover HTML, every example's numbers, the blanks and the core; the cards are part of `MathSourceTest`, `RefNamesTest`, `TerminologyTest` and `ShownTextTest`. Card answers
-live apart from the learning record (`Store.cards`): they never make an item mastered or count towards the test.
+`CardsTest` checks ids, refs, lectures, short fronts, leftover HTML, every example's numbers, the blanks, the core and the
+typed answers; the cards are part of `MathSourceTest`, `RefNamesTest`, `TerminologyTest` and `ShownTextTest`. Card answers
+live apart from the learning record (`Store.cards`: step, due day, first day, "Neviem" in a row): they never make an item
+mastered or count towards the test. Three "Neviem" in a row make the way to the item's page ("Otvoriť definíciu") the
+back's main button until the card is known. On the web, space or Enter turns, 1 or ← is "Neviem", 2 or → "Viem".
 
 ## Before saying ready
 

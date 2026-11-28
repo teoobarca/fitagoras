@@ -108,9 +108,10 @@ class CardsUiTest {
     }
 
     /**
-     * The start's other ways: a topic opens whole; a fill-in card fills its blanks in on "Odkryť".
+     * The start's other ways: a topic opens whole; a fill-in card fills its blanks in on "Odkryť"; a typed value is
+     * judged: wrong, it is a "Neviem" at once and the card comes back in the round; right, "Viem" is the next step.
      */
-    @Test fun aTopicAndAFillIn() = runDesktopComposeUiTest(width = 400, height = 1400) {
+    @Test fun aTopicAFillInAndATypedValue() = runDesktopComposeUiTest(width = 400, height = 1400) {
         val store = Store(MemoryStateFile())
         store.pickCourse("dml")
         store.statsNoticed = true
@@ -131,5 +132,19 @@ class CardsUiTest {
         assertTrue("filled in, then known or not", shows("Viem") && shows("Neviem"))
         tap("Viem")
         assertEquals(1, store.cards["dml-6-delitelnost-dopln"]?.step)
+        // a typed value: wrong first (a "Neviem" at once, and the card comes again), then right
+        val typed = dev.hamper.tabula.data.CardDeck.all.first { it.id == "dml-6-zbytek-zaporne" }
+        val right = typed.answer!!.values.single()
+        app.open("karticky:karta:${typed.id}", store); waitForIdle()
+        assertTrue(shows("Skontrolovať"))
+        val wrong = ((right.toInt() + 1) % 10).toString()
+        tap(wrong); tap("Skontrolovať")
+        assertTrue("wrong: no Viem, on to the next", shows("Pokračovať") && !shows("Viem"))
+        assertEquals("wrong counts as Neviem", 0, store.cards[typed.id]?.step)
+        tap("Pokračovať")
+        assertTrue("it comes again", shows("Skontrolovať"))
+        right.forEach { tap(it.toString()) }
+        tap("Skontrolovať")
+        assertTrue("right: Viem next", shows("Správne") && shows("Viem"))
     }
 }
