@@ -46,7 +46,7 @@ private fun route(ctx: Context, r: String) = Intent(Intent.ACTION_VIEW, Uri.pars
 
 class TabulaWidget : GlanceAppWidget() {
     private var done = 0
-    private var next = ""
+    private var note = dev.hamper.tabula.screens.LessonNote("", "", started = false, done = false, route = "lesson")
     private var course = ""
     private var word = "testu"
     private var window = false
@@ -66,14 +66,15 @@ class TabulaWidget : GlanceAppWidget() {
         window = store.testWindow() != null
         over = store.testOver()
         short = store.course.test.short
-        next = dev.hamper.tabula.screens.nextLesson(store)?.let { "${it.name}, ${it.minutes} min" } ?: "Nácvik ${store.course.test.word.gen}, ${store.course.test.minutes ?: 70} min"
+        // the lesson as Domov's card says it, no minutes and no "Dnes": a fact, not the day's plan (Teo, 28. 11.)
+        note = dev.hamper.tabula.screens.lessonNote(store)
         provideContent { GlanceTheme { Body(context, days) } }
     }
 
     @Composable
     private fun Body(ctx: Context, days: Int) {
         val wide = LocalSize.current.width >= 240.dp
-        Box(GlanceModifier.fillMaxSize().background(Bg).cornerRadius(26.dp).clickable(actionStartActivity(route(ctx, "dnes"))).padding(16.dp)) {
+        Box(GlanceModifier.fillMaxSize().background(Bg).cornerRadius(26.dp).clickable(actionStartActivity(route(ctx, "domov"))).padding(16.dp)) {
             if (wide) Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Column(GlanceModifier.defaultWeight()) { Count(days) }
                 Spacer(GlanceModifier.width(12.dp))
@@ -81,7 +82,7 @@ class TabulaWidget : GlanceAppWidget() {
             } else Column(GlanceModifier.fillMaxSize()) {
                 Count(days)
                 Spacer(GlanceModifier.defaultWeight())
-                Text(next, style = TextStyle(color = Dim, fontSize = 13.sp), maxLines = 1)
+                Text(note.name, style = TextStyle(color = Dim, fontSize = 13.sp), maxLines = 1)
             }
         }
     }
@@ -107,13 +108,13 @@ class TabulaWidget : GlanceAppWidget() {
 
     @Composable
     private fun Next(ctx: Context) {
-        Text("Dnes", style = TextStyle(color = Dim, fontSize = 13.sp))
-        Text(next, style = TextStyle(color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 2)
+        Text(note.label, style = TextStyle(color = Dim, fontSize = 13.sp), maxLines = 1)
+        Text(note.name, style = TextStyle(color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 2)
         Spacer(GlanceModifier.height(8.dp))
         Box(
-            GlanceModifier.fillMaxWidth().height(48.dp).background(Cta).cornerRadius(16.dp).clickable(actionStartActivity(route(ctx, "lesson"))),
+            GlanceModifier.fillMaxWidth().height(48.dp).background(Cta).cornerRadius(16.dp).clickable(actionStartActivity(route(ctx, note.route))),
             contentAlignment = Alignment.Center,
-        ) { Text("Začať", style = TextStyle(color = OnCta, fontSize = 15.sp, fontWeight = FontWeight.Bold)) }
+        ) { Text(when { note.done -> "Nácvik"; note.started -> "Pokračovať"; else -> "Začať" }, style = TextStyle(color = OnCta, fontSize = 15.sp, fontWeight = FontWeight.Bold)) }
     }
 }
 

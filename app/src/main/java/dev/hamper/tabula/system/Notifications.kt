@@ -22,6 +22,8 @@ import dev.hamper.tabula.R
 import dev.hamper.tabula.data.dayWord
 import dev.hamper.tabula.data.daysTo
 import dev.hamper.tabula.compat.time.format
+import dev.hamper.tabula.compat.time.LocalDate
+import dev.hamper.tabula.compat.time.now
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,7 +42,7 @@ object Notifications {
 
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(DAILY, "Denná pripomienka", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(DAILY, "Pripomienka", NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(MOCK, "Nácvik testu", NotificationManager.IMPORTANCE_DEFAULT).apply { setShowBadge(false) })
     }
 
@@ -50,10 +52,18 @@ object Notifications {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** Daily nudge with two real actions. Fired from settings; there is no scheduler in the prototype. */
-    private fun nextText(ctx: Context) = dev.hamper.tabula.screens.nextLesson(dev.hamper.tabula.Tabula.store(ctx))?.let { "${it.name}, ${it.minutes} min" } ?: "nácvik ${dev.hamper.tabula.Tabula.store(ctx).course.test.word.gen}"
-
+    /**
+     * The reminder, fired from settings (there is no scheduler in the prototype). Facts as on Domov, never the day's
+     * plan (Teo, 28. 11.): the title says when the test is, the text the lesson in progress or the next one, opened
+     * also how many cards come back.
+     */
     fun reminder(ctx: Context) {
+        val store = dev.hamper.tabula.Tabula.store(ctx)
+        val note = dev.hamper.tabula.screens.lessonNote(store)
+        val line = if (note.done) note.label else "${note.label}: ${note.name}"
+        val cards = dev.hamper.tabula.screens.cardsOffer(store, store.course, LocalDate.now())
+            .takeIf { it.route != null }?.let { "Kartičky: ${it.fact.replaceFirstChar { ch -> ch.lowercase() }}." }
+        val go = when { note.done -> "Nácvik"; note.started -> "Pokračovať"; else -> "Začať lekciu" }
         val later = PendingIntent.getBroadcast(ctx, 1, Intent(ctx, NotificationActionReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, DAILY)
             .setSmallIcon(R.drawable.ic_stat)
@@ -72,10 +82,10 @@ object Notifications {
                     else -> "${st.course.short}: do ${st.course.test.word.gen} $d ${dayWord(d)}"
                 }
             })
-            .setContentText("Dnes: ${nextText(ctx)}")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("Dnes: ${nextText(ctx)}. Potom príklad z ${dev.hamper.tabula.Tabula.store(ctx).course.test.word.gen} na papier."))
-            .setContentIntent(open(ctx, "dnes"))
-            .addAction(0, "Začať lekciu", open(ctx, "lesson"))
+            .setContentText(line)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull("$line.", cards).joinToString(" ")))
+            .setContentIntent(open(ctx, "domov"))
+            .addAction(0, go, open(ctx, note.route))
             .addAction(0, "Neskôr", later)
             .setAutoCancel(true)
             .build()
