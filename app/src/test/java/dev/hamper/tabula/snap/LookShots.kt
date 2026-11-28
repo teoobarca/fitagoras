@@ -82,6 +82,8 @@ class LookShots : Shots() {
         "hodnotenie" to { a, s -> seed(s); a.push(Nav.MockGrade(s.course.papers.first().id)) },
         "opakovanie" to { a, s -> seed(s); a.push(Nav.Review) },
         // today's review dose worked through: its tile on Domov says so, the round's end says it is done for today
+        // a problem of a whole paper on time went wrong: its line under the tiles on Domov
+        "home-chyba-papier" to { _, s -> seed(s, diofant = false); cards(s); s.mistakes += Mistake("paper:dml-2025-e:3", "Kongruencia", "Nácvik: písomka, príklad 3", "paper:dml-2025-e:3", ms(1)); s.save() },
         "opakovanie-hotovo" to { _, s -> seed(s, diofant = false); reviewedToday(s) },
         "opakovanie-koniec" to { a, s -> seed(s); reviewedToday(s); a.push(Nav.ReviewEnd(5, today = true)) },
         // Kartičky (screens/Cards.kt): the tile on Domov with cards due, a card's front, its back with the exact statement open, the end

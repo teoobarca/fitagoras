@@ -141,8 +141,9 @@ fun cardsOffer(store: Store, course: Course, today: LocalDate): Offer {
     if (offered.isEmpty()) return Offer("Kartičky", "Pre ${course.short} zatiaľ nie sú", null, Motif.Card)
     val t = cardsToday(offered, store.cards, today)
     val parts = listOfNotNull(
-        t.due.size.takeIf { it > 0 }?.let { "$it na zopakovanie" },
-        t.fresh.size.takeIf { it > 0 }?.let { "$it ${slovakPlural(it, "nová", "nové", "nových")}" },
+        // "sa vracajú", not "na zopakovanie": beside the tile Opakovanie it read as that one's things (28. 11.)
+        t.due.size.takeIf { it > 0 }?.let { "$it\u00A0${slovakPlural(it, "sa vracia", "sa vracajú", "sa vracia")}" },
+        t.fresh.size.takeIf { it > 0 }?.let { "$it\u00A0${slovakPlural(it, "nová", "nové", "nových")}" },
     )
     return Offer("Kartičky", parts.joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { "Na dnes hotové" }, "karticky", Motif.Card)
 }
@@ -190,6 +191,18 @@ fun testOffer(store: Store, course: Course, today: LocalDate): Offer {
     return Offer("${course.test.short.replaceFirstChar { it.uppercase() }} z ${course.short}", fact, "nacvik", Motif.Paper)
 }
 
+/**
+ * The newest problem of a whole paper written on time that went wrong, as "Chyba z nácviku: <paper>, príklad 3": the one way
+ * back to that single problem (the review round leaves paper problems out, the mock's result offers only its worst one).
+ * Null when none.
+ */
+fun paperMistake(store: Store, course: Course): Pair<String, String>? {
+    val m = store.mistakes.filter { courseOfRoute(it.key) == course && it.route.substringBefore(':') == "paper" }.maxByOrNull { it.at } ?: return null
+    val (_, id, n) = (m.route.split(':') + listOf("", "")).take(3)
+    val name = runCatching { paperById(id).name }.getOrNull() ?: return null
+    return "Chyba z nácviku: $name, príklad $n" to m.route
+}
+
 /** What Domov offers under the lesson, always these four, in this order. */
 fun homeOffers(store: Store, course: Course, today: LocalDate): List<Offer> =
     listOf(cardsOffer(store, course, today), reviewOffer(store, course, today), practiceOffer(store, course), testOffer(store, course, today))
@@ -223,6 +236,8 @@ fun TodayScreen(store: Store, bottom: Dp, onRoute: (String) -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         OfferTiles(offers, onRoute)
+        // a mistake on paper has no tile of its own: one quiet line, there only while it waits
+        remember(store.version, course.id) { paperMistake(store, course) }?.let { (text, route) -> Quiet(text, { onRoute(route) }, color = T.c.lesson.text) }
         Spacer(Modifier.height(20.dp))
         BackupLine(LocalPlatform.current.isWeb) { onRoute("settings") }
     }
