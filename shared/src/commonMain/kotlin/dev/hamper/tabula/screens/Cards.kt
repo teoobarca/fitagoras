@@ -65,12 +65,15 @@ fun CardsScreen(store: Store, test: Boolean, more: Boolean, onReport: (String) -
     if (i >= queue.size) { LaunchedEffect(Unit) { onDone(seen.size) }; return }
     val card = byId.getValue(queue[i])
     val answer: (Boolean) -> Unit = { known ->
-        store.cardAnswered(card.id, known, today)
+        // dated when tapped: a round left open over midnight answers for the new day
+        store.cardAnswered(card.id, known, LocalDate.now())
         seen = seen + card.id
         if (!known) queue.add((i + 1 + AgainAfter).coerceAtMost(queue.size), card.id)
         turned = false
         i++
     }
+    // a reference to the card's own item opens nothing: on the front it would show the answer (the frame reads this)
+    CompositionLocalProvider(LocalReadingSelf provides setOfNotNull(card.target?.id)) {
     StepFrame(
         i + 1, queue.size, onClose, closeLabel = "Zavrieť kartičky", unit = "kartička",
         trailing = { ReportButton { onReport("card:${card.id}") } },
@@ -80,6 +83,7 @@ fun CardsScreen(store: Store, test: Boolean, more: Boolean, onReport: (String) -
         },
     ) {
         key(i) { CardView(card, turned) { turned = true } }
+    }
     }
 }
 

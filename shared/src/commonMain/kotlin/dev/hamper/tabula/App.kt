@@ -331,7 +331,8 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, close
                 val tomorrow = remember { cardsDueOn(offered, store.cards, LocalDate.now().plusDays(1)) }
                 val back = if (tomorrow > 0) "Zajtra sa ${slovakPlural(tomorrow, "vráti", "vrátia", "vráti")} $tomorrow ${slovakPlural(tomorrow, "kartička", "kartičky", "kartičiek")}." else "Zajtra sa nevráti žiadna."
                 RoundEndScreen(
-                    if (key.test) "Kartičky na ${store.course.test.acc} máš." else if (key.round == 0) "Kartičky na dnes máš." else "Ďalšie kartičky máš.", back,
+                    // a round with nothing in it (an old link): said so, never "done"
+                    if (key.n == 0) "Teraz nečaká žiadna kartička." else if (key.test) "Kartičky na ${store.course.test.acc} máš." else if (key.round == 0) "Kartičky na dnes máš." else "Ďalšie kartičky máš.", back,
                     if (left > 0 && !key.test) "Ešte ${minOf(left, NewCardsADay)}" else null, if (left > 0 && !key.test) ({ app.swap(Nav.Cards(test = false, more = true, round = key.round + 1)) }) else null,
                     onDone = { app.pop() },
                 )

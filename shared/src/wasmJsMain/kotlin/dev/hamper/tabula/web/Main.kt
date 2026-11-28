@@ -152,6 +152,7 @@ private fun routeOf(top: Nav?, tab: Tab): String = when (top) {
     is Nav.TestProblem -> "priklad:${top.n}"
     is Nav.Library -> "library:${top.section}"
     Nav.Review -> "review"
+    is Nav.Cards -> if (top.test) "karticky:test" else "karticky"
     Nav.Practice -> "cvicenia"
     Nav.Topics -> "temy"
     Nav.Settings -> "settings"

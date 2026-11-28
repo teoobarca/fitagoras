@@ -128,6 +128,8 @@ class Store(private val file: StateFile) {
         val raw = runCatching { file.read() }.getOrNull() ?: return
         runCatching {
             val o = JSONObject(raw)
+            // first, on its own: a damaged entry further down (attempts, mocks) must not cost the cards
+            runCatching { o.optJSONObject("cards")?.let { m -> m.keys().forEach { k -> runCatching { m.getJSONObject(k).run { cards[k] = dev.hamper.tabula.data.CardState(getInt("s"), LocalDate.parse(getString("d")), LocalDate.parse(getString("f"))) } } } } }
             theme = ThemeMode.entries.firstOrNull { it.name == o.optString("theme") } ?: ThemeMode.System
             o.optString("course").takeIf { it.isNotEmpty() }?.let { courseId = it }
             o.optJSONObject("parallels")?.let { m -> m.keys().forEach { parallels[it] = m.getString(it) } }
@@ -171,7 +173,6 @@ class Store(private val file: StateFile) {
             // an install from before the day list: its answers say which days it learned on
             if (!o.has("days")) runCatching { (attempts.map { it.at } + mocks.map { it.at }).map { dayOf(it) }.distinct().sorted().forEach { activeDays += it } }
             runCatching { o.optJSONObject("reviewed")?.let { r -> reviewDay = r.optString("day", ""); r.optJSONArray("keys")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { reviewed += it } } } }
-            runCatching { o.optJSONObject("cards")?.let { m -> m.keys().forEach { k -> runCatching { m.getJSONObject(k).run { cards[k] = dev.hamper.tabula.data.CardState(getInt("s"), LocalDate.parse(getString("d")), LocalDate.parse(getString("f"))) } } } } }
             runCatching { o.optJSONArray("unwritten")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { unwritten += it } } }
         }
     }

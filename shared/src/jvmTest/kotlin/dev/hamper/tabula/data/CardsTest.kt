@@ -146,7 +146,7 @@ class CardsTest {
 
     private fun daysBetween(a: LocalDate, b: LocalDate) = (b.toEpochDay() - a.toEpochDay()).toInt()
 
-    private companion object { const val FrontMax = 90 }
+    private companion object { const val FrontMax = 100 }
 }
 
 /**

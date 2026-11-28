@@ -173,7 +173,11 @@ fun TodayScreen(store: Store, bottom: Dp, onRoute: (String) -> Unit) {
         val more = remember(store.version, today, next?.id, unfinished, own) { own + unfinishedRows(store, unfinished) + todayMore(store, today, next).take(((if (unfinished.isEmpty()) 3 else 2) - own.size).coerceAtLeast(0)) }
         // a new student gets a welcome, not a list: nothing of theirs to bring back yet (before the test the card above
         // is their one thing, and the welcome's "the first lesson above" would point at nothing)
-        if (fresh) { if (pre == null) EmptyMore(course.test.word) }
+        // a new student may start with the cards (lectured, nothing to have done first): their row stands above the welcome
+        if (fresh) {
+            cards?.let { t -> Spacer(Modifier.height(22.dp)); MoreRow(t, first = true) { onRoute(t.route) } }
+            if (pre == null) EmptyMore(course.test.word)
+        }
         else if (more.isNotEmpty()) {
             // each thing says its own minutes; no sum by the heading (it wrapped at a large font and counted only some)
             Text("Dnes ešte", Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 2.dp, start = 2.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = c.ink)

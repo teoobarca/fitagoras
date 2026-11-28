@@ -69,6 +69,19 @@ class CardsUiTest {
         assertTrue("card answers are not answers of the record", store.attempts.isEmpty())
     }
 
+    /** Before any lesson the cards are already there: their row stands above the welcome. */
+    @Test fun aNewStudent() = runDesktopComposeUiTest(width = 400, height = 1400) {
+        val store = Store(MemoryStateFile())
+        store.pickCourse("dml")
+        store.statsNoticed = true
+        store.terms[store.course.test.id] = LocalDate.now().plusDays(30).atStartOfDay()
+        val app = AppState()
+        setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
+        waitForIdle()
+        tap("Kartičky")
+        assertTrue(app.stack.last() is Nav.Cards)
+    }
+
     @Test fun beforeTheTest() = runDesktopComposeUiTest(width = 400, height = 1400) {
         val store = Store(MemoryStateFile())
         store.pickCourse("dml")
