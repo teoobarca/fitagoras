@@ -99,7 +99,7 @@ CLIPS = [
                    options=["Existuje k nej inverzná matica (Definice 3.23)", "Jej determinant nie je nula", "Žiadny jej riadok nie je nulový"], correct=0,
                    why="Definícia je cez inverznú maticu (Definice 3.23). Nenulový determinant je s ňou ekvivalentný (Věta 5.24), definícia to však nie je.",
                    wrong={1: "Klouda: „To není definice, to je prostě ekvivalentní vlastnost.“ Definícia je cez inverznú maticu (Definice 3.23).",
-                          2: "Nie je to ani definícia, ani ekvivalentná vlastnosť: §\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}§ nemá nulový riadok a regulárna nie je."})),
+                          2: "Nie je to ani definícia, ani ekvivalentná vlastnosť: §\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}\\in T^{2,2}§ nemá nulový riadok a regulárna nie je."})),
     dict(id="k5-krasensky-sucet", lesson=11, src=KRASENSKY, t0=3748.8, t1=3826.8, warning=True,
          quote="není to alfa krát determinant té matice A",
          why="Determinant súčtu matíc vzorec nemá a determinant násobku matice nie je násobok determinantu: §\\det(\\alpha\\mathbf{A})=\\alpha^n\\det\\mathbf{A}§.",

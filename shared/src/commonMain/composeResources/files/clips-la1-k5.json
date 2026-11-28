@@ -5931,7 +5931,7 @@
    "why": "Definícia je cez inverznú maticu (Definice 3.23). Nenulový determinant je s ňou ekvivalentný (Věta 5.24), definícia to však nie je.",
    "wrong": {
     "1": "Klouda: „To není definice, to je prostě ekvivalentní vlastnost.“ Definícia je cez inverznú maticu (Definice 3.23).",
-    "2": "Nie je to ani definícia, ani ekvivalentná vlastnosť: §\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}§ nemá nulový riadok a regulárna nie je."
+    "2": "Nie je to ani definícia, ani ekvivalentná vlastnosť: §\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}\\in T^{2,2}§ nemá nulový riadok a regulárna nie je."
    }
   },
   "cues": [

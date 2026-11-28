@@ -125,7 +125,7 @@ internal val k5pRegularita = Proof(
         r("(⇐) Obmenou: nech §\\mathbf{A}§ nie je regulárna. Čo urobí GEM?", 0,
             c("""§h(\mathbf{A})<n§, preto ju GEM prevedie na maticu §\mathbf{B}§ s nulovým posledným riadkom."""),
             c("""GEM ju prevedie na §\mathbf{E}§.""", """Na jednotkovú maticu sa dá upraviť len regulárna matica (Věta 3.35)."""),
-            c("""§\mathbf{A}§ má nulový riadok.""", """Nemusí: §\begin{pmatrix}1&2\\2&4\end{pmatrix}§ ho nemá a regulárna nie je. Nulový riadok vznikne až po GEM."""),
+            c("""§\mathbf{A}§ má nulový riadok.""", """Nemusí: §\begin{pmatrix}1&1\\1&1\end{pmatrix}\in T^{2,2}§ ho nemá a regulárna nie je. Nulový riadok vznikne až po odčítaní prvého riadku od druhého."""),
             given = "(⇐): dokážem obmenu, teda ak §\\mathbf{A}§ nie je regulárna, tak §\\det\\mathbf{A}=0§."),
         r("Dokonči.", 1,
             c("""§\det\mathbf{A}=\det\mathbf{B}=0§, lebo GEM determinant nemení.""", """GEM determinant mení. Nulu však zachová, lebo ho mení len o nenulový násobok (Důsledek 5.21, bod 3)."""),

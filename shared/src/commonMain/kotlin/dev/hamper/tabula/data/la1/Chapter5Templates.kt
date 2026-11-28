@@ -246,7 +246,7 @@ private fun k5NegativeVariant(r: Random): Exercise {
                         val zeroAt = q.indices.firstOrNull { i -> a[i, q[i] - 1].isZero }
                         when {
                             zeroAt != null -> "Sčítanec je nulový: z ${zeroAt + 1}. riadku berie prvok §b_{${zeroAt + 1}${q[zeroAt]}}=0§."
-                            q.sgn() == 1 -> "Sčítanec je nenulový, ale §${q.tex()}§ má §${q.inversions().size}§ inverzií, teda kladné znamienko. Prehoď dve čísla tak, aby si neprešiel na nulu."
+                            q.sgn() == 1 -> "Sčítanec je nenulový, ale §${q.tex()}§ má §${q.inversions().size}§ inverzií, teda kladné znamienko. Nájdi inú permutáciu s nepárnym počtom inverzií, ktorá z každého riadku vyberie nenulový prvok; jedno prehodenie nemusí stačiť."
                             else -> null
                         }
                     } }, example = listOf(listOf(neg.first().map { it.q() }))),
