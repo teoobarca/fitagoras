@@ -105,6 +105,22 @@ class CardsTest {
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
+    /**
+     * Jadro (docs/CONTENT.md, "Kartičky"): every numbered item has a core card, every whole statement is core, and the
+     * core is a quarter to two fifths of a course's cards: what the tests ask word for word and each item's one central
+     * fact, not most of the deck.
+     */
+    @Test fun core_marking() {
+        val bad = ArrayList<String>()
+        for (c in cards) if (c.kind == CardKind.Whole && !c.core) bad += "${c.id}: a whole statement is core"
+        for ((item, cs) in cards.filter { it.kind != CardKind.Question }.groupBy { it.course to it.item }) if (cs.none { it.core }) bad += "${item.first} ${item.second}: no core card"
+        for ((course, cs) in cards.groupBy { it.course }) {
+            val share = cs.count { it.core }.toDouble() / cs.size
+            if (share !in CoreShare) bad += "$course: core is ${(share * 100).toInt()} % of the cards (${CoreShare.start * 100} to ${CoreShare.endInclusive * 100} %)"
+        }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
     @Test fun spacing() {
         val d = LocalDate.of(2026, 11, 28)
         // "Viem" on each due day: back after 1, 3, 7, 16, 35 days, then every 35
@@ -134,9 +150,13 @@ class CardsTest {
         assertTrue(t.fresh.none { it.id in states })
         // "Ešte 10": the next ten new ones, whatever today's allowance
         assertEquals(NewCardsADay, moreCards(dml, states).size)
+        // the core of every lectured topic before any other card, lecture by lecture
+        val order = newCards(dml, emptyMap())
+        val core = order.count { it.core }
+        assertTrue(order.take(core).all { it.core } && order.drop(core).none { it.core })
     }
 
-    /** A topic gone through in full: the open cards first, then the known ones by their day. */
+    /** A topic gone through in full: the open cards first, the core before the rest, then the known ones by their day. */
     @Test fun a_topic_in_full() {
         val dml = courseById("dml")
         val now = LocalDateTime.of(2026, 11, 28, 12, 0)
@@ -149,6 +169,8 @@ class CardsTest {
         val run = cardsOfTopic(dml, code, states, d, now)
         assertEquals(mine.toSet(), run.toSet())
         assertEquals(mine.take(3).map { it.id }.toSet(), run.takeLast(3).map { it.id }.toSet())
+        val open = run.dropLast(3)
+        assertEquals(open.sortedByDescending { it.core }, open)
     }
 
     @Test fun only_what_is_lectured_and_the_test_covers() {
@@ -184,5 +206,9 @@ class CardsTest {
 
     private fun daysBetween(a: LocalDate, b: LocalDate) = (b.toEpochDay() - a.toEpochDay()).toInt()
 
-    private companion object { const val FrontMax = 100 }
+    private companion object {
+        const val FrontMax = 100
+        /** The core's share of a course's cards: a quarter to a third as a rule; a chapter of many small items (DML 6) reaches 40 %. */
+        val CoreShare = .2..0.45
+    }
 }

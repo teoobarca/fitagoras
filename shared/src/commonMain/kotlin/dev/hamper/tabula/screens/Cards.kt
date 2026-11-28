@@ -66,7 +66,8 @@ fun cardsFact(all: Int, due: Int, fresh: Int): String = listOfNotNull(
 
 /**
  * The start of Kartičky: "Na dnes" (today's due and new cards) as the obvious first choice and one tap to start it;
- * the cards before the test while it is near; then each lectured topic, whole. No settings and nothing to read first.
+ * how much of the core and of the rest has been seen; the cards before the test while it is near; then each lectured
+ * topic, whole. No settings and nothing to read first.
  */
 @Composable
 fun CardsStartScreen(store: Store, onClose: () -> Unit, onStart: (String) -> Unit) {
@@ -97,12 +98,35 @@ fun CardsStartScreen(store: Store, onClose: () -> Unit, onStart: (String) -> Uni
                 more > 0 -> Second("Ďalších $more ${slovakPlural(more, "nová", "nové", "nových")}", { onStart("viac") })
             }
         }
+        val core = offered.count { it.core }
+        if (core > 0) {
+            Spacer(Modifier.height(14.dp))
+            SeenBar("Jadro", offered.count { it.core && it.id in store.cards }, core)
+            Spacer(Modifier.height(10.dp))
+            SeenBar("Ostatné", offered.count { !it.core && it.id in store.cards }, offered.size - core)
+        }
         Spacer(Modifier.height(18.dp))
         if (forTest.isNotEmpty()) {
             // the same facts as a topic's row: all, back by today, never seen
             CardsRow("Na ${course.test.acc}", cardsFact(forTest.size, forTest.count { c0 -> store.cards[c0.id]?.let { it.due <= today } == true }, forTest.count { it.id !in store.cards })) { onStart("test") }
         }
         for (tp in topics) CardsRow(tp.name, cardsFact(tp.all, tp.due, tp.fresh)) { onStart(tp.code) }
+    }
+}
+
+/** "Jadro … 52 z 180" and a thin bar under it: how many of them have been seen at least once. */
+@Composable
+private fun SeenBar(name: String, seen: Int, all: Int) {
+    val c = T.c
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+            Text("$seen\u00A0z\u00A0$all", style = MaterialTheme.typography.bodySmall, color = c.ink2)
+        }
+        Spacer(Modifier.height(4.dp))
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.sand)) {
+            if (seen > 0) Box(Modifier.fillMaxWidth(seen.toFloat() / maxOf(1, all)).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(c.lesson.main))
+        }
     }
 }
 

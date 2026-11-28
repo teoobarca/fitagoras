@@ -421,7 +421,7 @@ stored in the record, never renamed), `lecture` (the schedule code, TČ3: a card
 `ref` (the textbook number in Czech, "Věta 6.12", "Lemma 6.1, bod 3"), `kind` (`znenie` the whole statement from its name,
 for what the tests ask to write out; `cast` one assumption,
 condition or side; `pozor` a typical confusion; `priklad` numbers, with `checks` that `CardsTest` recomputes; `otazka` the
-textbook's question), `front` and `back` (Slovak, math in
+textbook's question), `core` (below), `front` and `back` (Slovak, math in
 `§…§`, the statement's words as the textbook has them). The exact statement and the link to the item's page come from the
 app's reference data through `ref`, never from the card: an item the app has no card for gets a `RefName` quote first
 (`data/dml/RefNames.kt`, `data/la1/RefNames.kt`). A textbook question ("Otázka 1.4", kind `otazka`) is no item of the app:
@@ -438,6 +438,15 @@ cards, ten new a day, "Ešte 10" at its end) as the obvious first choice, the ca
 run through a whole topic or the test keeps the spacing honest with the same two rules as any round: "Viem" on a card not
 due yet changes nothing (it never pushes a card further away), "Neviem" brings it back tomorrow at the first step.
 
+**Jadro (`"core": true`).** New cards come core first, lecture by lecture, the rest only after the core of every lectured
+topic was seen; the start shows how much of each was seen ("Jadro", "Ostatné"). Core is, per textbook item (the `ref`
+before ", bod"; questions are no items): for what the tests ask word for word its `znenie` card and its `dopln` card (the
+fill-in is then the item's central fact); for every other item its one central fact: the condition, equivalence,
+definition body or claim the lessons, past papers and exercises use (usually a `cast` card, or the item's `dopln` card).
+Two only when an item has two halves used apart. `pozor`, `priklad` and `otazka` stay outside unless one is the only card
+of a central fact. `CardsTest`: every item has a core card, and the core is 20 to 45 % of a course's cards (a quarter to a
+third as a rule; DML chapter 6, many small items, reaches 40 %).
+
 **A new chapter** is a new file and nothing else:
 
 1. `python3 -I scripts/karticky.py <official deck.apkg> --chapter <n>` lists the deck's items no card names (the faculty's
@@ -445,10 +454,11 @@ due yet changes nothing (it never pushes a card further away), "Neviem" brings i
    what is left out on purpose and why.
 2. Write the cards by the rules above (one fact a card; `checks` for every number), the `znenie` cards for what the tests
    ask word for word.
-3. `topics` when the course's names of the chapter's lecture codes say too little.
-4. `./gradlew :shared:jvmTest --tests '*.CardsTest' --tests '*.MathSourceTest'`.
+3. Mark the core: the `znenie` and `dopln` cards of what the tests ask word for word, one central fact for every other item.
+4. `topics` when the course's names of the chapter's lecture codes say too little.
+5. `./gradlew :shared:jvmTest --tests '*.CardsTest' --tests '*.MathSourceTest'`.
 
-`CardsTest` checks ids, refs, lectures, short fronts, leftover HTML, every example's numbers; the cards are part of `MathSourceTest`, `RefNamesTest`, `TerminologyTest` and `ShownTextTest`. Card answers
+`CardsTest` checks ids, refs, lectures, short fronts, leftover HTML, every example's numbers and the core; the cards are part of `MathSourceTest`, `RefNamesTest`, `TerminologyTest` and `ShownTextTest`. Card answers
 live apart from the learning record (`Store.cards`): they never make an item mastered or count towards the test.
 
 ## Before saying ready

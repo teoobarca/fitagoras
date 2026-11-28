@@ -36,10 +36,12 @@ enum class CardKind(val key: String) {
  * One card. [id] is stored in the student's record: never renamed once released. [lecture] the schedule code it was
  * lectured in (TČ3); [ref] the textbook item it is about, as the textbook numbers it ("Věta 6.12", "Lemma 6.1, bod 3");
  * [front] and [back] text with \$math\$; [checks] the facts of an [CardKind.Example] a test recomputes ("inv(3,7)=5").
+ * [core]: one of the cards a student most needs (docs/CONTENT.md, "Kartičky"): new ones come core first.
  */
 data class StudyCard(
     val id: String, val course: String, val chapter: Int, val lecture: String, val ref: String, val kind: CardKind,
     val front: String, val back: String, val checks: List<String> = emptyList(),
+    val core: Boolean = false,
 ) {
     /** The textbook item the card belongs to: "Lemma 6.1" of "Lemma 6.1, bod 3", "Otázka 1.15" of "Otázka 1.15, a)". */
     val item: String get() = ref.substringBefore(',').trim()
@@ -77,7 +79,7 @@ object CardDeck {
 
     /**
      * One file: `{"course": "dml", "chapter": 6, "topics"?, "skip"?, "cards": [{"id", "lecture", "ref", "kind", "front", "back",
-     * "checks"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not
+     * "checks"?, "core"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not
      * read here.
      */
     fun parse(json: String): List<StudyCard> {
@@ -92,6 +94,7 @@ object CardDeck {
                 c.getString("id"), course, chapter, c.getString("lecture"), c.getString("ref"),
                 CardKind.of(c.getString("kind")) ?: error("card ${c.getString("id")}: unknown kind ${c.getString("kind")}"),
                 m(c.getString("front")), m(c.getString("back")), list(c, "checks"),
+                core = c.optBoolean("core"),
             )
         }
     }
@@ -131,9 +134,13 @@ fun offeredCards(course: Course, now: LocalDateTime = LocalDateTime.now()): List
 }
 
 /**
- * The new cards in the order they are offered: lecture by lecture, in the textbook's order.
+ * The new cards in the order they are offered: the core of every lectured chapter first (lecture by lecture), the
+ * others after it.
  */
-fun newCards(cards: List<StudyCard>, states: Map<String, CardState>): List<StudyCard> = cards.filter { it.id !in states }
+fun newCards(cards: List<StudyCard>, states: Map<String, CardState>): List<StudyCard> {
+    val fresh = cards.filter { it.id !in states }
+    return fresh.filter { it.core } + fresh.filterNot { it.core }
+}
 
 /** Today's cards: [due] the ones back today (longest waiting first), [fresh] new ones up to today's allowance. */
 data class CardsToday(val due: List<StudyCard>, val fresh: List<StudyCard>) {
@@ -159,13 +166,13 @@ fun cardForExam(card: StudyCard, exam: Exam): Boolean = exam.topics.isEmpty() ||
 
 /**
  * A run through every card of [scope], whatever its spacing (a chapter picked on the start screen, the test). What is
- * not known yet comes first (new, missed, due), in the textbook's order, then the known
+ * not known yet comes first (new, missed, due), the core before the rest, each in the textbook's order, then the known
  * ones by when they would come back. Answers in it follow [cardKnown] and [cardUnknown] like anywhere: "Viem" on a card
  * not due yet changes nothing, so a run never pushes a card further away; "Neviem" brings it back tomorrow.
  */
 fun cardsInFull(scope: List<StudyCard>, states: Map<String, CardState>, today: LocalDate): List<StudyCard> {
     val (open, known) = scope.partition { c -> states[c.id].let { it == null || it.step == 0 || it.due <= today } }
-    return open + known.sortedBy { states.getValue(it.id).due }
+    return open.filter { it.core } + open.filterNot { it.core } + known.sortedBy { states.getValue(it.id).due }
 }
 
 /** Before the test: every offered card in the scope of the course's test ([cardsInFull]). */
