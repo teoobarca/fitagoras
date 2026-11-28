@@ -133,7 +133,7 @@ private fun at(s: String) = LocalDateTime.parse(s)
 val La1ExamSpecs: List<PaperSpec> = emptyList()
 
 /** LA1 content after kapitola 2 (which predates topics and lives in Lessons.kt, Concepts.kt, ...), in schedule order. */
-val La1Topics: List<Topic> = listOf(dev.hamper.tabula.data.la1.La1Chapter3, dev.hamper.tabula.data.la1.La1Chapter4)
+val La1Topics: List<Topic> = listOf(dev.hamper.tabula.data.la1.La1Chapter3, dev.hamper.tabula.data.la1.La1Chapter4, dev.hamper.tabula.data.la1.La1Chapter5)
 
 val La1: Course = Course(
     id = "la1", code = "BI-LA1", short = "LA1", name = "Lineárna algebra 1",
@@ -232,12 +232,18 @@ val NotYetLectured: Set<String> = setOf(
     // anywhere yet: a power through a factorisation of the modulus and the Chinese theorem (Cvičení 6.25). Spěvák
     // (paralelka 2) announced the binary method for 25. 11. (8. prednáška, 1:35:29); not checked yet.
 )
-// LA1, checked 19. 11. 2026 11:00 against the captions: Klouda (paralelka 2, 8. prednáška, 18. 11.) finished kapitola 4
-// (basis of S_0, two notations of one solution set, varieties, lines over Z_p, Věta 4.18, names, Věta 4.23 with its proof,
-// Věta 4.26, Postup 4.30, parametric and non-parametric equations, the plane through three points); next: determinant.
-// Kleprlík (1, 10. 11.) stopped before Věta 4.23, Krásenský (3, 13. 11.) after the proof of solvability in Věta 4.2.
-// The date below moved to 24. 11. for Dombek's DML lecture; LA1 was not checked again after 19. 11.
-val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-11-24T10:00")
+// LA1, checked 28. 11. 2026 against the captions. Kapitola 5 (determinant, S5): Kleprlík (paralelka 1, 9. prednáška,
+// 24. 11.) went on with varieties, then from 1:05:32 the motivation, permutations, inversions and sign, transpositions, the
+// definition and the 2×2 rule (det((1,2),(3,4)) = -2), "příště si dokopíme ten determinant". Klouda (2, 9. prednáška,
+// 25. 11.; the recording has gaps) went from 7:13 through permutations, the definition, 2×2 and Sarrus with a warning for
+// 4×4, the upper triangular matrix, what (G1) to (G3) do (Věta 5.19, Důsledek 5.21), regular ⇔ det ≠ 0, Postup 5.29 on
+// the slides' 4×4 (det = 10), det(AB), det A⁻¹ and det Aᵀ stated; expansion "necháme na příště". Krásenský (3, 10.
+// prednáška, 27. 11.) finished varieties by 14:42, then the same up to det Aᵀ, with Věta 5.24 proved; expansion along a
+// column only named ("nebudeme po vás chtít ani to, abyste ji uměli formulovat"). So la1-k5-definicia, la1-k5-gem and
+// la1-k5-regularita are built from these lectures. Not lectured anywhere yet: expansion (Věta 5.34), the adjugate and
+// Cramer's rule (5.39 to 5.45); they have no lesson, only coverage exceptions due after the lectures of 1., 2. and 4. 12.
+// Kapitola 4: Klouda (2, 8. prednáška, 18. 11.) finished it; Kleprlík and Krásenský lectured varieties on 24. and 27. 11.
+val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-11-28T12:00")
 
 /** The end of the first lecture, in any parallel, that covers [code] (MI2, TČ3, S4; a family like MI matches MI1). */
 fun Course.firstLectureEnd(code: String): LocalDateTime? = schedule.parallels.flatMap { p ->

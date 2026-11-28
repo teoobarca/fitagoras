@@ -118,5 +118,23 @@ fun Field.detWalk(start: Mat): DetWalk {
     return DetWalk(this, Mat(start.rows.map { r -> r.map { norm(it) } }), steps)
 }
 
+/**
+ * Postup 5.29 with given operations, one kind per ∼ (a lecturer's own steps): `Field.R.detWalkOf(a, listOf(rowTimes(1,
+ * half)), listOf(rowSub(2, 2, 1)), listOf(rowSwap(2, 3)))`. Rows from 1; (G3) only as a multiple of another row added.
+ */
+fun Field.detWalkOf(start: Mat, vararg moves: List<RowOp>): DetWalk {
+    var cur = Mat(start.rows.map { r -> r.map { norm(it) } })
+    val steps = ArrayList<DetStep>()
+    for (ops in moves) {
+        require(ops.isNotEmpty() && ops.all { it.kind == ops[0].kind }) { "one kind of operation per ∼: ${ops.map { it.kind }}" }
+        val factor = ops.fold(Frac.ONE) { acc, o ->
+            mul(acc, when (o) { is Swap -> -Frac.ONE; is Scale -> inv(o.k); is Combine -> { require(o.a == Frac.ONE); Frac.ONE }; else -> error("no factor for $o") })
+        }
+        for (o in ops) cur = applyOp(cur, o)
+        steps += DetStep(ops, cur, norm(factor))
+    }
+    return DetWalk(this, Mat(start.rows.map { r -> r.map { norm(it) } }), steps)
+}
+
 /** Upper triangular: a_ij = 0 whenever i > j (Věta 5.17, bod 2). */
 fun Mat.isUpperTriangular(): Boolean = rows.indices.all { i -> (0 until i).all { j -> rows[i][j].isZero } }

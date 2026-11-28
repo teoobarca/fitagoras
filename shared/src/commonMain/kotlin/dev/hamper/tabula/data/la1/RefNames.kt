@@ -269,6 +269,9 @@ val La1RefNames: List<RefName> = listOf(
         p("""ale také jako, že §\mathbf{a}=(\alpha_1,\dots,\alpha_n)§ řeší soustavu"""),
         b("""\beta_1x_1+\beta_2x_2+\dots+\beta_nx_n=x_1\beta_1+x_2\beta_2+\dots+x_n\beta_n=0."""),
         p("""Tedy máme-li nějaký vektor §\mathbf{x}=(x_1,\dots,x_n)§ z řešení soustavy"""), b("""\begin{pmatrix|3}\alpha_1&\cdots&\alpha_n&0\end{pmatrix}"""), p("""Tak potom vektor §\mathbf{a}=(\alpha_1,\dots,\alpha_n)§ obsahující koeficienty této lineární rovnice řeší soustavu"""), b("""\begin{pmatrix|3}x_1&\cdots&x_n&0\end{pmatrix}=\begin{pmatrix|1}\mathbf{x}^T&0\end{pmatrix}."""),
+    )),    RefName("lema", "5.11", "o znamienku zloženia permutácie a transpozície", "O znaménku složení permutace a transpozice", listOf(
+        p("""Je-li §i,j\in \hat n§ a §\tau_{ij}, \pi \in S_n§, potom"""),
+        b("""\sgn \pi\circ \tau_{ij}=-\sgn \pi."""),
     )),
 )
 
@@ -291,4 +294,5 @@ val La1RemarkTitles: Map<String, RemarkTitle> = mapOf(
     "4.17" to RemarkTitle("o názvoch pri varietách", "O terminologii u variet"),
     "4.19" to RemarkTitle("o názvoch špeciálnych variet", "O názvech některých speciálních variet"),
     "4.31" to RemarkTitle("o (ne)parametrickom vyjadrení variety", "O (ne)parametrickém vyjádření variety"),
+    "5.20" to RemarkTitle("o analógii pre stĺpce", "O analogii tvrzení o determinantu pro sloupce"),
 )
