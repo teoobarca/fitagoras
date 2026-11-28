@@ -228,7 +228,7 @@ fun TabulaTheme(mode: ThemeMode, content: @Composable () -> Unit) {
             outline = c.axis, outlineVariant = c.line, surfaceTint = Color.Transparent,
         )
     }
-    val inks = remember(dark, smer) { MathInks(c.u.toArgb(), c.vText.toArgb(), c.bad.toArgb(), c.good.toArgb(), c.objA.toArgb(), c.objB.toArgb(), c.objC.toArgb(), c.tapLine.toArgb()) }
+    val inks = remember(dark, smer) { MathInks(c.u.toArgb(), c.vText.toArgb(), c.bad.toArgb(), c.good.toArgb(), c.objA.toArgb(), c.objB.toArgb(), c.objC.toArgb(), c.tapLine.toArgb(), c.lesson.tint.toArgb(), c.lesson.text.toArgb()) }
     val reading = remember(dark, smer) { Reading(c.keyMark) }
     CompositionLocalProvider(LocalPalette provides c, LocalMathInks provides inks, LocalMathFace provides Math, LocalReading provides reading) {
         MaterialExpressiveTheme(colorScheme = scheme, typography = smerType(), shapes = TabulaShapes, motionScheme = MotionScheme.standard(), content = content)

@@ -55,7 +55,7 @@ class CardsTest {
                 else if (c.refNumber!!.substringBefore('.') != chapter.toString()) bad += "${c.id}: ${c.ref} is not in chapter $chapter"
                 // the exact statement one tap away: the app has the item (a definition, a theorem or a quote)
                 else if (c.target == null) bad += "${c.id}: ${c.ref} has no card in the app (data/Refs.kt: a theorem, a definition or a RefName quote)"
-                if (c.kind != CardKind.Whole && c.back.isBlank()) bad += "${c.id}: no answer on the back"
+                if (c.kind != CardKind.Whole && c.kind != CardKind.Fill && c.back.isBlank()) bad += "${c.id}: no answer on the back"
                 if (c.kind == CardKind.Example && c.checks.isEmpty()) bad += "${c.id}: an example without checks of its numbers"
             }
         }
@@ -106,13 +106,101 @@ class CardsTest {
     }
 
     /**
-     * Jadro (docs/CONTENT.md, "Kartičky"): every numbered item has a core card, every whole statement is core, and the
-     * core is a quarter to two fifths of a course's cards: what the tests ask word for word and each item's one central
-     * fact, not most of the deck.
+     * Doplň (docs/CONTENT.md, "Kartičky"): each blank is a piece of the item's exact statement found exactly once, cut
+     * where the text or the formula can be cut (never inside a command, a brace group or a cell), blanks never overlap,
+     * the statement filled in is the statement word for word, and every formula of it, blank or filled in, is drawable.
+     * Every whole statement has its fill-in card, and every fill-in card one whole statement or definition to fill.
+     */
+    @Test fun fill_in_blanks() {
+        val bad = ArrayList<String>()
+        for (c in cards.filter { it.kind == CardKind.Fill }) {
+            val t = c.target
+            if (t == null) { bad += "${c.id}: a fill-in card needs the item's exact statement (${c.ref})"; continue }
+            if (c.blanks.isEmpty() || c.blanks.size > MaxBlanks) bad += "${c.id}: ${c.blanks.size} blanks (1 to $MaxBlanks)"
+            val lines = dev.hamper.tabula.screens.cardLines(t)
+            val spans = blankSpans(lines, c.blanks)
+            spans.forEachIndexed { k, sp -> if (sp == null) bad += "${c.id}: blank '${c.blanks[k]}' is not exactly once in ${c.ref} (a longer piece with [[ ]] around the blank)" }
+            val found = spans.filterNotNull()
+            for (a in found) for (b in found) if (a !== b && a.line == b.line && a.range.first <= b.range.last && b.range.first <= a.range.last) bad += "${c.id}: blanks overlap"
+            for (sp in found) {
+                val l = lines[sp.line]
+                val text = lineTex(l)
+                val piece = text.substring(sp.range.first, sp.range.last + 1)
+                if (!piece.any { it.isLetterOrDigit() }) bad += "${c.id}: blank '$piece' hides nothing to recall"
+                if (piece != piece.trim()) bad += "${c.id}: blank '$piece' starts or ends with a space"
+                if (l is Block) cutFault(text, sp.range)?.let { bad += "${c.id}: blank '$piece' $it" }
+                else {
+                    val math = mathRanges(text)
+                    val inside = math.firstOrNull { sp.range.first in it }
+                    when {
+                        inside != null -> if (sp.range.last !in inside) bad += "${c.id}: blank '$piece' starts in a formula and ends outside it"
+                            else cutFault(text, sp.range)?.let { bad += "${c.id}: blank '$piece' $it" }
+                        math.any { sp.range.last in it } -> bad += "${c.id}: blank '$piece' ends inside a formula it does not start in"
+                        // a whole formula with its dollars is fine; a blank never starts on a closing dollar or ends on an opening one
+                        math.any { m -> sp.range.first in m.last + 1..m.last + 2 || sp.range.last in m.first - 2..m.first - 1 } -> bad += "${c.id}: blank '$piece' cuts a formula's dollars"
+                        Regex("""\*\*|==""").findAll(piece).count() % 2 != 0 -> bad += "${c.id}: blank '$piece' cuts a bold or key-word mark"
+                    }
+                }
+            }
+            for (shown in listOf(false, true)) {
+                val filled = fillLines(lines, c.blanks, shown)
+                if (filled.map { unmark(lineTex(it)) } != lines.map(::lineTex)) bad += "${c.id}: filled in, the statement is not word for word ${c.ref}"
+                for (l in filled) {
+                    val lt = lineTex(l); val texs = if (l is Block) listOf(lt) else mathRanges(lt).map { lt.substring(it.first, it.last + 1) }
+                    for (x in texs) dev.hamper.tabula.math.unknownCommands(x).takeIf { it.isNotEmpty() }?.let { bad += "${c.id}: cannot draw $it in $x" }
+                }
+            }
+        }
+        // the blanks before the whole text: every whole statement has its fill-in card, of the same item and lecture
+        for (w in cards.filter { it.kind == CardKind.Whole }) if (cards.none { it.kind == CardKind.Fill && it.course == w.course && it.item == w.item && it.lecture == w.lecture })
+            bad += "${w.id}: a whole statement without its fill-in card (${w.item})"
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** Why a blank [r] of a formula [tex] cannot be cut out as one piece: a command, a brace group, an environment or a cell cut. */
+    private fun cutFault(tex: String, r: IntRange): String? {
+        val piece = tex.substring(r.first, r.last + 1)
+        if (r.first > 0 && piece[0].isLetter() && Regex("""\\[a-zA-Z]*$""").containsMatchIn(tex.substring(0, r.first))) return "starts inside a command"
+        if (piece.last().isLetter() && tex.getOrNull(r.last + 1)?.isLetter() == true && Regex("""\\[a-zA-Z]*$""").containsMatchIn(piece)) return "ends inside a command"
+        if (piece.endsWith("\\")) return "ends on a backslash"
+        var depth = 0; var env = 0; var i = 0
+        while (i < piece.length) {
+            val ch = piece[i]
+            when {
+                ch == '\\' && piece.startsWith("\\begin", i) -> { env++; i += 6; continue }
+                ch == '\\' && piece.startsWith("\\end", i) -> { env--; if (env < 0) return "cuts an environment"; i += 4; continue }
+                ch == '\\' && piece.getOrNull(i + 1) == '\\' -> { if (env == 0) return "runs over a row of a table"; i += 2; continue }
+                ch == '\\' -> { i += 2; continue }
+                ch == '{' -> depth++
+                ch == '}' -> { depth--; if (depth < 0) return "cuts a brace group" }
+                ch == '&' && env == 0 -> return "runs over a cell of a table"
+            }
+            i++
+        }
+        if (depth != 0) return "cuts a brace group"
+        if (env != 0) return "cuts an environment"
+        return null
+    }
+
+    /** A filled-in line without its blank marks: ⟦⟧ ⦃⦄ dropped, \blank{x} and \filled{x} back to x. */
+    private fun unmark(t: String): String {
+        var s = t.replace(Regex("[⟦⟧⦃⦄]"), "")
+        while (true) {
+            val m = Regex("""\\(blank|filled)\{""").find(s) ?: return s
+            var d = 1; var e = m.range.last + 1
+            while (d > 0) { if (s[e] == '{' && s[e - 1] != '\\') d++ else if (s[e] == '}' && s[e - 1] != '\\') d--; e++ }
+            s = s.substring(0, m.range.first) + s.substring(m.range.last + 1, e - 1) + s.substring(e)
+        }
+    }
+
+    /**
+     * Jadro (docs/CONTENT.md, "Kartičky"): every numbered item has a core card, every whole statement and its fill-in
+     * card are core (for such an item they are its central fact), and the core is a quarter to two fifths of a course's
+     * cards: what the tests ask word for word and each item's one central fact, not most of the deck.
      */
     @Test fun core_marking() {
         val bad = ArrayList<String>()
-        for (c in cards) if (c.kind == CardKind.Whole && !c.core) bad += "${c.id}: a whole statement is core"
+        for (c in cards) if ((c.kind == CardKind.Whole || c.kind == CardKind.Fill && cards.any { w -> w.kind == CardKind.Whole && w.course == c.course && w.item == c.item }) && !c.core) bad += "${c.id}: a whole statement and its fill-in card are core"
         for ((item, cs) in cards.filter { it.kind != CardKind.Question }.groupBy { it.course to it.item }) if (cs.none { it.core }) bad += "${item.first} ${item.second}: no core card"
         for ((course, cs) in cards.groupBy { it.course }) {
             val share = cs.count { it.core }.toDouble() / cs.size
@@ -150,10 +238,14 @@ class CardsTest {
         assertTrue(t.fresh.none { it.id in states })
         // "Ešte 10": the next ten new ones, whatever today's allowance
         assertEquals(NewCardsADay, moreCards(dml, states).size)
-        // the core of every lectured topic before any other card, lecture by lecture
+        // the core of every lectured topic before any other card, lecture by lecture; a whole statement after its blanks
         val order = newCards(dml, emptyMap())
         val core = order.count { it.core }
         assertTrue(order.take(core).all { it.core } && order.drop(core).none { it.core })
+        assertTrue(order.none { it.kind == CardKind.Whole })
+        val fills = dml.filter { it.kind == CardKind.Fill }
+        val known = fills.associate { it.id to CardState(1, d.plusDays(1), d) }
+        assertTrue(newCards(dml, known).count { it.kind == CardKind.Whole } == dml.count { it.kind == CardKind.Whole })
     }
 
     /** A topic gone through in full: the open cards first, the core before the rest, then the known ones by their day. */
@@ -208,6 +300,7 @@ class CardsTest {
 
     private companion object {
         const val FrontMax = 100
+        const val MaxBlanks = 6
         /** The core's share of a course's cards: a quarter to a third as a rule; a chapter of many small items (DML 6) reaches 40 %. */
         val CoreShare = .2..0.45
     }

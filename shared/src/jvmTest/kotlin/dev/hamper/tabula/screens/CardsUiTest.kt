@@ -38,6 +38,8 @@ class CardsUiTest {
     }
 
     private fun ComposeUiTest.tap(text: String) { onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick(); waitForIdle() }
+    /** Turns the card on screen: "Otočiť", or "Odkryť" on a fill-in card (the core comes first, fill-in cards among it). */
+    private fun ComposeUiTest.turn() = tap(if (shows("Odkryť")) "Odkryť" else "Otočiť")
     private fun ComposeUiTest.shows(text: String) = onAllNodes(hasText(text, substring = true) or hasContentDescription(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
 
     @Test fun aRoundFromDomov() = runDesktopComposeUiTest(width = 400, height = 1400) {
@@ -55,12 +57,12 @@ class CardsUiTest {
         tap("Začať")
         assertTrue(app.stack.last() is Nav.Cards)
         assertTrue("the first card's front", shows("kartička\u00A01\u00A0z\u00A0$NewCardsADay"))
-        tap("Otočiť")
+        turn()
         tap("Viem")
         val first = store.cards.entries.single()
         assertEquals("known: back tomorrow", LocalDate.now().plusDays(1), first.value.due)
         assertTrue("the next card", shows("kartička\u00A02\u00A0z\u00A0$NewCardsADay"))
-        tap("Otočiť")
+        turn()
         tap("Neviem")
         assertEquals(2, store.cards.size)
         assertTrue("a missed card comes again in the round", shows("kartička\u00A03\u00A0z\u00A0${NewCardsADay + 1}"))
@@ -99,16 +101,16 @@ class CardsUiTest {
         tap("Kartičky na ${store.course.test.acc}")
         val all = dev.hamper.tabula.data.cardsForTest(store.course, store.cards, LocalDate.now()).size
         assertTrue("every card of the test, not ten", all > NewCardsADay && shows("kartička\u00A01\u00A0z\u00A0$all"))
-        tap("Otočiť")
+        turn()
         assertTrue("the back has the exact statement or its fold", shows("Celé znenie") || shows("Skriptá"))
         tap("Viem")
         assertTrue(shows("kartička\u00A02\u00A0z\u00A0$all"))
     }
 
     /**
-     * The start's other way: a topic opens whole.
+     * The start's other ways: a topic opens whole; a fill-in card fills its blanks in on "Odkryť".
      */
-    @Test fun aTopic() = runDesktopComposeUiTest(width = 400, height = 1400) {
+    @Test fun aTopicAndAFillIn() = runDesktopComposeUiTest(width = 400, height = 1400) {
         val store = Store(MemoryStateFile())
         store.pickCourse("dml")
         store.statsNoticed = true
@@ -122,5 +124,12 @@ class CardsUiTest {
         onAllNodes(hasText(topic.name.substringBefore(' '), substring = true) and hasClickAction()).onFirst().performClick(); waitForIdle()
         assertTrue("a topic whole, not ten", shows("kartička\u00A01\u00A0z\u00A0${topic.all}"))
         onAllNodes(hasContentDescription("Zavrieť kartičky")).onFirst().performClick(); waitForIdle()
+        // a fill-in card: blank, then filled in
+        app.open("karticky:karta:dml-6-delitelnost-dopln", store); waitForIdle()
+        assertTrue(shows("Doplň") && shows("Odkryť"))
+        tap("Odkryť")
+        assertTrue("filled in, then known or not", shows("Viem") && shows("Neviem"))
+        tap("Viem")
+        assertEquals(1, store.cards["dml-6-delitelnost-dopln"]?.step)
     }
 }

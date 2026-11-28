@@ -419,7 +419,7 @@ One file per course and chapter, `shared/src/commonMain/composeResources/files/c
 (`{"course", "chapter", "topics"?, "skip": [{"ref", "why"}], "cards": [...]}`), one card a line: `id` (`<course>-<chapter>-<slug>`,
 stored in the record, never renamed), `lecture` (the schedule code, TČ3: a card is offered once a lecture covered it),
 `ref` (the textbook number in Czech, "Věta 6.12", "Lemma 6.1, bod 3"), `kind` (`znenie` the whole statement from its name,
-for what the tests ask to write out; `cast` one assumption,
+for what the tests ask to write out; `dopln` the same statement with its key parts blank, below; `cast` one assumption,
 condition or side; `pozor` a typical confusion; `priklad` numbers, with `checks` that `CardsTest` recomputes; `otazka` the
 textbook's question), `core` (below), `front` and `back` (Slovak, math in
 `§…§`, the statement's words as the textbook has them). The exact statement and the link to the item's page come from the
@@ -447,6 +447,20 @@ Two only when an item has two halves used apart. `pozor`, `priklad` and `otazka`
 of a central fact. `CardsTest`: every item has a core card, and the core is 20 to 45 % of a course's cards (a quarter to a
 third as a rule; DML chapter 6, many small items, reaches 40 %).
 
+**Doplň (`"kind": "dopln"`, `"blanks"`).** Reading a whole statement and pressing "Viem" teaches little; recalling its key
+parts does. A fill-in card shows the item's exact statement with key parts blank; the turn ("Odkryť") fills them all in at
+once, nothing moves (a blank keeps the room of what it hides). Every item with a `znenie` card has one (its `znenie` card
+is offered new only once the fill-in card was known), and so has every definition with reviewed `why` parts and every
+statement with `==key words==`. The blanks are authored, never guessed at runtime: each a piece of the statement's text,
+copied exactly (`§` for math in a paragraph, raw TeX inside a display formula), found exactly once; a piece that occurs more
+often is written longer with the blank marked inside (`"pro [[všechna]] §n\in\mathbb{Z}§"`). They hide what the tests
+take points off for: the assumptions (sets, fields), the quantifier, the condition, the conclusion; never a trivial word,
+never so much that it is unclear what is stated (the name and the skeleton stay), at most 6. A blank lies inside one
+formula or covers whole formulas and words; in TeX it never cuts a command, a brace group, an environment, a row or a cell
+(a whole cell or matrix is fine). `CardsTest` checks all of it, that the statement filled in is the statement word for
+word and that every formula of it is drawable; `MathSourceTest` and `OverflowScan` take the blank and filled-in lines too.
+Id: the `znenie` card's slug with `-dopln`; placed right before the item's `znenie` card.
+
 **A new chapter** is a new file and nothing else:
 
 1. `python3 -I scripts/karticky.py <official deck.apkg> --chapter <n>` lists the deck's items no card names (the faculty's
@@ -454,11 +468,15 @@ third as a rule; DML chapter 6, many small items, reaches 40 %).
    what is left out on purpose and why.
 2. Write the cards by the rules above (one fact a card; `checks` for every number), the `znenie` cards for what the tests
    ask word for word.
-3. Mark the core: the `znenie` and `dopln` cards of what the tests ask word for word, one central fact for every other item.
-4. `topics` when the course's names of the chapter's lecture codes say too little.
-5. `./gradlew :shared:jvmTest --tests '*.CardsTest' --tests '*.MathSourceTest'`.
+3. A `dopln` card for every `znenie` card, every definition with `why` parts and every statement with `==key words==`,
+   right before its `znenie` card.
+4. Mark the core: the `znenie` and `dopln` cards of what the tests ask word for word, one central fact for every other item.
+5. `topics` when the course's names of the chapter's lecture codes say too little.
+6. `./gradlew :shared:jvmTest --tests '*.CardsTest' --tests '*.MathSourceTest'`, then the screenshots of a fill-in card
+   (`:app:snap -Psnap.test=LookShots -Psnap.only=karticky-dopln,karticky-dopln-rub` with its id in LookShots, light and
+   dark, 320 dp) and `:app:snap -Psnap.test=OverflowScan*`.
 
-`CardsTest` checks ids, refs, lectures, short fronts, leftover HTML, every example's numbers and the core; the cards are part of `MathSourceTest`, `RefNamesTest`, `TerminologyTest` and `ShownTextTest`. Card answers
+`CardsTest` checks ids, refs, lectures, short fronts, leftover HTML, every example's numbers, the blanks and the core; the cards are part of `MathSourceTest`, `RefNamesTest`, `TerminologyTest` and `ShownTextTest`. Card answers
 live apart from the learning record (`Store.cards`): they never make an item mastered or count towards the test.
 
 ## Before saying ready

@@ -252,7 +252,7 @@ internal fun tagsBefore(tex: String): String {
 }
 /** A formula that starts with a relation: it continues the sentence before it ("súčin je ≡ −7"). */
 private val opensWithRelation = Regex("""^\s*(?:\\(?:equiv|not\\equiv|neq?|leq?|geq?|approx|sim|cong|Leftrightarrow|Rightarrow|iff|implies)(?![a-zA-Z])|=|<|>)""")
-private val tokens = Regex("""\$([^$]+)\$|\*\*|==""")
+private val tokens = Regex("""\$([^$]+)\$|\*\*|==|[⟦⟧⦃⦄]""")
 private val oneLetter = Regex("""(?<![\p{L}\p{N}])([aikosuvzAIKOSUVZ]) """)
 
 // a date ("19. 11.", "2. 12. 2026"), a range ("1 až 3", "(1) až (3)", "9 až 10 b"), a number and its word ("10 b",
@@ -357,6 +357,9 @@ private fun RichLine(
     if (gloss != null) DisposableEffect(gloss, owner) { onDispose { gloss.release(owner) } }
     val keys = remember(text) { ArrayList<IntRange>() }
     val refs = remember(text) { ArrayList<IntRange>() }
+    // a fill-in card's blanks in the text (⟦…⟧) and the same places filled in (⦃…⦄), data/Cards.kt fillLines
+    val holes = remember(text) { ArrayList<Pair<IntRange, Boolean>>() }
+    val holeInk = LocalMathInks.current.let { Color(it.hole) to Color(it.filled) }
     val refIndex = dev.hamper.tabula.ui.LocalRefs.current
     val refLabel = LocalRefLabel.current
     val laidFor = lineWidth
@@ -368,14 +371,21 @@ private fun RichLine(
         val map = LinkedHashMap<String, InlineTextContent>()
         var widest = 0f to ""
         var n = 0
-        keys.clear(); refs.clear()
+        keys.clear(); refs.clear(); holes.clear()
         val here = HashSet<Int>()
         val hereRefs = HashSet<String>()
         val s = buildAnnotatedString {
             var at = 0
             var bold = false
             var key = -1
+            var hole = -1
+            var holeShown = false
             var afterMath = false
+            fun putStyled(u: String, bold: Boolean, keyWord: Boolean) {
+                if (bold) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = boldColor ?: Color.Unspecified)) { append(u) }
+                else if (keyWord) withStyle(SpanStyle(fontWeight = FontWeight(maxOf(500, weight + 100)))) { append(u) }
+                else append(u)
+            }
             // ** toggles bold, so a formula can sit inside bold text; a hyphen right after a formula never breaks
             fun plain(t0: String, before: String) {
                 var t = t0.nb()
@@ -386,13 +396,13 @@ private fun RichLine(
                 if (t.isEmpty()) return
                 fun put(u: String) {
                     if (u.isEmpty()) return
-                    if (bold) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = boldColor ?: Color.Unspecified)) { append(u) }
-                    else if (key >= 0) withStyle(SpanStyle(fontWeight = FontWeight(maxOf(500, weight + 100)))) { append(u) }
-                    else append(u)
+                    // a blank keeps the room of its words, drawn in no ink; filled in, they take the answer's ink
+                    if (hole >= 0) withStyle(SpanStyle(color = if (holeShown) holeInk.second else Color.Transparent)) { putStyled(u, bold, key >= 0) }
+                    else putStyled(u, bold, key >= 0)
                 }
                 // a reference reads with its name, the number behind ("definíciu LZ (Def. 2.23)"); one the app has is a
                 // link with the symbols' thin line, once a screen, never to what the screen itself shows
-                val hits = refIndex?.scan(t).orEmpty()
+                val hits = if (hole >= 0) emptyList() else refIndex?.scan(t).orEmpty()
                 var p = 0
                 for (h in hits) {
                     put(t.substring(p, h.range.first))
@@ -422,6 +432,8 @@ private fun RichLine(
                 at = m.range.last + 1
                 // == opens and closes a key word: medium weight and a thin low marker under it
                 if (m.value == "==") { if (key < 0) key = length else { if (length > key) keys += key until length; key = -1 }; continue }
+                if (m.value == "⟦" || m.value == "⦃") { hole = length; holeShown = m.value == "⦃"; continue }
+                if (m.value == "⟧" || m.value == "⦄") { if (hole in 0 until length) holes += (hole until length) to holeShown; hole = -1; continue }
                 val tex0 = m.groups[1]?.value
                 if (tex0 == null) { bold = !bold; afterMath = false; continue }
                 // once per screen, and so also once in this paragraph: a later formula here does not mark it again
@@ -480,8 +492,19 @@ private fun RichLine(
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val marker = LocalReading.current.marker
     val line = Color(LocalMathInks.current.mark)
-    val m = if (keys.isEmpty() && refs.isEmpty()) modifier else modifier.drawBehind {
+    val m = if (keys.isEmpty() && refs.isEmpty() && holes.isEmpty()) modifier else modifier.drawBehind {
         val l = layout ?: return@drawBehind
+        // blanks: a soft patch over the words' height, the same patch fainter once they are filled in (as math/Engine.kt HoleBox)
+        for ((r, shown) in holes) {
+            if (r.last >= l.layoutInput.text.length) continue
+            val a = l.getLineForOffset(r.first); val b = l.getLineForOffset(r.last)
+            for (ln in a..b) {
+                val x0 = if (ln == a) l.getHorizontalPosition(r.first, true) else l.getLineLeft(ln)
+                val x1 = if (ln == b) l.getHorizontalPosition(r.last + 1, true) else l.getLineRight(ln)
+                val base = l.getLineBaseline(ln)
+                drawRoundRect(if (shown) holeInk.first.copy(alpha = holeInk.first.alpha * .4f) else holeInk.first, Offset(minOf(x0, x1) - px * .08f, base - px * .86f), Size(kotlin.math.abs(x1 - x0) + px * .16f, px * 1.12f), CornerRadius(px * .18f))
+            }
+        }
         // references: the same light dots as a tappable symbol (MarkBox), under the letters' descent
         for (r in refs) {
             if (r.last >= l.layoutInput.text.length) continue
@@ -500,6 +523,8 @@ private fun RichLine(
         }
         for (r in keys) {
             if (r.last >= l.layoutInput.text.length) continue
+            // a key word inside a blank stays hidden with it: its marker would show where it is
+            if (holes.any { (h, shown) -> !shown && h.first <= r.last && r.first <= h.last }) continue
             val a = l.getLineForOffset(r.first); val b = l.getLineForOffset(r.last)
             for (line in a..b) {
                 val x0 = if (line == a) l.getHorizontalPosition(r.first, true) else l.getLineLeft(line)
@@ -513,8 +538,15 @@ private fun RichLine(
     val m2 = if (says.isEmpty() || gloss == null) m else m.semantics {
         customActions = says.map { k -> CustomAccessibilityAction(sayWhat(gloss, k)) { gloss.open = Sheet.Sym(gloss.symbols[k]); true } }
     }
+    // a fill-in card's hidden words: TalkBack reads "vynechané" where they are, never the words themselves
+    val hiddenSaid = holes.filter { !it.second }.takeIf { it.isNotEmpty() }?.let { hs ->
+        var said = annotated.text
+        for ((r, _) in hs.sortedByDescending { it.first.first }) if (r.last < said.length) said = said.substring(0, r.first) + " vynechané " + said.substring(r.last + 1)
+        said
+    }
+    val m3 = if (hiddenSaid == null) m2 else m2.clearAndSetSemantics { contentDescription = hiddenSaid }
     val st = if (tallHere) style.copy(lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified) else style
-    val measured = m2.layout { mm, c ->
+    val measured = m3.layout { mm, c ->
         if (c.hasBoundedWidth && c.maxWidth.toFloat() != lineWidth) lineWidth = c.maxWidth.toFloat()
         // once the formulas were laid out for this very width, none may be wider than it
         else if (c.hasBoundedWidth && laidFor == c.maxWidth.toFloat()) MathOverflow.check(widest.second, widest.first - 1f, c)
@@ -614,6 +646,13 @@ private fun Modifier.tapMarks(marks: List<Pair<Int, dev.hamper.tabula.compat.gra
 /** What TalkBack says instead of LaTeX source. Good enough for these formulas. */
 fun speak(t: String): String {
     var s = t
+    // a fill-in card's blank is read as one, never as what it hides
+    while (true) {
+        val m = Regex("""\\blank\{""").find(s) ?: break
+        var d = 1; var e = m.range.last + 1
+        while (e < s.length && d > 0) { if (s[e] == '{' && s[e - 1] != '\\') d++ else if (s[e] == '}' && s[e - 1] != '\\') d--; e++ }
+        s = s.substring(0, m.range.first) + " \\text{vynechané} " + s.substring(e)
+    }
     for ((a, b) in listOf(
         "\\\\tap\\{\\d+\\}" to "",
         "\\\\softbreak(\\[\\d+\\])?" to " ",

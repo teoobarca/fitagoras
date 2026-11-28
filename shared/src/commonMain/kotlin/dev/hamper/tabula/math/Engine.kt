@@ -49,7 +49,7 @@ object MathFonts {
  * Colours a formula may refer to by meaning: vectors u and v, wrong and right, the named objects of a statement
  * ([a], [b], [c]: `\ca{P}`) and the thin line under a tappable symbol ([mark]).
  */
-data class MathInks(val u: Int, val v: Int, val bad: Int, val good: Int, val a: Int = u, val b: Int = v, val c: Int = bad, val mark: Int = 0)
+data class MathInks(val u: Int, val v: Int, val bad: Int, val good: Int, val a: Int = u, val b: Int = v, val c: Int = bad, val mark: Int = 0, val hole: Int = 0x33808080, val filled: Int = good)
 
 enum class Cls { Ord, Op, Bin, Rel, Open, Close, Punct }
 
@@ -62,6 +62,8 @@ internal data class Row(val items: List<N>, val cls: Cls = Cls.Ord) : N
 internal data class Tint(val ink: Char, val inner: N) : N
 /** A tappable symbol: [k] is its index in the screen's glossary; drawn with a thin line under it. */
 internal data class Mark(val k: Int, val inner: N) : N
+/** A blank of a fill-in card (\\blank{...}), or the same place filled in once the card turns (\\filled{...}): one size either way. */
+internal data class Hole(val inner: N, val shown: Boolean) : N
 internal data class Vec(val inner: N) : N
 internal data class Txt(val s: String) : N
 internal data class Sup(val base: N, val sub: N?, val sup: N?) : N
@@ -277,6 +279,8 @@ private class P(val s: String) {
             "cu", "cv", "cr", "cg", "ca", "cb", "cc" -> Tint(n[1], arg())
             // a single symbol keeps its class (a relation keeps its spacing); a longer piece is ordinary
             "tap" -> { val k = braced().trim().toIntOrNull() ?: -1; val a = arg(); Mark(k, (a as? Row)?.items?.singleOrNull() ?: a) }
+            // a fill-in card's blank and its answer (data/Cards.kt, fillLines): set by the app, never by content
+            "blank", "filled" -> Hole(arg(), n == "filled")
             "ssub" -> Ssub
             "mathbf", "vec", "bm" -> Vec(arg())
             "mathbb" -> { val t = braced(); Atom(t, Cls.Ord, Kind.Double) }
@@ -385,6 +389,7 @@ internal fun clsOf(n: N): Cls = when (n) {
     is Row -> n.cls
     is Tint -> clsOf(n.inner)
     is Mark -> clsOf(n.inner)
+    is Hole -> clsOf(n.inner)
     is Vec -> clsOf(n.inner)
     is Sup -> clsOf(n.base)
     is Big, is Fn -> Cls.Op
@@ -462,6 +467,24 @@ internal class MarkBox(val k: Int, val b: MBox, val size: Float, val line: Int) 
         val half = maxOf(b.w / 2 + size * .07f, size * .3f)
         return listOf(k to RectF(b.w / 2 - half, -maxOf(b.asc, size * .72f) - size * .05f, b.w / 2 + half, maxOf(b.desc, size * .2f) + size * .05f)) + b.marks()
     }
+}
+
+/**
+ * A blank of a fill-in card: a soft patch in [fill] as large as what it hides, so nothing moves when it is filled in;
+ * [shown] draws what it hid over a fainter patch, in the ink the layout gave it.
+ */
+internal class HoleBox(val b: MBox, val shown: Boolean, val size: Float, val fill: Int) : MBox() {
+    private val pad get() = size * .06f
+    override val w get() = b.w + 2 * pad
+    override val asc get() = maxOf(b.asc, size * .72f) + size * .1f
+    override val desc get() = maxOf(b.desc, size * .22f) + size * .08f
+    override fun draw(c: Canvas, x: Float, y: Float, ink: Int) {
+        paint.style = Paint.Style.FILL
+        paint.color = if (shown) (fill and 0x00FFFFFF) or (((fill ushr 24) * 2 / 5) shl 24) else fill
+        c.drawRoundRect(x, y - asc, x + w, y + desc, size * .18f, size * .18f, paint)
+        if (shown) b.draw(c, x + pad, y, ink)
+    }
+    override fun marks() = if (shown) b.marks().moved(pad, 0f) else emptyList()
 }
 
 // Lazy, so the parser and the line breaker load in a plain JVM unit test, where Paint does not exist.

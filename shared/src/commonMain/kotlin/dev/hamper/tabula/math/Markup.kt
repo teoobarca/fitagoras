@@ -6,8 +6,9 @@ import dev.hamper.tabula.data.Symbol
  * Reading markup in content text (after § became $):
  *   $$tex$$   the key formula of a statement, on its own centered line
  *   ==word==  a word that decides true or false on a test, quietly marked
- * and inside TeX: \ca{P} \cb{Q} \cc{R} the named objects of a statement, \tap{k}{...} a tappable symbol (set by the app,
- * never by content). Nothing here changes a word of the text.
+ *   ⟦words⟧ ⦃words⦄  a fill-in card's blank and the same words filled in (set by the app, data/Cards.kt fillLines)
+ * and inside TeX: \ca{P} \cb{Q} \cc{R} the named objects of a statement, \tap{k}{...} a tappable symbol, \blank{...} and
+ * \filled{...} a fill-in card's blank (set by the app, never by content). Nothing here changes a word of the text.
  */
 
 sealed interface Seg {
@@ -38,7 +39,7 @@ fun segments(text: String): List<Seg> {
 
 
 /** The text without reading markup, for places that show it plain (a screen reader, a search, a log). */
-fun plainMarkup(s: String): String = s.replace("$$", "$").replace("§§", "§").replace("==", "")
+fun plainMarkup(s: String): String = s.replace("$$", "$").replace("§§", "§").replace("==", "").replace(Regex("[⟦⟧⦃⦄]"), "")
 
 /**
  * Wraps the first match of each symbol in [tex] as `\tap{k}{...}`, for the symbols [take] grants (the first

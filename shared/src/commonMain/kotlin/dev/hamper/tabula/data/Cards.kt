@@ -27,7 +27,12 @@ enum class CardKind(val key: String) {
     /** A small instance with numbers; its numbers are checked by [StudyCard.checks]. */
     Example("priklad"),
     /** The textbook's own question ("Otázka 1.4"): no item of the app, its ref is its number. */
-    Question("otazka");
+    Question("otazka"),
+    /**
+     * "Doplň": the item's exact statement with its key parts blank ([StudyCard.blanks]); the student recalls them and the
+     * turn fills them in. Before the whole statement from its name: that card is offered new only once this one is known.
+     */
+    Fill("dopln");
 
     companion object { fun of(key: String) = entries.firstOrNull { it.key == key } }
 }
@@ -36,12 +41,13 @@ enum class CardKind(val key: String) {
  * One card. [id] is stored in the student's record: never renamed once released. [lecture] the schedule code it was
  * lectured in (TČ3); [ref] the textbook item it is about, as the textbook numbers it ("Věta 6.12", "Lemma 6.1, bod 3");
  * [front] and [back] text with \$math\$; [checks] the facts of an [CardKind.Example] a test recomputes ("inv(3,7)=5").
- * [core]: one of the cards a student most needs (docs/CONTENT.md, "Kartičky"): new ones come core first.
+ * [core]: one of the cards a student most needs (docs/CONTENT.md, "Kartičky"): new ones come core first. [blanks]: the
+ * parts of the exact statement a [CardKind.Fill] card leaves blank ([fillLines]).
  */
 data class StudyCard(
     val id: String, val course: String, val chapter: Int, val lecture: String, val ref: String, val kind: CardKind,
     val front: String, val back: String, val checks: List<String> = emptyList(),
-    val core: Boolean = false,
+    val core: Boolean = false, val blanks: List<String> = emptyList(),
 ) {
     /** The textbook item the card belongs to: "Lemma 6.1" of "Lemma 6.1, bod 3", "Otázka 1.15" of "Otázka 1.15, a)". */
     val item: String get() = ref.substringBefore(',').trim()
@@ -79,7 +85,7 @@ object CardDeck {
 
     /**
      * One file: `{"course": "dml", "chapter": 6, "topics"?, "skip"?, "cards": [{"id", "lecture", "ref", "kind", "front", "back",
-     * "checks"?, "core"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not
+     * "checks"?, "core"?, "blanks"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not
      * read here.
      */
     fun parse(json: String): List<StudyCard> {
@@ -94,7 +100,7 @@ object CardDeck {
                 c.getString("id"), course, chapter, c.getString("lecture"), c.getString("ref"),
                 CardKind.of(c.getString("kind")) ?: error("card ${c.getString("id")}: unknown kind ${c.getString("kind")}"),
                 m(c.getString("front")), m(c.getString("back")), list(c, "checks"),
-                core = c.optBoolean("core"),
+                core = c.optBoolean("core"), blanks = list(c, "blanks").map(::m),
             )
         }
     }
@@ -135,10 +141,12 @@ fun offeredCards(course: Course, now: LocalDateTime = LocalDateTime.now()): List
 
 /**
  * The new cards in the order they are offered: the core of every lectured chapter first (lecture by lecture), the
- * others after it.
+ * others after it. A whole statement whose item has a [CardKind.Fill] card waits until that one was known once: the
+ * blanks first, the whole text from its name after them.
  */
 fun newCards(cards: List<StudyCard>, states: Map<String, CardState>): List<StudyCard> {
-    val fresh = cards.filter { it.id !in states }
+    val fillKnown = cards.filter { it.kind == CardKind.Fill }.groupBy { it.course to it.item }.mapValues { (_, fs) -> fs.all { f -> (states[f.id]?.step ?: 0) > 0 } }
+    val fresh = cards.filter { c -> c.id !in states && !(c.kind == CardKind.Whole && fillKnown[c.course to c.item] == false) }
     return fresh.filter { it.core } + fresh.filterNot { it.core }
 }
 
@@ -199,3 +207,111 @@ fun cardTopics(course: Course, states: Map<String, CardState>, today: LocalDate,
 
 /** How many of the offered cards come back on [day] (not counting new ones). */
 fun cardsDueOn(cards: List<StudyCard>, states: Map<String, CardState>, day: LocalDate): Int = cards.count { c -> states[c.id]?.let { it.due <= day } == true }
+
+/* ---- Doplň: the exact statement with its key parts blank ------------------------------------------------------- */
+
+/** One blank of a fill-in card found in its statement: [line] of the statement, the characters [range] of its text. */
+data class BlankSpan(val line: Int, val range: IntRange)
+
+/** The text of a statement's line as the card data quotes it (math in \$…\$ in a paragraph, raw TeX in a display). */
+fun lineTex(l: Line): String = when (l) { is Para -> l.tex; is Item -> l.tex; is Block -> l.tex }
+
+/**
+ * Where each of [blanks] is in [lines]: the words of a blank occur exactly once in the statement; when they occur more
+ * often, a longer piece that occurs once marks the blank inside it with [[ ]] ("pro [[všechna]] \$i\$"). Null for a
+ * blank not found exactly once (CardsTest fails on it).
+ */
+fun blankSpans(lines: List<Line>, blanks: List<String>): List<BlankSpan?> = blanks.map { b ->
+    val open = b.indexOf("[["); val close = b.indexOf("]]")
+    val marked = open >= 0 && close > open
+    val find = if (marked) b.removeRange(close, close + 2).removeRange(open, open + 2) else b
+    val inner = if (marked) open until close - 2 else find.indices
+    val hits = lines.indices.flatMap { k -> val t = lineTex(lines[k]); generateSequence(t.indexOf(find).takeIf { it >= 0 }) { at -> t.indexOf(find, at + 1).takeIf { it >= 0 } }.map { k to it }.toList() }
+    hits.singleOrNull()?.takeIf { find.isNotEmpty() && !inner.isEmpty() }?.let { (k, at) -> BlankSpan(k, at + inner.first..at + inner.last) }
+}
+
+/**
+ * The statement of a fill-in card with its [blanks] left blank, or filled in once the card turns ([shown]): every word
+ * stays where it is (math/Markup.kt: ⟦…⟧ and ⦃…⦄ in the text, \\blank{…} and \\filled{…} in a formula), so turning only
+ * fills the gaps. A blank that runs over text and a formula becomes one piece of each.
+ */
+fun fillLines(lines: List<Line>, blanks: List<String>, shown: Boolean): List<Line> {
+    val spans = blankSpans(lines, blanks).filterNotNull()
+    return lines.mapIndexed { k, l ->
+        val mine = spans.filter { it.line == k }.sortedByDescending { it.range.first }
+        if (mine.isEmpty()) return@mapIndexed l
+        var t = lineTex(l)
+        for (sp in mine) t = if (l is Block) blankTex(t, sp.range, shown) else blankText(t, sp.range, shown)
+        when (l) { is Para -> Para(t); is Item -> Item(t); is Block -> Block(t) }
+    }
+}
+
+private fun String.wrap(r: IntRange, open: String, close: String) = substring(0, r.first) + open + substring(r.first, r.last + 1) + close + substring(r.last + 1)
+
+/**
+ * One blank of a display formula in \\blank{} (\\filled{}); a soft break of the textbook inside it stays outside, between
+ * two pieces, so the formula still breaks where the textbook breaks it on a narrow phone.
+ */
+private fun blankTex(t: String, r: IntRange, shown: Boolean): String {
+    val piece = t.substring(r.first, r.last + 1)
+    val cuts = ArrayList<IntRange>()
+    var depth = 0
+    var i = 0
+    while (i < piece.length) {
+        when {
+            piece[i] == '\\' && piece.startsWith("\\softbreak", i) && !piece.getOrElse(i + 10) { ' ' }.isLetter() -> {
+                var e = i + 10
+                if (piece.getOrNull(e) == '[') e = piece.indexOf(']', e) + 1
+                if (depth == 0) cuts += i until e
+                i = e; continue
+            }
+            piece[i] == '\\' -> { i += 2; continue }
+            piece[i] == '{' -> depth++
+            piece[i] == '}' -> depth--
+        }
+        i++
+    }
+    val open = if (shown) "\\filled{" else "\\blank{"
+    var out = piece
+    // from the last piece to the first: the cuts before it keep their places
+    var end = piece.length
+    for (c in cuts.reversed() + listOf(-1 until -1)) {
+        val from = if (c.first < 0) 0 else c.last + 1
+        val seg = out.substring(from, end)
+        val lead = seg.length - seg.trimStart().length; val trail = seg.length - seg.trimEnd().length
+        if (seg.isNotBlank()) out = out.substring(0, from + lead) + open + seg.trim() + "}" + out.substring(end - trail)
+        end = if (c.first < 0) 0 else c.first
+    }
+    return t.substring(0, r.first) + out + t.substring(r.last + 1)
+}
+
+/** The formulas of a paragraph: the characters inside each \$…\$ or \$\$…\$\$, without the dollars. */
+internal fun mathRanges(t: String): List<IntRange> {
+    val out = ArrayList<IntRange>()
+    var i = 0
+    while (i < t.length) {
+        if (t[i] != '$') { i++; continue }
+        val d = if (t.startsWith("$$", i)) "$$" else "$"
+        val end = t.indexOf(d, i + d.length).takeIf { it >= 0 } ?: break
+        out += (i + d.length) until end
+        i = end + d.length
+    }
+    return out
+}
+
+/** One blank of a paragraph: the words around formulas in ⟦⟧ (⦃⦄ shown), the formulas' pieces in \\blank{} (\\filled{}). */
+private fun blankText(t: String, r: IntRange, shown: Boolean): String {
+    val math = mathRanges(t)
+    fun kind(i: Int): Int = math.indexOfFirst { i in it }.let { m -> if (m >= 0) m + 1 else if (t[i] == '$') -1 else 0 }
+    // the blank cut into runs of one kind: words (0), one formula (its number), the dollars between them (-1)
+    val runs = ArrayList<Pair<IntRange, Int>>()
+    var st = r.first
+    for (i in r.first + 1..r.last + 1) if (i > r.last || kind(i) != kind(st)) { runs += (st until i) to kind(st); st = i }
+    var out = t
+    for ((run, k) in runs.reversed()) out = when {
+        k < 0 -> out
+        k == 0 -> if (run.all { out[it].isWhitespace() } && run.first != r.first && run.last != r.last) out else out.wrap(run, if (shown) "⦃" else "⟦", if (shown) "⦄" else "⟧")
+        else -> out.wrap(run, if (shown) "\\filled{" else "\\blank{", "}")
+    }
+    return out
+}

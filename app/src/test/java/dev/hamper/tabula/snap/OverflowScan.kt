@@ -32,7 +32,10 @@ import java.io.File
  * course. LA1: the system of the proof of the HST theorem (Věta 3.7, "α₁a₁ⱼ₁ = 0 … + αₖaₖⱼₖ = 0."), 757 px on a
  * 744 px card at 320 dp since the card of the new look (18. 11.): shown at 98 %, its lines are the skriptá's and stay.
  */
-private val PendingSadzbaBy = mapOf("la1" to 1)
+// la1 3 and dml 1 more since the fill-in cards (1.6.15): they show items the scan had not drawn before (only quoted or
+// folded), and so the textbook's own wide formulas of Definice 1.26 (the two matrices), Definice 1.47 (the first condition
+// of HST) and Věta 6.10 (the product of powers)
+private val PendingSadzbaBy = mapOf("la1" to 4, "dml" to 1)
 private fun pendingSadzba(scope: List<dev.hamper.tabula.data.Course>) = scope.sumOf { PendingSadzbaBy[it.id] ?: 0 }
 
 class OverflowScan : Shots() {
@@ -81,6 +84,9 @@ abstract class StatementScan(private val scope: List<dev.hamper.tabula.data.Cour
         for (c in scope) {
             for (t in c.theorems) items += t.id to { TheoremCard(t) }
             for (k in c.concepts) items += k.id to { ConceptCard(k) }
+            // a fill-in card's statement with its blanks (data/Cards.kt): the blanks keep the room of what they hide, so blank
+            // and filled in are one width
+            for (k in dev.hamper.tabula.data.CardDeck.all.filter { it.course == c.id && it.kind == dev.hamper.tabula.data.CardKind.Fill }) items += k.id to { dev.hamper.tabula.screens.CardView(k, false, {}) }
             for (p in c.proofs) {
                 val w = p.what ?: continue
                 for (r in (listOf(0) + w.parts.map { it.from }).distinct()) items += "${p.id}@$r" to { CompositionLocalProvider(LocalUnfoldAll provides false) { Dokazujes(w, r) } }
@@ -120,6 +126,10 @@ abstract class StatementScan(private val scope: List<dev.hamper.tabula.data.Cour
             }
         } finally { MathOverflow.on = false }
         fun texOf(entry: String) = entry.substringAfter(": ").removeSuffix("\\text{.}").removeSuffix("\\text{,}").trim()
+        // a fill-in card's formula that the textbook's own already stands for (the same formula, squeezed as it is) counts once
+        fun unblank(t: String) = generateSequence(t) { x -> Regex("""\\(blank|filled)\{""").find(x)?.let { m -> var d = 1; var e = m.range.last + 1; while (d > 0) { if (x[e] == '{') d++ else if (x[e] == '}') d--; e++ }; x.substring(0, m.range.first) + x.substring(m.range.last + 1, e - 1) + x.substring(e) } }.last()
+        val plainTex = squeezed.keys.filter { !it.contains("\\blank{") && !it.contains("\\filled{") }.map(::texOf).toSet()
+        squeezed.keys.filter { (it.contains("\\blank{") || it.contains("\\filled{")) && unblank(texOf(it)) in plainTex }.forEach { squeezed.remove(it) }
         val (mine, pending) = squeezed.entries.partition { texOf(it.key) in ours || texOf(it.key).removeSuffix(".") in ours }
         File("build/statements-squeezed-" + scope.joinToString("-") { it.id } + ".txt").writeText(pending.joinToString("\n") { "${it.value}: ${it.key}" })
         // both at once: a card Robolectric left blank must not hide what the rendered ones say

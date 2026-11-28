@@ -211,6 +211,7 @@ internal class TexL(val face: MathFace, val inks: MathInks, val weight: Int, val
         is Tint -> box(n.inner, st.copy(color = when (n.ink) { 'u' -> inks.u; 'v' -> inks.v; 'r' -> inks.bad; 'a' -> inks.a; 'b' -> inks.b; 'c' -> inks.c; else -> inks.good }))
         // a tappable symbol (glossary): a thin line under it, its box for the tap
         is Mark -> box(n.inner, st).let { inner -> MarkBox(n.k, inner, st.size, inks.mark).also { it.cls = inner.cls; it.ic = inner.ic } }
+        is Hole -> box(n.inner, if (n.shown) st.copy(color = inks.filled) else st).let { inner -> HoleBox(inner, n.shown, st.size, inks.hole).also { it.cls = inner.cls } }
         is Vec -> box(n.inner, st.copy(vec = true))
         is Gap -> Blank(n.em * st.size)
         is CtrlSpace -> Blank(.166f * st.size).also { it.cls = Cls.Ord }

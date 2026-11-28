@@ -3,7 +3,7 @@
 # it holds:
 #   - the splash shows while loading and goes once the first screen is drawn;
 #   - Domov offers the next lesson and Kartičky; Kartičky opens its start (today's round, a whole topic, the test's cards),
-#     a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
+#     a fill-in card fills its blanks in; a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
 #   - the address keeps the open lesson, a reload comes back into it, and the browser's back leaves it for Domov;
 #   - the progress survives the reload (localStorage);
 #   - the lesson's bar opens its contents and a tap there jumps to a step ahead, nothing answered;
@@ -228,7 +228,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
 
         # Kartičky (screens/Cards.kt): on Domov of DML a tap opens the start, where the student picks: today's round
         # starts from it; a topic gone through whole opens from its row; the round before the test opens, a card turns
-        # and "Viem" goes on and is kept
+        # and "Viem" goes on and is kept; a fill-in card fills its blanks in
         import json as _json
         dml_cards = _json.load(open(os.path.join(ROOT, "shared/src/commonMain/composeResources/files/cards/dml-6.json")))
         topic = (dml_cards.get("topics") or {}).get("TČ1", "Teória čísel 1")
@@ -253,6 +253,12 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         await tap(cards, "Viem", 1500)
         kept = await cards.evaluate("() => (localStorage.getItem('fitest.state') || '').includes('\"cards\"')")
         check(await has(cards, "Otočiť", 4000) and kept, "„Viem“ ide na ďalšiu kartičku a odpoveď je uložená")
+        await tap(cards, "Zavrieť kartičky", 1200)
+        await cards.evaluate("() => { location.hash = 'karticky:karta:dml-6-delitelnost-dopln' }")
+        check(await has(cards, "Odkryť", 6000), "kartička „Doplň“ sa otvorí s prázdnymi miestami")
+        await tap(cards, "Odkryť", 1200)
+        check(await has(cards, "Viem", 4000), "„Odkryť“ doplní prázdne miesta: Viem a Neviem")
+        await shot(cards, f"{engine}-5-dopln")
         await tap(cards, "Zavrieť kartičky", 1200)
         await cards.close()
 

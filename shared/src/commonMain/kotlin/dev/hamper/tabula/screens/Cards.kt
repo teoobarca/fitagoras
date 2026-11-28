@@ -33,7 +33,7 @@ import dev.hamper.tabula.res.Res
  * lectured topic in full. A round: a card, a tap turns it, "Viem" or "Neviem". Nothing else on the screen: no grades,
  * no dialogs, the round can be left at any moment and every answer is already kept. "Neviem" brings the card back a
  * few cards later in the same round. The back says the answer, then the exact statement with its number, and the
- * item's own page.
+ * item's own page. A fill-in card fills its blanks when it turns.
  */
 
 /** Screenshots only: the first card of a round opens turned (app/src/test, LookShots), as LocalUnfoldAll opens folds. */
@@ -174,7 +174,7 @@ fun CardsScreen(store: Store, scope: String, onReport: (String) -> Unit, onClose
         i + 1, queue.size, onClose, closeLabel = "Zavrieť kartičky", unit = "kartička",
         trailing = { ReportButton { onReport("card:${card.id}") } },
         footer = {
-            if (!turned) Cta("Otočiť", { turned = true })
+            if (!turned) Cta(if (card.kind == CardKind.Fill) "Odkryť" else "Otočiť", { turned = true })
             else ButtonRow { Second("Neviem", { answer(false) }); Cta("Viem", { answer(true) }) }
         },
     ) {
@@ -185,24 +185,34 @@ fun CardsScreen(store: Store, scope: String, onReport: (String) -> Unit, onClose
 
 /**
  * One card: the question, and once [turned] the answer under it, then the exact statement with its number and the way to
- * the item's page. A tap on the front turns it, like the button.
+ * the item's page. A tap on the front turns it, like the button. A fill-in card is its statement with blanks, filled in
+ * when it turns.
  */
 @Composable
 fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit) {
     val c = T.c
     val target = card.target
     val still = calm()
+    val fill = card.kind == CardKind.Fill && target != null
     // a reference to the card's own item opens nothing new: the statement is on the card
     CompositionLocalProvider(LocalReadingSelf provides setOfNotNull(target?.id)) {
         Column(
             Modifier.fillMaxWidth().card(radius = 24.dp).clip(RoundedCornerShape(24.dp))
-                .then(if (turned) Modifier else Modifier.clickable(role = Role.Button, onClickLabel = "Otočiť", onClick = onTurn))
+                .then(if (turned) Modifier else Modifier.clickable(role = Role.Button, onClickLabel = if (fill) "Odkryť" else "Otočiť", onClick = onTurn))
                 .semantics { stateDescription = if (turned) "otočená" else "neotočená" }
-                .heightIn(min = 160.dp).padding(horizontal = 20.dp, vertical = 18.dp),
+                // a fill-in card is a statement: the room of a statement's card, so its formulas fit as they fit there
+                .heightIn(min = 160.dp).padding(horizontal = if (fill) 16.dp else 20.dp, vertical = 18.dp),
         ) {
             if (card.kind == CardKind.Whole) { Label("Celé znenie"); Spacer(Modifier.height(6.dp)) }
-            Rich(card.front, style = if (turned) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, color = if (turned) c.ink2 else c.ink)
-            AnimatedVisibility(turned, enter = if (still) fadeIn(snap()) else fadeIn(Motion.fade()) + expandVertically(Motion.settle(), expandFrom = Alignment.Top)) {
+            if (fill) {
+                Label("Doplň")
+                Spacer(Modifier.height(6.dp))
+                Rich(card.front, style = MaterialTheme.typography.titleMedium, color = c.ink)
+                Spacer(Modifier.height(12.dp))
+                // the same lines blank or filled in: turning moves no word (data/Cards.kt, fillLines)
+                SourceLines(remember(card.id, turned) { fillLines(cardLines(target!!), card.blanks, shown = turned) })
+            } else Rich(card.front, style = if (turned) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, color = if (turned) c.ink2 else c.ink)
+            AnimatedVisibility(turned && !fill, enter = if (still) fadeIn(snap()) else fadeIn(Motion.fade()) + expandVertically(Motion.settle(), expandFrom = Alignment.Top)) {
                 Column {
                     Spacer(Modifier.height(14.dp))
                     Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
@@ -221,7 +231,7 @@ fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit) {
             val label = cardSource(card, target)
             // the exact statement under the short answer, never a tap away (Teo, 28. 11.: "pointa kartičiek je, že sú
             // presné"): the answer is ours, the statement with its number the textbook's; a long one scrolls with the card
-            if (card.kind == CardKind.Whole) Label(label, Modifier.padding(start = 4.dp))
+            if (card.kind == CardKind.Whole || fill) Label(label, Modifier.padding(start = 4.dp))
             else SourceCard(label, plain = true) { SourceLines(cardLines(target)) }
             CardLink(card, target)
         }

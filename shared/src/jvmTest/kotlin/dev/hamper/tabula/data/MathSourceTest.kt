@@ -123,7 +123,11 @@ class MathSourceTest {
             }
             assets.listFiles { f -> f.name.startsWith("clips") && f.name.endsWith(".json") }!!.forEach { walk(it.name, JSONArray(it.readText())) }
             // the cards (data/Cards.kt) and the items only they and references quote (RefNames)
-            for ((_, cards) in cardFiles()) for (k in cards) { c.t(k.id, k.front); c.t(k.id, k.back) }
+            for ((_, cards) in cardFiles()) for (k in cards) {
+                c.t(k.id, k.front); c.t(k.id, k.back)
+                // a fill-in card's statement as it is drawn, blank and filled in
+                k.target?.takeIf { k.kind == CardKind.Fill }?.let { t -> for (shown in listOf(false, true)) fillLines(dev.hamper.tabula.screens.cardLines(t), k.blanks, shown).forEach { c.line(k.id, it) } }
+            }
             for ((course, names) in RefNames) for (n in names) n.lines.forEach { c.line("$course ${n.kind} ${n.number}", it) }
             c
         }
