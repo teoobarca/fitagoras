@@ -416,11 +416,13 @@ window.fitWeb = (() => {
   const routeUrl = (r) => r ? "#" + r : location.pathname + location.search;
   function route(r) {
     lastRoute = r;
-    if (("#" + r) !== location.hash && (r || location.hash)) history.replaceState(history.state, "", routeUrl(r));
+    if (r !== decodeRoute(location.hash.replace(/^#/, "")) && (r || location.hash)) history.replaceState(history.state, "", routeUrl(r));
   }
+  function decodeRoute(r) { try { return decodeURIComponent(r); } catch (e) { return r; } }
   function onRoute(cb) {
     addEventListener("hashchange", () => {
-      const r = location.hash.replace(/^#/, "");
+      // the address keeps a route percent-encoded (a topic "TČ1" reads "T%C4%8C1"): the app's routes are the decoded ones
+      const r = decodeRoute(location.hash.replace(/^#/, ""));
       // a hashchange that comes with the back gesture is the back, not a link
       if (r && r !== lastRoute && Date.now() - popped > 300) cb(r);
     });
@@ -480,5 +482,5 @@ window.fitWeb = (() => {
   const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   return { request, stream, abort: (id) => { const c = running.get(id); if (c) c.abort(); }, random, sha256, uuid, base64urlDecode, decode, encode: encodeURIComponent,
-    ready, failed: (m) => failure(m), clip: clipApi, readClipboard, open, openSoon, openNow, download, pickText, pickPhotos, soundsAt, play, onBack, route, onRoute, chrome, column, persist, standalone, ios };
+    ready, failed: (m) => failure(m), clip: clipApi, readClipboard, open, openSoon, openNow, download, pickText, pickPhotos, soundsAt, play, onBack, route, onRoute, decodeRoute, chrome, column, persist, standalone, ios };
 })();

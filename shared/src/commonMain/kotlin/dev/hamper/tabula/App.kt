@@ -77,9 +77,11 @@ sealed interface Nav {
     /** "Zmiešané opakovanie" (Test → Všetky cvičenia): more than today's dose for whoever wants it. */
     data object ReviewMix : Nav
     data class ReviewEnd(val n: Int, val today: Boolean = false) : Nav
-    /** Kartičky (screens/Cards.kt): today's round, or every card of the test ([test]); [more] the next new ones; [round] tells rounds apart. */
-    data class Cards(val test: Boolean, val more: Boolean = false, val round: Int = 0) : Nav
-    data class CardsEnd(val n: Int, val test: Boolean, val round: Int) : Nav
+    /** Kartičky (screens/Cards.kt): the start, where the student picks what to go through. */
+    data object CardsStart : Nav
+    /** A round of cards: [scope] as screens/Cards.kt cardRound reads it ("dnes", "viac", "test", a topic code); [round] tells rounds apart. */
+    data class Cards(val scope: String, val round: Int = 0) : Nav
+    data class CardsEnd(val n: Int, val scope: String, val round: Int) : Nav
     /** One problem of the test, below the tab "Test" (screens/TestTab.kt). */
     data class TestProblem(val n: Int) : Nav
     /** Every exercise of the course, below the tab "Test" (what Nácvik listed). */
@@ -157,7 +159,8 @@ class AppState {
             }
             "review" -> push(Nav.Review)
             "mix" -> push(Nav.ReviewMix)
-            "karticky" -> push(Nav.Cards(test = parts.getOrNull(1) == "test"))
+            // "karticky": the start; "karticky:test", "karticky:dnes", "karticky:S3": that round at once
+            "karticky" -> push(parts.drop(1).joinToString(":").takeIf { it.isNotEmpty() }?.let { Nav.Cards(it) } ?: Nav.CardsStart)
             // the plan was folded into the tab "Test" (18. 11.); an old link lands there
             "plan" -> { home(); tab = Tab.Nacvik }
             "priklad" -> parts.getOrNull(1)?.toIntOrNull()?.let { push(Nav.TestProblem(it)) }
@@ -323,17 +326,26 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, close
             // nothing due: a round of none said "Kolo opakovania máš. 0 položiek"; it says what comes here instead
             else if (key.n == 0) RoundEndScreen("Teraz nie je čo opakovať.", "Chyby a úlohy, ktoré išli s pomocou, sa sem vrátia, keď nejaké budú.", null, null, onDone = { app.pop() })
                 else RoundEndScreen("Kolo opakovania máš.", "${key.n} ${slovakPlural(key.n, "položka", "položky", "položiek")}. Čo išlo bez pomoci dvakrát za sebou, z opakovania zmizne.", null, null, onDone = { app.pop() })
-            is Nav.Cards -> CardsScreen(store, key.test, key.more, report, { app.pop() }) { app.swap(Nav.CardsEnd(it, key.test, key.round)) }
-            // the round's end: what comes back tomorrow, and "Ešte 10" while new cards are left (no settings, no count to pick)
+            Nav.CardsStart -> CardsStartScreen(store, { app.pop() }) { app.push(Nav.Cards(it)) }
+            is Nav.Cards -> CardsScreen(store, key.scope, report, { app.pop() }) { app.swap(Nav.CardsEnd(it, key.scope, key.round)) }
+            // the round's end: what comes back tomorrow, and "Ešte 10" after today's cards while new cards are left (no
+            // settings, no count to pick); back to the start, where the student picks again
             is Nav.CardsEnd -> {
                 val offered = remember { offeredCards(store.course) }
                 val left = remember { moreCards(offered, store.cards).size }
                 val tomorrow = remember { cardsDueOn(offered, store.cards, LocalDate.now().plusDays(1)) }
                 val back = if (tomorrow > 0) "Zajtra sa ${slovakPlural(tomorrow, "vráti", "vrátia", "vráti")} $tomorrow ${slovakPlural(tomorrow, "kartička", "kartičky", "kartičiek")}." else "Zajtra sa nevráti žiadna."
+                val daily = key.scope == "dnes" || key.scope == "viac"
                 RoundEndScreen(
                     // a round with nothing in it (an old link): said so, never "done"
-                    if (key.n == 0) "Teraz nečaká žiadna kartička." else if (key.test) "Kartičky na ${store.course.test.acc} máš." else if (key.round == 0) "Kartičky na dnes máš." else "Ďalšie kartičky máš.", back,
-                    if (left > 0 && !key.test) "Ešte ${minOf(left, NewCardsADay)}" else null, if (left > 0 && !key.test) ({ app.swap(Nav.Cards(test = false, more = true, round = key.round + 1)) }) else null,
+                    when {
+                        key.n == 0 -> "Teraz nečaká žiadna kartička."
+                        key.scope == "test" -> "Kartičky na ${store.course.test.acc} máš."
+                        !daily -> "Celú tému máš prejdenú."
+                        key.round == 0 && key.scope == "dnes" -> "Kartičky na dnes máš."
+                        else -> "Ďalšie kartičky máš."
+                    }, back,
+                    if (left > 0 && daily) "Ešte ${minOf(left, NewCardsADay)}" else null, if (left > 0 && daily) ({ app.swap(Nav.Cards("viac", round = key.round + 1)) }) else null,
                     onDone = { app.pop() },
                 )
             }

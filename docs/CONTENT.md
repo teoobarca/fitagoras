@@ -416,11 +416,12 @@ Teo's rule for all of it: **don't spam it; the line and the marker must not dist
 
 Teo, 28. 11.: flip cards for learning definitions and theorems, inside the app; our own source, never a downloaded deck.
 One file per course and chapter, `shared/src/commonMain/composeResources/files/cards/<course>-<chapter>.json`
-(`{"course", "chapter", "skip": [{"ref", "why"}], "cards": [...]}`), one card a line: `id` (`<course>-<chapter>-<slug>`,
+(`{"course", "chapter", "topics"?, "skip": [{"ref", "why"}], "cards": [...]}`), one card a line: `id` (`<course>-<chapter>-<slug>`,
 stored in the record, never renamed), `lecture` (the schedule code, TČ3: a card is offered once a lecture covered it),
 `ref` (the textbook number in Czech, "Věta 6.12", "Lemma 6.1, bod 3"), `kind` (`znenie` the whole statement from its name,
-for what the tests ask to write out; `cast` one assumption, condition or side; `pozor` a typical confusion; `priklad`
-numbers, with `checks` that `CardsTest` recomputes; `otazka` the textbook's question), `front` and `back` (Slovak, math in
+for what the tests ask to write out; `cast` one assumption,
+condition or side; `pozor` a typical confusion; `priklad` numbers, with `checks` that `CardsTest` recomputes; `otazka` the
+textbook's question), `front` and `back` (Slovak, math in
 `§…§`, the statement's words as the textbook has them). The exact statement and the link to the item's page come from the
 app's reference data through `ref`, never from the card: an item the app has no card for gets a `RefName` quote first
 (`data/dml/RefNames.kt`, `data/la1/RefNames.kt`). A textbook question ("Otázka 1.4", kind `otazka`) is no item of the app:
@@ -428,14 +429,27 @@ its `ref` is its number ("Otázka 1.15, a)" for one part of it) and `url` its an
 official deck gives it. `checks` (`CardCheck.kt`) compute exactly over ℚ or, with a last argument p, over ℤ_p: integers
 (gcd, inv, solve, …) and matrices (`mul`, `h` the rank, `minv`, `hst`, `main`, `nsol`, `ln`, `inspan`, `coords`, …),
 a matrix written by rows `[[1,2],[3,4]]`, a vector `[1,2,3]`; LA1 chapter n is lectured as `Sn`. One fact a card, its set or field and its conditions stated; no "why is it defined so" questions;
-nothing beyond the textbook.
+nothing beyond the textbook. `topics` names the cards of a lecture on the start screen when the course's topic name says
+too little (`"TČ1": "Deliteľnosť a Euklidov algoritmus"`); without it the course's own name of the code is used.
 
-A new chapter is a new file and nothing else: `python3 -I scripts/karticky.py <official deck.apkg> --chapter <n>` lists the
-deck's items no card names (the faculty's decks are a checklist, not a source to copy: their whole-statement cards are too
-big to recall), the file's `skip` says what is left out on purpose and why. `CardsTest` checks ids, refs, lectures, short
-fronts, leftover HTML and every example's numbers; the cards are part of `MathSourceTest`, `RefNamesTest`,
-`TerminologyTest` and `ShownTextTest`. Card answers live apart from the learning record (`Store.cards`): they never make an
-item mastered or count towards the test.
+**The student picks (Teo, 28. 11.: the app does not dictate).** Kartičky opens a start, not a round: "Na dnes" (due and new
+cards, ten new a day, "Ešte 10" at its end) as the obvious first choice, the cards of the test while it is at most
+`CardsTestNear` days away, and every lectured topic (one row a lecture code) with its counts, each gone through whole. A
+run through a whole topic or the test keeps the spacing honest with the same two rules as any round: "Viem" on a card not
+due yet changes nothing (it never pushes a card further away), "Neviem" brings it back tomorrow at the first step.
+
+**A new chapter** is a new file and nothing else:
+
+1. `python3 -I scripts/karticky.py <official deck.apkg> --chapter <n>` lists the deck's items no card names (the faculty's
+   decks are a checklist, not a source to copy: their whole-statement cards are too big to recall); the file's `skip` says
+   what is left out on purpose and why.
+2. Write the cards by the rules above (one fact a card; `checks` for every number), the `znenie` cards for what the tests
+   ask word for word.
+3. `topics` when the course's names of the chapter's lecture codes say too little.
+4. `./gradlew :shared:jvmTest --tests '*.CardsTest' --tests '*.MathSourceTest'`.
+
+`CardsTest` checks ids, refs, lectures, short fronts, leftover HTML, every example's numbers; the cards are part of `MathSourceTest`, `RefNamesTest`, `TerminologyTest` and `ShownTextTest`. Card answers
+live apart from the learning record (`Store.cards`): they never make an item mastered or count towards the test.
 
 ## Before saying ready
 

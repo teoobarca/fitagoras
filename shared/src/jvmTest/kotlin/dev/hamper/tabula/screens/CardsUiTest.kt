@@ -51,6 +51,8 @@ class CardsUiTest {
         waitForIdle()
         assertTrue("Domov has Kartičky", shows("Kartičky") && shows("$NewCardsADay nových"))
         tap("Kartičky")
+        assertTrue("the start, nothing started for the student", app.stack.last() is Nav.CardsStart)
+        tap("Začať")
         assertTrue(app.stack.last() is Nav.Cards)
         assertTrue("the first card's front", shows("kartička\u00A01\u00A0z\u00A0$NewCardsADay"))
         tap("Otočiť")
@@ -64,6 +66,8 @@ class CardsUiTest {
         assertTrue("a missed card comes again in the round", shows("kartička\u00A03\u00A0z\u00A0${NewCardsADay + 1}"))
         // left in the middle: the answers stay, the row counts what is left of today
         onAllNodes(hasContentDescription("Zavrieť kartičky")).onFirst().performClick(); waitForIdle()
+        assertTrue("back on the start", app.stack.last() is Nav.CardsStart)
+        onAllNodes(hasContentDescription("Späť")).onFirst().performClick(); waitForIdle()
         assertEquals(1, app.stack.size)
         assertTrue("the row counts what is left", shows("${NewCardsADay - 2} nových"))
         assertTrue("card answers are not answers of the record", store.attempts.isEmpty())
@@ -79,6 +83,7 @@ class CardsUiTest {
         setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
         waitForIdle()
         tap("Kartičky")
+        tap("Začať")
         assertTrue(app.stack.last() is Nav.Cards)
     }
 
@@ -98,5 +103,24 @@ class CardsUiTest {
         assertTrue("the back has the exact statement or its fold", shows("Celé znenie") || shows("Skriptá"))
         tap("Viem")
         assertTrue(shows("kartička\u00A02\u00A0z\u00A0$all"))
+    }
+
+    /**
+     * The start's other way: a topic opens whole.
+     */
+    @Test fun aTopic() = runDesktopComposeUiTest(width = 400, height = 1400) {
+        val store = Store(MemoryStateFile())
+        store.pickCourse("dml")
+        store.statsNoticed = true
+        store.terms[store.course.test.id] = LocalDate.now().plusDays(30).atStartOfDay()
+        val app = AppState()
+        setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
+        waitForIdle()
+        tap("Kartičky")
+        val topic = dev.hamper.tabula.data.cardTopics(store.course, store.cards, LocalDate.now()).first()
+        // the name as drawn holds a one-letter word to the next one (a\u00A0Euklidov): matched by its first word
+        onAllNodes(hasText(topic.name.substringBefore(' '), substring = true) and hasClickAction()).onFirst().performClick(); waitForIdle()
+        assertTrue("a topic whole, not ten", shows("kartička\u00A01\u00A0z\u00A0${topic.all}"))
+        onAllNodes(hasContentDescription("Zavrieť kartičky")).onFirst().performClick(); waitForIdle()
     }
 }

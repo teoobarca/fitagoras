@@ -115,13 +115,14 @@ class CardsTest {
         // "Neviem": the first step again, tomorrow; the day it was first seen stays
         val missed = cardUnknown(s, day)
         assertEquals(CardState(0, day.plusDays(1), d), missed)
-        // "Viem" before it is due (the round before the test, or later the same day) changes nothing
+        // "Viem" before it is due (a topic gone through in full, the round before the test, or later the same day) changes
+        // nothing
         assertEquals(missed, cardKnown(missed, day))
         assertEquals(CardState(1, day.plusDays(2), d), cardKnown(missed, day.plusDays(1)))
     }
 
     @Test fun ten_new_a_day_and_due_ones_first() {
-        val dml = cards.filter { it.course == "dml" }
+        val dml = offeredCards(courseById("dml"), LocalDateTime.of(2026, 11, 28, 12, 0))
         val d = LocalDate.of(2026, 11, 28)
         val none = cardsToday(dml, emptyMap(), d)
         assertEquals(0, none.due.size); assertEquals(NewCardsADay, none.fresh.size)
@@ -133,6 +134,21 @@ class CardsTest {
         assertTrue(t.fresh.none { it.id in states })
         // "Ešte 10": the next ten new ones, whatever today's allowance
         assertEquals(NewCardsADay, moreCards(dml, states).size)
+    }
+
+    /** A topic gone through in full: the open cards first, then the known ones by their day. */
+    @Test fun a_topic_in_full() {
+        val dml = courseById("dml")
+        val now = LocalDateTime.of(2026, 11, 28, 12, 0)
+        val d = LocalDate.of(2026, 11, 28)
+        val topics = cardTopics(dml, emptyMap(), d, now)
+        assertEquals(cards.count { it.course == "dml" }, topics.sumOf { it.all })
+        val code = topics.first().code
+        val mine = offeredCards(dml, now).filter { it.lecture == code }
+        val states = mine.take(3).associate { it.id to CardState(2, d.plusDays(5), d.minusDays(3)) }
+        val run = cardsOfTopic(dml, code, states, d, now)
+        assertEquals(mine.toSet(), run.toSet())
+        assertEquals(mine.take(3).map { it.id }.toSet(), run.takeLast(3).map { it.id }.toSet())
     }
 
     @Test fun only_what_is_lectured_and_the_test_covers() {

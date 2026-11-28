@@ -9,12 +9,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -28,10 +28,12 @@ import dev.hamper.tabula.res.*
 import dev.hamper.tabula.res.Res
 
 /*
- * Kartičky (data/Cards.kt): a card, a tap turns it, "Viem" or "Neviem". Nothing else on the screen: no grades, no
- * dialogs, the round can be left at any moment and every answer is already kept. "Neviem" brings the card back a few
- * cards later in the same round. The back says the answer, then the exact statement with its number, and the item's own
- * page.
+ * Kartičky (data/Cards.kt). The start: what to go through is the student's pick (Teo, 28. 11.: the app must not
+ * dictate): today's cards first, as the obvious choice, then the cards before the test when it is near, then every
+ * lectured topic in full. A round: a card, a tap turns it, "Viem" or "Neviem". Nothing else on the screen: no grades,
+ * no dialogs, the round can be left at any moment and every answer is already kept. "Neviem" brings the card back a
+ * few cards later in the same round. The back says the answer, then the exact statement with its number, and the
+ * item's own page.
  */
 
 /** Screenshots only: the first card of a round opens turned (app/src/test, LookShots), as LocalUnfoldAll opens folds. */
@@ -40,24 +42,94 @@ val LocalCardsTurned = compositionLocalOf { false }
 /** How far back in the round a card answered "Neviem" comes again: after this many others (or at the end). */
 private const val AgainAfter = 3
 
+/** The test is this close (days): the start offers its cards. */
+const val CardsTestNear = 7
+
+/** What a round of [dev.hamper.tabula.Nav.Cards] goes through: "dnes" (due and new), "viac" (the next new ones), "test", "karta:<id>" one card, else a lecture's topic code. */
+fun cardRound(course: Course, scope: String, states: Map<String, CardState>, today: LocalDate): List<StudyCard> {
+    val offered = offeredCards(course)
+    return when {
+        scope == "dnes" -> cardsToday(offered, states, today).let { it.due + it.fresh }
+        scope == "viac" -> moreCards(offered, states)
+        scope == "test" -> cardsForTest(course, states, today)
+        scope.startsWith("karta:") -> CardDeck.all.filter { it.id == scope.removePrefix("karta:") && it.course == course.id }
+        else -> cardsOfTopic(course, scope, states, today)
+    }
+}
+
+/** "187 kartičiek · 3 sa vracajú · 12 nových": a topic's cards as facts, nothing to do in them. */
+fun cardsFact(all: Int, due: Int, fresh: Int): String = listOfNotNull(
+    "$all\u00A0${slovakPlural(all, "kartička", "kartičky", "kartičiek")}",
+    due.takeIf { it > 0 }?.let { "$it\u00A0${slovakPlural(it, "sa vracia", "sa vracajú", "sa vracia")}" },
+    fresh.takeIf { it > 0 && it < all }?.let { "$it\u00A0${slovakPlural(it, "nová", "nové", "nových")}" },
+).joinToString(" · ")
+
 /**
- * A round of cards of the open course: today's ([test] false: due ones, then new ones; [more]: the next new ones after
- * today's allowance, "Ešte 10"), or every card the test covers ([test] true). [onDone] gets how many cards were turned.
+ * The start of Kartičky: "Na dnes" (today's due and new cards) as the obvious first choice and one tap to start it;
+ * the cards before the test while it is near; then each lectured topic, whole. No settings and nothing to read first.
  */
 @Composable
-fun CardsScreen(store: Store, test: Boolean, more: Boolean, onReport: (String) -> Unit, onClose: () -> Unit, onDone: (Int) -> Unit) {
+fun CardsStartScreen(store: Store, onClose: () -> Unit, onStart: (String) -> Unit) {
+    val c = T.c
+    val course = store.course
+    val today = remember { LocalDate.now() }
+    val v = store.version
+    val offered = remember(course.id, v) { offeredCards(course) }
+    val t = remember(course.id, v) { cardsToday(offered, store.cards, today) }
+    val more = remember(course.id, v) { moreCards(offered, store.cards).size }
+    val topics = remember(course.id, v) { cardTopics(course, store.cards, today) }
+    val days = remember(course.id, v) { daysTo(store.testStart(course).toLocalDate(), today) }
+    val forTest = remember(course.id, v) { if (days in 0..CardsTestNear && !store.testOver(course)) cardsForTest(course, store.cards, today) else emptyList() }
+    StepFrame(0, 0, onClose, closeLabel = "Späť") {
+        H1("Kartičky")
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().card(radius = 24.dp).padding(horizontal = 20.dp, vertical = 18.dp)) {
+            Text("Na dnes", style = MaterialTheme.typography.titleLarge, color = c.ink)
+            val fact = listOfNotNull(
+                t.due.size.takeIf { it > 0 }?.let { "$it\u00A0${slovakPlural(it, "sa vracia", "sa vracajú", "sa vracia")}" },
+                t.fresh.size.takeIf { it > 0 }?.let { "$it\u00A0${slovakPlural(it, "nová", "nové", "nových")}" },
+            ).joinToString(", ").replaceFirstChar { it.uppercase() }
+            Spacer(Modifier.height(2.dp))
+            Text(fact.ifEmpty { if (offered.isEmpty()) "Zatiaľ žiadne" else "Hotové" }, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+            Spacer(Modifier.height(14.dp))
+            when {
+                t.size > 0 -> Cta("Začať", { onStart("dnes") })
+                more > 0 -> Second("Ďalších $more ${slovakPlural(more, "nová", "nové", "nových")}", { onStart("viac") })
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        if (forTest.isNotEmpty()) {
+            // the same facts as a topic's row: all, back by today, never seen
+            CardsRow("Na ${course.test.acc}", cardsFact(forTest.size, forTest.count { c0 -> store.cards[c0.id]?.let { it.due <= today } == true }, forTest.count { it.id !in store.cards })) { onStart("test") }
+        }
+        for (tp in topics) CardsRow(tp.name, cardsFact(tp.all, tp.due, tp.fresh)) { onStart(tp.code) }
+    }
+}
+
+/** One way in on the start: its name and its cards as facts, the whole row a button. */
+@Composable
+private fun CardsRow(title: String, sub: String, onClick: () -> Unit) {
+    val c = T.c
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(vertical = 8.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Rich(title, style = MaterialTheme.typography.titleMedium, color = c.ink)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = c.ink2)
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon24(Res.drawable.ic_chevron, tint = c.ink3)
+    }
+}
+
+/** A round of cards of the open course ([scope]: see [cardRound]). [onDone] gets how many cards were turned. */
+@Composable
+fun CardsScreen(store: Store, scope: String, onReport: (String) -> Unit, onClose: () -> Unit, onDone: (Int) -> Unit) {
     val today = remember { LocalDate.now() }
     val course = store.course
     val byId = remember { CardDeck.all.associateBy { it.id } }
-    val queue = remember {
-        val offered = offeredCards(course)
-        val start = when {
-            test -> cardsForTest(course, store.cards, today)
-            more -> moreCards(offered, store.cards)
-            else -> cardsToday(offered, store.cards, today).let { it.due + it.fresh }
-        }
-        mutableStateListOf<String>().apply { addAll(start.map { it.id }) }
-    }
+    val queue = remember { mutableStateListOf<String>().apply { addAll(cardRound(course, scope, store.cards, today).map { it.id }) } }
     var i by remember { mutableIntStateOf(0) }
     val turned0 = LocalCardsTurned.current
     var turned by remember { mutableStateOf(turned0) }

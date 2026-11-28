@@ -80,7 +80,7 @@ private suspend fun start() {
     // this tab's own run: handing it in removes only that one (another tab may have started one since)
     var myMock = if (restoreMock(app)) localStorage.getItem(MOCK) else null
     if (myMock != null) app.open("mockrun", store)
-    else window.location.hash.removePrefix("#").takeIf { it.isNotEmpty() }?.let { app.open(it, store) }
+    else window.location.hash.removePrefix("#").takeIf { it.isNotEmpty() }?.let { app.open(jsDecodeRoute(it), store) }
     // the browser's back (the iOS edge swipe, Android's back) is the app's back: a lesson's own handler first,
     // then one screen down; on the home screen it does nothing rather than leave the app
     jsOnBack { if (!SystemBack.press()) app.pop() }
@@ -152,7 +152,8 @@ private fun routeOf(top: Nav?, tab: Tab): String = when (top) {
     is Nav.TestProblem -> "priklad:${top.n}"
     is Nav.Library -> "library:${top.section}"
     Nav.Review -> "review"
-    is Nav.Cards -> if (top.test) "karticky:test" else "karticky"
+    Nav.CardsStart -> "karticky"
+    is Nav.Cards -> "karticky:${top.scope}"
     Nav.Practice -> "cvicenia"
     Nav.Topics -> "temy"
     Nav.Settings -> "settings"

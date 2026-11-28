@@ -2,7 +2,8 @@
 # basic path a student takes, in WebKit as an iPhone and in Chromium as an Android phone. Exit code 0 only when all of
 # it holds:
 #   - the splash shows while loading and goes once the first screen is drawn;
-#   - Domov offers the next lesson and Kartičky; a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
+#   - Domov offers the next lesson and Kartičky; Kartičky opens its start (today's round, a whole topic, the test's cards),
+#     a lesson opens, a question answers ("Neviem, ukáž mi to") and the step moves on;
 #   - the address keeps the open lesson, a reload comes back into it, and the browser's back leaves it for Domov;
 #   - the progress survives the reload (localStorage);
 #   - the lesson's bar opens its contents and a tap there jumps to a step ahead, nothing answered;
@@ -225,14 +226,24 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(after > before + 1, f"ťuk v obsahu preskočí na krok, po obnovení stránky tam ostane ({before} → {after})")
         await skip.close()
 
-        # Kartičky (screens/Cards.kt): on Domov of DML, a tap opens today's round; the round before the test opens, a card
-        # turns, "Viem" moves on and is kept
+        # Kartičky (screens/Cards.kt): on Domov of DML a tap opens the start, where the student picks: today's round
+        # starts from it; a topic gone through whole opens from its row; the round before the test opens, a card turns
+        # and "Viem" goes on and is kept
+        import json as _json
+        dml_cards = _json.load(open(os.path.join(ROOT, "shared/src/commonMain/composeResources/files/cards/dml-6.json")))
+        topic = (dml_cards.get("topics") or {}).get("TČ1", "Teória čísel 1")
         cards = await ctx.new_page()
         await cards.goto(url + "#course:dml", wait_until="commit")
         await ready(cards)
         check(await has(cards, "Kartičky", 4000), "Domov ponúka kartičky")
         await tap(cards, "Kartičky", 1500)
-        check(await has(cards, "Zavrieť kartičky", 4000), "kartičky z Domova sa otvoria")
+        check(await has(cards, "Začať", 4000) and await has(cards, topic, 2000), "kartičky z Domova otvoria začiatok s „Na dnes“ a témami")
+        await shot(cards, f"{engine}-5-karticky-zaciatok")
+        await tap(cards, "Začať", 1500)
+        check(await has(cards, "Zavrieť kartičky", 4000), "„Začať“ otvorí kartičky na dnes")
+        await tap(cards, "Zavrieť kartičky", 1200)
+        await tap(cards, topic, 1500)
+        check(await has(cards, "Zavrieť kartičky", 4000) and await has(cards, "Otočiť", 2000), "téma sa otvorí celá")
         await tap(cards, "Zavrieť kartičky", 1200)
         await cards.evaluate("() => { location.hash = 'karticky:test' }")
         check(await has(cards, "Zavrieť kartičky", 6000) and await has(cards, "Otočiť", 4000), "kartičky na písomku sa otvoria")
@@ -242,6 +253,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         await tap(cards, "Viem", 1500)
         kept = await cards.evaluate("() => (localStorage.getItem('fitest.state') || '').includes('\"cards\"')")
         check(await has(cards, "Otočiť", 4000) and kept, "„Viem“ ide na ďalšiu kartičku a odpoveď je uložená")
+        await tap(cards, "Zavrieť kartičky", 1200)
         await cards.close()
 
         # offline: the service worker has the whole build once it is active

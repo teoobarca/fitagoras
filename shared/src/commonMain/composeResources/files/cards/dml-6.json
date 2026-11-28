@@ -1,4 +1,4 @@
-{"course": "dml", "chapter": 6,
+{"course": "dml", "chapter": 6, "topics": {"TČ1": "Deliteľnosť, gcd a Euklidov algoritmus", "TČ2": "Diofantické rovnice, prvočísla, kongruencie", "TČ3": "Inverzia, Eulerova veta, lineárne kongruencie"},
  "skip": [{"ref": "Věta 6.1", "why": "Veľká Fermatova veta je v skriptách motivácia bez dôkazu; nič sa z nej nepýta."}],
  "cards": [
 {"id": "dml-6-delitelnost-znenie", "lecture": "TČ1", "ref": "Definice 6.1", "kind": "znenie", "front": "Definícia deliteľnosti", "back": ""},

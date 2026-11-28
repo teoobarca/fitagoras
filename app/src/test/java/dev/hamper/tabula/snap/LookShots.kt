@@ -88,9 +88,13 @@ class LookShots : Shots() {
         "opakovanie-koniec" to { a, s -> seed(s); reviewedToday(s); a.push(Nav.ReviewEnd(5, today = true)) },
         // Kartičky (screens/Cards.kt): the tile on Domov with cards due, a card's front, its back with the exact statement open, the end
         "karticky-domov" to { _, s -> seed(s, diofant = false); cards(s) },
-        "karticky" to { a, s -> seed(s); cards(s); a.push(Nav.Cards(test = false)) },
-        "karticky-rub" to { a, s -> seed(s); cards(s); a.push(Nav.Cards(test = false)) },
-        "karticky-koniec" to { a, s -> seed(s); cards(s); a.push(Nav.CardsEnd(12, test = false, round = 0)) },
+        "karticky" to { a, s -> seed(s); cards(s); a.push(Nav.Cards("dnes")) },
+        "karticky-rub" to { a, s -> seed(s); cards(s); a.push(Nav.Cards("dnes")) },
+        "karticky-koniec" to { a, s -> seed(s); cards(s); a.push(Nav.CardsEnd(12, "dnes", round = 0)) },
+        // the start: a student with some cards behind him (DML), one who never opened them (LA1), one with nothing left today
+        "karticky-start" to { a, s -> seed(s); cards(s); a.push(Nav.CardsStart) },
+        "karticky-start-novy" to { a, s -> seed(s); s.courseId = "la1"; a.push(Nav.CardsStart) },
+        "karticky-start-hotovo" to { a, s -> seed(s); s.courseId = "la1"; allSeen(s); a.push(Nav.CardsStart) },
         "aktualizacia" to { _, s ->
             seed(s)
             s.release = dev.hamper.tabula.system.Release(99999, "1.4.0", "2026-11-18", "0".repeat(64), 31_000_000, "https://fitagoras.hamper.dev/fitagoras.apk", "Nový vzhľad a nový názov: FITagoras.")
@@ -140,6 +144,14 @@ class LookShots : Shots() {
         s.cards["dml-6-inverze-existence"] = dev.hamper.tabula.data.CardState(1, day(-1), day(-2))
         s.cards["dml-6-kongruence-vs-mod"] = dev.hamper.tabula.data.CardState(2, day(0), day(-4))
         for (id in listOf("dml-6-delitelnost-znenie", "dml-6-delitelnost-k", "dml-6-gcd-n0")) s.cards[id] = dev.hamper.tabula.data.CardState(1, day(1), day(-1))
+        s.save()
+    }
+
+    /** Every card of the open course seen a week ago and known, back in a few days: nothing left for today. */
+    private fun allSeen(s: Store) {
+        fun day(n: Long) = dev.hamper.tabula.compat.time.LocalDate.parse(LocalDate.now().plusDays(n).toString())
+        s.cards.clear()
+        dev.hamper.tabula.data.offeredCards(s.course).forEachIndexed { i, c -> s.cards[c.id] = dev.hamper.tabula.data.CardState(3, day(1L + i % 5), day(-7)) }
         s.save()
     }
 

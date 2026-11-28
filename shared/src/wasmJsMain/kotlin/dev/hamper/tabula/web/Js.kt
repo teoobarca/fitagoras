@@ -23,6 +23,8 @@ internal fun jsAbort(id: Int): Unit = js("window.fitWeb.abort(id)")
 internal fun jsRandom(bytes: Int): String = js("window.fitWeb.random(bytes)")
 internal fun jsSha256(text: String): Promise<JsString> = js("window.fitWeb.sha256(text)")
 internal fun jsUuid(): String = js("window.fitWeb.uuid()")
+/** A route from the address, percent-decoding undone ("T%C4%8C1" is the topic "TČ1"). */
+internal fun jsDecodeRoute(r: String): String = js("window.fitWeb.decodeRoute(r)")
 internal fun jsBase64UrlDecode(s: String): String = js("window.fitWeb.base64urlDecode(s)")
 
 internal fun jsReadClipboard(): Promise<JsString> = js("window.fitWeb.readClipboard()")

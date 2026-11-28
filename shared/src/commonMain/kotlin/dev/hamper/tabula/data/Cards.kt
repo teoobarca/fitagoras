@@ -41,6 +41,8 @@ data class StudyCard(
     val id: String, val course: String, val chapter: Int, val lecture: String, val ref: String, val kind: CardKind,
     val front: String, val back: String, val checks: List<String> = emptyList(),
 ) {
+    /** The textbook item the card belongs to: "Lemma 6.1" of "Lemma 6.1, bod 3", "Otázka 1.15" of "Otázka 1.15, a)". */
+    val item: String get() = ref.substringBefore(',').trim()
     /** The kind of the numbered item ("def", "veta", "lema", ...), as references are resolved. */
     val refKind: String? get() = refKind(ref.substringBefore(' '))
     /** "6.12" of "Věta 6.12". */
@@ -54,23 +56,42 @@ data class StudyCard(
 /** The cards of every course, read once from files/cards/ (an empty list until the files can be read). */
 object CardDeck {
     private var cards: List<StudyCard>? = null
+    private var names: Map<String, Map<String, String>> = emptyMap()
     val all: List<StudyCard> get() = cards ?: runCatching { load() }.getOrNull()?.also { cards = it }.orEmpty()
 
-    private fun load(): List<StudyCard> = ResourceIndex.files.filter { it.startsWith("cards/") && it.endsWith(".json") }.sorted().flatMap { parse(Assets.read(it)) }
+    /** The name a card file gives a lecture's cards ("TČ1" to "Deliteľnosť a Euklidov algoritmus"), by course; else the course's topic name. */
+    fun topicName(course: Course, code: String): String { all; return names[course.id]?.get(code) ?: course.topicName(code) }
 
-    /** One file: `{"course": "dml", "chapter": 6, "cards": [{"id", "lecture", "ref", "kind", "front", "back", "checks"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not read here. */
+    private fun load(): List<StudyCard> {
+        val files = ResourceIndex.files.filter { it.startsWith("cards/") && it.endsWith(".json") }.sorted().map { Assets.read(it) }
+        names = files.map { topics(it) }.fold(emptyMap()) { acc, (c, m) -> acc + (c to (acc[c].orEmpty() + m)) }
+        return files.flatMap { parse(it) }
+    }
+
+    /** A file's "topics": the names of its lectures' cards on the start screen, when the course's own name says too little. */
+    fun topics(json: String): Pair<String, Map<String, String>> {
+        val o = JSONObject(json)
+        val t = o.optJSONObject("topics")
+        return o.getString("course") to (t?.keys()?.asSequence()?.associateWith { t.getString(it) }.orEmpty())
+    }
+
+    /**
+     * One file: `{"course": "dml", "chapter": 6, "topics"?, "skip"?, "cards": [{"id", "lecture", "ref", "kind", "front", "back",
+     * "checks"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not
+     * read here.
+     */
     fun parse(json: String): List<StudyCard> {
         val o = JSONObject(json)
         val course = o.getString("course")
         val chapter = o.getInt("chapter")
         val a = o.getJSONArray("cards")
+        fun list(c: JSONObject, k: String) = c.optJSONArray(k)?.let { ch -> (0 until ch.length()).map { ch.getString(it) } }.orEmpty()
         return (0 until a.length()).map { i ->
             val c = a.getJSONObject(i)
             StudyCard(
                 c.getString("id"), course, chapter, c.getString("lecture"), c.getString("ref"),
                 CardKind.of(c.getString("kind")) ?: error("card ${c.getString("id")}: unknown kind ${c.getString("kind")}"),
-                m(c.getString("front")), m(c.getString("back")),
-                c.optJSONArray("checks")?.let { ch -> (0 until ch.length()).map { ch.getString(it) } }.orEmpty(),
+                m(c.getString("front")), m(c.getString("back")), list(c, "checks"),
             )
         }
     }
@@ -102,9 +123,17 @@ fun cardUnknown(s: CardState?, today: LocalDate): CardState = CardState(0, today
 fun cardLectured(card: StudyCard, course: Course, now: LocalDateTime): Boolean =
     course.firstLectureEnd(card.lecture)?.let { it <= now } == true && card.link?.let { course.shown().shows(it) } != false
 
-/** The cards of [course] the app offers now, in the file's order (the textbook's). */
-fun offeredCards(course: Course, now: LocalDateTime = LocalDateTime.now()): List<StudyCard> =
-    CardDeck.all.filter { it.course == course.id && cardLectured(it, course, now) }
+/** The cards of [course] the app offers now, lecture by lecture, in the file's order (the textbook's) within one. */
+fun offeredCards(course: Course, now: LocalDateTime = LocalDateTime.now()): List<StudyCard> {
+    val cs = CardDeck.all.filter { it.course == course.id && cardLectured(it, course, now) }
+    val at = cs.map { it.lecture }.distinct().associateWith { course.firstLectureEnd(it) }
+    return cs.sortedBy { at[it.lecture] }
+}
+
+/**
+ * The new cards in the order they are offered: lecture by lecture, in the textbook's order.
+ */
+fun newCards(cards: List<StudyCard>, states: Map<String, CardState>): List<StudyCard> = cards.filter { it.id !in states }
 
 /** Today's cards: [due] the ones back today (longest waiting first), [fresh] new ones up to today's allowance. */
 data class CardsToday(val due: List<StudyCard>, val fresh: List<StudyCard>) {
@@ -118,25 +147,48 @@ data class CardsToday(val due: List<StudyCard>, val fresh: List<StudyCard>) {
 fun cardsToday(cards: List<StudyCard>, states: Map<String, CardState>, today: LocalDate, more: Int = 0): CardsToday {
     val due = cards.filter { c -> states[c.id]?.let { it.due <= today } == true }.sortedBy { states.getValue(it.id).due }
     val newToday = states.values.count { it.seen == today }
-    val fresh = cards.filter { it.id !in states }.take((NewCardsADay - newToday).coerceAtLeast(0) + more)
+    val fresh = newCards(cards, states).take((NewCardsADay - newToday).coerceAtLeast(0) + more)
     return CardsToday(due, fresh)
 }
 
 /** The next new cards after today's allowance is used up ("Ešte 10"). */
-fun moreCards(cards: List<StudyCard>, states: Map<String, CardState>): List<StudyCard> = cards.filter { it.id !in states }.take(NewCardsADay)
+fun moreCards(cards: List<StudyCard>, states: Map<String, CardState>): List<StudyCard> = newCards(cards, states).take(NewCardsADay)
 
 /** Is the card's lecture in what [exam] covers (its topic codes, as lessons are matched in Course.forExam)? */
 fun cardForExam(card: StudyCard, exam: Exam): Boolean = exam.topics.isEmpty() || exam.topics.any { card.lecture == it || card.lecture.startsWith(it) }
 
 /**
- * Before the test: every offered card in the scope of the course's test, whatever its spacing. What is not known yet
- * comes first (new, missed, due), in the textbook's order, then the rest by when it would come back.
+ * A run through every card of [scope], whatever its spacing (a chapter picked on the start screen, the test). What is
+ * not known yet comes first (new, missed, due), in the textbook's order, then the known
+ * ones by when they would come back. Answers in it follow [cardKnown] and [cardUnknown] like anywhere: "Viem" on a card
+ * not due yet changes nothing, so a run never pushes a card further away; "Neviem" brings it back tomorrow.
  */
-fun cardsForTest(course: Course, states: Map<String, CardState>, today: LocalDate, now: LocalDateTime = LocalDateTime.now()): List<StudyCard> {
-    val scope = offeredCards(course, now).filter { cardForExam(it, course.test) }
+fun cardsInFull(scope: List<StudyCard>, states: Map<String, CardState>, today: LocalDate): List<StudyCard> {
     val (open, known) = scope.partition { c -> states[c.id].let { it == null || it.step == 0 || it.due <= today } }
     return open + known.sortedBy { states.getValue(it.id).due }
 }
+
+/** Before the test: every offered card in the scope of the course's test ([cardsInFull]). */
+fun cardsForTest(course: Course, states: Map<String, CardState>, today: LocalDate, now: LocalDateTime = LocalDateTime.now()): List<StudyCard> =
+    cardsInFull(offeredCards(course, now).filter { cardForExam(it, course.test) }, states, today)
+
+/** The cards of one lecture's topic picked on the start screen ([CardTopic]), every one of them ([cardsInFull]). */
+fun cardsOfTopic(course: Course, code: String, states: Map<String, CardState>, today: LocalDate, now: LocalDateTime = LocalDateTime.now()): List<StudyCard> =
+    cardsInFull(offeredCards(course, now).filter { it.lecture == code }, states, today)
+
+/**
+ * One row of the start screen: the cards of one lecture's topic ([code], "S3", "TČ2") with what they are now: [due] back
+ * by today, [fresh] never seen, [all].
+ */
+data class CardTopic(val code: String, val name: String, val all: Int, val due: Int, val fresh: Int)
+
+/** The lectured topics of [course] with cards, in lecture order. */
+fun cardTopics(course: Course, states: Map<String, CardState>, today: LocalDate, now: LocalDateTime = LocalDateTime.now()): List<CardTopic> =
+    offeredCards(course, now).groupBy { it.lecture }.map { (code, cs) ->
+        CardTopic(
+            code, CardDeck.topicName(course, code), cs.size, cs.count { c -> states[c.id]?.let { it.due <= today } == true }, cs.count { it.id !in states },
+        )
+    }
 
 /** How many of the offered cards come back on [day] (not counting new ones). */
 fun cardsDueOn(cards: List<StudyCard>, states: Map<String, CardState>, day: LocalDate): Int = cards.count { c -> states[c.id]?.let { it.due <= day } == true }
