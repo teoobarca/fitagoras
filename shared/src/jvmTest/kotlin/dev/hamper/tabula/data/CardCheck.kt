@@ -12,7 +12,20 @@ import java.math.BigInteger
  * not invertible), equiv(A,B) (one is made from the other by GEM), hst(A) (in HST), main(A) (the main columns of a
  * matrix in HST, from 1), nsol(Ab) (how many solutions the system with the augmented matrix Ab has: 0, 1 or many over
  * Q, the exact count over Z_p). Vectors as the rows of V: ln(V) (an LN tuple), dim(V) (of their span), inspan(v,V),
- * coords(v,V) (the coordinates of v in the basis V).
+ * coords(v,V) (the coordinates of v in the basis V). Determinants and permutations (LA1 kapitola 5): det(A) (from
+ * Definice 5.12, over Q or Z_p), a permutation of {1..n} as the vector of its values [π(1),…,π(n)]: ninv(π) (the number of
+ * inversions), sgn(π), pcomp(π,σ) (π∘σ, first σ), pinv(π), transp(i,j,n) (τ_ij in S_n).
+ *
+ * DML: a formula of propositional logic in quotes, 'p & ~q -> (r <-> s)' (~ not, & and, | or, -> implies, <-> equivalence,
+ * xor, nand, nor, 1 and 0; no '='): taut(F), sat(F), contra(F), lequiv(F,G) (logically equivalent), entails(F1,…,Fk,G) (G is a
+ * consequence of F1 to Fk), models(F) (how many valuations of its variables satisfy it), tt(F) (its truth table as a vector,
+ * the valuations in the textbook's order 1…1 first, the variables alphabetically), val(F,'pq',[1,0]) (its value at p=1, q=0).
+ * Integers: fact(n), fib(n) (f_0=0, f_1=1, Definice 4.9), binom(n,k). Sets {…} of numbers, pairs [a,b] or sets: union, inter,
+ * minus (A∖B), card, elem(x,A), subset(A,B) (A ⊆ B), pset(A) (all subsets), prod(A,B) (the pairs), range(a,b) ({a,…,b}).
+ * A relation or a map is a set of pairs: dom(R), ran(R), rinv(R), comp(R,S) (R∘S: x(R∘S)z ⇔ ∃y xSy ∧ yRz, first S; for maps
+ * (f∘g)(x)=f(g(x))), rpow(R,n,X) (R^n on X, R^0 the diagonal), diag(X), refl(R,X), irefl(R,X), sym(R), asym(R), antisym(R),
+ * trans(R), tclos(R) (the transitive closure), rtclos(R,X), rmat(R,X,Y) (its 0/1 matrix, rows X and columns Y in increasing
+ * order), image(f,A), preimage(f,B), ismap(f,X,Y) (f: X → Y), inj(f), surj(f,Y).
  */
 object Check {
     fun holds(s: String): Boolean {
@@ -129,6 +142,7 @@ object Check {
             when (peek()) {
                 '(' -> { i++; val v = expr(); expect(')'); return v }
                 '{' -> { i++; return list('}').toSet() }
+                '\'' -> { val end = s.indexOf('\'', i + 1).also { require(it > i) { "unclosed ' in '$s'" } }; return Formula(s.substring(i + 1, end)).also { i = end + 1 } }
                 '[' -> {
                     i++
                     val items = list(']')
@@ -152,6 +166,10 @@ object Check {
         fun q(x: BigInteger) = Q.of(x)
         fun m(x: BigInteger, n: BigInteger) = x.mod(n)
         fun mat(k: Int) = a[k] as Mat
+        fun form(k: Int) = (a[k] as? Formula ?: error("$f: argument ${k + 1} is a formula in quotes")).text
+        @Suppress("UNCHECKED_CAST") fun set(k: Int) = a[k] as? Set<Any> ?: error("$f: argument ${k + 1} is a set")
+        fun rel(k: Int): Set<Pair<Any, Any>> = set(k).map { e -> (e as? Mat)?.takeIf { it.m == 2 && it.n == 1 }?.let { it.rows[0][0] to it.rows[1][0] } ?: error("$f: $e is not a pair") }.toSet()
+        fun perm(k: Int): List<Int> = mat(k).vector.map { it.int.toInt() }.also { p -> require(p.sorted() == (1..p.size).toList()) { "$p is not a permutation of 1..${p.size}" } }
         /** Q, or Z_p when the call has [n] + 1 arguments, the last one p. */
         fun field(n: Int) = Field(if (a.size == n + 1) int(n).also { require(it.isProbablePrime(30)) { "$it is not a prime" } } else null.also { require(a.size == n) { "$f takes $n arguments (or $n and p)" } })
         return when (f) {
@@ -210,7 +228,109 @@ object Check {
                 require(main.size == basis.m && main.last() < basis.m) { "$v is not in the span of $basis" }
                 Mat(r.rows.take(basis.m).map { listOf(it.last()) })
             }
+            "det" -> field(1).let { k -> val x = mat(0); require(x.m == x.n) { "det of a matrix that is not square" }
+                perms(x.n).fold(Q.of(0)) { acc, p -> val t = p.indices.fold(Q.of(sign(p))) { pr, r -> k.mul(pr, x.rows[r][p[r] - 1]) }; k.add(acc, t) } }
+            "ninv" -> q(inversions(perm(0)).toBigInteger())
+            "sgn" -> Q.of(sign(perm(0)))
+            "pcomp" -> perm(0).let { pi -> permVec(perm(1).map { pi[it - 1] }) }
+            "pinv" -> perm(0).let { pi -> permVec((1..pi.size).map { v -> pi.indexOf(v) + 1 }) }
+            "transp" -> permVec((1..int(2).toInt()).map { k -> when (k) { int(0).toInt() -> int(1).toInt(); int(1).toInt() -> int(0).toInt(); else -> k } })
+            "taut" -> Logic.table(form(0)).all { it.second }
+            "sat" -> Logic.table(form(0)).any { it.second }
+            "contra" -> Logic.table(form(0)).none { it.second }
+            "lequiv" -> Logic.vars(form(0), form(1)).let { vs -> Logic.valuations(vs).all { v -> Logic.eval(form(0), v) == Logic.eval(form(1), v) } }
+            "entails" -> a.map { (it as Formula).text }.let { fs -> Logic.valuations(Logic.vars(*fs.toTypedArray())).all { v -> fs.dropLast(1).any { !Logic.eval(it, v) } || Logic.eval(fs.last(), v) } }
+            "models" -> q(Logic.table(form(0)).count { it.second }.toBigInteger())
+            "tt" -> Mat(Logic.table(form(0)).map { listOf(Q.of(if (it.second) 1 else 0)) })
+            "val" -> form(1).filter { it.isLetter() }.map { it.toString() }.let { vs -> val bits = mat(2).vector; require(bits.size == vs.size) { "${vs.size} variables, ${bits.size} values" }
+                Logic.eval(form(0), vs.indices.associate { vs[it] to !bits[it].zero }) }
+            "fact" -> q((1..int(0).toInt()).fold(BigInteger.ONE) { x, k -> x * k.toBigInteger() })
+            "fib" -> q(generateSequence(BigInteger.ZERO to BigInteger.ONE) { (x, y) -> y to x + y }.elementAt(int(0).toInt()).first)
+            "binom" -> q((0 until int(1).toInt()).fold(BigInteger.ONE) { x, k -> x * (int(0) - k.toBigInteger()) / (k + 1).toBigInteger() })
+            "union" -> set(0) + set(1)
+            "inter" -> set(0).intersect(set(1))
+            "minus" -> set(0) - set(1)
+            "card" -> q(set(0).size.toBigInteger())
+            "elem" -> a[0] in set(1)
+            "subset" -> set(1).containsAll(set(0))
+            "pset" -> set(0).toList().let { xs -> (0 until (1 shl xs.size)).map { b -> xs.filterIndexed { k, _ -> b shr k and 1 == 1 }.toSet() }.toSet() }
+            "prod" -> set(0).flatMap { x -> set(1).map { y -> pair(x, y) } }.toSet()
+            "range" -> (int(0).toInt()..int(1).toInt()).map { Q.of(it) }.toSet()
+            "dom" -> rel(0).map { it.first }.toSet()
+            "ran" -> rel(0).map { it.second }.toSet()
+            "rinv" -> rel(0).map { pair(it.second, it.first) }.toSet()
+            "comp" -> comp(rel(0), rel(1))
+            "diag" -> set(0).map { pair(it, it) }.toSet()
+            "rpow" -> (1..int(1).toInt()).fold(set(2).map { it to it }.toSet()) { acc, _ -> comp(rel(0), acc).map { it.rows[0][0] to it.rows[1][0] }.toSet() }.map { pair(it.first, it.second) }.toSet()
+            "refl" -> set(1).all { x -> (x to x) in rel(0) }
+            "irefl" -> set(1).none { x -> (x to x) in rel(0) }
+            "sym" -> rel(0).all { (x, y) -> (y to x) in rel(0) }
+            "asym" -> rel(0).none { (x, y) -> (y to x) in rel(0) }
+            "antisym" -> rel(0).all { (x, y) -> x == y || (y to x) !in rel(0) }
+            "trans" -> rel(0).all { (x, y) -> rel(0).filter { it.first == y }.all { (_, z) -> (x to z) in rel(0) } }
+            "tclos" -> closure(rel(0))
+            "rtclos" -> closure(rel(0)) + set(1).map { pair(it, it) }
+            "rmat" -> rel(0).let { r -> val xs = sorted(set(1)); val ys = sorted(set(2)); Mat(xs.map { x -> ys.map { y -> Q.of(if ((x to y) in r) 1 else 0) } }) }
+            "image" -> rel(0).filter { it.first in set(1) }.map { it.second }.toSet()
+            "preimage" -> rel(0).filter { it.second in set(1) }.map { it.first }.toSet()
+            "ismap" -> rel(0).let { r -> r.all { it.first in set(1) && it.second in set(2) } && set(1).all { x -> r.count { it.first == x } == 1 } }
+            "inj" -> rel(0).let { r -> r.groupBy { it.second }.values.all { g -> g.map { it.first }.toSet().size == 1 } }
+            "surj" -> set(1).all { y -> rel(0).any { it.second == y } }
             else -> error("unknown function $f")
+        }
+    }
+
+    /** A formula of propositional logic as written in a check ('p -> q'). */
+    data class Formula(val text: String)
+
+    private fun pair(x: Any, y: Any): Mat = Mat(listOf(listOf(x as? Q ?: error("a pair holds numbers, not $x")), listOf(y as? Q ?: error("a pair holds numbers, not $y"))))
+    private fun sorted(xs: Set<Any>): List<Any> = xs.sortedBy { (it as Q).let { q -> q.n.toDouble() / q.d.toDouble() } }
+    /** x(R∘S)z ⇔ (∃y) xSy ∧ yRz: first S, then R (Definice 7.7). */
+    private fun comp(r: Set<Pair<Any, Any>>, s: Set<Pair<Any, Any>>): Set<Mat> = s.flatMap { (x, y) -> r.filter { it.first == y }.map { (_, z) -> pair(x, z) } }.toSet()
+    private fun closure(r: Set<Pair<Any, Any>>): Set<Mat> {
+        var c = r
+        while (true) { val n = c + comp(r, c).map { it.rows[0][0] to it.rows[1][0] }; if (n.size == c.size) return c.map { pair(it.first, it.second) }.toSet(); c = n }
+    }
+    private fun perms(n: Int): List<List<Int>> = if (n == 0) listOf(emptyList()) else perms(n - 1).flatMap { p -> (0..p.size).map { k -> p.take(k) + n + p.drop(k) } }
+    private fun inversions(p: List<Int>): Int = p.indices.sumOf { i -> (i + 1 until p.size).count { j -> p[i] > p[j] } }
+    private fun sign(p: List<Int>): Int = if (inversions(p) % 2 == 0) 1 else -1
+    private fun permVec(p: List<Int>): Mat = Mat(p.map { listOf(Q.of(it)) })
+
+    /** Truth tables (DML kapitola 2): valuations listed as the textbook lists them, all ones first. */
+    private object Logic {
+        fun vars(vararg fs: String): List<String> = fs.flatMap { f -> Regex("""[a-z][a-z0-9]*""").findAll(f).map { it.value }.filter { it !in setOf("xor", "nand", "nor") } }.distinct().sorted()
+        fun valuations(vs: List<String>): List<Map<String, Boolean>> = (0 until (1 shl vs.size)).map { b -> vs.indices.associate { k -> vs[k] to ((b shr (vs.size - 1 - k)) and 1 == 0) } }
+        fun table(f: String): List<Pair<Map<String, Boolean>, Boolean>> = valuations(vars(f)).map { it to eval(f, it) }
+        fun eval(f: String, v: Map<String, Boolean>): Boolean = P(f, v).run { equivalence().also { require(done()) { "cannot read formula '$f' at $i" } } }
+
+        private class P(val s: String, val v: Map<String, Boolean>) {
+            var i = 0
+            fun skip() { while (i < s.length && s[i] == ' ') i++ }
+            fun done(): Boolean { skip(); return i == s.length }
+            fun eat(t: String): Boolean { skip(); if (s.startsWith(t, i) && !(t[0].isLetter() && s.getOrNull(i + t.length)?.isLetterOrDigit() == true)) { i += t.length; return true }; return false }
+            fun equivalence(): Boolean { var x = implication(); while (eat("<->")) { val y = implication(); x = x == y }; return x }
+            fun implication(): Boolean { val x = disjunction(); return if (eat("->")) implication().let { y -> !x || y } else x }
+            fun disjunction(): Boolean {
+                var x = conjunction()
+                while (true) x = when {
+                    eat("|") -> conjunction().let { y -> x || y }
+                    eat("xor") -> conjunction().let { y -> x != y }
+                    eat("nand") -> conjunction().let { y -> !(x && y) }
+                    eat("nor") -> conjunction().let { y -> !(x || y) }
+                    else -> return x
+                }
+            }
+            fun conjunction(): Boolean { var x = unary(); while (eat("&")) { val y = unary(); x = x && y }; return x }
+            fun unary(): Boolean {
+                if (eat("~")) return !unary()
+                if (eat("(")) { val x = equivalence(); require(eat(")")) { "')' expected at $i in '$s'" }; return x }
+                if (eat("1")) return true
+                if (eat("0")) return false
+                skip()
+                val m = Regex("""[a-z][a-z0-9]*""").matchAt(s, i) ?: error("a variable expected at $i in '$s'")
+                i = m.range.last + 1
+                return v[m.value] ?: error("no value for ${m.value}")
+            }
         }
     }
 }

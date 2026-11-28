@@ -273,6 +273,15 @@ val La1RefNames: List<RefName> = listOf(
         p("""Je-li §i,j\in \hat n§ a §\tau_{ij}, \pi \in S_n§, potom"""),
         b("""\sgn \pi\circ \tau_{ij}=-\sgn \pi."""),
     )),
+    RefName("def", "5.5", "transpozície čísel", "Transpozícia čísel", listOf(
+        p("""Nechť §n\in\mathbb{N}§ a §i,j\in\hat{n}§, §i\neq j§. Permutaci §\tau_{ij}\in S_{n}§, kde"""),
+        i("""§\tau_{ij}(j)=i§,"""),
+        i("""§\tau_{ij}(i)=j§,"""),
+        i("""§\tau_{ij}(k)=k§, pro §k\in \hat{n}\setminus\{ i,j\}§,"""),
+        p("""nazýváme **transpozicí** čísel §i§ a §j§."""),
+        p("""Ve zjednodušeném zápisu pro §i < j§ dostaneme:"""),
+        b("""\tau_{ij}=(1,2,\dots, i-1,j,i+1,\dots, j-1, i, j+1, \dots , n)."""),
+    )),
 )
 
 /**

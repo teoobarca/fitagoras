@@ -206,8 +206,13 @@ fun remarkQuotes(c: Course, titles: Map<String, RemarkTitle>): List<RefName> {
     }.distinctBy { it.number }
 }
 
-/** Named references without a card, by course id (la1/RefNames.kt, dml/RefNames.kt). */
-val RefNames: Map<String, List<RefName>> by lazy { mapOf("la1" to dev.hamper.tabula.data.la1.La1RefNames, "dml" to dev.hamper.tabula.data.dml.DmlRefNames) }
+/**
+ * Named references without a card, by course id (la1/RefNames.kt, dml/RefNames.kt; DML's chapters without lessons quote
+ * their items in a file each, dml/RefNamesK<n>.kt, so their cards are written apart).
+ */
+val RefNames: Map<String, List<RefName>> by lazy {
+    mapOf("la1" to dev.hamper.tabula.data.la1.La1RefNames, "dml" to dev.hamper.tabula.data.dml.DmlRefNames + dev.hamper.tabula.data.dml.DmlChapterRefNames.all)
+}
 
 /** The course an item belongs to (a concept, theorem or proof id), or null. */
 fun courseOf(itemId: String): Course? =

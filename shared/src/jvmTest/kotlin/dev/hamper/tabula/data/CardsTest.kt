@@ -89,6 +89,14 @@ class CardsTest {
             "nsol([[1,1,0],[0,0,0]],3)=9", "hst([[0,1],[1,0]])=true", "coords([1,2,3],[[1,0,0],[1,1,0],[0,0,1]])=[1,2,3]", "1/2+1/3=1").none(Check::holds))
         // and a true one: the textbook's Otázka 2.2 and the inverse of Otázka 3.2
         assertTrue(listOf("coords([1,2,3],[[1,0,0],[1,1,0],[0,0,1]])=[-1,2,3]", "minv([[1,1],[-1,0]])=[[0,-1],[1,1]]", "h([[1,2],[3,1]],5)=1").all(Check::holds))
+        // determinants and permutations (LA1 kapitola 5), truth tables, sets and relations (DML): a false claim and a true one each
+        assertTrue(listOf("det([[1,2],[3,4]])=2", "det([[1,2],[3,4]],5)=4", "sgn([2,1,3])=1", "ninv([4,1,2,3])=2", "taut('p -> q')=true", "lequiv('p -> q','q -> p')=true",
+            "tt('p -> q')=[1,1,0,1]", "entails('p | q','p')=true", "comp({[2,3]},{[1,2]})={[2,1]}", "trans({[1,2],[2,3]})=true", "card(pset({1,2,3}))=6", "fib(10)=89").none(Check::holds))
+        assertTrue(listOf("det([[1,2],[3,4]])=-2", "det([[1,2],[3,4]],5)=3", "det([[0,1,0,0],[1,0,0,0],[0,0,1,0],[0,0,0,1]])=-1", "ninv([4,1,2,3])=3", "sgn([4,1,2,3])=-1",
+            "pcomp([2,3,1],[2,1,3])=[3,2,1]", "pinv([2,3,1])=[3,1,2]", "transp(1,3,5)=[3,2,1,4,5]", "taut('(p -> q) <-> (~q -> ~p)')=true", "tt('p <-> q')=[1,0,0,1]",
+            "tt('p -> q')=[1,0,1,1]", "entails('p -> q','p','q')=true", "models('p | q')=3", "val('p & ~q','pq',[1,0])=true", "comp({[2,3]},{[1,2]})={[1,3]}",
+            "tclos({[1,2],[2,3]})={[1,2],[2,3],[1,3]}", "rpow({[1,2],[2,3]},2,{1,2,3})={[1,3]}", "refl({[1,1],[2,2],[1,2]},{1,2})=true", "antisym({[1,2],[2,1]})=false",
+            "fib(10)=55", "fact(5)=120", "binom(5,2)=10", "card(pset({1,2,3}))=8", "minus({1,2,3},{2})={1,3}", "inj({[1,2],[2,2]})=false").all(Check::holds))
     }
 
     /** The file says which items it leaves out on purpose (scripts/karticky.py reads it): none of them has cards. */
@@ -292,19 +300,26 @@ class CardsTest {
 
     @Test fun only_what_is_lectured_and_the_test_covers() {
         val dml = courseById("dml")
-        // before the first lecture of number theory nothing, after the last one everything
-        assertTrue(offeredCards(dml, LocalDateTime.of(2026, 10, 1, 12, 0)).isEmpty())
+        // before the first lecture nothing; a chapter from its first lecture on (induction from 7. 10., number theory from
+        // 2. 11.); by 28. 11. everything, relations (REL1) since 23. 11.
+        assertTrue(offeredCards(dml, LocalDateTime.of(2026, 9, 1, 12, 0)).isEmpty())
+        assertTrue(offeredCards(dml, LocalDateTime.of(2026, 10, 1, 12, 0)).none { it.chapter >= 4 })
+        assertTrue(offeredCards(dml, LocalDateTime.of(2026, 11, 1, 12, 0)).none { it.chapter >= 6 })
         assertEquals(cards.count { it.course == "dml" }, offeredCards(dml, LocalDateTime.of(2026, 11, 28, 12, 0)).size)
+        // "Na písomku": the 2nd test takes induction, sets and maps and number theory (chapters 4 to 6), the 1st one logic (2, 3)
         val test = dml.exams.first { it.id == "dml-pisomka2" }
-        assertTrue(cards.filter { it.course == "dml" }.all { cardForExam(it, test) })
-        assertTrue(cards.filter { it.course == "dml" }.none { cardForExam(it, dml.exams.first { e -> e.id == "dml-pisomka1" }) })
-        // LA1: every card is of a chapter some parallel has lectured by now, and the exam takes those of chapters 3 and 4
+        assertTrue(cards.filter { it.course == "dml" }.all { cardForExam(it, test) == (it.chapter in 4..6) })
+        assertTrue(cards.filter { it.course == "dml" }.all { cardForExam(it, dml.exams.first { e -> e.id == "dml-pisomka1" }) == (it.chapter in 2..3) })
+        assertEquals("dml-pisomka2", dml.testAt(LocalDateTime.of(2026, 11, 28, 12, 0)).id)
+        // LA1: every card is of a chapter some parallel has lectured by now (the determinant from the plan's lecture of
+        // 20. 11. on), and the exam takes those of chapters 3 to 5
         val la1 = courseById("la1")
         val now = LocalDateTime.of(2026, 11, 28, 12, 0)
         assertEquals(cards.count { it.course == "la1" }, offeredCards(la1, now).size)
+        assertTrue(offeredCards(la1, LocalDateTime.of(2026, 11, 19, 12, 0)).none { it.chapter == 5 })
         val exam = la1.testAt(now)
         assertEquals("la1-skuska", exam.id)
-        assertEquals(setOf(3, 4), cards.filter { it.course == "la1" && cardForExam(it, exam) }.map { it.chapter }.toSet())
+        assertEquals(setOf(3, 4, 5), cards.filter { it.course == "la1" && cardForExam(it, exam) }.map { it.chapter }.toSet())
     }
 
     /** Card answers are kept with the record, an old record without them loads, and they never count as answers. */
