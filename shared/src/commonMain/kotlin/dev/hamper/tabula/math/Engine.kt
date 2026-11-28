@@ -108,7 +108,7 @@ private val Syms = mapOf(
     "mid" to ("∣" to Cls.Rel), "forall" to ("∀" to Cls.Ord), "exists" to ("∃" to Cls.Ord), "emptyset" to ("∅" to Cls.Ord),
     "langle" to ("⟨" to Cls.Open), "rangle" to ("⟩" to Cls.Close), "lbrace" to ("{" to Cls.Open), "rbrace" to ("}" to Cls.Close),
     "cap" to ("∩" to Cls.Bin), "cup" to ("∪" to Cls.Bin), "vee" to ("∨" to Cls.Bin), "neg" to ("¬" to Cls.Ord),
-    "vdots" to ("⋮" to Cls.Ord), "infty" to ("∞" to Cls.Ord), "implies" to ("⟹" to Cls.Rel), "impliedby" to ("⟸" to Cls.Rel), "iff" to ("⟺" to Cls.Rel),
+    "vdots" to ("⋮" to Cls.Ord), "ddots" to ("⋱" to Cls.Ord), "infty" to ("∞" to Cls.Ord), "implies" to ("⟹" to Cls.Rel), "impliedby" to ("⟸" to Cls.Rel), "iff" to ("⟺" to Cls.Rel),
     "dots" to ("…" to Cls.Ord), "ldots" to ("…" to Cls.Ord), "cdots" to ("⋯" to Cls.Ord), "wedge" to ("∧" to Cls.Bin),
     // sets, mappings, logic, number theory (BI-DML)
     "sim" to ("∼" to Cls.Rel), "simeq" to ("≃" to Cls.Rel), "cong" to ("≅" to Cls.Rel), "circ" to ("∘" to Cls.Bin), "supseteq" to ("⊇" to Cls.Rel), "supset" to ("⊃" to Cls.Rel), "subsetneq" to ("⊊" to Cls.Rel),

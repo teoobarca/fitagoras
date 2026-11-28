@@ -423,7 +423,11 @@ for what the tests ask to write out; `cast` one assumption, condition or side; `
 numbers, with `checks` that `CardsTest` recomputes; `otazka` the textbook's question), `front` and `back` (Slovak, math in
 `§…§`, the statement's words as the textbook has them). The exact statement and the link to the item's page come from the
 app's reference data through `ref`, never from the card: an item the app has no card for gets a `RefName` quote first
-(`data/dml/RefNames.kt`). One fact a card, its set or field and its conditions stated; no "why is it defined so" questions;
+(`data/dml/RefNames.kt`, `data/la1/RefNames.kt`). A textbook question ("Otázka 1.4", kind `otazka`) is no item of the app:
+its `ref` is its number ("Otázka 1.15, a)" for one part of it) and `url` its anchor on the textbook's page, as the
+official deck gives it. `checks` (`CardCheck.kt`) compute exactly over ℚ or, with a last argument p, over ℤ_p: integers
+(gcd, inv, solve, …) and matrices (`mul`, `h` the rank, `minv`, `hst`, `main`, `nsol`, `ln`, `inspan`, `coords`, …),
+a matrix written by rows `[[1,2],[3,4]]`, a vector `[1,2,3]`; LA1 chapter n is lectured as `Sn`. One fact a card, its set or field and its conditions stated; no "why is it defined so" questions;
 nothing beyond the textbook.
 
 A new chapter is a new file and nothing else: `python3 -I scripts/karticky.py <official deck.apkg> --chapter <n>` lists the

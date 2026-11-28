@@ -26,6 +26,9 @@ class CardsTest {
     private val files = cardFiles()
     private val cards = files.flatMap { it.second }
 
+    /** A question card's textbook page by card id, per file ("url" is read by the review only; the app shows the question itself). */
+    private val urls = files.associate { (f, _) -> f.name to JSONObject(f.readText()).getJSONArray("cards").let { a -> (0 until a.length()).associate { a.getJSONObject(it).getString("id") to a.getJSONObject(it).optString("url") } } }
+
     @Before fun assets() = dev.hamper.tabula.platform.installJvmAssets()
 
     @Test fun files_ids_and_refs() {
@@ -39,8 +42,16 @@ class CardsTest {
                 if (!Regex("""${course}-${chapter}-[a-z0-9]+(-[a-z0-9]+)*""").matches(c.id)) bad += "${c.id}: id must be $course-$chapter-<slug>"
                 val k = courseById(c.course)
                 if (k.id != c.course) bad += "${c.id}: no course ${c.course}"
+                // an LA1 chapter is one slide set (S3 is kapitola 3); DML chapter 6 spans TČ1 to TČ4
+                if (course == "la1" && c.lecture != "S$chapter") bad += "${c.id}: chapter $chapter is lectured as S$chapter, not ${c.lecture}"
                 if (k.firstLectureEnd(c.lecture) == null) bad += "${c.id}: no lecture of ${c.course} covers ${c.lecture}"
-                if (c.refKind == null || c.refNumber == null) bad += "${c.id}: ref '${c.ref}' is not a numbered item"
+                if (c.kind == CardKind.Question) {
+                    // the textbook's question has no item in the app: its number and its anchor on the textbook's page
+                    if (!Regex("""Otázka $chapter\.\d+(, [a-z]\))?""").matches(c.ref)) bad += "${c.id}: a question's ref is 'Otázka $chapter.<n>' (or 'Otázka $chapter.<n>, a)' for one of its parts), not '${c.ref}'"
+                    val url = urls[f.name]?.get(c.id).orEmpty()
+                    if (!Regex("""https://courses\.fit\.cvut\.cz/${k.code}/textbook/[a-zA-Z0-9-]+\.html#[A-Za-z0-9-]+""").matches(url)) bad += "${c.id}: a question needs its textbook page and anchor in 'url', not '$url'"
+                }
+                else if (c.refKind == null || c.refNumber == null) bad += "${c.id}: ref '${c.ref}' is not a numbered item"
                 else if (c.refNumber!!.substringBefore('.') != chapter.toString()) bad += "${c.id}: ${c.ref} is not in chapter $chapter"
                 // the exact statement one tap away: the app has the item (a definition, a theorem or a quote)
                 else if (c.target == null) bad += "${c.id}: ${c.ref} has no card in the app (data/Refs.kt: a theorem, a definition or a RefName quote)"
@@ -74,6 +85,10 @@ class CardsTest {
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
         // the checker itself knows a false claim when it sees one
         assertTrue(listOf("gcd(12,18)=3", "inv(3,7)=4", "phi(9)=8", "solve(9,12,15)={3}", "divides(0,5)=true").none(Check::holds))
+        assertTrue(listOf("h([[1,2],[2,4]])=2", "h([[1,2],[3,1]],5)=2", "minv([[2,1],[1,1]])=[[1,1],[-1,2]]", "nsol([[1,1,1],[2,2,3]])=many",
+            "nsol([[1,1,0],[0,0,0]],3)=9", "hst([[0,1],[1,0]])=true", "coords([1,2,3],[[1,0,0],[1,1,0],[0,0,1]])=[1,2,3]", "1/2+1/3=1").none(Check::holds))
+        // and a true one: the textbook's Otázka 2.2 and the inverse of Otázka 3.2
+        assertTrue(listOf("coords([1,2,3],[[1,0,0],[1,1,0],[0,0,1]])=[-1,2,3]", "minv([[1,1],[-1,0]])=[[0,-1],[1,1]]", "h([[1,2],[3,1]],5)=1").all(Check::holds))
     }
 
     /** The file says which items it leaves out on purpose (scripts/karticky.py reads it): none of them has cards. */
@@ -128,6 +143,13 @@ class CardsTest {
         val test = dml.exams.first { it.id == "dml-pisomka2" }
         assertTrue(cards.filter { it.course == "dml" }.all { cardForExam(it, test) })
         assertTrue(cards.filter { it.course == "dml" }.none { cardForExam(it, dml.exams.first { e -> e.id == "dml-pisomka1" }) })
+        // LA1: every card is of a chapter some parallel has lectured by now, and the exam takes those of chapters 3 and 4
+        val la1 = courseById("la1")
+        val now = LocalDateTime.of(2026, 11, 28, 12, 0)
+        assertEquals(cards.count { it.course == "la1" }, offeredCards(la1, now).size)
+        val exam = la1.testAt(now)
+        assertEquals("la1-skuska", exam.id)
+        assertEquals(setOf(3, 4), cards.filter { it.course == "la1" && cardForExam(it, exam) }.map { it.chapter }.toSet())
     }
 
     /** Card answers are kept with the record, an old record without them loads, and they never count as answers. */
@@ -147,81 +169,4 @@ class CardsTest {
     private fun daysBetween(a: LocalDate, b: LocalDate) = (b.toEpochDay() - a.toEpochDay()).toInt()
 
     private companion object { const val FrontMax = 100 }
-}
-
-/**
- * The numbers of a card, recomputed: `f(args)=value`, both sides integer expressions with + - * ^ and parentheses, or
- * the right side true / false / none / {a,b,…}. gcd, lcm, mod (always in 0..m-1), inv(a,m) (none when there is none),
- * phi(n), pow(b,e,m), divides(a,b), cong(a,b,m), solve(a,b,m) (all x in Z_m with a·x ≡ b), crt(a1,m1,a2,m2) (all x in
- * Z_lcm with both congruences).
- */
-object Check {
-    fun holds(s: String): Boolean {
-        val (l, r) = s.split('=', limit = 2).let { it[0].trim() to it[1].trim() }
-        return value(l) == value(r)
-    }
-
-    private fun value(s: String): Any = when {
-        s == "true" -> true
-        s == "false" -> false
-        s == "none" -> "none"
-        s.startsWith("{") -> s.removeSurrounding("{", "}").split(',').filter { it.isNotBlank() }.map { BigInteger(it.trim()) }.toSet()
-        else -> Parser(s).run { expr().also { require(done()) { "cannot read '$s'" } } }
-    }
-
-    private class Parser(val s: String) {
-        var i = 0
-        fun done(): Boolean { skip(); return i == s.length }
-        fun skip() { while (i < s.length && s[i] == ' ') i++ }
-        fun peek(): Char? { skip(); return s.getOrNull(i) }
-        fun expr(): Any {
-            var v = term()
-            while (peek() == '+' || peek() == '-') { val op = s[i++]; val r = term() as BigInteger; v = if (op == '+') (v as BigInteger) + r else (v as BigInteger) - r }
-            return v
-        }
-        fun term(): Any {
-            var v = power()
-            while (peek() == '*') { i++; v = (v as BigInteger) * (power() as BigInteger) }
-            return v
-        }
-        fun power(): Any {
-            val b = unary()
-            if (peek() == '^') { i++; return (b as BigInteger).pow((power() as BigInteger).toInt()) }
-            return b
-        }
-        fun unary(): Any = if (peek() == '-') { i++; -(unary() as BigInteger) } else atom()
-        fun atom(): Any {
-            if (peek() == '(') { i++; val v = expr(); require(peek() == ')'); i++; return v }
-            val start = i
-            if (s[i].isDigit()) { while (i < s.length && s[i].isDigit()) i++; return BigInteger(s.substring(start, i)) }
-            while (i < s.length && s[i].isLetter()) i++
-            val name = s.substring(start, i)
-            require(peek() == '(') { "a function call expected at '$name'" }
-            i++
-            val args = ArrayList<BigInteger>()
-            while (peek() != ')') { args += expr() as BigInteger; if (peek() == ',') i++ }
-            i++
-            return call(name, args)
-        }
-    }
-
-    private fun call(f: String, a: List<BigInteger>): Any {
-        fun m(x: BigInteger, n: BigInteger) = x.mod(n)
-        return when (f) {
-            "gcd" -> a[0].gcd(a[1])
-            "lcm" -> if (a[0].signum() == 0 || a[1].signum() == 0) BigInteger.ZERO else (a[0] * a[1]).abs() / a[0].gcd(a[1])
-            "mod" -> m(a[0], a[1])
-            "inv" -> (1 until a[1].toInt()).map { BigInteger.valueOf(it.toLong()) }.firstOrNull { m(m(a[0], a[1]) * it, a[1]) == BigInteger.ONE } ?: "none"
-            "phi" -> (1..a[0].toInt()).count { BigInteger.valueOf(it.toLong()).gcd(a[0]) == BigInteger.ONE }.toBigInteger()
-            "pow" -> a[0].modPow(a[1], a[2])
-            "divides" -> if (a[0].signum() == 0) a[1].signum() == 0 else a[1].mod(a[0].abs()).signum() == 0
-            "cong" -> (a[0] - a[1]).mod(a[2]).signum() == 0
-            "solve" -> (0 until a[2].toInt()).map { it.toBigInteger() }.filter { (a[0] * it - a[1]).mod(a[2]).signum() == 0 }.toSet()
-            "crt" -> {
-                val l = (a[1] * a[3]) / a[1].gcd(a[3])
-                (0 until l.toInt()).map { it.toBigInteger() }.filter { m(it, a[1]) == m(a[0], a[1]) && m(it, a[3]) == m(a[2], a[3]) }.toSet()
-            }
-            else -> error("unknown function $f")
-        }
-    }
 }
