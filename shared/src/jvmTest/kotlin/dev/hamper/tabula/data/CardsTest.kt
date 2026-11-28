@@ -49,7 +49,8 @@ class CardsTest {
                     // the textbook's question has no item in the app: its number and its anchor on the textbook's page
                     if (!Regex("""Otázka $chapter\.\d+(, [a-z]\))?""").matches(c.ref)) bad += "${c.id}: a question's ref is 'Otázka $chapter.<n>' (or 'Otázka $chapter.<n>, a)' for one of its parts), not '${c.ref}'"
                     val url = urls[f.name]?.get(c.id).orEmpty()
-                    if (!Regex("""https://courses\.fit\.cvut\.cz/${k.code}/textbook/[a-zA-Z0-9-]+\.html#[A-Za-z0-9-]+""").matches(url)) bad += "${c.id}: a question needs its textbook page and anchor in 'url', not '$url'"
+                    // DML's pages and anchors have underscores (sec_0502_mnoziny_vztahy_operace.html#que_disjunktnost)
+                    if (!Regex("""https://courses\.fit\.cvut\.cz/${k.code}/textbook/[a-zA-Z0-9_-]+\.html#[A-Za-z0-9_-]+""").matches(url)) bad += "${c.id}: a question needs its textbook page and anchor in 'url', not '$url'"
                 }
                 else if (c.refKind == null || c.refNumber == null) bad += "${c.id}: ref '${c.ref}' is not a numbered item"
                 else if (c.refNumber!!.substringBefore('.') != chapter.toString()) bad += "${c.id}: ${c.ref} is not in chapter $chapter"
