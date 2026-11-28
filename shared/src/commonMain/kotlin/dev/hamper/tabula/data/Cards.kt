@@ -26,7 +26,7 @@ enum class CardKind(val key: String) {
     Trap("pozor"),
     /** A small instance with numbers; its numbers are checked by [StudyCard.checks]. */
     Example("priklad"),
-    /** The textbook's own question. */
+    /** The textbook's own question ("Otázka 1.4"): no item of the app, its ref is its number. */
     Question("otazka");
 
     companion object { fun of(key: String) = entries.firstOrNull { it.key == key } }
@@ -58,7 +58,7 @@ object CardDeck {
 
     private fun load(): List<StudyCard> = ResourceIndex.files.filter { it.startsWith("cards/") && it.endsWith(".json") }.sorted().flatMap { parse(Assets.read(it)) }
 
-    /** One file: `{"course": "dml", "chapter": 6, "cards": [{"id", "lecture", "ref", "kind", "front", "back", "checks"?}]}`. */
+    /** One file: `{"course": "dml", "chapter": 6, "cards": [{"id", "lecture", "ref", "kind", "front", "back", "checks"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the review, not read here. */
     fun parse(json: String): List<StudyCard> {
         val o = JSONObject(json)
         val course = o.getString("course")
