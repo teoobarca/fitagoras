@@ -78,7 +78,7 @@ internal val k5lGem = lesson("la1-k5-gem", "Determinant a GEM", 15, "Determinant
     clip("k5-klouda-g3")
     thm("la1-k5-t-gem")
     clip("k5-klouda-zhrnutie")
-    check("""§\mathbf{B}§ vznikla z §\mathbf{A}\in\mathbb{R}^{3,3}§ prehodením dvoch riadkov a potom pripočítaním §2§-násobku prvého riadku k tretiemu. §\det\mathbf{A}=6§. §\det\mathbf{B}=§""", "§-6§", "§6§", "§-12§", correct = 0,
+    check("""§\mathbf{B}§ vznikla z §\mathbf{A}\in\mathbb{R}^{3,3}§ prehodením dvoch riadkov a potom pripočítaním §2§-násobku prvého riadku k tretiemu. Ak §\det\mathbf{A}=6§, čomu sa rovná §\det\mathbf{B}§?""", "§-6§", "§6§", "§-12§", correct = 0,
         why = """Prehodenie mení znamienko, (G3) determinant nemení: §-6§.""",
         wrong = mapOf(1 to """Prehodenie riadkov (G1) mení znamienko (Důsledek 5.21, bod 2): §-6§.""",
             2 to """Pripočítanie násobku iného riadku (G3) determinant nenásobí, nemení ho vôbec (Důsledek 5.21, bod 1)."""))
@@ -88,6 +88,8 @@ internal val k5lGem = lesson("la1-k5-gem", "Determinant a GEM", 15, "Determinant
     explain("Výpočet: GEM a zápis zmien", """Determinant počítaš GEM-om ako hodnosť, len si pri každom kroku zapíšeš, čo urobil s determinantom: pri prehodení riadkov mínus, pri vynásobení riadku číslom §\alpha§ činiteľ §\alpha^{-1}§, pri pripočítaní násobku iného riadku nič. Na konci vynásobíš diagonálu hornej trojuholníkovej matice a zapísané činitele.""",
         cards = listOf("la1-k5-t-postup"))
     clip("k5-krasensky-zaznamenaj")
+    explain("Nula ostane nulou", """Kroky GEM menia determinant len o nenulový násobok, takže nulový ostane nulovým a nenulový nenulovým. Regulárna matica sa dá GEM-om upraviť na §\mathbf{E}§ s §\det\mathbf{E}=1§, preto je matica §\mathbf{A}\in T^{n,n}§ regulárna práve vtedy, keď §\det\mathbf{A}\neq 0§ (Věta 5.24, s dôkazom v ďalšej lekcii). Pri výpočte determinantu tak hneď vieš aj to, či je matica regulárna.""",
+        src = "Klouda, 9. prednáška (1:23:49–1:25:47); Skriptá, Věta 5.24")
     worked("Príklad zo slajdov Kloudovými krokmi", """Spočítejte determinant matice §\mathbf{A}=\begin{pmatrix}2&4&0&0\\2&4&1&4\\4&3&1&2\\3&6&0&1\end{pmatrix}\in\mathbb{R}^{4,4}§.""", "Slajdy 5; Klouda, 9. prednáška (1:29:07–1:32:52)",
         detSolution(KloudaWalk))
     practice("la1-k5-det", solo = false)
@@ -104,13 +106,19 @@ internal val k5lRegularita = lesson("la1-k5-regularita", "Determinant a regulari
         "Áno: nulový riadok dá nulový determinant.", """GEM determinant mení len o nenulový násobok, nulu teda zachová; preto aj pôvodná matica má determinant §0§.""")
     thm("la1-k5-t-regularita")
     clip("k5-klouda-regularita")
-    prove("la1-k5-p-regularita")
+    check("""§\mathbf{A}\in\mathbb{Z}_5^{3,3}§ a §\det\mathbf{A}=0§. Čo platí o hodnosti §\mathbf{A}§?""", "§h(\\mathbf{A})<3§", "§h(\\mathbf{A})=3§", "Z determinantu sa to určiť nedá", correct = 0,
+        why = """Nulový determinant znamená, že matica nie je regulárna (Věta 5.24), a regulárna je práve pri §h(\mathbf{A})=3§ (Věta 3.35).""",
+        wrong = mapOf(1 to """Pri §h(\mathbf{A})=3§ by bola regulárna a mala by nenulový determinant (Věta 5.24).""",
+            2 to """Dá: §\det\mathbf{A}=0§ práve vtedy, keď matica nie je regulárna, teda §h(\mathbf{A})<3§ (Věta 5.24 a Věta 3.35)."""))
     clip("k5-klouda-nie-definicia")
     explain("Súčin áno, súčet nie", """Determinant súčinu je súčin determinantov. Klouda ukázal, prečo: každý krok GEM je násobenie maticou s determinantom §-1§, §\alpha§ alebo §1§, a regulárna matica je súčin takých matíc. Pre súčet matíc nič také neplatí a pozor na násobok: §\det(\alpha\mathbf{A})=\alpha^n\det\mathbf{A}§ pre §\mathbf{A}\in T^{n,n}§, nie §\alpha\det\mathbf{A}§.""",
         cards = listOf("la1-k5-t-sucin"))
     clip("k5-krasensky-sucet")
     thm("la1-k5-t-inverzia")
-    prove("la1-k5-p-inverzia")
+    check("""§\mathbf{A}\in\mathbb{R}^{3,3}§ je regulárna a §\det\mathbf{A}=4§. §\det\mathbf{A}^{-1}=§""", "§\\tfrac{1}{4}§", "§-4§", "§4§", correct = 0,
+        why = """§\det\mathbf{A}\cdot\det\mathbf{A}^{-1}=\det\mathbf{E}=1§, preto §\det\mathbf{A}^{-1}=\tfrac{1}{4}§ (Důsledek 5.27).""",
+        wrong = mapOf(1 to """Inverzia matice nedá opačné číslo, ale prevrátené: §4\cdot\tfrac{1}{4}=1=\det\mathbf{E}§.""",
+            2 to """Súčin §\det\mathbf{A}\cdot\det\mathbf{A}^{-1}§ musí byť §\det\mathbf{E}=1§, a §4\cdot 4=16§."""))
     thm("la1-k5-t-transpozicia")
     check("Smieš pri výpočte determinantu použiť aj stĺpcové úpravy?", "Áno, len ich označ a nemiešaj ich v jednom kroku s riadkovými", "Nie, determinant sa počíta len riadkami", "Áno, stĺpcové úpravy determinant nemenia vôbec", correct = 0,
         why = """Transpozícia determinant nemení (Věta 5.28), preto pre stĺpce platí to isté ako pre riadky. Krásenský: „akorát tam prosím možná napište, tohle byla sloupcová úprava“.""",

@@ -19,7 +19,7 @@ internal val k5Permutacia = Concept(
     ),
     why = listOf(
         w("""§\hat{n}§""", """Skratka kurzu pre §\{1,2,\dots,n\}§ (text pred Definíciou 5.1). Permutujeme len čísla od §1§ po §n§."""),
-        w("""zobrazení §\pi: \hat{n} \rightarrow \hat{n}§, které je bijekcí""", """Každé číslo sa zobrazí na jedno číslo z §\hat{n}§ a každé je obrazom práve jedného. Klouda: v zápise je „každý z těch čísel právě jednou“."""),
+        w("""zobrazení §\pi: \hat{n} \rightarrow \hat{n}§, které je bijekcí""", """Každé číslo sa zobrazí na jedno číslo z §\hat{n}§ a každé je obrazom práve jedného. Klouda: „každý z těch čísel je tam právě jednou“."""),
         w("""§S_{n}§""", """Množina všetkých permutácií §\hat{n}§. Má §n!§ prvkov, pri §n=5§ už §120§."""),
     ),
     judge = listOf(
@@ -36,7 +36,7 @@ internal val k5Permutacia = Concept(
 )
 
 internal val k5Varovanie57 = Quote("Skriptá, Varování 5.7",
-    listOf(p("""Pozor! Je důležité rozlišovat mezi pojmy *inverze permutace* (inverzní zobrazení k permutaci) a *inverze v permutaci* (jisté konstatování o dané permutaci).""")))
+    listOf(p("""Pozor! Je důležité rozlišovat mezi pojmy inverze permutace (inverzní zobrazení k permutaci) a inverze **v** permutaci (jisté konstatování o dané permutaci).""")))
 
 internal val k5Znamienko = Concept(
     id = "la1-k5-znamienko", name = "Inverzia v permutácii a znamienko", src = "Skriptá, Definice 5.6",
@@ -76,7 +76,7 @@ internal val k5Determinant = Concept(
     id = "la1-k5-determinant", name = "Determinant", src = "Skriptá, Definice 5.12",
     czech = listOf(
         p("""Buď §\mathbf{A}§ matice z §T^{n,n}§. **Determinant** matice §\mathbf{A}§ je prvek z §T§ definovaný vztahem"""),
-        b("""\det \mathbf{A} \softbreak[1]= \sum_{\pi\in S_n} \sgn(\pi)\,a_{1,\pi(1)}a_{2,\pi(2)}\cdots a_{n,\pi(n)}."""),
+        b("""\det \mathbf{A} \softbreak[1]= \sum_{\pi\in S_n} \sgn(\pi)\,\softbreak[2]a_{1,\pi(1)}a_{2,\pi(2)}\cdots a_{n,\pi(n)}."""),
     ),
     why = listOf(
         w("""§\mathbf{A}§ matice z §T^{n,n}§""", """Determinant má len štvorcová matica. Krásenský: od determinantu „úplně o všech maticích se předpokládá, že jsou čtvercové“."""),
@@ -94,7 +94,7 @@ internal val k5Determinant = Concept(
     ),
     units = listOf("§\\mathbf{A}\\in T^{n,n}§", "Prvok z §T§", "Súčet cez všetky §\\pi\\in S_n§", "Sčítanec §\\sgn(\\pi)\\,a_{1,\\pi(1)}a_{2,\\pi(2)}\\cdots a_{n,\\pi(n)}§"),
     extra = listOf("Keď zadanie chce „vysvětlete všechny pojmy v definici použité“: permutácia a §S_n§ (Definice 5.1), inverzia v permutácii a znamienko (Definice 5.6). Krásenský: „to ve skutečnosti je asi pět definic“."),
-    trap = Trap("Determinant je součin prvků na diagonále.", "To platí len pre hornú trojuholníkovú maticu (Věta 5.17, bod 2). Definícia je súčet §n!§ sčítancov cez celé §S_n§.", "Definice 5.12"),
+    trap = Trap("Determinant je součin prvků na diagonále.", "Platí pre hornú trojuholníkovú maticu (Věta 5.17, bod 2), všeobecne nie. Definícia je súčet §n!§ sčítancov cez celé §S_n§.", "Definice 5.12"),
     ask = "Definujte determinant matice.",
     question = "Sedí to s definíciou determinantu?",
     short = "determinantu",
@@ -212,7 +212,7 @@ internal val k5tJednoduche = Theorem(
         ),
     ),
     "Nulový riadok alebo stĺpec dá nulu v každom sčítanci. Pri hornej trojuholníkovej matici je nenulový nanajvýš sčítanec identity, súčin diagonály.",
-    shortProof("""1. Za uvedeného předpokladu je v každém sčítanci alespoň jeden prvek, který je nulový. Suma je proto součtem §n!§ nul, což je nula. 2. Je jasné, že uvedený součin se v sumě vždy vyskytuje (odpovídá identické permutaci, která má kladné znaménko). Pro každou neidentickou permutaci §\pi§ ovšem existuje §k \in \hat n§ takové, že §k > \pi(k)§. Proto v každém sčítanci, který neodpovídá identické permutaci, je alespoň jeden prvek matice pod diagonálou, který je ale roven nule.""", "Skriptá, dôkaz Věty 5.17"),
+    shortProof("""1. Za uvedeného předpokladu je v každém sčítanci alespoň jeden prvek, který je nulový. Suma je proto součtem §n!§ nul, což je nula. 2. Je jasné, že uvedený součin se v sumě vždy vyskytuje (odpovídá identické permutaci, která má kladné znaménko). Pro každou neidentickou permutaci §\pi§ ovšem existuje §k \in \hat n§ takové, že §k > \pi(k)§. Proto v každém sčítanci, který neodpovídá identické permutaci, je alespoň jeden prvek matice pod diagonálou, který je ale roven nule. Tedy i celý tento sčítanec musí být nulový.""", "Skriptá, dôkaz Věty 5.17"),
     note = "Každá štvorcová matica v HST je horná trojuholníková, opačne nie: Krásenský ukázal hornú trojuholníkovú maticu s nulou na diagonále, ktorá v HST nie je. Na determinant to nevadí, aj jej determinant je súčin diagonály.",
     short = "o determinante jednoduchých matíc",
 )
@@ -252,7 +252,7 @@ internal val k5tGem = Theorem(
         ),
     ),
     "(G3) determinant nemení, (G1) mu otočí znamienko, (G2) ho vynásobí nenulovým číslom. Preto nula ostane nulou a nenulový nenulovým.",
-    shortProof("""1. Podle 3. bodu Věty 5.19 platí §\det \mathbf{B} = \det \mathbf{A} + \det \mathbf{A}'§, kde §\mathbf{A}'§ je matice shodná s maticí §\mathbf{A}§ až na §i§-tý řádek, který je §\alpha§ násobkem §j§-tého řádku. Podle 2. bodu Věty 5.19 pak ovšem platí §\det \mathbf{A}' = \alpha \det \mathbf{A}''§, kde matice §\mathbf{A}''§ je opět shodná s maticí §\mathbf{A}§ až na §i§-tý řádek, který je roven §j§-tému řádku matice §\mathbf{A}§. Podle 1. bodu Věty 5.19 je §\det \mathbf{A}''§ nulový jelikož má dva řádky stejné. 3. Z předchozích bodů víme, že (G1) změní znaménko, ale to nenulovost nezmění, (G3) neovlivní determinant vůbec. Z 2. bodu Věty 5.19 víme, že (G2) změní determinant tak, že jej vynásobí nějakým nenulovým číslem, tedy opět nezmění nenulovost.""", "Skriptá, dôkaz Důsledku 5.21"),
+    shortProof("""1. Podle 3. bodu Věty 5.19 platí §\det \mathbf{B} = \det \mathbf{A} + \det \mathbf{A}'§, kde §\mathbf{A}'§ je matice shodná s maticí §\mathbf{A}§ až na §i§-tý řádek, který je §\alpha§ násobkem §j§-tého řádku. Podle 2. bodu Věty 5.19 pak ovšem platí §\det \mathbf{A}' = \alpha \det \mathbf{A}''§, kde matice §\mathbf{A}''§ je opět shodná s maticí §\mathbf{A}§ až na §i§-tý řádek, který je roven §j§-tému řádku matice §\mathbf{A}§. Podle 1. bodu Věty 5.19 je §\det \mathbf{A}''§ nulový jelikož má dva řádky stejné. Celkem tedy máme §\det \mathbf{B} = \det \mathbf{A} + \alpha \det \mathbf{A}'' = \det \mathbf{A}§. 2. S využitím předchozího bodu obdržíme pro řádky §\mathbf{x}§ a §\mathbf{y}§ řetězec §|\mathbf{x};\mathbf{y}|=|\mathbf{x};\mathbf{y}+\mathbf{x}|=|-\mathbf{y};\mathbf{y}+\mathbf{x}|=|-\mathbf{y};\mathbf{x}|=-|\mathbf{y};\mathbf{x}|§. 3. Z předchozích bodů víme, že (G1) změní znaménko, ale to nenulovost nezmění, (G3) neovlivní determinant vůbec. Z 2. bodu Věty 5.19 víme, že (G2) změní determinant tak, že jej vynásobí nějakým nenulovým číslem, tedy opět nezmění nenulovost.""", "Skriptá, dôkaz Důsledku 5.21"),
     short = "o vzťahu determinantu a GEM",
 )
 
@@ -268,7 +268,7 @@ internal val k5tPostup = Theorem(
         ),
     ),
     "GEM do hornej trojuholníkovej matice; pri každom prehodení riadkov zmeň znamienko, pri vynásobení riadku číslom §\\alpha§ vynásob determinant §\\alpha^{-1}§, aby rovnosť platila; nakoniec vynásob diagonálu.",
-    shortProof("""Kroky GEM menia determinant len o zaznamenané činitele: (G1) o §-1§, (G2) o nenulové §\alpha§, (G3) vôbec (Věta 5.19, bod 2, a Důsledek 5.21). Determinant hornej trojuholníkovej matice je súčin jej diagonály (Věta 5.17, bod 2).""", "Skriptá, text pred Postupom 5.29 (odkazuje na 2. bod vety o jednoduchých maticiach)"),
+    shortProof("""Kroky GEM menia determinant len o zaznamenané činitele: (G1) o §-1§, (G2) o nenulové §\alpha§, (G3) vôbec (Věta 5.19, bod 2, a Důsledek 5.21). Determinant hornej trojuholníkovej matice je súčin jej diagonály (Věta 5.17, bod 2).""", "Skriptá, text pred Postupom 5.29 (v skriptách odkaz na Větu 5.19, správne je Věta 5.17, bod 2)"),
     note = "Stĺpcové úpravy sú povolené (Věta 5.28). Krásenský: „akorát tam prosím možná napište, tohle byla sloupcová úprava … A nemíchejte v jednom kroku sloupcový i řádkový úpravy.“",
     short = "výpočtu determinantu",
 )
@@ -343,7 +343,7 @@ internal val k5tTranspozicia = Theorem(
         listOf(p("""Pro matici §\mathbf{A} \in T^{n,n}§ platí"""), b("""\det \mathbf{A} = \det \mathbf{A}^T.""")),
     ),
     "Transpozícia determinant nemení, preto všetko o riadkoch platí aj o stĺpcoch (Poznámka 5.20).",
-    noProof("""Skriptá ju dokazujú rozkladom regulárnej matice na matice krokov GEM. Klouda dôkaz nerobil: „nebudu ho dělat, nemusíte ho nějak študovat“; Krásenský ju uviedol bez dôkazu.""", "Klouda, 9. prednáška (1:37:40); Krásenský, 10. prednáška (1:13:28)"),
+    noProof("""Skriptá ju dokazujú rozkladom regulárnej matice na matice krokov GEM. Klouda dôkaz nerobil: „nebudu ho dělat, nemusíte ho nějak studovat“; Krásenský ju uviedol bez dôkazu.""", "Klouda, 9. prednáška (1:37:40); Krásenský, 10. prednáška (1:13:28)"),
     short = "o determinante transpozície",
 )
 

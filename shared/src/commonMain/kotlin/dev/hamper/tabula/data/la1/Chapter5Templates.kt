@@ -68,8 +68,8 @@ fun k5ZnamienkoExercise(r: Random): Exercise {
             text,
             parts = listOf(
                 { _ -> Part("Počet inverzí \$I_\\pi=$", Answer.Numbers(listOf("I_\\pi"), null, listOf(k.q()), "\$I_\\pi=$k$", diagnose = diagnosis(Field.R, listOf(k.q()), listOf(
-                    listOf((total - k).q()) to "Spočítal si dvojice v správnom poradí. Inverzia je dvojica, v ktorej väčšie číslo stojí pred menším (Definice 5.6).",
-                    listOf(adjacent.q()) to "Inverzia nie je len medzi susednými číslami. Rátaj každú dvojicu, v ktorej väčšie číslo stojí kdekoľvek pred menším.",
+                    (if (total - k != adjacent) listOf((total - k).q()) else null) to "Spočítal si dvojice v správnom poradí. Inverzia je dvojica, v ktorej väčšie číslo stojí pred menším (Definice 5.6).",
+                    (if (total - k != adjacent) listOf(adjacent.q()) else null) to "Inverzia nie je len medzi susednými číslami. Rátaj každú dvojicu, v ktorej väčšie číslo stojí kdekoľvek pred menším.",
                     listOf(total.q()) to "§${total}§ sú všetky dvojice. Inverzie sú len tie, kde väčšie číslo stojí pred menším.",
                 )) { "Pri každom čísle zápisu spočítaj menšie čísla, ktoré stoja za ním; napríklad §$first§ stojí ${pred(firstCount)}." }),
                     hint = "Pri každom čísle zápisu spočítaj menšie čísla, ktoré stoja za ním, a sčítaj.", aim = 0) },
@@ -221,8 +221,11 @@ private fun k5ProductVariant(r: Random): Exercise {
     )
 }
 
-/** A real matrix with zeros where [zeros] say, nonzero elsewhere. */
-private fun Random.sparse(n: Int, zeros: Set<Pair<Int, Int>>): Mat = Mat(List(n) { i -> List(n) { j -> if (i to j in zeros) Frac.ZERO else nonzero(-5, 9).q() } })
+/**
+ * A real matrix with zeros where [zeros] say and positive numbers elsewhere, as on the exam (14. 1. 2026): a summand
+ * with a minus sign is then also a negative number, so "záporné znaménko" reads one way only.
+ */
+private fun Random.sparse(n: Int, zeros: Set<Pair<Int, Int>>): Mat = Mat(List(n) { i -> List(n) { j -> if (i to j in zeros) Frac.ZERO else pick(1, 9).q() } })
 
 /** Skúška 14. 1. 2026 (variant Kurzweil), B: a nonzero summand with a minus sign, and how many summands are nonzero. */
 private fun k5NegativeVariant(r: Random): Exercise {
@@ -373,7 +376,7 @@ val DetPostup = postup(
 private fun factorTex(c: Frac) = when (c) { Frac.ONE -> ""; -Frac.ONE -> "-"; else -> c.tex(true) + "\\cdot " }
 
 /** The factor as written on paper: over Z_p only swaps happen (no (G2)), so it is ±1, never p - 1. */
-private fun shownFactor(w: DetWalk): Frac = if (w.f is Field.Zp) (if (w.swaps % 2 == 1) -Frac.ONE else Frac.ONE) else w.factor
+private fun shownFactor(w: DetWalk): Frac = if (w.f is Field.Zp && w.scales.isEmpty()) (if (w.swaps % 2 == 1) -Frac.ONE else Frac.ONE) else w.factor
 
 /** Postup 5.29 on the walk [w], step by step, and whether the matrix is regular. */
 internal fun SolutionScope.detSteps(w: DetWalk, name: String = "\\mathbf{A}") {
@@ -510,6 +513,8 @@ fun k5PravidlaExercise(r: Random): Exercise {
                 "\\det(\\mathbf{A}^{$k}\\mathbf{B}^{-1})=(\\det\\mathbf{A})^{$k}(\\det\\mathbf{B})^{-1}", "Výraz rozložím, lebo determinant súčinu je súčin determinantov (Věta 5.25). Inverzná matica má prevrátený determinant, preto §\\det\\mathbf{B}^{-1}=(\\det\\mathbf{B})^{-1}§ (Důsledek 5.27).")
         }
         if (kind == 4 && e.isZero) continue
+        // a mistake that lands on the right number would pass unnoticed (α^n = α, d = d⁻¹ in a small field)
+        if (rule.mistakes.any { (v, _) -> f.norm(v) == f.norm(rule.value) }) continue
         if (f is Field.R && (!rule.value.isInt && rule.value.den > 9)) continue
         val dom = matSpace(f, n, n)
         val given = if (kind == 4) "Mějme \$\\mathbf{A},\\mathbf{B}\\in $dom$ takové, že \$\\det\\mathbf{A}=${d.tex(true)}$ a \$\\det\\mathbf{B}=${e.tex(true)}$." else "Mějme \$\\mathbf{A}\\in $dom$ splňující \$\\det\\mathbf{A}=${d.tex(true)}$."

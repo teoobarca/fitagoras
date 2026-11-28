@@ -91,8 +91,8 @@ Pozor na skriptá: text pred Postupom 5.29 odkazuje na „2. bod Věty 5.19“ (
 - **Skladanie:** (π∘σ)(k) = π(σ(k)), najprv vnútorná (Klouda 28:44, Kleprlík 1:19:10). **Inverzná:** π⁻¹(k) je poradie
   čísla k v zápise π (Klouda 31:27).
 - **Sčítanec:** z riadku k prvok zo stĺpca π(k); súčin a znamienko (Krásenský 51:25–55:54).
-- **2×2 a 3×3:** križové a Sarrusovo pravidlo; pre 4×4 nie (8 z 24 sčítancov; Krásenský: „tři nejmenší“ body, „někdy
-  dokonce záporné“).
+- **2×2 a 3×3:** križové a Sarrusovo pravidlo; pre 4×4 nie (8 z 24 sčítancov; za Sarrus na 4×4 podľa Krásenského nula bodov,
+  „někdy dokonce záporné body“).
 - **Postup 5.29:** GEM do hornej trojuholníkovej, zaznamenávať (G1) mínus, (G2) 1/α, (G3) nič (Klouda 1:22:59,
   Krásenský 1:26:28), súčin diagonály. Klouda na príklade zo slajdov: ½·ř1, (G3), ř2 ↔ ř3, det = 10. Stĺpcové úpravy
   povolené, označiť ich a nemiešať v jednom kroku s riadkovými (Krásenský 1:33:25).
