@@ -11,9 +11,6 @@ import dev.hamper.tabula.compat.time.*
  */
 
 /** Lineární algebra 1: plan checked 2026-11-02 against the course page (commit 2a8bb190). */
-// 19. 11. 2026 from the captions: Kleprlík (P8, 10. 11.) left Věta 4.23 and the equations of a variety for the next lecture
-// ("příště si ukážeme"), Krásenský (P8, 13. 11.) stopped after the proof of solvability in Frobeniova veta, so both
-// finish kapitola 4 (S4) before the determinant; Klouda finished it on 18. 11. ("tím jsem skončil tady tu prezentaci").
 val La1Schedule = CourseSchedule(
     checked = LocalDate.parse("2026-11-02"),
     parallels = listOf(
@@ -59,8 +56,8 @@ val La1Schedule = CourseSchedule(
             Lecture("P6", 6, LocalDate.parse("2026-10-30"), listOf("S2"), reached = "p3s00"),
             Lecture("P7", 7, LocalDate.parse("2026-11-06"), listOf("S3"), reached = "p3s17"),
             Lecture("P8", 8, LocalDate.parse("2026-11-13"), listOf("S3", "S4"), reached = "p4s05"),
-            Lecture("P9", 9, LocalDate.parse("2026-11-20"), listOf("S4", "S5"), reached = null),
-            Lecture("P10", 10, LocalDate.parse("2026-11-27"), listOf("S5", "S6"), reached = null),
+            Lecture("P9", 9, LocalDate.parse("2026-11-20"), listOf("S4"), reached = null),
+            Lecture("P10", 10, LocalDate.parse("2026-11-27"), listOf("S4", "S5"), reached = null),
             Lecture("P11", 11, LocalDate.parse("2026-12-04"), listOf("S6"), reached = null),
             Lecture("P12", 12, LocalDate.parse("2026-12-11"), listOf("S6"), reached = null),
         ),
