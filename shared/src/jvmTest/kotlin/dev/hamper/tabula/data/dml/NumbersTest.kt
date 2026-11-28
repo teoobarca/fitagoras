@@ -1,6 +1,7 @@
 package dev.hamper.tabula.data.dml
 
 import dev.hamper.tabula.data.*
+import dev.hamper.tabula.la.Frac
 import dev.hamper.tabula.data.TemplatesTest.Companion.checkMath
 import dev.hamper.tabula.data.TemplatesTest.Companion.checkText
 import dev.hamper.tabula.data.dml.numbers.*
@@ -309,6 +310,63 @@ class NumbersTest {
                 }
             }
         }
+    }
+
+    /** Independent repeated multiplication, including non-units and prime-power factors, plus common wrong methods. */
+    @Test fun power_via_crt_against_brute_force() {
+        fun brute(a: Long, n: Long, m: Long): Long {
+            var x = 1L
+            repeat(n.toInt()) { x = (x * a) % m }
+            return x
+        }
+        val kinds = HashSet<Boolean>()
+        var badEuler = 0
+        var falseZero = 0
+        repeat(1200) { seed ->
+            val t = tcPowerCrtTask(Random(seed))
+            val e = tcPowerCrt(t)
+            val answers = numbersOf(e)
+            val qs = longs(answers.first())
+            assertTrue("$seed paper sizes", t.m < 200 && t.n in 100..999 && qs.size in 2..3)
+            assertEquals(t.m, qs.fold(1L) { x, q -> x * q })
+            qs.forEachIndexed { i, q ->
+                qs.drop(i + 1).forEach { assertEquals(1L, bruteGcd(q, it)) }
+                assertEquals(listOf(brute(t.a, t.n, q)), longs(answers[i + 1]))
+                val why = e.parts[1 + 2 * i](emptyList()).answer as Answer.Choice
+                assertEquals(if (bruteGcd(t.a, q) == 1L) 0 else 1, why.correct)
+                assertTrue(why.wrong.getValue(1 - why.correct).isNotBlank())
+            }
+            val expected = brute(t.a, t.n, t.m)
+            assertEquals(qs.map { brute(t.a, t.n, it) }, longs(answers[answers.lastIndex - 1]))
+            val last = answers.last()
+            assertEquals(listOf(expected, t.m), longs(last))
+            assertEquals(listOf(expected), (0 until t.m).filter { x -> qs.all { q -> x % q == brute(t.a, t.n, q) } })
+            assertTrue(last.diagnose!!(listOf(Frac.of(expected), Frac.of(qs.first()))).contains("modul"))
+            kinds += bruteGcd(t.a, t.m) > 1
+            if (bruteGcd(t.a, t.m) > 1) {
+                val ph = (1..t.m).count { bruteGcd(it, t.m) == 1L }.toLong()
+                val wrong = brute(t.a, t.n % ph, t.m)
+                if (wrong != expected) {
+                    assertTrue(last.diagnose!!(listOf(Frac.of(wrong), Frac.of(t.m))).contains("Eulerovu"))
+                    badEuler++
+                }
+                if (expected != 0L) {
+                    // Zero may coincide with the illegal Euler result; that more specific diagnosis wins.
+                    val diag = last.diagnose!!(listOf(Frac.ZERO, Frac.of(t.m)))
+                    assertTrue(diag.contains("Nula") || diag.contains("Eulerovu"))
+                    falseZero++
+                }
+            }
+            assertTrue(e.solution(emptyList()).problems().isEmpty())
+            if (seed < 3) println("CRT example $seed: ${t.a}^${t.n} mod ${t.m} = $expected; factors $qs")
+        }
+        assertEquals(setOf(true, false), kinds)
+        assertTrue("illegal Euler reduction exercised", badEuler > 0)
+        assertTrue("zero extended to the full modulus exercised", falseZero > 0)
+        // Cvičení 6.25, as recorded in the source inventory: a shared prime is not the whole prime-power factor.
+        assertEquals(listOf(88L, 120L), longs(numbersOf(tcPowerCrt(TcPowerCrtTask(360240142, 123, 120))).last()))
+        val zero = numbersOf(tcPowerCrt(TcPowerCrtTask(2, 101, 60))).last()
+        assertTrue(zero.diagnose!!(listOf(Frac.ZERO, Frac.of(60))).contains("Nula"))
     }
 
     /** A story asking for the first moment: the smallest nonnegative solution, so later ones are fine to exist. */
