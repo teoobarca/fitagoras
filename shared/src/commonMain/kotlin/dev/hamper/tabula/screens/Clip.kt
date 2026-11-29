@@ -267,7 +267,7 @@ fun ClipFlow(clip: ClipDef, store: Store, host: ClipHost, frame: Frame, onDone: 
                         })
                         if (pick != null) {
                             Verdict(if (right) "Správne." else "Ešte raz.", if (right) t.why else listOfNotNull(pick?.let { t.wrong[it] }, t.why).joinToString(" "), right, cheer = !missed)
-                            if (right) Cta("Späť do lekcie", onDone) else ButtonRow {
+                            if (right) Cta("Späť", onDone) else ButtonRow {
                                 Second("Pozrieť znova", { pick = null; phase = 1 }, line = T.c.badLine)
                                 Cta("Skúsiť znova", { pick = null })
                             }

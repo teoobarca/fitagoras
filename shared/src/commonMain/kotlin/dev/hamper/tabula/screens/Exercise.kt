@@ -160,7 +160,7 @@ private fun ExerciseBody(
                     }
                     finished -> {
                         Verdict(if (!wrongEver && !aided) "Celé správne." else if (!wrongEver) "Správne, s pomocou." else "Hotovo, s chybou.",
-                            if (aided) "S nápovedou alebo riešením sa to neráta ako zvládnuté. Príde to znova." else if (wrongEver) "Príde to znova v opakovaní." else "Bez pomoci, takto sa to ráta.", !wrongEver, cheer = !wrongEver && !aided)
+                            if (aided) "S nápovedou alebo riešením sa to neráta ako zvládnuté. Príde to znova." else if (wrongEver) "Príde to znova." else "Bez pomoci, takto sa to ráta.", !wrongEver, cheer = !wrongEver && !aided)
                         if (onNew != null) ButtonRow {
                             Second("Nové čísla", { onNew(!wrongEver, aided) })
                             Cta(doneLabel, { onDone(!wrongEver, aided) })

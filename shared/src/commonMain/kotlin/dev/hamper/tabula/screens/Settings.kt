@@ -113,7 +113,7 @@ fun SettingsScreen(store: Store, onBack: () -> Unit, onReport: (String) -> Unit)
                 }
                 Divider()
                 if (!web) ToggleRow(Res.drawable.ic_vibration, "Haptika", "Pri ťuknutí a odpovedi", store.haptics) { store.haptics = it; store.save(); if (it) hx.right() }
-                ToggleRow(Res.drawable.ic_volume, "Zvuky", if (store.sounds && Sounds.muted()) "Hlasitosť médií je na nule: pridaj ju tlačidlom hlasitosti." else "Pri odpovedi a na konci lekcie, podľa hlasitosti médií", store.sounds) { store.sounds = it; store.save(); if (it) Sounds.play(Sfx.Correct) }
+                ToggleRow(Res.drawable.ic_volume, "Zvuky", if (store.sounds && Sounds.muted()) "Hlasitosť médií je na nule: pridaj ju tlačidlom hlasitosti." else "Pri odpovedi a na konci príkladu, podľa hlasitosti médií", store.sounds) { store.sounds = it; store.save(); if (it) Sounds.play(Sfx.Correct) }
             }
 
             if (!web) Group("Klipy z prednášok") {
@@ -140,7 +140,7 @@ fun SettingsScreen(store: Store, onBack: () -> Unit, onReport: (String) -> Unit)
                     else ask()
                 }
                 Divider()
-                NavRow(Res.drawable.ic_widgets, "Pridať widget na plochu", "Dni do testu a rozrobená lekcia") {
+                NavRow(Res.drawable.ic_widgets, "Pridať widget na plochu", "Dni do testu a odhad bodov") {
                     platform.pinWidget()
                 }
             }

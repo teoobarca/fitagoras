@@ -113,7 +113,10 @@ private const val Prior = 0.5
  * type never answered (then [mean] and [half] are filled in from the others, [typeScore] never does that). [lastOk]
  * whether the newest answer went (worth more than half).
  */
-data class TypeScore(val mean: Double, val half: Double, val tried: Boolean, val lastOk: Boolean?, val answers: Int)
+data class TypeScore(val mean: Double, val half: Double, val tried: Boolean, val lastOk: Boolean?, val answers: Int) {
+    /** "Nejde ti": under half, or the newest went wrong while the type is not well above half (one slip after many right answers is not it). */
+    val weak: Boolean get() = mean < 0.5 || (lastOk == false && mean < 0.6)
+}
 
 /** The score of a type from its answers, oldest first; null for none. */
 fun typeScore(history: List<Attempt>): TypeScore? {
@@ -121,8 +124,8 @@ fun typeScore(history: List<Attempt>): TypeScore? {
     var w = 1.0; var sw = 0.0; var sv = 0.0
     for (a in history.asReversed().take(10)) { sv += w * answerValue(a); sw += w; w *= Recency }
     val mean = (sv + Prior * 0.5) / (sw + Prior)
-    // narrows with the weight of the answers; recency caps it, so one type is never more certain than about ±12 %
-    val half = 0.3 / sqrt(1 + 2 * sw)
+    // narrows with the number of answers (ten at most count): one answer ±21 %, four ±13 %, ten ±9 %
+    val half = 0.3 / sqrt(1.0 + minOf(history.size, 10))
     val last = history.last()
     // the newest went: right (with help too), a card marked "Viem", more than half of a paper's points
     return TypeScore(mean, half, true, answerValue(last) > 0.5, history.size)
@@ -163,7 +166,7 @@ class ProblemEstimate(
     val points get() = shape.points
     val pointsNow: Int? get() = mean?.let { (it * points).roundToInt() }
     /** The type it goes worst in, by points lost (its newest answer was wrong, or it is under half). */
-    val weak: KindEstimate? get() = kinds.filter { it.score?.tried == true && it.gen != null && (it.score.lastOk == false || it.score.mean < 0.5) }.maxByOrNull { it.share * (1 - it.score!!.mean) }
+    val weak: KindEstimate? get() = kinds.filter { it.score?.tried == true && it.gen != null && it.score.weak }.maxByOrNull { it.share * (1 - it.score!!.mean) }
     /** The type with the most points never tried. */
     val untried: KindEstimate? get() = kinds.filter { it.measured == Measured.Type && it.gen != null && it.score?.tried != true }.maxByOrNull { it.share }
 }
@@ -179,17 +182,24 @@ class TestEstimate(val problems: List<ProblemEstimate>, val ready: Boolean, val 
 /** Kinds the analysis names "definition" and "proof" are measured by what the student wrote from memory. */
 private fun theoryKey(route: String): String? = route.takeIf { it.startsWith("concept:") || it.startsWith("proof:") }
 
-/** Papers of [exam] by id (real ones and those with new numbers), for the problems written on paper. */
-private fun paperOfExam(course: Course, examId: String, id: String): TestPaper? {
-    val p = course.papers.firstOrNull { it.id == id } ?: course.generatedById(id) ?: return null
-    return p.takeIf { (it.exam ?: course.exams.first { e -> e.prepares }.id) == examId }
-}
+/**
+ * Real past papers of [exam] by id, for the problems written on paper: their problem n is the test's problem n. Papers
+ * with new numbers are left out: LA1's are assembled by chapter, so their problem 3 is not the exam's problem 3.
+ */
+private fun paperOfExam(course: Course, examId: String, id: String): TestPaper? =
+    course.papers.firstOrNull { it.id == id && !it.generated }?.takeIf { (it.exam ?: course.exams.first { e -> e.prepares }.id) == examId }
+
+/** "Na papieri 3 z 10 b" in a mistake: the share of points of a problem written before 1.7, which kept no share. */
+private val PaperGot = Regex("""Na papieri (\d+) z (\d+) b""")
 
 /** What the student wrote on paper for problem [n] of the test: (share of points, when), oldest first. */
 fun paperEvidence(store: Store, course: Course, examId: String, n: Int): List<Pair<Double, Long>> {
     val singles = store.attempts.filter { a ->
         a.key.startsWith("paper:") && a.key.split(':').let { s -> s.size == 3 && s[2].toIntOrNull() == n && paperOfExam(course, examId, s[1]) != null }
-    }.map { a -> (a.got ?: if (a.ok) 1.0 else 0.5) to a.at }
+    }.map { a ->
+        val old = if (a.got != null || a.ok) null else store.mistakes.lastOrNull { it.key == a.key }?.let { m -> PaperGot.find(m.detail)?.groupValues?.let { (_, g, of) -> g.toDouble() / of.toDouble().coerceAtLeast(1.0) } }
+        (a.got ?: if (a.ok) 1.0 else old ?: 0.5) to a.at
+    }
     val mocks = store.mocks.mapNotNull { m ->
         val paper = paperOfExam(course, examId, m.paper) ?: return@mapNotNull null
         val offered = course.shown().offered(paper) ?: return@mapNotNull null
@@ -233,7 +243,9 @@ fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.ha
     val allTried = raw.flatMap { (_, ks) -> ks.filter { it.score != null } }
     val testAvg = allTried.takeIf { it.isNotEmpty() }?.let { t -> t.sumOf { it.share * it.score!!.mean } / t.sumOf { it.share } }
     var untriedTypes = 0
-    var sumMean = 0.0; var sumLo = 0.0; var sumHi = 0.0; var quad = 0.0; var total = 0
+    // the types' own uncertainty, in points: summed (one student's answers err together) and independent; the spread
+    // is half of each
+    var sumMean = 0.0; var sumLo = 0.0; var sumHi = 0.0; var linear = 0.0; var quad = 0.0; var total = 0
     val problems = raw.map { (s, ks) ->
         val measuredShare = ks.filter { it.measured == Measured.Type }.sumOf { it.share }
         val counted = measuredShare >= 0.5
@@ -244,26 +256,43 @@ fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.ha
         if (!counted || testAvg == null && papers.isEmpty()) return@map ProblemEstimate(s, name, ks, counted, evidence, null, null, null)
         val base = untriedBase(tried, testAvg) ?: papers.last().first
         // the kinds the app measures, a kind never tried as half of [base], a quarter of it either way
-        var mean = 0.0; var lo = 0.0; var hi = 0.0; var q = 0.0
+        var mean = 0.0; var lo = 0.0; var hi = 0.0; var q = 0.0; var halves = 0.0
         for (k in ks.filter { it.measured == Measured.Type }) {
             val w = k.share / measuredShare
             val sc = k.score
-            if (sc != null) { mean += w * sc.mean; lo += w * sc.mean; hi += w * sc.mean; q += (w * sc.half) * (w * sc.half) }
+            // a kind of several definitions or proofs: those never written count as a type never tried
+            // (its problem types are one way to the same task, so they count once together)
+            val c = if (sc == null) 0.0 else {
+                val gens = k.keys.filter { it.startsWith("gen:") }
+                val theory = k.keys - gens.toSet()
+                val units = (if (gens.isEmpty()) 0 else 1) + theory.size
+                val done = (if (gens.any { store.tried(it) }) 1 else 0) + theory.count { key -> store.tried(key) || cardEvidence(store, key).isNotEmpty() }
+                done.coerceAtLeast(1).toDouble() / units.coerceAtLeast(1)
+            }
+            if (sc != null) {
+                val m = c * sc.mean + (1 - c) * base / 2
+                mean += w * m; lo += w * (m - (1 - c) * base / 4); hi += w * (m + (1 - c) * base / 4); halves += w * c * sc.half; q += (w * c * sc.half) * (w * c * sc.half)
+            }
             else { mean += w * base / 2; lo += w * base / 4; hi += w * base * 3 / 4; if (k.gen != null) untriedTypes++ }
         }
+        // what the app does not measure counts as the rest of the problem, give or take half of that
+        val u = 1 - measuredShare
+        if (u > 0) { lo = (1 - u) * lo + u * mean / 2; hi = (1 - u) * hi + u * (mean + (1 - mean) / 2) }
+        halves *= 1 - u; q *= (1 - u) * (1 - u)
         // the problem written on paper: blended in, each sitting by how new it is, as strong as all the types together
         if (papers.isNotEmpty()) {
             var pw = 0.0; var pv = 0.0
             for ((v, at) in papers) { val w = kotlin.math.exp(-((now - at).coerceAtLeast(0) / 86_400_000.0) / PaperHalfLife * kotlin.math.ln(2.0)); pw += w; pv += w * v }
             val pm = pv / pw
             val (m0, l0, h0) = Triple(mean, lo, hi)
-            mean = (m0 + pw * pm) / (1 + pw); lo = (l0 + pw * pm) / (1 + pw); hi = (h0 + pw * pm) / (1 + pw); q /= (1 + pw) * (1 + pw)
+            mean = (m0 + pw * pm) / (1 + pw); lo = (l0 + pw * pm) / (1 + pw); hi = (h0 + pw * pm) / (1 + pw); halves /= 1 + pw; q /= (1 + pw) * (1 + pw)
         }
-        sumMean += mean * s.points; sumLo += lo * s.points; sumHi += hi * s.points; quad += q * s.points * s.points; total += s.points
-        ProblemEstimate(s, name, ks, true, evidence, mean, (lo - sqrt(q)).coerceAtLeast(0.0) * s.points, (hi + sqrt(q)).coerceAtMost(1.0) * s.points)
+        sumMean += mean * s.points; sumLo += lo * s.points; sumHi += hi * s.points; linear += halves * s.points; quad += q * s.points * s.points; total += s.points
+        val own = sqrt(0.5 * halves * halves + 0.5 * q)
+        ProblemEstimate(s, name, ks, true, evidence, mean, (lo - own).coerceAtLeast(0.0) * s.points, (hi + own).coerceAtMost(1.0) * s.points)
     }
     val ready = problems.filter { it.counted }.let { c -> c.isNotEmpty() && c.all { it.evidence } }
-    val spread = sqrt(quad)
+    val spread = sqrt(0.5 * linear * linear + 0.5 * quad)
     val est = sumMean.roundToInt().coerceIn(0, total)
     val lo = floor(sumLo - spread).toInt().coerceIn(0, est)
     val hi = ceil(sumHi + spread).toInt().coerceIn(est, total)
@@ -318,6 +347,6 @@ fun estimateWhy(e: TestEstimate, word: ExamWord): List<String> = listOfNotNull(
     "Body a váhy typov sú zo starých ${word.genPl}; pri každom type rátam tvoje odpovede, novšie vážia viac.",
     if (e.untriedTypes > 0) "Typ, ktorý si ešte nepočítal, rátam za polovicu toho, ako ti idú ostatné, preto je to zatiaľ rozpätie." else null,
     "Definície rátam z toho, čo si napísal z pamäti, inak z kartičiek označených Viem.",
-    "Príklad z ${word.gen} napísaný na papier rátam ako skutočný výsledok.",
-    e.left.takeIf { it.isNotEmpty() }?.let { l -> "${if (l.size == 1) "Príklad" else "Príklady"} ${l.joinToString(", ") { "${it.n}" }} appka zatiaľ nevie precvičiť, do odhadu ${if (l.size == 1) "nie je" else "nie sú"}." },
+    "Príklad zo skutočnej starej ${word.gen} napísaný na papier rátam ako skutočný výsledok.",
+    e.left.takeIf { it.isNotEmpty() }?.let { l -> if (l.size == 1) "Príklad ${l[0].n} appka zatiaľ nevie precvičiť, preto ho nerátam." else "Príklady ${l.joinToString(", ") { "${it.n}" }} appka zatiaľ nevie precvičiť, preto ich nerátam." },
 )

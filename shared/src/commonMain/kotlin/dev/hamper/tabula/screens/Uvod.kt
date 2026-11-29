@@ -141,6 +141,10 @@ private fun EstimateBlock(e: TestEstimate?, course: Course, onRoute: (String) ->
                             Icon24(Res.drawable.ic_info, tint = o.ink2, modifier = Modifier.padding(bottom = 10.dp).size(20.dp))
                         }
                     }
+                    // a problem left out of the total says so on the home, not only after a tap (LA1's eigenvalues)
+                    e.left.takeIf { it.isNotEmpty() }?.let { l ->
+                        Text(if (l.size == 1) "Bez príkladu ${l[0].n} za ${l[0].points} b, ten appka zatiaľ nemá." else "Bez príkladov ${l.joinToString(", ") { "${it.n}" }}, tie appka zatiaľ nemá.", style = MaterialTheme.typography.bodySmall, color = o.ink2)
+                    }
                     Spacer(Modifier.height(16.dp))
                     val next = remember(e) { nextType(e) }
                     if (next != null) Cta("Počítať príklad ${next.n}", { onRoute("seria") })

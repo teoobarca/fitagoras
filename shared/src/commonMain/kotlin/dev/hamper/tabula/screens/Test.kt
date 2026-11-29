@@ -161,9 +161,9 @@ fun TestProblemScreen(store: Store, n: Int, onClose: () -> Unit, onRoute: (Strin
                 k.measured == Measured.NotLectured -> "Ešte nebolo na prednáške" to c.ink2
                 k.measured == Measured.Unmeasured -> "Appka to zatiaľ nemá" to c.ink2
                 sc == null -> (if (k.gen != null) "Ešte si nepočítal" else "Ešte si nepísal") to c.ink2
-                sc.lastOk == false || sc.mean < 0.5 -> "Nejde ti" to c.badInk
+                sc.weak -> "Nejde ti" to c.badInk
                 sc.mean >= 0.8 -> "Ide ti" to c.good
-                else -> "Skoro" to c.ink2
+                else -> "Čiastočne" to c.ink2
             }
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (route != null) Modifier.clickable(role = Role.Button) { onRoute(route) } else Modifier)
