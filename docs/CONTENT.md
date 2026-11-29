@@ -131,9 +131,12 @@ lesson to the lectures in "Kde sme"; a code that no lecture of the course has fa
   captions, clips and what the lecturer stresses.
 - `topics` of a lesson name what it really needs (a lesson on inverses modulo m is `TČ3`, not `TČ2`): `LecturedTest`
   checks that a lecture on each of them has taken place by `LecturesCheckedAt` (data/Courses.kt).
-- A lesson built before its lecture stays in the code but out of the app: it is listed in `NotYetLectured`
-  (data/Courses.kt) with the evidence, and removes it once a lecture covers the topic. What only such a lesson leads to
-  (definitions, templates, clips, checkpoints, past paper problems) is left out with it.
+- Content built before its lecture stays in the code but out of the app: it is listed in `NotYetLectured`
+  (data/Courses.kt) with the evidence, and removed from it once a lecture covers the topic. An entry is a route
+  (`gen:<id>`, `concept:<id>`, `proof:<id>`), a topic id (`dml-tc`: everything of the topic) or a lesson id (what only
+  that lesson leads to: definitions, templates, clips, past paper problems). Since 1.7 the app shows no lessons
+  (Teo, 29. 11.: the app is for practising problems); their data stays because the gate, the coverage register and
+  the papers' links still read it, so a new problem type is gated by its route or its topic, not by a new lesson.
 
 ## A lesson (the quality bar of LA1 1.2.x)
 

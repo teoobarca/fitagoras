@@ -1,8 +1,10 @@
 # FITagoras: pokyny pre AI agentov a prispievateľov
 
-Appka (Kotlin, Compose Multiplatform: Android a web), v ktorej sa študenti 1. ročníka FIT ČVUT učia BI-LA1
-a BI-DML: lekcie, definície a vety zo skrípt, klipy z prednášok, príklady z testov s novými číslami, nácvik testu
-na papieri a Pytagoras (AI pomocník cez účet ChatGPT používateľa). Čo appka je a ako sa zostaví: [README.md](README.md).
+Appka (Kotlin, Compose Multiplatform: Android a web), v ktorej si študenti 1. ročníka FIT ČVUT opakujú príklady
+z BI-LA1 a BI-DML na najbližší test: príklady s novými číslami a odhad bodov, definície a vety zo skrípt, kartičky,
+klipy z prednášok, nácvik testu na papieri a Pytagoras (AI pomocník cez účet ChatGPT používateľa). Lekcie appka od 1.7
+neukazuje (Teo, 29. 11.: „fitagoras nebude slúžiť na učenie, ale na opakovanie príkladov“); ich dáta ostali (docs/CONTENT.md,
+„Only what has been lectured“). Čo appka je a ako sa zostaví: [README.md](README.md).
 
 **Pred písaním alebo prerábkou obsahu** (lekcie, definície, vety, dôkazy, vzorové riešenia, úlohy) načítaj vetvu
 dokumentov od koreňa po lekciu, v tomto poradí:

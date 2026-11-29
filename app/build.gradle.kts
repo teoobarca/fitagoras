@@ -124,7 +124,6 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach { // before packag
 // JVM screenshots (docs/SYSTEM.md, "Screenshots without the emulator"). The ordinary unit tests skip them; three tasks
 // run them on the same classes and classpath as testDebugUnitTest:
 //   snap           a route or your own shots, -Psnap.route=… -Psnap.out=… (writes, never compares)
-//   snapCatalogue  every step type and the first steps of every lesson, both courses, both themes
 //   snapGolden     compares a small stable set with app/src/test/snapshots (-Psnap.record=true rewrites it)
 val snapProps = listOf("route", "course", "theme", "width", "height", "font", "out", "only", "steps", "seeds", "smer", "sitting", "look")
     .associateWith { providers.gradleProperty("snap.$it") }
@@ -163,7 +162,6 @@ afterEvaluate {
         testLogging { events("failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
     snapTask("snap", "Renders -Psnap.route (or -Psnap.test) to PNGs in -Psnap.out", "SnapTest")
-    snapTask("snapCatalogue", "One PNG per step type and per lesson start, both courses and themes", "CatalogueTest")
     snapTask("snapGolden", "Compares a stable set of screens with app/src/test/snapshots", "GoldenTest", golden = true)
     snapTask("snapFold", "Fails when a question step's first answer is below the fold on Teo's phone (411 dp, 100 %)", "FoldTest")
 }

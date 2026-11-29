@@ -35,9 +35,9 @@ included.
 
 | When | What | Command |
 |---|---|---|
-| During work | only the test classes you touched or whose area you changed; screenshots of the changed routes | `./gradlew :shared:jvmTest --tests '*.PapersTest'` (repeat `--tests` for more classes; one method: `--tests '*.PapersTest.pointsAddUpPartByPart'`). An Android-only class: `./gradlew :app:testDebugUnitTest --tests '*.GemStageLayoutTest'`. Screens: `./gradlew :app:snap -Psnap.route=lesson:<id>:<step> -Psnap.out=/tmp/x` |
+| During work | only the test classes you touched or whose area you changed; screenshots of the changed routes | `./gradlew :shared:jvmTest --tests '*.PapersTest'` (repeat `--tests` for more classes; one method: `--tests '*.PapersTest.pointsAddUpPartByPart'`). An Android-only class: `./gradlew :app:testDebugUnitTest --tests '*.GemStageLayoutTest'`. Screens: `./gradlew :app:snap -Psnap.route=priklad:2 -Psnap.out=/tmp/x` |
 | Once before handing over | the whole JVM suite and the Android compile | `./gradlew :shared:jvmTest :app:assembleDebug` |
-| Before a release, or when you change their area | Robolectric, screenshot checks, button labels, the catalogue | `./gradlew :app:testDebugUnitTest`, `:app:snapGolden`, `:app:snapFold`, `:app:snap -Psnap.test=OverflowScan*`, `:app:snap -Psnap.test=ButtonLabelTest`, `:app:snapCatalogue -Psnap.out=/tmp/cat`; the LLM checks (below) |
+| Before a release, or when you change their area | Robolectric, screenshot checks, button labels | `./gradlew :app:testDebugUnitTest`, `:app:snapGolden`, `:app:snapFold`, `:app:snap -Psnap.test=OverflowScan*`, `:app:snap -Psnap.test=ButtonLabelTest`; the LLM checks (below) |
 
 "Their area": `snapFold` after a change to a question screen or what pushes its answers down; `OverflowScan` after a
 change to the typesetter or to statements, cards and display formulas; `ButtonLabelTest` after a change to a button or
@@ -50,7 +50,7 @@ an unchanged task is up to date or comes from the cache, so a second run of the 
 forces a task to run again. JVM and Robolectric tests run in 2 parallel forks of 2 GB (`-Ptest.forks=1` when memory
 is short). Measured on 17. 11. (16 GB machine under load, warm daemon): one class 5 to 17 s, the whole
 `:shared:jvmTest` about 2.5 min, `:app:testDebugUnitTest` about 4 min, an unchanged rerun 2 s. Most of the JVM suite is
-`LessonFlowUiTest` (~80 s: the desktop formula drawing shapes every glyph on every frame) and `CoverageMutationTest`
+`NewStudentUiTest` and `CoverageMutationTest`
 (~40 s).
 
 **Other rules**
@@ -59,9 +59,9 @@ is short). Measured on 17. 11. (16 GB machine under load, warm daemon): one clas
    resuming and what an answer does are a headless Compose UI test in `shared/src/jvmTest` (`runComposeUiTest` +
    `performClick`, the real common screens; back through the shared handler, `compat.SystemBack.press()`; which event
    plays which haptic pattern through `ui.HapticTrace`), no emulator. Example:
-   `screens/LessonFlowUiTest.kt`. The emulator only for what needs a real Android: the system back gesture, clip
-   playback, install and update, notifications, the widget, how a haptic feels (Teo on his phone). Then walk only the
-   lessons you changed (`scripts/walk.py lesson <id>`), never the whole app. The full app walk happens once per release.
+   `screens/NewStudentUiTest.kt`. The emulator only for what needs a real Android: the system back gesture, clip
+   playback, install and update, notifications, the widget, how a haptic feels (Teo on his phone). The full app walk
+   happens once per release.
 2. **Reviews** need no build: they read the diff.
 
 ## Before saying ready
@@ -85,22 +85,21 @@ the manifest and the Robolectric tests and screenshots. Common code imports no `
 ## Releases
 
 One release per finished outcome, as soon as its gate is green: the changed parts get the full gate (every changed
-lesson walked with a screenshot per step, its pictures played, light, dark and 200 %), everything else a short smoke
-walk (one lesson per part), then the update from the public APK with progress kept. Signing, upload and the hash and
+screen walked with a screenshot, light, dark and 200 %), everything else a short smoke walk (the home, a problem of
+each test problem, the cards, a whole paper), then the update from the public APK with progress kept. Signing, upload and the hash and
 certificate check: [VYVOJ.md](VYVOJ.md), "Kľúče a vydanie". Package name in scripts: `scripts/app_id.py`, never a literal.
 
 ## Screenshots without the emulator
 
 Static screens render on the JVM (Robolectric native graphics + Roborazzi: the real Android text and Canvas, our fonts) in seconds and need no emulator:
 
-1. `./gradlew :app:snap -Psnap.route=lesson:dml-mz-mnoziny:3,concept:<id> -Psnap.out=/tmp/x`: PNGs like `lesson_dml-mz-mnoziny_3-light-427-1.0.png` (route, theme, width in dp, font); a wrong id fails instead of showing another screen. Routes: `home`, `cesta`, `nacvik` (the tab Test), `priklad:<n>` (a problem of the test), `cvicenia` (every exercise), `lesson:<id>:<step from 0>`, `concept|theorem|proof|clip:<id>`, `gen:<id>`, `paper:<id>:<n>`, `settings`, `where`, `a>b` (b on top of a); lessons open before their lecture too.
+1. `./gradlew :app:snap -Psnap.route=priklad:2,concept:<id> -Psnap.out=/tmp/x`: PNGs like `priklad_2-light-427-1.0.png` (route, theme, width in dp, font); a wrong id fails instead of showing another screen. Routes: `home`, `rozcvicka` (the warm-up), `seria` (the series "Počítať príklad N"), `priklad:<n>` (a problem of the test), `cvicenia` (every problem type), `concept|theorem|proof|clip:<id>`, `gen:<id>`, `paper:<id>:<n>`, `settings`, `a>b` (b on top of a); items open before their lecture too. The home with a student's record: `-Psnap.test=UvodShots`.
 2. Options: `-Psnap.theme=light,dark`, `-Psnap.width=pixel,360` (pixel = the emulator's Pixel, 1281×2856), `-Psnap.font=1.0,1.3,2.0`, `-Psnap.height=<dp>` (taller window, to see a whole step), `-Psnap.course=dml`. Every combination is rendered.
 3. Your own composable: a class in `app/src/test/java/dev/hamper/tabula/snap/` that extends `Shots` with `@Test fun x() = shoot("name") { MyPic(...) }`, run with `-Psnap.test=YourShots`. Don't commit scratch shots.
-4. `./gradlew :app:snapCatalogue -Psnap.out=/tmp/cat [-Psnap.only=dml-tc] [-Psnap.steps=3]`: every step type (`types/`) and the first steps of every lesson of both courses, light and dark (164 PNGs, ~35 s).
-5. `./gradlew :app:snapFold [-Psnap.only=<lesson or generator id part>] [-Psnap.seeds=5]`: every question step and generator at 411 dp / 100 %; fails when the first answer is below the fold (docs/CONTENT.md, "The answers are on the first screen"). Run it after changing a question screen or its content.
+5. `./gradlew :app:snapFold [-Psnap.only=<generator id part>] [-Psnap.seeds=5]`: every generator at 411 dp / 100 %; fails when the first answer is below the fold (docs/CONTENT.md, "The answers are on the first screen"). Run it after changing a question screen or its content.
 6. `./gradlew :app:snapGolden`: a few stable screens against `app/src/test/snapshots` (off in the ordinary `test`); a failure leaves `*_compare.png` in `app/build/outputs/roborazzi`, `-Psnap.record=true` accepts an intended change.
 
-Same as the emulator (SSIM 0.998 on the same lesson steps): layout, fonts, math, Canvas pictures, colours. Different: the status and gesture bars are empty (no clock, icons or handle), the image is 1 px wider, the state is a fresh install (no progress; the course is `-Psnap.course` or the default), a clip step shows its locked card unless the worktree has `secrets.properties`. Still not here: taps (a desktop Compose UI test, "Verification", other rules 1); the emulator for clips playing, install and update, notifications, the widget and the system back gesture.
+Same as the emulator (SSIM 0.998 on the same screens): layout, fonts, math, Canvas pictures, colours. Different: the status and gesture bars are empty (no clock, icons or handle), the image is 1 px wider, the state is a fresh install (no progress; the course is `-Psnap.course` or the default), a clip step shows its locked card unless the worktree has `secrets.properties`. Still not here: taps (a desktop Compose UI test, "Verification", other rules 1); the emulator for clips playing, install and update, notifications, the widget and the system back gesture.
 
 ## How content is produced
 

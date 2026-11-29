@@ -874,6 +874,8 @@ val La1Templates = listOf(
     TemplateInfo("standardna-baza", "Štandardná báza", "Ktorý súbor to je, súradnice v nej"),
     TemplateInfo("dim", "Dimenzia obalu", "Koľko smerov naozaj je"),
     TemplateInfo("subspace", "Je to podpriestor?", "Dôkaz z definície alebo protipríklad"),
+    // until 1.7 only in lessons (the lessons left the app, the problem type stays)
+    TemplateInfo("arith", "Počítanie po zložkách", "Súčet a násobok vektorov v $\\mathbb{R}^n$ aj $\\mathbb{Z}_p^n$"),
 )
 
 /* ---- 7. Is it a subspace? ------------------------------------------------------------------------------------------ */

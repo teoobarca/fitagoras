@@ -24,7 +24,6 @@ import dev.hamper.tabula.screens.ClipHost
 import dev.hamper.tabula.screens.ClipLibrary
 import dev.hamper.tabula.screens.ExerciseView
 import dev.hamper.tabula.screens.Frame
-import dev.hamper.tabula.screens.StepView
 import dev.hamper.tabula.ui.AnswerTag
 import dev.hamper.tabula.ui.QuestionTag
 import dev.hamper.tabula.ui.T

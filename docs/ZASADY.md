@@ -1,5 +1,9 @@
 # Zásady obsahu FITagoras
 
+Od 1.7 appka lekcie neukazuje (Teo, 29. 11.: appka je na opakovanie príkladov, nie na učenie); nové lekcie sa
+nepíšu. Zásady platia ďalej pre všetko, čo appka ukazuje: príklady, ich riešenia a postupy, definície, vety, dôkazy,
+kartičky; časti o lekcii (12, postup tvorby lekcie) ostávajú ako záznam.
+
 Koreň dokumentov pre každého, kto píše alebo prerába obsah (lekcie, definície, vety, dôkazy, vzorové riešenia,
 úlohy). Platí pre LA1 aj DML. Zásady schválil Teo (autor appky) 15. až 17. 11. 2026; pri každej je dátum jeho nálezu.
 Technické pravidlá (DSL, id, testy, GEM krokovač, „Ako na to?“) sú v [CONTENT.md](CONTENT.md), overovanie

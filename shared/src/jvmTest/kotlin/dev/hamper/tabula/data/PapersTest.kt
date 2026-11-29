@@ -52,8 +52,8 @@ class PapersTest {
                 assertNotNull("${paper.id} ${p.n} ${u.label}: answer", u.answer)
                 val link = reviewLink(u, La1)
                 assertNotNull("${paper.id} ${p.n} ${u.label}: what to review", link)
-                // a lesson step when the course teaches it in a lesson, the item itself otherwise
-                assertTrue("${paper.id} ${p.n} ${u.label}: ${link!!.route}", link.route.substringBefore(':') in setOf("step", "concept", "proof", "theorem", "gen", "lesson"))
+                // the item itself: a problem type, a definition, a theorem, a proof (no lessons since 1.7)
+                assertTrue("${paper.id} ${p.n} ${u.label}: ${link!!.route}", link.route.substringBefore(':') in setOf("concept", "proof", "theorem", "gen"))
             }
         }
     }

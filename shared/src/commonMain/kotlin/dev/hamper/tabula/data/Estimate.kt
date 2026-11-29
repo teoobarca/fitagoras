@@ -20,8 +20,9 @@ import kotlin.math.sqrt
  *  - What the student can do: per problem type (a generator's template, or a definition or proof written from memory)
  *    the answers so far, the newest weighing most (1, 0.6, 0.36, …), pulled a little towards one half so one answer is
  *    not taken as certainty. A wrong answer lowers a type; the right ones after it bring it back.
- *  - A type never tried counts as half of how the student does on the problem's other types (else the test's): never as
- *    0 and never as full points, and it widens the range from 0 up to that. The range narrows with every type tried.
+ *  - A type never tried counts as half of how the student does on the problem's other types and the test's: never as
+ *    0 and never as full points, and it widens the range by a quarter of that each way. The range narrows with every
+ *    type tried.
  *  - A definition counts what the student wrote from memory, and before that the cards of it marked "Viem" (0.8, a word
  *    the app did not check) or "Neviem" (0.2).
  *  - A whole past paper or one problem of it written on paper (self-graded or by the tutor) is the real thing: it is
@@ -110,7 +111,7 @@ private const val Prior = 0.5
 /**
  * How a type goes: [mean] the share of its points the student would get now, give or take [half]; [tried] false for a
  * type never answered (then [mean] and [half] are filled in from the others, [typeScore] never does that). [lastOk]
- * whether the newest answer was right without a mistake.
+ * whether the newest answer went (worth more than half).
  */
 data class TypeScore(val mean: Double, val half: Double, val tried: Boolean, val lastOk: Boolean?, val answers: Int)
 
@@ -123,7 +124,8 @@ fun typeScore(history: List<Attempt>): TypeScore? {
     // narrows with the weight of the answers; recency caps it, so one type is never more certain than about ±12 %
     val half = 0.3 / sqrt(1 + 2 * sw)
     val last = history.last()
-    return TypeScore(mean, half, true, answerValue(last) >= 0.99, history.size)
+    // the newest went: right (with help too), a card marked "Viem", more than half of a paper's points
+    return TypeScore(mean, half, true, answerValue(last) > 0.5, history.size)
 }
 
 /**
@@ -167,7 +169,7 @@ class ProblemEstimate(
 }
 
 /** The estimate for a test: [ready] once every counted problem has something to go on, then [est] and [lo]..[hi] of [total]. */
-class TestEstimate(val problems: List<ProblemEstimate>, val ready: Boolean, val est: Int, val lo: Int, val hi: Int, val total: Int, val untriedTypes: Int) {
+class TestEstimate(val problems: List<ProblemEstimate>, val ready: Boolean, val est: Int, val lo: Int, val hi: Int, val total: Int, val untriedTypes: Int, val average: Double? = null) {
     val counted get() = problems.filter { it.counted }
     val left get() = problems.filter { !it.counted }
     /** Narrow enough to say one number ("asi 15"): the range within 15 % of the points; else the range is the number. */
@@ -240,15 +242,14 @@ fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.ha
         val evidence = tried.isNotEmpty() || papers.isNotEmpty()
         val name = s.title ?: ks.firstOrNull()?.name ?: "Príklad ${s.n}"
         if (!counted || testAvg == null && papers.isEmpty()) return@map ProblemEstimate(s, name, ks, counted, evidence, null, null, null)
-        val own = tried.takeIf { it.isNotEmpty() }?.let { t -> t.sumOf { it.share * it.score!!.mean } / t.sumOf { it.share } }
-        val base = own ?: testAvg ?: papers.last().first
-        // the kinds the app measures, a kind never tried as half of [base], from 0 to [base]
+        val base = untriedBase(tried, testAvg) ?: papers.last().first
+        // the kinds the app measures, a kind never tried as half of [base], a quarter of it either way
         var mean = 0.0; var lo = 0.0; var hi = 0.0; var q = 0.0
         for (k in ks.filter { it.measured == Measured.Type }) {
             val w = k.share / measuredShare
             val sc = k.score
             if (sc != null) { mean += w * sc.mean; lo += w * sc.mean; hi += w * sc.mean; q += (w * sc.half) * (w * sc.half) }
-            else { mean += w * base / 2; hi += w * base; if (k.gen != null) untriedTypes++ }
+            else { mean += w * base / 2; lo += w * base / 4; hi += w * base * 3 / 4; if (k.gen != null) untriedTypes++ }
         }
         // the problem written on paper: blended in, each sitting by how new it is, as strong as all the types together
         if (papers.isNotEmpty()) {
@@ -266,7 +267,16 @@ fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.ha
     val est = sumMean.roundToInt().coerceIn(0, total)
     val lo = floor(sumLo - spread).toInt().coerceIn(0, est)
     val hi = ceil(sumHi + spread).toInt().coerceIn(est, total)
-    return TestEstimate(problems, ready, est, lo, hi, total, untriedTypes)
+    return TestEstimate(problems, ready, est, lo, hi, total, untriedTypes, testAvg)
+}
+
+/**
+ * What a type never tried is measured against: the problem's tried types and the test's average, each tried type of
+ * the problem weighing as much as the whole test (one answer on a sibling says little); null with nothing tried.
+ */
+private fun untriedBase(tried: List<KindEstimate>, testAvg: Double?): Double? {
+    val own = tried.takeIf { it.isNotEmpty() }?.let { t -> t.sumOf { it.share * it.score!!.mean } / t.sumOf { it.share } }
+    return when { own == null -> testAvg; testAvg == null -> own; else -> (own * tried.size + testAvg) / (tried.size + 1) }
 }
 
 /* ---- what to compute next ----------------------------------------------------------------------------------------- */
@@ -282,8 +292,7 @@ data class NextType(val n: Int, val gen: String, val name: String)
 fun nextType(e: TestEstimate, skip: String? = null): NextType? {
     val loss = LinkedHashMap<String, Pair<Double, NextType>>()
     for (p in e.counted) {
-        val tried = p.kinds.filter { it.score != null }
-        val base = tried.takeIf { it.isNotEmpty() }?.let { t -> t.sumOf { it.share * it.score!!.mean } / t.sumOf { it.share } } ?: 0.5
+        val base = untriedBase(p.kinds.filter { it.score != null }, e.average) ?: 0.5
         for (k in p.kinds) {
             val g = k.gen ?: continue
             val key = typeKey(g)

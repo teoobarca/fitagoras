@@ -92,8 +92,8 @@ class LocalStorageStateFile(private val key: String = KEY) : StateFile {
  */
 private fun jeZaloha(text: String): Boolean = runCatching {
     val o = JSONObject(text)
-    o.optInt("v") == 2 && o.opt("theme") is String && listOf("lessonsDone", "attempts", "mistakes", "mocks").all { o.opt(it) is dev.hamper.tabula.compat.json.JSONArray } &&
-        listOf("parallels", "terms", "lessonAt").all { o.opt(it) is JSONObject }
+    o.optInt("v") == 2 && o.opt("theme") is String && listOf("attempts", "mistakes", "mocks").all { o.opt(it) is dev.hamper.tabula.compat.json.JSONArray } &&
+        listOf("parallels", "terms").all { o.opt(it) is JSONObject }
 }.getOrDefault(false)
 
 private fun today(): String = js("new Date().toISOString().slice(0, 10)")

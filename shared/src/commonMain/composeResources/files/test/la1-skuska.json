@@ -1173,7 +1173,6 @@
        "text": "S využitím Frobeniovy věty popište množinu řešení soustavy nad $\\mathbb Z_5$. Řešení zapište ve tvaru variety.",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       },
@@ -1214,8 +1213,7 @@
        "kind": "rank-statement",
        "text": "Formulujte korektně tvrzení o odhadu hodnosti součinu matic, pokud je druhá z nich regulární.",
        "app": [
-        "theorem:la1-k3-t-regularna-hodnost",
-        "lesson:la1-k3-regularita"
+        "theorem:la1-k3-t-regularna-hodnost"
        ]
       }
      ]
@@ -1286,16 +1284,14 @@
        "kind": "rank-param",
        "text": "Spočtěte hodnost $A$ v závislosti na parametru $a$ a určete, pro která $a$ je regulární.",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
        "kind": "inverse",
        "text": "Spočtěte inverzní matici k $A$ pro hodnotu $a=0$.",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ]
       }
      ]
@@ -1308,8 +1304,7 @@
        "kind": "frobenius-statement",
        "text": "Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lineárních rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -1331,8 +1326,7 @@
        "kind": "variety-param",
        "text": "Varietu v $\\mathbb Z_3^5$ zadanou rovnicemi napište parametricky, určete její dimenzi a zda obsahuje daný vektor.",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
@@ -1412,24 +1406,21 @@
        "kind": "rank-param",
        "text": "A) (5 bodů) Spočítejte hodnost matice $\\mathbf{H}$ a rozšířené matice $(\\mathbf{H}|\\mathbf{b})$ v závislosti na parametru $a \\in \\mathbb{Z}_7$: $(\\mathbf{H}|\\mathbf{b}) = \\left(\\begin{array}{cccc|c} a+4 & 0 & 3 & 0 & 6 \\\\ 0 & (a+1)(a+4) & 2a+1 & a+4 & 3a+5 \\\\ 0 & 0 & a & 0 & 3a \\end{array}\\right) \\in \\mathbb{Z}_7^{3,5}.$",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
        "kind": "frobenius-statement",
        "text": "B) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
        "kind": "frobenius-param",
        "text": "C) (4 body) Pomocí Frobeniovy věty rozhodněte v závislosti na parametru $a \\in \\mathbb{Z}_7$, zda existuje řešení soustavy zadané rozšířenou maticí $(\\mathbf{H}|\\mathbf{b})$ výše. Určete, jaká je dimenze případné množiny všech řešení. Samotnou množinu řešení počítat nemusíte.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -1437,7 +1428,6 @@
        "text": "D) (4 body) Vyřešte soustavu pro $a = 1$.",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       }
@@ -1459,8 +1449,7 @@
        "kind": "matrix-for-lc",
        "text": "B) (4 body) Máme matici $\\mathbf{A} \\in \\mathbb{R}^{2,3}$. Napište matici $\\mathbf{B}$ takovou, že součinem těchto dvou matic (ve vhodném pořadí) vznikne matice, která má v prvním sloupci součet sloupců matice $\\mathbf{A}$, ve druhém sloupci je nulový vektor a ve třetím sloupci je trojnásobek druhého sloupce matice $\\mathbf{A}$. Jaké má matice $\\mathbf{B}$ rozměry? V jakém pořadí je potřeba matice při součinu násobit?",
        "app": [
-        "gen:la1-k3-product",
-        "lesson:la1-k3-nasobenie"
+        "gen:la1-k3-product"
        ]
       },
       {
@@ -1564,8 +1553,7 @@
        "text": "Napište A) (3 body) parametrické … vyjádření variety ze $\\mathbb{Z}_5^6$ co nejnižší dimenze obsahující vektory $\\mathbf{x}=(1,1,0,1,1,0)$, $\\mathbf{y}=(2,1,2,1,1,1)$, $\\mathbf{z}=(1,2,1,2,2,2)$, $\\mathbf{u}=(1,2,2,2,3,4)$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -1573,16 +1561,14 @@
        "text": "B) (5 bodů) … a neparametrické vyjádření téže variety.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
        "kind": "points-to-equations",
        "text": "C) (2 body) Jakou má tato varieta dimenzi?",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
@@ -1615,8 +1601,7 @@
        "kind": "frobenius-statement",
        "text": "B) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -1714,8 +1699,7 @@
        "kind": "inverse",
        "text": "Máme matici $\\mathbf{A} = \\begin{pmatrix} 2 & 1 & 1 \\\\ 2 & -1 & 0 \\\\ -1 & 2 & 1 \\end{pmatrix} \\in \\mathbb{R}^{3,3}.$ A) Spočítejte inverzní matici k $\\mathbf{A}$.",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ]
       },
       {
@@ -1734,8 +1718,7 @@
        "kind": "frobenius-statement",
        "text": "A) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -1758,24 +1741,21 @@
        "kind": "variety-param",
        "text": "D) (5 bodů) Uvažujme varietu v $\\mathbb{Z}_3^5$ zadanou neparametricky $x+y+u+v=2$, $x+z+2u=1$. Napište její parametrické vyjádření.",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
        "kind": "variety-param",
        "text": "Jakou má varieta dimenzi?",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
        "kind": "variety-member",
        "text": "Obsahuje tato varieta vektor $(1,1,0,2,1)$?",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
@@ -1783,8 +1763,7 @@
        "text": "E) (3 body) Uvažujme varietu v $\\mathbb{Z}_3^4$ co nejnižší dimenze obsahující vektory $(1, 1, 1, 1)$ a $(2, 1, 0, 1)$. Napište její parametrické vyjádření.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -1863,8 +1842,7 @@
        "kind": "inverse",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 1 & 3 & 1 \\\\ 2 & 1 & 0 \\\\ -2 & 2 & 1 \\end{pmatrix} \\in \\mathbb{R}^{3,3}.$ A) Spočítejte inverzní matici k $\\mathbf{B}$.",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ]
       },
       {
@@ -1883,8 +1861,7 @@
        "kind": "frobenius-statement",
        "text": "A) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -1906,8 +1883,7 @@
        "text": "D) (3 body) Uvažujme varietu v $\\mathbb{Z}_5^4$ co nejvyšší dimenze obsahující $(1, 1, 1, 1)$ a $(2, 3, 1, 4)$. Napište její neparametrické vyjádření.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -1915,8 +1891,7 @@
        "text": "E) (3 body) Uvažujme varietu v $\\mathbb{Z}_5^4$ co nejnižší dimenze obsahující $(1, 1, 1, 1)$ a $(2, 3, 1, 4)$. Napište její parametrické vyjádření.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -2008,8 +1983,7 @@
        "text": "B) (7 bodů) Spočítejte parametrické … rovnice variety v $\\mathbb{Z}_5^4$ co **nejnižší** dimenze, která obsahuje vektory $\\mathbf{x}=(0,1,1,1)$, $\\mathbf{y}=(0,1,2,1)$ a $\\mathbf{z}=(1,0,0,1)$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -2017,24 +1991,21 @@
        "text": "… a neparametrické rovnice téže variety.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
        "kind": "variety-member",
        "text": "C) (2 body) Napište nějaký vektor, který není obsažen ve vámi spočtené varietě. Zdůvodněte, proč v dané varietě neleží.",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
        "kind": "variety-member",
        "text": "D) (2 body) Napište nějaký vektor, který je obsažen ve vámi spočtené varietě a je různý od $\\mathbf{x}$, $\\mathbf{y}$ i $\\mathbf{z}$. Zdůvodněte, proč v dané varietě leží.",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
@@ -2079,8 +2050,7 @@
        "kind": "rank-statement",
        "text": "D) (2 body) Formulujte korektně tvrzení, které říká, že pokud je splněna nějaká podmínka na hodnost matice, potom je tato matice regulární.",
        "app": [
-        "theorem:la1-k3-t-regularita",
-        "lesson:la1-k3-regularita"
+        "theorem:la1-k3-t-regularita"
        ]
       },
       {
@@ -2169,8 +2139,7 @@
        "kind": "frobenius-statement",
        "text": "Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení SLR.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -2178,7 +2147,6 @@
        "text": "S využitím Frobeniovy věty popište množinu řešení soustavy nad $\\mathbb Z_5$. Řešení zapište ve tvaru variety.",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       }
@@ -2291,32 +2259,28 @@
        "text": "A) (7 bodů) Najděte parametrické a neparametrické rovnice variety $W$ s co nejnižší dimenzí v $\\mathbb{R}^5$, která obsahuje vektory $\\mathbf{x}=(1,0,1,1,1)$ a $\\mathbf{y}=(2,1,1,0,1)$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
        "kind": "points-to-equations",
        "text": "Jakou má varieta $W$ dimenzi?",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
        "kind": "variety-member",
        "text": "B) (2 body) Napište nějaký vektor různý od $\\mathbf{x}$ a $\\mathbf{y}$, který náleží varietě $W$. *Zdůvodněte, proč tomu tak je.*",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       },
       {
        "kind": "variety-member",
        "text": "C) (3 body) Napište nějaké dva různé vektory, které **nenáleží** varietě $W$. *Zdůvodněte, proč tomu tak je.*",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       }
      ]
@@ -2369,8 +2333,7 @@
        "kind": "rank-statement",
        "text": "B) (6 bodů) Formulujte korektně tvrzení: „*Regulární matice má maximální možnou hodnost.*“ …",
        "app": [
-        "theorem:la1-k3-t-regularita",
-        "lesson:la1-k3-regularita"
+        "theorem:la1-k3-t-regularita"
        ]
       },
       {
@@ -2384,8 +2347,7 @@
        "kind": "matrix-for-lc",
        "text": "C) (4 body) Máme matici $\\mathbf{H} = \\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 0 & 2 \\end{pmatrix} \\in \\mathbb{R}^{3,3}.$ Napište nějakou matici $\\mathbf{A}$ takovou, že po součinu těchto dvou matic vznikne matice, jejíž druhý řádek bude $\\begin{pmatrix} 2 & 1 \\end{pmatrix}$. Jaké má matice $\\mathbf{A}$ rozměry? Jakých rozměrů bude výsledný součin? V jakém pořadí je potřeba matice při součinu násobit?",
        "app": [
-        "gen:la1-k3-product",
-        "lesson:la1-k3-nasobenie"
+        "gen:la1-k3-product"
        ]
       },
       {
@@ -2481,16 +2443,14 @@
        "kind": "rank-param",
        "text": "B) (2 body) Určete, pro které hodnoty parametru $a$ je matice $\\mathbf{A}$ regulární.",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
        "kind": "inverse",
        "text": "C) (3 body) Spočtěte inverzní matici k $\\mathbf{A}$ pro hodnotu $a = -2$.",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ]
       },
       {
@@ -2523,16 +2483,14 @@
        "kind": "matrix-for-lc",
        "text": "B) (4 body) Máme matici $\\mathbf{A} \\in \\mathbb{R}^{2,3}$. Napište matici $\\mathbf{B}$ takovou, že součinem těchto dvou matic (ve vhodném pořadí) vznikne matice, která má v prvním sloupci součet sloupců matice $\\mathbf{A}$, ve druhém sloupci je nulový vektor a ve třetím sloupci je čtyřnásobek druhého sloupce matice $\\mathbf{A}$. Jaké má matice $\\mathbf{B}$ rozměry? V jakém pořadí je potřeba matice při součinu násobit?",
        "app": [
-        "gen:la1-k3-product",
-        "lesson:la1-k3-nasobenie"
+        "gen:la1-k3-product"
        ]
       },
       {
        "kind": "rank-statement",
        "text": "C) (8 bodů) Formulujte korektně tvrzení: „Matice s plnou (maximální možnou) hodností je regulární.“",
        "app": [
-        "theorem:la1-k3-t-regularita",
-        "lesson:la1-k3-regularita"
+        "theorem:la1-k3-t-regularita"
        ]
       },
       {
@@ -2635,16 +2593,14 @@
        "kind": "rank-param",
        "text": "B) (2 body) Určete, pro které hodnoty parametru $a$ je matice $\\mathbf{A}$ regulární.",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
        "kind": "inverse",
        "text": "C) (4 body) Spočtěte inverzní matici k $\\mathbf{A}$ pro hodnotu $a = -2$.",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ],
        "note": "na hárku je $a=-2$ prečiarknuté a rukou opravené na $a=-1$; pre $a=-2$ je $\\det\\mathbf{A}=0$ a inverzia neexistuje"
       },
@@ -2678,16 +2634,14 @@
        "kind": "matrix-for-lc",
        "text": "B) (4 body) Máme matici $\\mathbf{A} \\in \\mathbb{R}^{3,2}$. Napište matici $\\mathbf{B}$ takovou, že součinem těchto dvou matic (ve vhodném pořadí) vznikne matice, která má v prvním řádku součet řádků matice $\\mathbf{A}$, ve druhém řádku jsou jenom nuly a ve třetím řádku je čtyřnásobek druhého řádku matice $\\mathbf{A}$. Jaké má matice $\\mathbf{B}$ rozměry? V jakém pořadí je potřeba matice při součinu násobit?",
        "app": [
-        "gen:la1-k3-product",
-        "lesson:la1-k3-nasobenie"
+        "gen:la1-k3-product"
        ]
       },
       {
        "kind": "rank-statement",
        "text": "C) (6 bodů) Formulujte korektně tvrzení: „Regulární matice má plnou (maximální možnou) hodnost.“",
        "app": [
-        "theorem:la1-k3-t-regularita",
-        "lesson:la1-k3-regularita"
+        "theorem:la1-k3-t-regularita"
        ]
       },
       {
@@ -2788,8 +2742,7 @@
        "text": "B) (7 bodů) Spočítejte parametrické … rovnice variety v $\\mathbb{Z}_5^4$ co **nejnižší** dimenze, která obsahuje vektory $\\mathbf{x}=(0,1,1,1)$ a $\\mathbf{y}=(1,0,0,1)$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -2797,8 +2750,7 @@
        "text": "… a neparametrické rovnice téže variety.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -2806,8 +2758,7 @@
        "text": "C) (2 body) Napište parametrické rovnice variety v $\\mathbb{Z}_5^4$ co **nejvyšší** dimenze, která obsahuje vektory $\\mathbf{x}, \\mathbf{y}$ z předchozího bodu.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -2815,8 +2766,7 @@
        "text": "D) (2 body) Napište neparametrické rovnice variety v $\\mathbb{Z}_5^4$ co **nejnižší** dimenze, která **neobsahuje** vektory $\\mathbf{x}, \\mathbf{y}$ výše.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       }
      ]
@@ -2927,24 +2877,21 @@
        "kind": "rank-param",
        "text": "A) (4 body) Spočítejte hodnost následující rozšířené matice v závislosti na parametru $a \\in \\mathbb{Z}_7$: $\\mathbf{H} = \\left(\\begin{array}{cccc|c} a+2 & 0 & 2 & 0 & 6 \\\\ 0 & (a+1)(a+2) & 2a+5 & a+2 & 2a \\\\ 0 & 0 & a & 0 & 3a \\end{array}\\right) \\in \\mathbb{Z}_7^{3,5}.$",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
        "kind": "frobenius-statement",
        "text": "B) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
        "kind": "frobenius-param",
        "text": "C) (4 body) Pomocí Frobeniovy věty rozhodněte v závislosti na parametru $a \\in \\mathbb{Z}_7$, zda existuje řešení soustavy zadané rozšířenou maticí $\\mathbf{H}$ výše. Určete, jaká je dimenze případné množiny všech řešení. Samotnou množinu řešení počítat nemusíte.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -2952,7 +2899,6 @@
        "text": "D) (4 body) Vyřešte soustavu pro $a = 0$.",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       },
@@ -2995,16 +2941,14 @@
        "text": "D) (4 body) Napište parametrické a neparametrické vyjádření variety s co nejvyšší dimenzí, která obsahuje vektory $(1,0,1,0),(0,1,2,0)$ ze $\\mathbb{Z}_5^4$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
        "kind": "points-to-equations",
        "text": "Jakou má vaše varieta dimenzi?",
        "app": [
-        "gen:la1-k4-param",
-        "lesson:la1-k4-variety"
+        "gen:la1-k4-param"
        ]
       }
      ]
@@ -3045,8 +2989,7 @@
        "kind": "rank-statement",
        "text": "D) (4 body) Formulujte korektně tvrzení o odhadu hodnosti součinu matic, pokud je jedna z nich regulární.",
        "app": [
-        "theorem:la1-k3-t-regularna-hodnost",
-        "lesson:la1-k3-regularita"
+        "theorem:la1-k3-t-regularna-hodnost"
        ]
       },
       {
@@ -3100,8 +3043,7 @@
        "kind": "rank-param",
        "text": "A) (6 bodů) Spočítejte hodnost následující matice v závislosti na parametru $a \\in \\mathbb{Z}_{11}^{3,3}$. (tak v tisku: $\\mathbb{Z}_{11}^{3,3}$ u parametru $a$) $\\mathbf{B} = \\begin{pmatrix} a+5 & 1 & a+2 \\\\ 2 & 0 & 1 \\\\ 0 & a+4 & 3 \\end{pmatrix} \\in \\mathbb{Z}_{11}^{3,3}.$",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
@@ -3223,8 +3165,7 @@
        "kind": "frobenius-statement",
        "text": "A) ([?] body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -3232,7 +3173,6 @@
        "text": "B) ([?] bodů) S využitím Frobeniovy věty popište množinu řešení soustavy nad tělesem $\\mathbb{Z}_5$, jejíž rozšířená matice $\\left(\\begin{array}{ccccccc|c} 1 & 0 & 2 & 1 & 1 & 1 & 1 & 2 \\\\ 0 & 0 & 2 & 0 & 0 & 0 & 1 & 1 \\\\ 0 & 0 & 0 & 0 & 4 & 1 & 1 & 0 \\\\ 0 & 0 & 0 & 0 & 0 & 0 & 4 & 2 \\end{array}\\right).$",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       }
@@ -3268,8 +3208,7 @@
        "kind": "inverse",
        "text": "C) ([?] body) Spočtěte $\\mathbf{B}^{-1}$, kde $\\mathbf{B} = \\begin{pmatrix} 0 & 0 & 0 & 2 \\\\ 0 & 0 & 2 & 0 \\\\ 0 & 2 & 0 & 0 \\\\ 1 & 0 & 0 & 0 \\end{pmatrix} \\in \\mathbb{Z}_7^{4,4}$.",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ]
       },
       {
@@ -3350,8 +3289,7 @@
        "kind": "rank-param",
        "text": "B) (3 body) Spočítejte hodnost matice $\\mathbf{B}$ v závislosti na parametru $a \\in \\mathbb{R}$.",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
@@ -3370,8 +3308,7 @@
        "kind": "frobenius-statement",
        "text": "A) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -3379,7 +3316,6 @@
        "text": "B) (8 bodů) S využitím Frobeniovy věty popište množinu řešení soustavy nad tělesem $\\mathbb{Z}_5$, jejíž rozšířená matice je $\\left(\\begin{array}{ccccccc|c} 1 & 1 & 0 & 0 & 1 & 1 & 0 & 2 \\\\ 0 & 2 & 0 & 3 & 0 & 4 & 1 & 1 \\\\ 0 & 0 & 0 & 3 & 1 & 1 & 0 & 2 \\\\ 0 & 0 & 0 & 0 & 0 & 4 & 0 & 2 \\end{array}\\right).$",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       },
@@ -3418,16 +3354,14 @@
        "kind": "matrix-for-lc",
        "text": "C) (4 body) Máme matici $\\mathbf{H} = \\begin{pmatrix} 1 & 2 & 1 \\\\ 1 & 0 & -1 \\\\ 1 & 0 & 0 \\end{pmatrix} \\in \\mathbb{R}^{2,3}.$ Napište matici $\\mathbf{A}$ takovou, že po součinu těchto dvou matic vznikne matice, jejíž druhý sloupec bude $\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix}$. Jaké má matice $\\mathbf{A}$ rozměry? Jakých rozměrů bude výsledný součin? V jakém pořadí je potřeba matice při součinu násobit?",
        "app": [
-        "gen:la1-k3-product",
-        "lesson:la1-k3-nasobenie"
+        "gen:la1-k3-product"
        ]
       },
       {
        "kind": "inverse",
        "text": "D) (4 body) Mějme matici $\\mathbf{Y}=\\begin{pmatrix}3&5\\\\3&2\\end{pmatrix}\\in\\mathbb{Z}_7^{2,2}$. Spočítejte $\\mathbf{Y}^{-1}$ …",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ]
       },
       {
@@ -3501,8 +3435,7 @@
        "kind": "rank-param",
        "text": "B) (3 body) Spočítejte hodnost matice $\\mathbf{B}$ v závislosti na parametru $a \\in \\mathbb{R}$.",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
@@ -3534,7 +3467,6 @@
        "text": "B) (8 bodů) S využitím Frobeniovy věty popište množinu řešení soustavy nad tělesem $\\mathbb{Z}_7$, jejíž rozšířená matice je $\\left(\\begin{array}{ccccccc|c} 2 & 2 & 0 & 1 & 1 & 0 & 1 & 2 \\\\ 0 & 1 & 0 & 2 & 0 & 0 & 1 & 1 \\\\ 0 & 0 & 0 & 3 & 1 & 0 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 0 & 0 & 4 & 1 \\end{array}\\right).$",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       }
@@ -3549,8 +3481,7 @@
        "kind": "frobenius-statement",
        "text": "A) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -3564,8 +3495,7 @@
        "kind": "matrix-for-lc",
        "text": "C) (4 body) Máme matici $\\mathbf{L} \\in \\mathbb{R}^{2,4}$. Napište matici $\\mathbf{B}$ takovou, že po součinu těchto dvou matic vznikne matice, která má v prvním řádku součet řádků matice $\\mathbf{L}$, v druhém řádku je trojnásobek druhého řádku matice $\\mathbf{L}$ a třetí, poslední, řádek součinu bude celý nulový. Jaké má matice $\\mathbf{B}$ rozměry? Jakých rozměrů bude výsledný součin? V jakém pořadí je potřeba matice při součinu násobit?",
        "app": [
-        "gen:la1-k3-product",
-        "lesson:la1-k3-nasobenie"
+        "gen:la1-k3-product"
        ]
       },
       {
@@ -3573,8 +3503,7 @@
        "text": "D) (2 body) Napište varietu co nejnižší dimenze, která obsahuje vektory $(1, 2, 0, 0), (0, 1, 2, 0), (0, 0, 1, 2)$ z $\\mathbb{R}^4$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -3643,8 +3572,7 @@
        "kind": "rank-param",
        "text": "B) (3 body) Spočítejte hodnost matice $\\mathbf{B}$ v závislosti na parametru $a \\in \\mathbb{R}$.",
        "app": [
-        "gen:la1-k3-rank-param",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-rank-param"
        ]
       },
       {
@@ -3676,7 +3604,6 @@
        "text": "B) (8 bodů) S využitím Frobeniovy věty popište množinu řešení následující soustavy nad tělesem $\\mathbb{Z}_5$, jejíž rozšířená matice je $\\left(\\begin{array}{ccccccc|c} 1 & 1 & 0 & 0 & 1 & 1 & 0 & 2 \\\\ 0 & 2 & 0 & 3 & 0 & 4 & 1 & 1 \\\\ 0 & 0 & 0 & 2 & 1 & 1 & 0 & 2 \\\\ 0 & 0 & 0 & 0 & 0 & 3 & 0 & 2 \\end{array}\\right).$",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       }
@@ -3698,16 +3625,14 @@
        "kind": "matrix-for-lc",
        "text": "B) (4 body) Máme matici $\\mathbf{K} \\in \\mathbb{R}^{3,2}$. Napište matici $\\mathbf{B}$ takovou, že po součinu těchto dvou matic vznikne matice, která má v prvním řádku součet řádků matice $\\mathbf{K}$, v druhém řádku je dvojnásobek třetího řádku matice $\\mathbf{K}$ a třetí, poslední, řádek součinu bude celý nulový. Jaké má matice $\\mathbf{B}$ rozměry? Jakých rozměrů bude výsledný součin? V jakém pořadí je potřeba matice při součinu násobit?",
        "app": [
-        "gen:la1-k3-product",
-        "lesson:la1-k3-nasobenie"
+        "gen:la1-k3-product"
        ]
       },
       {
        "kind": "inverse",
        "text": "C) (4 body) Mějme matici $\\mathbf{Y}=\\begin{pmatrix}3&5\\\\3&2\\end{pmatrix}\\in\\mathbb{Z}_7^{2,2}$. Spočítejte $\\mathbf{Y}^{-1}$ …",
        "app": [
-        "gen:la1-k3-inverse",
-        "lesson:la1-k3-regularita"
+        "gen:la1-k3-inverse"
        ]
       },
       {
@@ -3719,8 +3644,7 @@
        "kind": "rank-statement",
        "text": "D) (6 bodů) Formulujte korektně tvrzení: „Regulární matice má plnou (maximální možnou) hodnost.“",
        "app": [
-        "theorem:la1-k3-t-regularita",
-        "lesson:la1-k3-regularita"
+        "theorem:la1-k3-t-regularita"
        ]
       },
       {
@@ -3821,7 +3745,6 @@
        "text": "B) (8 bodů) S využitím Frobeniovy věty popište množinu řešení následující soustavy nad tělesem $\\mathbb{Z}_5$, jejíž rozšířená matice je $\\left(\\begin{array}{ccccccc|c} 2 & 1 & 1 & 0 & 0 & 1 & 1 & 2 \\\\ 0 & 3 & 1 & 0 & 0 & 0 & 1 & 1 \\\\ 0 & 0 & 0 & 2 & 0 & 1 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 0 & 0 & 1 & 2 \\end{array}\\right).$",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       }
@@ -3848,8 +3771,7 @@
        "kind": "frobenius-statement",
        "text": "(4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -3956,7 +3878,6 @@
        "text": "B) (8 bodů) S využitím Frobeniovy věty popište množinu řešení soustavy nad tělesem $\\mathbb{Z}_5$, jejíž rozšířená matice je $\\left(\\begin{array}{ccccccc|c} 2 & 1 & 1 & 0 & 1 & 0 & 1 & 2 \\\\ 0 & 1 & 2 & 0 & 0 & 0 & 1 & 1 \\\\ 0 & 0 & 0 & 3 & 1 & 0 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 0 & 0 & 1 & 1 \\end{array}\\right).$",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       }
@@ -3978,8 +3899,7 @@
        "kind": "frobenius-statement",
        "text": "B) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustavy lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -4079,8 +3999,7 @@
        "text": "B) (8 bodů) Najděte parametrické … rovnice roviny v $\\mathbb{Z}_5^5$, která obsahuje vektory $\\mathbf{x}=(1,1,0,0,1)$, $\\mathbf{y}=(2,1,1,0,1)$ a $\\mathbf{z}=(1,0,0,2,1)$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -4088,8 +4007,7 @@
        "text": "… a neparametrické rovnice téže roviny.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -4108,8 +4026,7 @@
        "kind": "frobenius-statement",
        "text": "A) (4 body) Napište kompletní znění Frobeniovy věty o řešitelnosti a množině řešení soustav lin. rovnic.",
        "app": [
-        "theorem:la1-k4-t-frobenius",
-        "lesson:la1-k4-frobenius"
+        "theorem:la1-k4-t-frobenius"
        ]
       },
       {
@@ -4124,7 +4041,6 @@
        "text": "C) (3 body) Napište, jak vypadá řešení soustavy nad $\\mathbb{R}$, jejíž rozšířená matice soustavy je $\\left(\\begin{array}{ccc|c} 0 & 1 & 2 & 3 \\\\ 0 & 0 & 0 & 0 \\end{array}\\right).$",
        "app": [
         "gen:la1-k4-solve",
-        "lesson:la1-k4-riesenie",
         "theorem:la1-k4-t-frobenius"
        ]
       },
@@ -4221,8 +4137,7 @@
        "text": "B) (8 bodů) Najděte parametrické … rovnice roviny v $\\mathbb{Z}_3^5$, která obsahuje vektory $\\mathbf{x}=(1,1,0,0,1)$, $\\mathbf{y}=(2,1,1,0,1)$ a $\\mathbf{z}=(1,0,0,2,1)$.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {
@@ -4230,8 +4145,7 @@
        "text": "… a neparametrické rovnice téže roviny.",
        "app": [
         "gen:la1-k4-equations",
-        "theorem:la1-k4-t-prevod",
-        "lesson:la1-k4-variety"
+        "theorem:la1-k4-t-prevod"
        ]
       },
       {

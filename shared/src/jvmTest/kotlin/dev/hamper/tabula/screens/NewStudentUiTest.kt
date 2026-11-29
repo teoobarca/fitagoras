@@ -69,7 +69,7 @@ class NewStudentUiTest {
             var n = 0
             while (app.stack.last() is Nav.Series && n++ < 10) {
                 tap("Neviem")
-                assertTrue("$cid: after Neviem the solution is open", has("Riešenie máš pod zadaním"))
+                assertTrue("$cid: after Neviem the solution is open", has("Pozri si postup"))
                 tap(if (has("Ukáž odhad")) "Ukáž odhad" else "Ďalší príklad")
             }
             assertEquals("$cid: back on the home after the warm-up", 1, app.stack.size)

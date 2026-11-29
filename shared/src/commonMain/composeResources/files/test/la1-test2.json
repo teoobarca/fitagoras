@@ -925,7 +925,6 @@
    "topic": "Vektorový priestor T^n a počítanie v ňom",
    "where": "všade; mod p v príklade 2",
    "app": [
-    "lesson:tn",
     "gen:arith-zp"
    ]
   },
@@ -942,9 +941,7 @@
   {
    "topic": "Lineárna kombinácia",
    "where": "všade (koeficienty sústavy)",
-   "app": [
-    "lesson:lk"
-   ]
+   "app": []
   },
   {
    "topic": "LN a LZ: definícia, Pozorování 2.25, overenie cez GEM",
@@ -1058,7 +1055,6 @@
    "what": "Počty nad $\\mathbb Z_p$: $p^d$ prvkov, obal dvoch vektorov $1$, $p$ alebo $p^2$ prvkov, počet báz $(p^2-1)(p^2-p)$",
    "why": "Príklad 3, 5 z 9 testov",
    "app": [
-    "lesson:podpriestory-zp",
     "gen:zp-pocet",
     "gen:obal-vypis"
    ]
@@ -1096,8 +1092,7 @@
        "text": "Zjistěte, pro které hodnoty $a\\in\\mathbb R$ je soubor vektorů $((0,2,1,2),(2,-1,a+1,1),(-1,2,2,1))$ z prostoru $\\mathbb R^4$ lineárně nezávislý.",
        "app": [
         "gen:param-ln",
-        "theorem:t2-27",
-        "lesson:ln"
+        "theorem:t2-27"
        ]
       }
      ],
@@ -1112,7 +1107,6 @@
        "text": "Doplňte soubor vektorů $((1,2,0,4),(3,3,0,1))$ na bázi $\\mathbb Z_5^4$.",
        "app": [
         "gen:complete",
-        "lesson:hladanie",
         "theorem:t2-42"
        ]
       },
@@ -1120,8 +1114,7 @@
        "kind": "coords",
        "text": "Ve vámi nalezené bázi najděte souřadnice vektoru $\\mathbf x=(1,0,1,0)$.",
        "app": [
-        "gen:coords",
-        "lesson:suradnice"
+        "gen:coords"
        ]
       },
       {
@@ -1198,8 +1191,7 @@
        "text": "Zjistěte, pro které hodnoty $a\\in\\mathbb R$ patří vektor $(2,-1,a)\\in\\mathbb R^3$ do podprostoru $\\langle(3,-1,2),(3,2,-1)\\rangle\\subset\\subset\\mathbb R^3$.",
        "app": [
         "gen:param-span",
-        "gen:member",
-        "lesson:obal"
+        "gen:member"
        ]
       }
      ],
@@ -1213,8 +1205,7 @@
        "kind": "span-basis",
        "text": "Ve vektorovém prostoru $\\mathbb Z_5^4$ najděte bázi podprostoru $M=\\langle(1,4,0,1),(1,1,3,1),(3,4,3,3)\\rangle$. Jakou má $M$ dimenzi?",
        "app": [
-        "gen:span-basis",
-        "lesson:hladanie"
+        "gen:span-basis"
        ]
       },
       {
@@ -1297,7 +1288,6 @@
        "text": "Zjistěte, pro které hodnoty $a\\in\\mathbb R$ je soubor $((3,-1,3),(0,a,1),(1,1,0))$ bází $\\mathbb R^3$.",
        "app": [
         "gen:param-basis",
-        "lesson:baza",
         "theorem:t2-55"
        ]
       }
@@ -1312,8 +1302,7 @@
        "kind": "complete-basis",
        "text": "Doplňte soubor $((2,1,1,3),(2,0,1,3))$ na bázi $\\mathbb Z_5^4$.",
        "app": [
-        "gen:complete",
-        "lesson:hladanie"
+        "gen:complete"
        ]
       },
       {
@@ -1359,8 +1348,7 @@
        "text": "Uvažujme $\\mathbf x,\\mathbf y$ ze $\\mathbb Z_7^3$. Kolik vektorů může obsahovat $\\langle\\mathbf x,\\mathbf y\\rangle$? Uveďte pro každou možnost odpovídající příklad takových vektorů $\\mathbf x$ a $\\mathbf y$.",
        "app": [
         "gen:zp-pocet",
-        "gen:count",
-        "lesson:podpriestory-zp"
+        "gen:count"
        ]
       },
       {
@@ -1468,8 +1456,7 @@
        "text": "Mějme $P$ podprostor $\\mathbb Z_3^5$, kde $\\dim P=2$. Kolik různých bází podprostoru $P$ existuje? Dokažte vaše tvrzení.",
        "app": [
         "gen:zp-pocet",
-        "gen:count-all",
-        "lesson:podpriestory-zp"
+        "gen:count-all"
        ],
        "points": 4,
        "proof": "počet báz podpriestoru dimenzie 2 nad Z_3"
@@ -1934,8 +1921,7 @@
        "kind": "dims-list",
        "text": "Jakou dimenzi může mít $P\\subset\\subset\\mathbb Z_7^3$? Ke každé dimenzi vypsat příklady + kolik obsahují vektorů.",
        "app": [
-        "gen:zp-pocet",
-        "lesson:podpriestory-zp"
+        "gen:zp-pocet"
        ]
       }
      ],

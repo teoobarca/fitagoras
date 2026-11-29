@@ -31,7 +31,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Frame of a step inside a flow: where it is, how to leave, how to report a mistake in it. */
-data class Frame(val step: Int, val total: Int, val onClose: () -> Unit, val onReport: (String) -> Unit, val closeLabel: String = "Zavrieť")
+data class Frame(val step: Int, val total: Int, val onClose: () -> Unit, val onReport: (String) -> Unit, val closeLabel: String = "Zavrieť", val unit: String = "krok")
 
 /** "−4/3", "5", "−2" → exact number; null while it isn't one yet. */
 fun parseFrac(s: String): Frac? {
@@ -145,13 +145,13 @@ private fun ExerciseBody(
 
     CompositionLocalProvider(LocalHue provides c.gem, LocalTutorMiesto provides miestoTutora) {
         StepFrame(
-            frame.step, frame.total, frame.onClose, closeLabel = frame.closeLabel,
+            frame.step, frame.total, frame.onClose, closeLabel = frame.closeLabel, unit = frame.unit,
             trailing = { ReportButton { frame.onReport(ex.template) } },
             footerTint = if (finished) (if (!wrongEver) c.goodTint else c.badTint) else when (verdict) { true -> c.goodTint; false -> c.badTint; null -> null },
             footer = {
                 when {
                     gaveUp && !finished -> {
-                        Verdict("Riešenie máš pod zadaním.", "Prejdi si ho krok po kroku. Čo ti nie je jasné, sa opýtaj Pytagora. Neráta sa to ako zvládnuté, príde to znova.", false)
+                        Verdict("Pozri si postup a riešenie.", "Neráta sa to ako zvládnuté, príde to znova.", false)
                         AskTutorLine(miestoTutora)
                         if (onNew != null) ButtonRow {
                             Second("Nové čísla", { onNew(false, true) })

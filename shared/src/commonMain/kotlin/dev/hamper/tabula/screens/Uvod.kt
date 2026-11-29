@@ -74,23 +74,25 @@ fun UvodScreen(store: Store, onRoute: (String) -> Unit) {
                     }
                     if (ask != null) SittingAsk(course, ask) { t -> store.pickTerm(course, t.start); platform.refreshWidget() }
                     else EstimateBlock(e, course, onRoute)
+                    if (!store.statsNoticed && dev.hamper.tabula.system.Telemetry.enabled) {
+                        Spacer(Modifier.height(8.dp))
+                        StatsNotice({ store.statsNoticed = true; store.save() }) { store.statsNoticed = true; store.save(); onRoute("settings") }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    if (e != null) {
+                        val named = mutableSetOf<String>()
+                        for (p in e.problems) ProblemRow(p, e.ready, named) { onRoute("priklad:${p.n}") }
+                    } else Door("Všetky typy príkladov", "${course.shown().templates.size} druhov, vždy nové čísla") { onRoute("cvicenia") }
+                    Spacer(Modifier.height(12.dp))
+                    val cards = remember(store.version, course.id, today) { cardsOffer(store, course, today) }
+                    cards.route?.let { r -> Door("Kartičky", cards.fact) { onRoute(r) } }
+                    val min = course.test.minutes ?: course.shown().mockShape.third
+                    // LA1's exam has no real past paper in the app yet: then it is a paper with new numbers
+                    val real = remember(course.id, course.test.id) { realPapers(course).isNotEmpty() }
+                    Door(wholeTestTitle(course), "${if (real) "Skutočné zadanie" else "Nové čísla"}, $min minút, na papier") { onRoute(wholeTestRoute(store, course)) }
+                    Spacer(Modifier.height(20.dp))
+                    BackupLine(platform.isWeb) { onRoute("settings") }
                 }
-                if (!store.statsNoticed && dev.hamper.tabula.system.Telemetry.enabled) {
-                    Spacer(Modifier.height(8.dp))
-                    StatsNotice({ store.statsNoticed = true; store.save() }) { store.statsNoticed = true; store.save(); onRoute("settings") }
-                }
-                Spacer(Modifier.height(14.dp))
-                if (e != null) {
-                    val named = mutableSetOf<String>()
-                    for (p in e.problems) ProblemRow(p, e.ready, named) { onRoute("priklad:${p.n}") }
-                } else Door("Všetky typy príkladov", "${course.shown().templates.size} druhov, vždy nové čísla") { onRoute("cvicenia") }
-                Spacer(Modifier.height(12.dp))
-                val cards = remember(store.version, course.id, today) { cardsOffer(store, course, today) }
-                cards.route?.let { r -> Door("Kartičky", cards.fact) { onRoute(r) } }
-                val min = course.test.minutes ?: course.shown().mockShape.third
-                Door(wholeTestTitle(course), "Skutočné zadanie, $min minút, na papier") { onRoute(wholeTestRoute(store, course)) }
-                Spacer(Modifier.height(20.dp))
-                BackupLine(platform.isWeb) { onRoute("settings") }
             }
         }
     }
@@ -227,7 +229,7 @@ fun SeriesScreen(store: Store, warm: Boolean, onReport: (String) -> Unit, onClos
         val first = remember { !store.tried("gen:${ex.template}") }
         val last = warm && round == plan.lastIndex
         ExerciseView(
-            ex, solo = false, frame = Frame(if (warm) round + 1 else 0, if (warm) plan.size else 0, onClose, onReport, "Zavrieť"),
+            ex, solo = false, frame = Frame(if (warm) round + 1 else 0, if (warm) plan.size else 0, onClose, onReport, "Zavrieť", unit = "príklad"),
             doneLabel = if (last) "Ukáž odhad" else "Ďalší príklad", firstTime = first,
             heading = if (warm) "Rozcvička, príklad ${pick.n} na ${course.test.acc}" else "Príklad ${pick.n} na ${course.test.acc}",
             onNew = if (warm) null else { ok, aided -> recordExercise(store, ex, ok, aided); seed = kotlin.random.Random.nextInt() },

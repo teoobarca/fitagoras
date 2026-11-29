@@ -15,7 +15,6 @@ import dev.hamper.tabula.App
 import dev.hamper.tabula.AppState
 import dev.hamper.tabula.Env
 import dev.hamper.tabula.Nav
-import dev.hamper.tabula.Tab
 import dev.hamper.tabula.Tabula
 import dev.hamper.tabula.compat.SystemBack
 import dev.hamper.tabula.platform.LocalPlatform
@@ -107,7 +106,7 @@ private suspend fun start() {
                     { if (localStorage.getItem(MOCK) == myMock) localStorage.removeItem(MOCK); myMock = null })
             }
             // the screen on top stays in the address, so a reload or a later visit comes back to it (web.js route)
-            LaunchedEffect(Unit) { snapshotFlow { routeOf(app.stack.lastOrNull(), app.tab) }.collect { jsRoute(it) } }
+            LaunchedEffect(Unit) { snapshotFlow { routeOf(app.stack.lastOrNull()) }.collect { jsRoute(it) } }
             // the splash (index.html) fades out only once the first screen is drawn, so nothing blinks between them
             LaunchedEffect(Unit) { withFrameNanos {}; withFrameNanos {}; jsReady() }
         }
@@ -141,17 +140,17 @@ private fun restoreMock(app: AppState): Boolean {
 }
 
 /**
- * The route ([AppState.open]) that opens [top] again: the screens worth coming back to after a reload. A lesson goes on
- * where it was left; a screen without a route of its own (a lesson's end, a timed test) gives the tab under it.
+ * The route ([AppState.open]) that opens [top] again: the screens worth coming back to after a reload. A screen without
+ * a route of its own (a timed test, a round's end) gives the home.
  */
-private fun routeOf(top: Nav?, tab: Tab): String = when (top) {
-    is Nav.Lesson -> "lesson:${top.id}"
+private fun routeOf(top: Nav?): String = when (top) {
+    // the series picks its problem again: a reload does not bring back the same numbers
+    is Nav.Series -> if (top.warm) "rozcvicka" else "seria"
     is Nav.Item -> top.route
     is Nav.Template -> "gen:${top.gen}"
     is Nav.Paper -> "paper:${top.paper}:${top.n}"
     is Nav.TestProblem -> "priklad:${top.n}"
     is Nav.Library -> "library:${top.section}"
-    Nav.Review -> "review"
     Nav.CardsStart -> "karticky"
     is Nav.Cards -> "karticky:${top.scope}"
     Nav.Practice -> "cvicenia"
@@ -159,5 +158,5 @@ private fun routeOf(top: Nav?, tab: Tab): String = when (top) {
     Nav.Settings -> "settings"
     Nav.Gem -> "gem"
     Nav.Counter -> "counter"
-    else -> when (tab) { Tab.Dnes -> ""; Tab.Cesta -> "cesta"; Tab.Nacvik -> "nacvik" }
+    else -> ""
 }

@@ -458,8 +458,6 @@
    "quote_src": "Dombek, prednáška 19. 10. 2026, 39:57",
    "source": "Dombek, prednáška 19. 10. 2026, 39:57–41:10; Legerský 22. 10. 2026, 1:12:08 („napište si tam přímo to, co chcete ukázat“); zadanie 2025: „Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad.“",
    "app": [
-    "lesson:dml-mi-zapis",
-    "lesson:dml-mi-slaba",
     "paper:dml-2025-e:1"
    ]
   },
@@ -469,7 +467,6 @@
    "quote_src": "Dombek, prednáška 26. 10. 2026, 52:06",
    "source": "Dombek, prednáška 26. 10. 2026, 51:36–52:36; Dombek, prednáška 19. 10. 2026, 7:35 (bonusové video „Syntax Error“: „za co se často strhávají body v druhé zápočtové písemce“)",
    "app": [
-    "lesson:dml-mz-identity",
     "concept:dml-mz-operace"
    ]
   },
@@ -479,8 +476,7 @@
    "quote_src": "Dombek, prednáška 26. 10. 2026, 55:48",
    "source": "Dombek, prednáška 26. 10. 2026, 55:45–56:30; stránka predmetu: „pomocí znalostí z logiky (ne jen Vennových diagramů)“; zadanie E 2025: „(bez Vennova diagramu)“",
    "app": [
-    "gen:dml-mz-rovnost",
-    "lesson:dml-mz-identity"
+    "gen:dml-mz-rovnost"
    ]
   },
   {
@@ -489,8 +485,7 @@
    "quote_src": "Dombek, prednáška 16. 11. 2026, 1:29:50 (prepis „konkurence“ = kongruencia)",
    "source": "Dombek, prednáška 16. 11. 2026, 1:29:20–1:30:10 („mocnina s mocninou, kde se v jednom příkladu dvakrát změní modulo“)",
    "app": [
-    "gen:dml-tc-tower",
-    "lesson:dml-tc-mocniny"
+    "gen:dml-tc-tower"
    ]
   },
   {
@@ -499,8 +494,7 @@
    "quote_src": "Dombek, prednáška 16. 11. 2026, 1:33:16",
    "source": "Dombek, prednáška 16. 11. 2026, 1:33:16–1:34:01",
    "app": [
-    "gen:dml-tc-pow",
-    "lesson:dml-tc-mocniny"
+    "gen:dml-tc-pow"
    ]
   },
   {
@@ -529,18 +523,14 @@
    "quote": "„A to je častá chyba, která se vyskytuje, když dokazujete implikaci, tak vy třeba začnete s něčím, co chcete dokázat a odvodíte z toho něco pravdivýho.“",
    "quote_src": "Spěvák, prednáška 14. 10. 2026, 23:19",
    "source": "Spěvák 14. 10. 2026, 23:19; proseminár 04 (indukcia), 35:47",
-   "app": [
-    "lesson:dml-mi-nerovnosti"
-   ]
+   "app": []
   },
   {
    "what": "Vynechaný základný krok",
    "quote": "„Občas někdo zapomenuje na základní krok.“",
    "quote_src": "Dombek, prednáška 19. 10. 2026, 52:35",
    "source": "Dombek, prednáška 19. 10. 2026, 39:09 („Ani jeden nesmíte vynechat“) a 52:35; Spěvák 14. 10. 2026, 42:14 (základný krok do písomky označiť)",
-   "app": [
-    "lesson:dml-mi-slaba"
-   ]
+   "app": []
   },
   {
    "what": "Krátenie v kongruencii bez zmeny modulu",
@@ -548,8 +538,7 @@
    "quote_src": "Dombek, prednáška 16. 11. 2026, 1:34:09",
    "source": "Dombek, prednáška 16. 11. 2026, 1:32:51–1:34:30",
    "app": [
-    "gen:dml-tc-lkon",
-    "lesson:dml-tc-lkon"
+    "gen:dml-tc-lkon"
    ]
   },
   {
@@ -558,8 +547,7 @@
    "quote_src": "Dombek, prednáška 9. 11. 2026, 1:09:19",
    "source": "Dombek, prednáška 9. 11. 2026, 1:09:19",
    "app": [
-    "gen:dml-tc-rea",
-    "lesson:dml-tc-diofant"
+    "gen:dml-tc-rea"
    ]
   }
  ],
@@ -572,9 +560,6 @@
     "paper:dml-2025-e:1",
     "gen:dml-mi-matica",
     "paper:dml-2024-r:1",
-    "lesson:dml-mi-matice",
-    "lesson:dml-mi-zapis",
-    "lesson:dml-mi-silna",
     "paper:dml-2025-k:1",
     "gen:dml-mi-rek",
     "paper:dml-2024-f:1",
@@ -602,8 +587,7 @@
    "why": "5 z 10 písomiek; Vennov diagram body nedostane",
    "app": [
     "paper:dml-2025-e:2",
-    "gen:dml-mz-rovnost",
-    "lesson:dml-mz-identity"
+    "gen:dml-mz-rovnost"
    ]
   },
   {
@@ -673,9 +657,7 @@
        "text": "Mějme nekonečnou posloupnost $(r_0,r_1,r_2,\\dots)$, jejíž členy pro každé $n\\in\\mathbb N_0$ splňují vztah $r_{n+2}=r_{n+1}+6r_n$ a dále platí $r_0=2$ a $r_1=1$. Určete pro která všechna čísla $n\\in\\mathbb N_0$ platí následující nerovnost. Vaše tvrzení pak dokažte matematickou indukcí. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad. $r_n>2^{n+1}$",
        "app": [
         "paper:dml-2026-r:1",
-        "gen:dml-mi-rek",
-        "lesson:dml-mi-silna",
-        "lesson:dml-mi-nerovnosti"
+        "gen:dml-mi-rek"
        ]
       }
      ]
@@ -704,7 +686,6 @@
        "app": [
         "paper:dml-2026-r:2",
         "gen:dml-mz-injsurj",
-        "lesson:dml-mz-injsurj",
         "gen:dml-tc-rea"
        ]
       }
@@ -720,8 +701,7 @@
        "text": "Nalezněte všechna řešení následující soustavy kongruencí. Každý svůj krok pečlivě vysvětlujte. Kongruence neřešte hrubou silou. $26^{488}x\\equiv 4\\pmod{21}$, $18x\\equiv 108\\pmod{60}$.",
        "app": [
         "paper:dml-2026-r:3",
-        "gen:dml-tc-combo",
-        "lesson:dml-tc-cvoz"
+        "gen:dml-tc-combo"
        ]
       }
      ]
@@ -751,9 +731,7 @@
        "text": "Mějme posloupnost reálných čísel definovanou předpisem $x_1=5$, $x_2=5$ a $x_{n+2}=\\sqrt{1+2x_n+x_{n+1}}$ pro všechna $n\\in\\mathbb N$. Zjistěte, pro která $n\\in\\mathbb N$ platí $x_n<4$. Své tvrzení dokažte matematickou indukcí. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad.",
        "app": [
         "paper:dml-2025-k:1",
-        "gen:dml-mi-postupnost",
-        "lesson:dml-mi-nerovnosti",
-        "lesson:dml-mi-silna"
+        "gen:dml-mi-postupnost"
        ]
       }
      ]
@@ -783,8 +761,7 @@
        "text": "b) Existují množiny $C$ a $D$ takové, že $|C|+|D|=7$ a současně platí $|C\\times D|=16$? Svou odpověď zdůvodněte (tj. nalezněte konkrétní příklad či dokažte, že takové množiny neexistují).",
        "app": [
         "paper:dml-2025-k:2",
-        "gen:dml-mz-velkosti",
-        "lesson:dml-mz-mohutnost"
+        "gen:dml-mz-velkosti"
        ]
       },
       {
@@ -793,7 +770,6 @@
        "app": [
         "paper:dml-2024-r:2",
         "gen:dml-mz-injsurj",
-        "lesson:dml-mz-injsurj",
         "concept:dml-mz-injsurj"
        ],
        "definition": [
@@ -813,8 +789,7 @@
        "text": "Určete hodnoty následujících dvou zbytků. Tip: při výpočtu toho druhého využijte výsledek a). a) $667^{325}\\bmod 60$ b) $917^{(667^{325})}\\bmod 61$.",
        "app": [
         "paper:dml-2025-k:3",
-        "gen:dml-tc-tower",
-        "lesson:dml-tc-mocniny"
+        "gen:dml-tc-tower"
        ]
       }
      ]
@@ -845,7 +820,6 @@
        "app": [
         "paper:dml-2025-e:1",
         "gen:dml-mi-matica",
-        "lesson:dml-mi-matice",
         "paper:dml-2024-r:1"
        ]
       }
@@ -874,8 +848,7 @@
        "text": "b) Existují zobrazení $f:B\\to C$, $g:A\\to B$ taková, že obě $f,g$ jsou injektivní, ale $f\\circ g$ není? Svou odpověď zdůvodněte (tj. nalezněte konkrétní příklad, či dokažte, že taková zobrazení neexistují).",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-zlozenie",
-        "lesson:dml-mz-skladanie"
+        "gen:dml-mz-zlozenie"
        ]
       },
       {
@@ -883,8 +856,7 @@
        "text": "c) Nechť $A,B,C$ jsou libovolné podmnožiny společného universa $U$. Rozhodněte (zvlášť), zda níže uvedené vztahy vždy platí. Tvrzení buď podrobně dokažte odvozením (bez Vennova diagramu), nebo nalezněte protipříklad a ukažte, že se o protipříklad skutečně jedná. c1) $(C\\setminus B)\\cap(C\\setminus A)=C\\setminus(A\\cup B)$. c2) $(C\\setminus B)\\cup(C\\setminus A)=C\\setminus(A\\cup B)$.",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-rovnost",
-        "lesson:dml-mz-identity"
+        "gen:dml-mz-rovnost"
        ]
       }
      ]
@@ -900,8 +872,7 @@
        "app": [
         "paper:dml-2025-e:3",
         "gen:dml-tc-inv-min",
-        "gen:dml-tc-inv",
-        "lesson:dml-tc-kongruencie"
+        "gen:dml-tc-inv"
        ]
       }
      ]
@@ -932,7 +903,6 @@
        "app": [
         "paper:dml-2025-e:1",
         "gen:dml-mi-matica",
-        "lesson:dml-mi-matice",
         "paper:dml-2024-r:1"
        ],
        "note": "prepis pokyn v zátvorke skracuje"
@@ -962,8 +932,7 @@
        "text": "b) Existují zobrazení $f$ a $g$ taková, že $f\\circ g$ i $g\\circ f$ jsou definované a $f\\circ g$ je identické zobrazení zatímco $g\\circ f$ není identické zobrazení? Svou odpověď zdůvodněte.",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-zlozenie",
-        "lesson:dml-mz-skladanie"
+        "gen:dml-mz-zlozenie"
        ]
       },
       {
@@ -972,7 +941,6 @@
        "app": [
         "paper:dml-2024-r:2",
         "gen:dml-mz-injsurj",
-        "lesson:dml-mz-injsurj",
         "concept:dml-mz-injsurj"
        ],
        "definition": [
@@ -991,8 +959,7 @@
        "text": "Určete hodnoty zbytků. Tip: u druhého využijte a). a) $463^{221}\\bmod46$ b) $947^{(463^{221})}\\bmod47$.",
        "app": [
         "paper:dml-2025-k:3",
-        "gen:dml-tc-tower",
-        "lesson:dml-tc-mocniny"
+        "gen:dml-tc-tower"
        ]
       }
      ]
@@ -1022,8 +989,7 @@
        "text": "Mějme nekonečnou posloupnost $(F_1,F_2,F_3,\\dots)$, jejíž členy pro každé $n\\in\\mathbb N$ splňují vztah $F_{n+2}=4F_{n+1}-4F_n$ a dále platí $F_1=2$ a $F_2=12$. Dokažte matematickou indukcí, že pro každé $n\\in\\mathbb N$ platí $F_n=2^n(2n-1)$.",
        "app": [
         "paper:dml-2024-f:1",
-        "gen:dml-mi-rek",
-        "lesson:dml-mi-silna"
+        "gen:dml-mi-rek"
        ]
       }
      ]
@@ -1051,8 +1017,7 @@
        "text": "b) (6b) Definujme zobrazení $f:\\mathbb N\\times\\mathbb N\\to\\mathbb N$ předpisem $f(a,b)=2^a4^b$ pro všechna $(a,b)\\in\\mathbb N\\times\\mathbb N$. Zjistěte a zdůvodněte, zda je $f$ prosté a zda na.",
        "app": [
         "paper:dml-2024-f:2",
-        "gen:dml-mz-injsurj",
-        "lesson:dml-mz-injsurj"
+        "gen:dml-mz-injsurj"
        ]
       }
      ]
@@ -1067,8 +1032,7 @@
        "text": "Nalezněte všechna řešení následující soustavy kongruencí. Které z těchto řešení je největší záporné? Všechna svá tvrzení zdůvodněte. $3^{30}x\\equiv 5\\pmod{11}$, $50x\\equiv 10\\pmod{65}$.",
        "app": [
         "paper:dml-2024-f:3",
-        "gen:dml-tc-combo",
-        "lesson:dml-tc-cvoz"
+        "gen:dml-tc-combo"
        ]
       }
      ]
@@ -1098,8 +1062,7 @@
        "text": "Uvažujme matici $\\mathbf A=\\begin{pmatrix}-1&0\\\\5&-1\\end{pmatrix}\\in\\mathbb R^{2,2}$. Výpočtem pro několik prvních hodnot $n\\in\\mathbb N$ odhadněte, čemu se rovná $\\mathbf A^n$ pro obecné $n\\in\\mathbb N$ a tento svůj odhad dokažte matematickou indukcí. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad.",
        "app": [
         "paper:dml-2024-j:1",
-        "gen:dml-mi-matica",
-        "lesson:dml-mi-matice"
+        "gen:dml-mi-matica"
        ]
       }
      ]
@@ -1125,8 +1088,7 @@
        "text": "b) Existují množiny $C$ a $D$ takové, že $|C|+|D|=14$ a zároveň platí $|C\\times D|=13$? Svou odpověď zdůvodněte (tj. nalezněte konkrétní příklad či dokažte, že takové množiny neexistují).",
        "app": [
         "paper:dml-2024-j:2",
-        "gen:dml-mz-velkosti",
-        "lesson:dml-mz-mohutnost"
+        "gen:dml-mz-velkosti"
        ]
       },
       {
@@ -1134,8 +1096,7 @@
        "text": "c) Nechť $X,Y,Z$ jsou libovolné podmnožiny společného universa $U$. Rozhodněte (zvlášť), zda níže uvedené vztahy vždy platí. Tvrzení buď podrobně dokažte odvozením (bez Vennova diagramu), nebo nalezněte protipříklad a ukažte, že se o protipříklad skutečně jedná. c1) $(X\\cup Y)\\cap Z\\subseteq(Y\\cap Z)\\cup X$ c2) $(X\\cup Y)\\setminus Z=(X\\setminus Z)\\cup Y$",
        "app": [
         "paper:dml-2024-j:2",
-        "gen:dml-mz-rovnost",
-        "lesson:dml-mz-identity"
+        "gen:dml-mz-rovnost"
        ]
       }
      ]
@@ -1150,8 +1111,7 @@
        "text": "1. Spočtěte $3^{6624125}\\bmod 110$.",
        "app": [
         "paper:dml-2024-j:3",
-        "gen:dml-tc-pow",
-        "lesson:dml-tc-mocniny"
+        "gen:dml-tc-pow"
        ]
       },
       {
@@ -1189,7 +1149,6 @@
        "text": "Určete pro která všechna přirozená čísla $n$ platí následující nerovnost. Vaše tvrzení pak dokažte matematickou indukcí. $\\sum_{i=2}^{n}\\frac{1}{i^2}<\\frac{n-1}{n+1}$. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad.",
        "app": [
         "paper:dml-2024-h:1",
-        "lesson:dml-mi-nerovnosti",
         "proof:dml-mi-p-nerov"
        ]
       }
@@ -1218,8 +1177,7 @@
        "text": "b) Existují neprázdné množiny $A$, $B$ takové, že $|A|=|B|=|A\\times B|$? Svou odpověď zdůvodněte (tj. nalezněte konkrétní příklad či dokažte, že taková dvojice množin neexistuje).",
        "app": [
         "paper:dml-2024-h:2",
-        "gen:dml-mz-velkosti",
-        "lesson:dml-mz-mohutnost"
+        "gen:dml-mz-velkosti"
        ]
       },
       {
@@ -1228,7 +1186,6 @@
        "app": [
         "paper:dml-2024-h:2",
         "gen:dml-mz-injsurj",
-        "lesson:dml-mz-injsurj",
         "concept:dml-mz-injsurj"
        ],
        "definition": [
@@ -1247,8 +1204,7 @@
        "text": "Určete hodnoty následujících dvou zbytků. a) $667^{325}\\bmod 60$ b) $917^{(667^{325})}\\bmod 61$.",
        "app": [
         "paper:dml-2024-h:3",
-        "gen:dml-tc-tower",
-        "lesson:dml-tc-mocniny"
+        "gen:dml-tc-tower"
        ],
        "note": "rovnaké čísla ako K 2025, príklad 3"
       }
@@ -1280,7 +1236,6 @@
        "app": [
         "paper:dml-2025-e:1",
         "gen:dml-mi-matica",
-        "lesson:dml-mi-matice",
         "paper:dml-2024-r:1"
        ],
        "note": "skrátený prepis; rovnaká matica ako R 2024"
@@ -1308,8 +1263,7 @@
        "text": "b) Existují $f:B\\to C$, $g:A\\to B$ taková, že $f\\circ g$ je injektivní, ale jedno z $f,g$ není? (Najděte příklad, nebo dokažte, že z injektivity $f\\circ g$ vždy plyne injektivita $f$ i $g$.)",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-zlozenie",
-        "lesson:dml-mz-skladanie"
+        "gen:dml-mz-zlozenie"
        ]
       },
       {
@@ -1317,8 +1271,7 @@
        "text": "c) $X,Y\\subseteq U$: platí vždy $\\overline X\\times\\overline Y\\subseteq\\overline{X\\times Y}$? (dokázat odvozením bez Vennova diagramu, nebo protipříklad).",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-rovnost",
-        "lesson:dml-mz-identity"
+        "gen:dml-mz-rovnost"
        ]
       }
      ]
@@ -1334,8 +1287,7 @@
        "app": [
         "paper:dml-2025-e:3",
         "gen:dml-tc-inv-min",
-        "gen:dml-tc-inv",
-        "lesson:dml-tc-kongruencie"
+        "gen:dml-tc-inv"
        ],
        "note": "v prepise rovnaké čísla ako E 2025; neoverené proti obrázku"
       }
@@ -1367,7 +1319,6 @@
        "app": [
         "paper:dml-2025-e:1",
         "gen:dml-mi-matica",
-        "lesson:dml-mi-matice",
         "paper:dml-2024-r:1"
        ]
       }
@@ -1383,8 +1334,7 @@
        "text": "Určete hodnoty následujících dvou zbytků: a) $425^{181}\\bmod42$ b) $862^{(425^{181})}\\bmod43$.",
        "app": [
         "paper:dml-2025-k:3",
-        "gen:dml-tc-tower",
-        "lesson:dml-tc-mocniny"
+        "gen:dml-tc-tower"
        ]
       }
      ]
@@ -1412,8 +1362,7 @@
        "text": "b) (3 b) Nalezněte příklad množiny $A$ (v libovolném universu), pro kterou platí, že $\\mathcal P(A)$ má právě 7 prvků, nebo dokažte, že taková množina v žádném universu neexistuje.",
        "app": [
         "paper:dml-2025-k:2",
-        "gen:dml-mz-velkosti",
-        "lesson:dml-mz-mohutnost"
+        "gen:dml-mz-velkosti"
        ],
        "points": 3
       },
@@ -1422,8 +1371,7 @@
        "text": "c) (4 b) Uvažujme libovolné univerzum $\\mathcal U$ a množiny $A,B,C\\subseteq\\mathcal U$. S využitím definic z bodu a) přepište do ekvivalentní formule vztah $(A\\cap B\\cap\\overline C)\\subseteq(A\\cup B)\\setminus C$. Rozhodněte, zda uvedený vztah vždy platí a svou odpověď dokažte (pokud obecně neplatí, vymyslete protipříklad).",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-rovnost",
-        "lesson:dml-mz-identity"
+        "gen:dml-mz-rovnost"
        ],
        "points": 4
       }
@@ -1454,8 +1402,7 @@
        "text": "Mějme nekonečnou posloupnost $(A_1,A_2,A_3,\\dots)$, jejíž členy pro každé $n\\in\\mathbb N$ splňují vztah $A_{n+2}=A_{n+1}+6A_n$ a dále platí $A_1=-1,A_2=7$. Dokažte matematickou indukcí, že pro každé $n\\in\\mathbb N$ platí $A_n=3^{n-1}+(-2)^n$.",
        "app": [
         "paper:dml-2023-a:1",
-        "gen:dml-mi-rek",
-        "lesson:dml-mi-silna"
+        "gen:dml-mi-rek"
        ]
       }
      ]
@@ -1485,8 +1432,7 @@
        "text": "b) Mějme 2 množiny $C\\subseteq D$, a platí že $|C\\times D|=36$; vysvětlete, jakých všech hodnot může nabývat $|D\\setminus C|$?",
        "app": [
         "paper:dml-2025-k:2",
-        "gen:dml-mz-velkosti",
-        "lesson:dml-mz-mohutnost"
+        "gen:dml-mz-velkosti"
        ]
       },
       {
@@ -1494,8 +1440,7 @@
        "text": "c) Dokažte nebo ukažte protipříklad: $(X\\setminus Y)\\times(X\\setminus Z)=(X\\setminus Z)\\times(X\\setminus Y)$.",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-rovnost",
-        "lesson:dml-mz-identity"
+        "gen:dml-mz-rovnost"
        ]
       }
      ]
@@ -1512,9 +1457,7 @@
         "paper:dml-2023-a:3",
         "gen:dml-tc-combo",
         "gen:dml-tc-interval",
-        "gen:dml-tc-jedine",
-        "lesson:dml-tc-cvoz",
-        "lesson:dml-tc-lkon"
+        "gen:dml-tc-jedine"
        ]
       }
      ]
