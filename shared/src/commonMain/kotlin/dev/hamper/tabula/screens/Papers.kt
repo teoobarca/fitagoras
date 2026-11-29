@@ -135,29 +135,31 @@ fun estimateNote(p: PaperProblem): String? = when {
     else -> "Body príkladu sú odhad appky."
 }
 
-/** What to go through again when a part costs points: the lesson step that teaches it, named by its lesson. */
+/** What to go through again when a part costs points: the problem type, definition, theorem or proof it is about. */
 data class ReviewLink(val route: String, val title: String)
 
 private fun reviewKey(part: PaperPart): String? =
     (part.review ?: part.checklist.firstOrNull { it.fix != null }?.fix)?.let { k -> if (':' !in k && k in Generators) "gen:$k" else k }
 
+/** A lesson's step as the item it is about (the lessons left the app in 1.7; the papers' links still name their steps). */
+private fun stepItem(id: String): String? = when (val s = AllLessons.firstNotNullOfOrNull { l -> l.steps.firstOrNull { it.id == id } }) {
+    is Step.Practice -> "gen:${s.gen}"
+    is Step.Def -> "concept:${s.concept}"
+    is Step.Thm -> "theorem:${s.theorem}"
+    is Step.Prove -> "proof:${s.proof}"
+    else -> null
+}
+
 fun reviewLink(part: PaperPart, course: Course): ReviewLink? {
-    val key = reviewKey(part) ?: return null
-    val kind = key.substringBefore(':'); val id = key.substringAfter(':').substringBefore(':')
-    if (kind == "lesson") return LessonById[id]?.let { ReviewLink(key, it.name) }
-    if (kind == "step") return course.lessons.firstOrNull { l -> l.steps.any { it.id == id } }?.let { ReviewLink(key, it.name) }
-    for (l in course.lessons) {
-        val step = l.steps.firstOrNull { s ->
-            when (kind) {
-                "concept" -> s is Step.Def && s.concept == id
-                "theorem" -> s is Step.Thm && s.theorem == id
-                "proof" -> (s is Step.Prove && s.proof == id) || (s is Step.Thm && TheoremById[s.theorem]?.proof?.id == id)
-                "gen" -> s is Step.Practice && s.gen == id
-                else -> false
-            }
-        }
-        if (step != null) return ReviewLink("step:${step.id}", l.name)
+    val raw = reviewKey(part) ?: return null
+    val key = when (raw.substringBefore(':')) {
+        "step" -> stepItem(raw.substringAfter(':')) ?: return null
+        // a whole lesson: the problem type it practises last, else nothing
+        "lesson" -> LessonById[raw.substringAfter(':').substringBefore(':')]?.steps?.lastOrNull { it is Step.Practice }?.let { "gen:${(it as Step.Practice).gen}" } ?: return null
+        else -> raw
     }
+    if (!course.shown().offersKey(key)) return null
+    val kind = key.substringBefore(':'); val id = key.substringAfter(':').substringBefore(':')
     val name = when (kind) {
         "concept" -> ConceptById[id]?.name
         "theorem" -> TheoremById[id]?.name
@@ -400,7 +402,7 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
                 val got = p.checklist.filterIndexed { k, _ -> k in ticks[0] }.sumOf { it.pts }
                 // a line lost in a part something was said about is a mistake; nothing said about any part records nothing
                 val strateny = p.checklist.indices.any { it !in ticks[0] && it !in nic[0] }
-                if (strateny || nic[0].isEmpty()) store.record("paper:${paper.id}:${p.n}", !strateny, false, Mistake("paper:${paper.id}:${p.n}", "${paper.name}, príklad ${p.n}", "Na papieri $got z ${p.pts} b", "paper:${paper.id}:${p.n}", currentTimeMillis()))
+                if (strateny || nic[0].isEmpty()) store.record("paper:${paper.id}:${p.n}", !strateny, false, Mistake("paper:${paper.id}:${p.n}", "${paper.name}, príklad ${p.n}", "Na papieri $got z ${p.pts} b", "paper:${paper.id}:${p.n}", currentTimeMillis()), got = got.toDouble() / p.pts.coerceAtLeast(1))
                 onClose()
             }
             return@CompositionLocalProvider

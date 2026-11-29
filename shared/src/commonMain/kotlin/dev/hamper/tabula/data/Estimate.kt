@@ -1,0 +1,314 @@
+package dev.hamper.tabula.data
+
+import dev.hamper.tabula.compat.json.JSONArray
+import dev.hamper.tabula.compat.json.JSONObject
+import dev.hamper.tabula.platform.Assets
+import dev.hamper.tabula.state.Attempt
+import dev.hamper.tabula.state.Store
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+/*
+ * "Keby si ju písal dnes, mal by si asi …" (Teo, 29. 11.: the app is for practising problems, not for learning; the home
+ * is the test's points by problem). The estimate is built so that it works from the first problem and never invents a
+ * number:
+ *
+ *  - What a test is: its problems and, inside each, the kinds of task the past papers in today's format had there, each
+ *    worth what it was worth on average (a problem's points split evenly over its parts, files/test/<exam>.json).
+ *  - What the student can do: per problem type (a generator's template, or a definition or proof written from memory)
+ *    the answers so far, the newest weighing most (1, 0.6, 0.36, …), pulled a little towards one half so one answer is
+ *    not taken as certainty. A wrong answer lowers a type; the right ones after it bring it back.
+ *  - A type never tried counts as half of how the student does on the problem's other types (else the test's): never as
+ *    0 and never as full points, and it widens the range from 0 up to that. The range narrows with every type tried.
+ *  - A definition counts what the student wrote from memory, and before that the cards of it marked "Viem" (0.8, a word
+ *    the app did not check) or "Neviem" (0.2).
+ *  - A whole past paper or one problem of it written on paper (self-graded or by the tutor) is the real thing: it is
+ *    blended into its problem, the newer the more.
+ *  - Before every problem has anything to go on there is no number, only a warm-up: one problem of each.
+ *  - Kinds the app has no problem type for count as the rest of their problem; a problem that is mostly such kinds
+ *    (LA1's eigenvalues before their lecture) is left out of the total and said so.
+ */
+
+/** One kind of task of a test problem: [pts] the points it was worth on average per paper, [count] of [of] papers had it. */
+class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>)
+
+/** One problem of a test as the past papers had it: [points] as the exam gives them now, its kinds by points. */
+class ProblemShape(val n: Int, val points: Int, val title: String?, val kinds: List<TaskKind>)
+
+private fun JSONArray?.objects() = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
+private fun JSONArray?.strings() = if (this == null) emptyList() else (0 until length()).map { getString(it) }
+
+/** The analysis writes "\\mathbb R^3"; the engine reads "\\mathbb{R}^3". */
+private fun texFix(s: String) = s.replace(Regex("""\\mathbb ([A-Z])"""), "\\\\mathbb{$1}")
+
+/** The problems of an exam's page (files/test/<exam>.json) with what each kind of task was worth. */
+fun parseTestShape(json: String): List<ProblemShape> {
+    val o = JSONObject(json)
+    val f = o.getJSONObject("format_now")
+    val since = f.getInt("since")
+    val names = o.getJSONObject("kinds")
+    val tests = o.optJSONArray("tests").objects().filter { it.optString("format").startsWith("$since") }
+    return o.getJSONArray("positions").objects().map { pos ->
+        val n = pos.getInt("pos")
+        val points = pos.getInt("points")
+        val seen = tests.mapNotNull { t -> t.optJSONArray("problems").objects().firstOrNull { p -> p.optInt("pos", p.optInt("n")) == n } }
+        val pts = LinkedHashMap<String, Double>()
+        val count = LinkedHashMap<String, Int>()
+        val routes = LinkedHashMap<String, LinkedHashSet<String>>()
+        for (p in seen) {
+            val parts = p.optJSONArray("parts").objects()
+            if (parts.isEmpty()) continue
+            val each = (p.optInt("points", 0).takeIf { it > 0 } ?: points).toDouble() / parts.size
+            for (part in parts) {
+                val k = part.optString("kind")
+                pts[k] = (pts[k] ?: 0.0) + each
+                routes.getOrPut(k) { LinkedHashSet() } += part.optJSONArray("app").strings() + part.optJSONArray("definition").strings()
+            }
+            parts.map { it.optString("kind") }.distinct().forEach { k -> count[k] = (count[k] ?: 0) + 1 }
+        }
+        val of = seen.size.coerceAtLeast(1)
+        val kinds = pts.keys.map { k ->
+            TaskKind(k, texFix(names.optString(k, k)), pts.getValue(k) / of, count[k] ?: 0, seen.size, routes[k].orEmpty().toList())
+        }.sortedByDescending { it.pts }
+        ProblemShape(n, points, pos.optString("title").ifBlank { null }?.let(::texFix), kinds)
+    }
+}
+
+private val shapes = HashMap<String, List<ProblemShape>?>()
+
+/** The problems of an exam, or null when the exam has no page. */
+fun testShape(examId: String): List<ProblemShape>? =
+    if (examId in shapes) shapes[examId] else runCatching { parseTestShape(Assets.read("test/$examId.json")) }.getOrNull().also { shapes[examId] = it }
+
+/* ---- one problem type ---------------------------------------------------------------------------------------------- */
+
+/** The progress key of a generator route: its template ("gen:dml-tc-pow"). */
+fun typeKey(route: String): String = "gen:" + route.removePrefix("gen:").let { TemplateOf[it] ?: it }
+
+/**
+ * What one answer says about a type, 0 to 1: right without help 1; right with the method, a hint or the solution 0.6; a
+ * part wrong and then corrected 0.5 (on paper that part's points are gone, the rest stands); wrong with help (also
+ * "Neviem") 0.2. A problem written on paper counts the share of its points the student gave or the tutor found; a
+ * definition or a proof written from memory is right (1) or not (0.2).
+ */
+fun answerValue(a: Attempt): Double = a.got ?: when {
+    a.key.startsWith("concept:") || a.key.startsWith("proof:") -> if (a.ok) 1.0 else 0.2
+    a.ok && !a.aided -> 1.0
+    a.ok -> 0.6
+    !a.aided -> 0.5
+    else -> 0.2
+}
+
+/** How much newer answers weigh: the newest 1, the one before it 0.6, then 0.36, … */
+const val Recency = 0.6
+
+/** How strongly a type is pulled towards one half: as if half an answer of 0.5 were there too. */
+private const val Prior = 0.5
+
+/**
+ * How a type goes: [mean] the share of its points the student would get now, give or take [half]; [tried] false for a
+ * type never answered (then [mean] and [half] are filled in from the others, [typeScore] never does that). [lastOk]
+ * whether the newest answer was right without a mistake.
+ */
+data class TypeScore(val mean: Double, val half: Double, val tried: Boolean, val lastOk: Boolean?, val answers: Int)
+
+/** The score of a type from its answers, oldest first; null for none. */
+fun typeScore(history: List<Attempt>): TypeScore? {
+    if (history.isEmpty()) return null
+    var w = 1.0; var sw = 0.0; var sv = 0.0
+    for (a in history.asReversed().take(10)) { sv += w * answerValue(a); sw += w; w *= Recency }
+    val mean = (sv + Prior * 0.5) / (sw + Prior)
+    // narrows with the weight of the answers; recency caps it, so one type is never more certain than about ±12 %
+    val half = 0.3 / sqrt(1 + 2 * sw)
+    val last = history.last()
+    return TypeScore(mean, half, true, answerValue(last) >= 0.99, history.size)
+}
+
+/**
+ * What the cards say about a definition, as answers older than any written one: its whole statement or its blanks
+ * ("Celé znenie", "Doplň") marked "Viem" 0.8, "Neviem" 0.2; the student's word, never checked, so never full.
+ */
+fun cardEvidence(store: Store, key: String): List<Attempt> {
+    if (!key.startsWith("concept:") || store.cards.isEmpty()) return emptyList()
+    return CardDeck.all.filter { (it.kind == CardKind.Whole || it.kind == CardKind.Fill) && it.link == key }.mapNotNull { c ->
+        store.cards[c.id]?.let { st -> Attempt(key, 0L, st.step > 0, false, got = if (st.step > 0) 0.8 else 0.2) }
+    }
+}
+
+/* ---- the estimate ---------------------------------------------------------------------------------------------------- */
+
+/** What a kind of task is measured by in the app. */
+enum class Measured { Type, Unmeasured, NotLectured }
+
+/**
+ * A kind of task of the problem with what the app knows: [keys] its progress keys (generator templates, definitions,
+ * proofs), [gen] the route that opens a problem of it (null for a definition or a proof), [name] what to call it.
+ */
+class KindEstimate(val kind: TaskKind, val share: Double, val measured: Measured, val keys: List<String>, val gen: String?, val name: String, val score: TypeScore?)
+
+/** A problem of the test as the estimate sees it. [mean] its share of points, [lo]..[hi] in points; null while not counted. */
+class ProblemEstimate(
+    val shape: ProblemShape, val name: String, val kinds: List<KindEstimate>,
+    /** The problem is counted: the app has problem types for most of it. */
+    val counted: Boolean,
+    /** Anything to go on: a type tried, or the problem written on paper. */
+    val evidence: Boolean,
+    val mean: Double?, val lo: Double?, val hi: Double?,
+) {
+    val n get() = shape.n
+    val points get() = shape.points
+    val pointsNow: Int? get() = mean?.let { (it * points).roundToInt() }
+    /** The type it goes worst in, by points lost (its newest answer was wrong, or it is under half). */
+    val weak: KindEstimate? get() = kinds.filter { it.score?.tried == true && it.gen != null && (it.score.lastOk == false || it.score.mean < 0.5) }.maxByOrNull { it.share * (1 - it.score!!.mean) }
+    /** The type with the most points never tried. */
+    val untried: KindEstimate? get() = kinds.filter { it.measured == Measured.Type && it.gen != null && it.score?.tried != true }.maxByOrNull { it.share }
+}
+
+/** The estimate for a test: [ready] once every counted problem has something to go on, then [est] and [lo]..[hi] of [total]. */
+class TestEstimate(val problems: List<ProblemEstimate>, val ready: Boolean, val est: Int, val lo: Int, val hi: Int, val total: Int, val untriedTypes: Int) {
+    val counted get() = problems.filter { it.counted }
+    val left get() = problems.filter { !it.counted }
+    /** Narrow enough to say one number ("asi 15"): the range within 15 % of the points; else the range is the number. */
+    val sure get() = hi - lo <= maxOf(2, (total * 0.15).roundToInt())
+}
+
+/** Kinds the analysis names "definition" and "proof" are measured by what the student wrote from memory. */
+private fun theoryKey(route: String): String? = route.takeIf { it.startsWith("concept:") || it.startsWith("proof:") }
+
+/** Papers of [exam] by id (real ones and those with new numbers), for the problems written on paper. */
+private fun paperOfExam(course: Course, examId: String, id: String): TestPaper? {
+    val p = course.papers.firstOrNull { it.id == id } ?: course.generatedById(id) ?: return null
+    return p.takeIf { (it.exam ?: course.exams.first { e -> e.prepares }.id) == examId }
+}
+
+/** What the student wrote on paper for problem [n] of the test: (share of points, when), oldest first. */
+fun paperEvidence(store: Store, course: Course, examId: String, n: Int): List<Pair<Double, Long>> {
+    val singles = store.attempts.filter { a ->
+        a.key.startsWith("paper:") && a.key.split(':').let { s -> s.size == 3 && s[2].toIntOrNull() == n && paperOfExam(course, examId, s[1]) != null }
+    }.map { a -> (a.got ?: if (a.ok) 1.0 else 0.5) to a.at }
+    val mocks = store.mocks.mapNotNull { m ->
+        val paper = paperOfExam(course, examId, m.paper) ?: return@mapNotNull null
+        val offered = course.shown().offered(paper) ?: return@mapNotNull null
+        val k = offered.problems.indexOfFirst { it.n == n }.takeIf { it >= 0 } ?: return@mapNotNull null
+        val got = m.got.getOrNull(k) ?: return@mapNotNull null
+        // a problem nothing was said about in that sitting is no evidence
+        if (m.nehodnotene.getOrNull(k)?.size == offered.problems[k].checklist.size && got.sum() == 0) return@mapNotNull null
+        (got.sum().toDouble() / offered.problems[k].pts.coerceAtLeast(1)).coerceIn(0.0, 1.0) to m.at
+    }
+    return (singles + mocks).sortedBy { it.second }
+}
+
+/** The days over which a paper written weighs half as much. */
+private const val PaperHalfLife = 14.0
+
+/**
+ * The estimate of [course]'s current test for the student in [store] ([now] in ms, for how old a paper is). [shapes]:
+ * the test's problems, by default from its page.
+ */
+fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.hamper.tabula.compat.currentTimeMillis(), shapes: List<ProblemShape>? = testShape(course.test.id)): TestEstimate? {
+    shapes ?: return null
+    val shown = course.shown()
+    val named = course.templates.associateBy { typeKey(it.gen) }
+    // first the kinds of every problem with their own scores
+    val raw = shapes.map { s ->
+        val sum = s.kinds.sumOf { it.pts }.takeIf { it > 0 } ?: 1.0
+        s to s.kinds.map { k ->
+            val routes = k.routes.filter { r -> listOf("gen:", "concept:", "proof:", "theorem:").any { r.startsWith(it) } }
+            val offered = routes.filter { shown.offersKey(it) }
+            val gens = offered.filter { it.startsWith("gen:") && it.removePrefix("gen:") in Generators }
+            val keys = (gens.map(::typeKey) + offered.mapNotNull(::theoryKey)).distinct()
+            val measured = when { keys.isNotEmpty() -> Measured.Type; routes.isNotEmpty() && offered.isEmpty() -> Measured.NotLectured; else -> Measured.Unmeasured }
+            // the kind's score: its types answered, the one with the most answers leading (a kind several templates practise)
+            val scores = keys.mapNotNull { typeScore(cardEvidence(store, it) + store.history(it)) }
+            val score = scores.maxByOrNull { it.answers }?.let { best -> if (scores.size == 1) best else best.copy(mean = scores.sumOf { it.mean * it.answers } / scores.sumOf { it.answers }) }
+            val gen = gens.firstOrNull()
+            KindEstimate(k, k.pts / sum, measured, keys, gen, gen?.let { named[typeKey(it)]?.title } ?: k.label, score)
+        }
+    }
+    // how the student does on what was tried, for what was not: the problem's own types first, else the test's
+    val allTried = raw.flatMap { (_, ks) -> ks.filter { it.score != null } }
+    val testAvg = allTried.takeIf { it.isNotEmpty() }?.let { t -> t.sumOf { it.share * it.score!!.mean } / t.sumOf { it.share } }
+    var untriedTypes = 0
+    var sumMean = 0.0; var sumLo = 0.0; var sumHi = 0.0; var quad = 0.0; var total = 0
+    val problems = raw.map { (s, ks) ->
+        val measuredShare = ks.filter { it.measured == Measured.Type }.sumOf { it.share }
+        val counted = measuredShare >= 0.5
+        val tried = ks.filter { it.score != null }
+        val papers = paperEvidence(store, course, course.test.id, s.n)
+        val evidence = tried.isNotEmpty() || papers.isNotEmpty()
+        val name = s.title ?: ks.firstOrNull()?.name ?: "Príklad ${s.n}"
+        if (!counted || testAvg == null && papers.isEmpty()) return@map ProblemEstimate(s, name, ks, counted, evidence, null, null, null)
+        val own = tried.takeIf { it.isNotEmpty() }?.let { t -> t.sumOf { it.share * it.score!!.mean } / t.sumOf { it.share } }
+        val base = own ?: testAvg ?: papers.last().first
+        // the kinds the app measures, a kind never tried as half of [base], from 0 to [base]
+        var mean = 0.0; var lo = 0.0; var hi = 0.0; var q = 0.0
+        for (k in ks.filter { it.measured == Measured.Type }) {
+            val w = k.share / measuredShare
+            val sc = k.score
+            if (sc != null) { mean += w * sc.mean; lo += w * sc.mean; hi += w * sc.mean; q += (w * sc.half) * (w * sc.half) }
+            else { mean += w * base / 2; hi += w * base; if (k.gen != null) untriedTypes++ }
+        }
+        // the problem written on paper: blended in, each sitting by how new it is, as strong as all the types together
+        if (papers.isNotEmpty()) {
+            var pw = 0.0; var pv = 0.0
+            for ((v, at) in papers) { val w = kotlin.math.exp(-((now - at).coerceAtLeast(0) / 86_400_000.0) / PaperHalfLife * kotlin.math.ln(2.0)); pw += w; pv += w * v }
+            val pm = pv / pw
+            val (m0, l0, h0) = Triple(mean, lo, hi)
+            mean = (m0 + pw * pm) / (1 + pw); lo = (l0 + pw * pm) / (1 + pw); hi = (h0 + pw * pm) / (1 + pw); q /= (1 + pw) * (1 + pw)
+        }
+        sumMean += mean * s.points; sumLo += lo * s.points; sumHi += hi * s.points; quad += q * s.points * s.points; total += s.points
+        ProblemEstimate(s, name, ks, true, evidence, mean, (lo - sqrt(q)).coerceAtLeast(0.0) * s.points, (hi + sqrt(q)).coerceAtMost(1.0) * s.points)
+    }
+    val ready = problems.filter { it.counted }.let { c -> c.isNotEmpty() && c.all { it.evidence } }
+    val spread = sqrt(quad)
+    val est = sumMean.roundToInt().coerceIn(0, total)
+    val lo = floor(sumLo - spread).toInt().coerceIn(0, est)
+    val hi = ceil(sumHi + spread).toInt().coerceIn(est, total)
+    return TestEstimate(problems, ready, est, lo, hi, total, untriedTypes)
+}
+
+/* ---- what to compute next ----------------------------------------------------------------------------------------- */
+
+/** A problem type to compute: [gen] its generator route, for problem [n] of the test. */
+data class NextType(val n: Int, val gen: String, val name: String)
+
+/**
+ * Where the most points are lost: over every type of the test's counted problems, the problem's points × the kind's
+ * share × what is missing to full points (a type never tried as its half of the problem's other types). [skip]: a type
+ * just answered right, so the next one is another. Null when the test has no type to compute.
+ */
+fun nextType(e: TestEstimate, skip: String? = null): NextType? {
+    val loss = LinkedHashMap<String, Pair<Double, NextType>>()
+    for (p in e.counted) {
+        val tried = p.kinds.filter { it.score != null }
+        val base = tried.takeIf { it.isNotEmpty() }?.let { t -> t.sumOf { it.share * it.score!!.mean } / t.sumOf { it.share } } ?: 0.5
+        for (k in p.kinds) {
+            val g = k.gen ?: continue
+            val key = typeKey(g)
+            val m = k.score?.mean ?: (base / 2)
+            val l = p.points * k.share * (1 - m)
+            val prev = loss[key]
+            loss[key] = ((prev?.first ?: 0.0) + l) to (prev?.second ?: NextType(p.n, g, k.name))
+        }
+    }
+    val ranked = loss.entries.sortedByDescending { it.value.first }
+    return (ranked.firstOrNull { it.key != skip } ?: ranked.firstOrNull())?.value?.second
+}
+
+/**
+ * The warm-up before the first estimate: one problem of each counted problem that has nothing to go on yet, the kind
+ * worth most there.
+ */
+fun warmUp(e: TestEstimate): List<NextType> =
+    e.counted.filter { !it.evidence }.mapNotNull { p -> p.kinds.firstOrNull { it.gen != null }?.let { NextType(p.n, it.gen!!, it.name) } }
+
+/** One sentence each: what the number is made of, shown after a tap on it (never on the home itself). */
+fun estimateWhy(e: TestEstimate, word: ExamWord): List<String> = listOfNotNull(
+    "Body a váhy typov sú zo starých ${word.genPl}; pri každom type rátam tvoje odpovede, novšie vážia viac.",
+    if (e.untriedTypes > 0) "Typ, ktorý si ešte nepočítal, rátam za polovicu toho, ako ti idú ostatné, preto je to zatiaľ rozpätie." else null,
+    "Definície rátam z toho, čo si napísal z pamäti, inak z kartičiek označených Viem.",
+    "Príklad z ${word.gen} napísaný na papier rátam ako skutočný výsledok.",
+    e.left.takeIf { it.isNotEmpty() }?.let { l -> "${if (l.size == 1) "Príklad" else "Príklady"} ${l.joinToString(", ") { "${it.n}" }} appka zatiaľ nevie precvičiť, do odhadu ${if (l.size == 1) "nie je" else "nie sú"}." },
+)
