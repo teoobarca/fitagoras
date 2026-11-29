@@ -336,7 +336,8 @@ class CardsTest {
         kotlinx.coroutines.delay(300)
         val again = Store(file)
         assertEquals(store.cards.toMap(), again.cards.toMap())
-        assertEquals(listOf("dml-tc-delitelnost"), again.lessonsDone.toList())
+        // what the lessons kept stays in the record, unread (1.7)
+        assertEquals("dml-tc-delitelnost", JSONObject(file.read()!!).getJSONArray("lessonsDone").getString(0))
     }
 
     private fun daysBetween(a: LocalDate, b: LocalDate) = (b.toEpochDay() - a.toEpochDay()).toInt()

@@ -50,8 +50,8 @@ import org.jetbrains.compose.resources.DrawableResource
 const val FitestPage = "https://fitagoras.hamper.dev"
 
 /*
- * Settings in groups: what the student's courses are (parallel and test sitting per course, which drive "Kde sme",
- * the plan and the countdown), how the app looks and feels, clips, privacy, updates, and about. Each row says in one
+ * Settings in groups: what the student's courses are (parallel and test sitting per course, which drive the
+ * countdown on the home), how the app looks and feels, clips, privacy, updates, and about. Each row says in one
  * line what it changes.
  */
 @Composable
@@ -63,7 +63,6 @@ fun SettingsScreen(store: Store, onBack: () -> Unit, onReport: (String) -> Unit)
     val hx = rememberHaptics()
     @Suppress("UNUSED_VARIABLE") val v = store.version
     var course by remember { mutableStateOf<Course?>(null) }
-    var markDone by remember { mutableStateOf(false) }
     val ask = platform.rememberReminderPermission { ok -> store.reminder = ok; store.save(); if (ok) platform.scheduleReminder() }
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
         Box(Modifier.padding(start = 6.dp).size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onBack).semantics { contentDescription = "Späť" }, contentAlignment = Alignment.Center) {
@@ -89,8 +88,6 @@ fun SettingsScreen(store: Store, onBack: () -> Unit, onReport: (String) -> Unit)
                         ).joinToString("\n"),
                     ) { course = k }
                 }
-                Divider()
-                NavRow(Res.drawable.ic_check, "Označiť hotové lekcie", "Čo už máš z prednášok") { markDone = true }
             }
 
             // where progress lives, honest and short: a line under the courses, no card and no button that does nothing
@@ -137,7 +134,7 @@ fun SettingsScreen(store: Store, onBack: () -> Unit, onReport: (String) -> Unit)
             }
 
             if (!web) Group("Pripomienka a widget") {
-                ToggleRow(Res.drawable.ic_bell, "Pripomienka", "Rozrobená lekcia, kartičky a kedy je test", store.reminder) { on ->
+                ToggleRow(Res.drawable.ic_bell, "Pripomienka", "Kedy je test, kde strácaš body a kartičky", store.reminder) { on ->
                     if (!on) { store.reminder = false; store.save() }
                     else if (platform.remindersAllowed()) { store.reminder = true; store.save(); platform.scheduleReminder() }
                     else ask()
@@ -226,9 +223,6 @@ fun SettingsScreen(store: Store, onBack: () -> Unit, onReport: (String) -> Unit)
         }
     }
     course?.let { k -> CourseSettingsSheet(store, k) { course = null } }
-    if (markDone) androidx.compose.ui.window.Dialog({ markDone = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
-        AppColumn { MarkDoneScreen(store) { markDone = false } }
-    }
 }
 
 /** One course: the parallel of its lectures and the sitting of its test, each with what it changes. */
@@ -243,7 +237,7 @@ internal fun CourseSettingsSheet(store: Store, k: Course, onClose: () -> Unit) {
             Text(k.name, style = MaterialTheme.typography.headlineMedium, color = c.ink, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(14.dp))
             Text("Paralelka prednášok", style = MaterialTheme.typography.titleMedium, color = c.ink)
-            Text("Podľa nej appka ukáže, čo už na prednáške bolo a čo príde (Kde sme).", style = MaterialTheme.typography.bodySmall, color = c.ink2)
+            Text("Kto ti prednáša a kedy. Appka ponúka len to, čo už bolo na prednáške aspoň v jednej paralelke.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
             Spacer(Modifier.height(8.dp))
             for (p in k.schedule.parallels) {
                 Choice("${p.id}. ${p.teacher}, ${weekday2(p.day)} ${p.time}", { store.pickParallel(k, p.id) }, Modifier.fillMaxWidth().padding(bottom = 6.dp),
@@ -251,7 +245,7 @@ internal fun CourseSettingsSheet(store: Store, k: Course, onClose: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Text("Termín: ${k.test.title}", style = MaterialTheme.typography.titleMedium, color = c.ink)
-            Text("Ten, na ktorý si prihlásený v KOS. Podľa neho je plán a odpočet.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
+            Text("Ten, na ktorý si prihlásený v KOS. Podľa neho je odpočet na úvode.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
             Spacer(Modifier.height(8.dp))
             val picked = store.testStart(k)
             val known = k.test.terms.any { it.start == picked }

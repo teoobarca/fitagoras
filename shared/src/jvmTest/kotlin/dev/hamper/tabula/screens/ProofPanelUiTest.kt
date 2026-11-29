@@ -37,12 +37,9 @@ class ProofPanelUiTest {
     @Test fun wrongPickStaysAbovePanel() = runDesktopComposeUiTest(width = 411, height = 891) {
         Env.install(debug = true, clipsGuestToken = "", versionName = "test")
         installJvmAssets(); ClipLibrary.load()
-        val l = LessonById.getValue("dml-tc-lkon")
-        val at = l.steps.indexOfFirst { it is dev.hamper.tabula.data.Step.Prove && it.proof == "dml-tc-p-kraceni" }
         val store = Store(MemoryStateFile())
-        store.restartLesson(l, at)
         setContent { TabulaTheme(ThemeMode.Light) { CompositionLocalProvider(LocalHapticsOn provides { false }) {
-            LessonFlow(l, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}, {}) {}
+            RouteItem("proof:dml-tc-p-kraceni", store, ClipHost(SilentPlayer(), onPip = {}), Frame(0, 0, {}, {})) {}
         } } }
         waitForIdle()
         val correct = hasContentDescription("dbg:correct")

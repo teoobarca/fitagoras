@@ -41,8 +41,8 @@ import dev.hamper.tabula.store
 /**
  * `./gradlew :app:snapFold`: on Teo's phone (411 × 914 dp, 100 % font, minus the status bar with the camera cutout and
  * the gesture bar) the first answer option of every question step is whole on the first screen, without scrolling
- * (docs/CONTENT.md, "The answers are on the first screen"). Every Ask and Check step of both courses, and every
- * generator over several seeds as a first encounter, the worst case: "Ako na to?" wants to be open then.
+ * (docs/CONTENT.md, "The answers are on the first screen"). Every generator over several seeds as a first encounter,
+ * the worst case: "Ako na to?" wants to be open then.
  */
 @Config(qualifiers = "w411dp-h1000dp-xxhdpi")
 class FoldTest : Shots() {
@@ -59,9 +59,6 @@ class FoldTest : Shots() {
         val clips = ClipHost(dev.hamper.tabula.compat.media.ExoClipPlayer(ctx), {})
         val frame = Frame(3, 12, {}, {})
         val items = buildList<Pair<String, @Composable () -> Unit>> {
-            for (c in Courses) for (l in c.lessons) l.steps.forEachIndexed { i, s ->
-                if ((s is Step.Ask || s is Step.Check) && (only == null || l.id.contains(only))) add("lesson:${l.id}:$i" to { StepView(s, frame, store, clips) {} })
-            }
             for ((id, g) in Generators) if (only == null || id.contains(only)) for (seed in 0 until seeds) {
                 val ex = g(Random(seed * 7919 + id.hashCode()))
                 add("gen:$id seed $seed" to { ExerciseView(ex, false, frame, firstTime = true) { _, _ -> } })

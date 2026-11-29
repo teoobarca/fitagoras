@@ -194,8 +194,7 @@ fun courseOfRoute(route: String): Course? {
     val (kind, id) = route.substringBefore(':') to route.substringAfter(':').substringBefore(':')
     return Courses.firstOrNull { c ->
         when (kind) {
-            // a quick way before a test (data/BeforeTest.kt) belongs to the course whose exam it is for
-            "lesson" -> c.lessons.any { it.id == id } || quickOf(id)?.first?.let { e -> c.exams.any { it.id == e } } == true
+            "lesson" -> c.lessons.any { it.id == id }
             "step" -> c.lessons.any { l -> l.steps.any { it.id == id } }
             "concept" -> c.concepts.any { it.id == id }
             "theorem" -> c.theorems.any { it.id == id }
@@ -212,9 +211,11 @@ fun courseOfRoute(route: String): Course? {
 /* ---- only what has been lectured ---------------------------------------------------------------------------------- */
 
 /**
- * Teo's rule: lessons only for topics some parallel has already lectured, built from that lecture. These are built but
- * no lecture has covered them yet (checked against the captions up to [LecturesCheckedAt]), so the app leaves them out,
- * with everything only they lead to. Integrator-owned: remove an id once a lecture covers its topic.
+ * Teo's rule: only what some parallel has already lectured. These are built but no lecture has covered them yet
+ * (checked against the captions up to [LecturesCheckedAt]), so the app leaves them out. An entry is a route
+ * ("gen:dml-tc-x", "concept:…", "proof:…"), a topic id ("dml-tc": all its content), or a lesson id (the lessons are
+ * no longer shown since 1.7, but their data still says what they lead to). Integrator-owned: remove an entry once a
+ * lecture covers it.
  */
 val NotYetLectured: Set<String> = setOf(
     // DML, checked 24. 11. 2026 against the captions. Spěvák (paralelka 2, 8. prednáška, 18. 11.) lectured cancelling
@@ -275,11 +276,11 @@ fun lessonRefs(l: LessonDef): Set<String> = l.steps.flatMap { s ->
  * templates, clips, checkpoints and papers they lead to. An item no lesson uses is offered once its whole topic is.
  * Ids of left-out items still resolve (progress, old routes), they are just not offered.
  */
-class Shown(val course: Course, pending: Set<String> = NotYetLectured) {
+class Shown(val course: Course, private val pending: Set<String> = NotYetLectured) {
     val lessons: List<LessonDef> = course.lessons.filter { it.id !in pending }
     private val openRefs = lessons.flatMap(::lessonRefs).toSet()
     private val allRefs = course.lessons.flatMap(::lessonRefs).toSet()
-    private val closedTopics = course.topics.filter { t -> t.lessons.any { it !in lessons } }
+    private val closedTopics = course.topics.filter { t -> t.id in pending || t.lessons.any { it !in lessons } }
     private fun inTopic(t: Topic, route: String): Boolean {
         val (kind, id) = route.substringBefore(':') to route.substringAfter(':')
         return when (kind) {
@@ -290,8 +291,9 @@ class Shown(val course: Course, pending: Set<String> = NotYetLectured) {
     /** Is this route (concept:x, gen:x, proof:x, theorem:x, clip:x, lesson:x) offered now? */
     fun shows(route: String): Boolean {
         val r = if (':' !in route) "gen:$route" else route
+        if (r in pending) return false
         if (r.startsWith("lesson:")) return lessons.any { it.id == r.substringAfter(':').substringBefore(':') }
-        if (r in openRefs) return true
+        if (r in openRefs) return closedTopics.none { it.id in pending && inTopic(it, r) }
         if (r in allRefs) return false
         return closedTopics.none { inTopic(it, r) }
     }
@@ -342,39 +344,6 @@ class Shown(val course: Course, pending: Set<String> = NotYetLectured) {
 
 
 private val shownBy = dev.hamper.tabula.compat.ConcurrentHashMap<String, Shown>()
-
-/* ---- the path: lessons, their checkpoints and the assessments, in the order a student meets them -------------------- */
-
-sealed interface PathItem {
-    data class Part(val name: String) : PathItem
-    data class Lesson(val lesson: LessonDef) : PathItem
-    data class Check(val checkpoint: Checkpoint) : PathItem
-    /** An assessment, right after the last lesson of its scope (the topics it covers), never by list order. */
-    data class Milestone(val exam: Exam) : PathItem
-}
-
-/**
- * The path of a course: offered lessons under part headings, a checkpoint after its lesson, and each exam the app
- * prepares for placed right after the last lesson it covers (`Course.forExam`). Lessons after a milestone lead to the
- * next one: LA1 kapitola 2, then "2. test", then kapitoly 3 and 4, then "Skúška".
- */
-fun pathItems(course: Course, shown: Shown = course.shown()): List<PathItem> {
-    val ls = shown.lessons
-    val exams = course.exams.filter { it.prepares }
-    // the last lesson of each exam's scope; an exam whose scope has no offered lesson goes at the end
-    val after = exams.associateWith { e -> ls.indexOfLast { course.forExam(it, e) } }
-    val out = ArrayList<PathItem>()
-    var part = ""
-    ls.forEachIndexed { i, l ->
-        val p = course.partName(l)
-        if (p != part) { part = p; out += PathItem.Part(p) }
-        out += PathItem.Lesson(l)
-        shown.checkpoints.firstOrNull { it.after == l.id }?.let { out += PathItem.Check(it) }
-        exams.filter { after[it] == i }.forEach { out += PathItem.Milestone(it) }
-    }
-    exams.filter { after[it] == -1 }.forEach { out += PathItem.Milestone(it) }
-    return out
-}
 
 /* ---- lookups across courses ------------------------------------------------------------------------------------- */
 

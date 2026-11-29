@@ -8,6 +8,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.MaterialTheme
 import dev.hamper.tabula.ui.Text
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,7 +51,7 @@ fun parseFrac(s: String): Frac? {
 @Composable
 fun ExerciseView(
     ex: Exercise, solo: Boolean, frame: Frame, doneLabel: String = "Pokračovať", onNew: ((ok: Boolean, aided: Boolean) -> Unit)? = null, firstTime: Boolean = false,
-    onKnow: (() -> Unit)? = null, onDone: (ok: Boolean, aided: Boolean) -> Unit,
+    onKnow: (() -> Unit)? = null, heading: String? = null, onDone: (ok: Boolean, aided: Boolean) -> Unit,
 ) {
     // in a lesson the exercise is kept in its step (gone back to, it shows what was answered); answers that cannot be
     // read back (never expected) leave it unkept rather than half restored
@@ -66,13 +67,13 @@ fun ExerciseView(
         }
     }
     LaunchedEffect(nav, fp) { nav?.put("ex.fp", fp) }
-    CompositionLocalProvider(LocalStepNav provides nav) { ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, onDone) }
+    CompositionLocalProvider(LocalStepNav provides nav) { ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onDone) }
 }
 
 @Composable
 private fun ExerciseBody(
     ex: Exercise, solo: Boolean, frame: Frame, doneLabel: String, onNew: ((ok: Boolean, aided: Boolean) -> Unit)?, firstTime: Boolean,
-    onKnow: (() -> Unit)?, onDone: (ok: Boolean, aided: Boolean) -> Unit,
+    onKnow: (() -> Unit)?, heading: String?, onDone: (ok: Boolean, aided: Boolean) -> Unit,
 ) {
     val c = T.c
     val hx = rememberHaptics()
@@ -91,6 +92,9 @@ private fun ExerciseBody(
     // decided while the screen settles (the footer is measured a frame later), before the student does anything
     var fitDecided by keptBool("ex.fit", !firstLook, ex)
     var solution by keptBool("ex.solution", false, ex)
+    // "Neviem": the method and the whole solution open at once, the tutor is offered; it counts as not done (Teo, 29. 11.:
+    // the place where a lesson used to help)
+    var gaveUp by keptBool("ex.neviem", false, ex)
     // a right part is kept (its answer is in [answers]); a wrong one comes back as a fresh try, the miss already counted
     var verdict by kept<Boolean?>("ex.verdict", null, { if (it == true) "1" else null }, { if (it == "1") true else null }, ex)
     // this part was answered wrong before: its right answer is "Teraz je to správne", quieter and without the series
@@ -146,6 +150,14 @@ private fun ExerciseBody(
             footerTint = if (finished) (if (!wrongEver) c.goodTint else c.badTint) else when (verdict) { true -> c.goodTint; false -> c.badTint; null -> null },
             footer = {
                 when {
+                    gaveUp && !finished -> {
+                        Verdict("Riešenie máš pod zadaním.", "Prejdi si ho krok po kroku. Čo ti nie je jasné, sa opýtaj Pytagora. Neráta sa to ako zvládnuté, príde to znova.", false)
+                        AskTutorLine(miestoTutora)
+                        if (onNew != null) ButtonRow {
+                            Second("Nové čísla", { onNew(false, true) })
+                            Cta(doneLabel, { onDone(false, true) })
+                        } else Cta(doneLabel, { onDone(false, true) })
+                    }
                     finished -> {
                         Verdict(if (!wrongEver && !aided) "Celé správne." else if (!wrongEver) "Správne, s pomocou." else "Hotovo, s chybou.",
                             if (aided) "S nápovedou alebo riešením sa to neráta ako zvládnuté. Príde to znova." else if (wrongEver) "Príde to znova v opakovaní." else "Bez pomoci, takto sa to ráta.", !wrongEver, cheer = !wrongEver && !aided)
@@ -219,10 +231,13 @@ private fun ExerciseBody(
             }
             val fit: (Boolean) -> Unit = { w -> whole = w; if (!fitDecided && measured) { fitDecided = true; if (!w) { method = false; above = false } } }
             Spacer(Modifier.height(2.dp))
+            heading?.let { Text(it, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = c.lesson.text) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Label(ex.label + if (solo) " · bez pomoci" else "", Modifier.weight(1f))
                 // "Viem to": before anything is answered; skipped, not a mistake, checked once in review
                 if (onKnow != null && part == 0 && verdict == null && !wrongEver && !aided && !solution) KnowButton(onKnow)
+                // "Neviem": while a part waits for its answer; the method and the solution open, the tutor is offered
+                else if (!solo && !finished && !gaveUp && verdict == null) KnowButton({ gaveUp = true; solution = true; aided = true; wrongEver = true; method = true; above = false; fitDecided = true; Telemetry.help("dont-know", key) }, "Neviem")
             }
             Spacer(Modifier.height(6.dp))
             val bringTask = remember { BringIntoViewRequester() }
@@ -304,7 +319,7 @@ private fun ExerciseBody(
                 }
             }
             } // the task, from the prompt to the part being answered
-            if (solution || finished) {
+            if (solution || finished || gaveUp) {
                 Spacer(Modifier.height(14.dp))
                 Text(if (finished) "Riešenie, ako na papier" else "Riešenie", style = MaterialTheme.typography.titleMedium, color = c.ink)
                 Spacer(Modifier.height(8.dp))
@@ -358,14 +373,23 @@ internal fun CellRows(n: Int, style: androidx.compose.ui.text.TextStyle, gap: an
 
 /** "Viem to": a quiet pill beside the problem's label; the problem is skipped without counting as a miss. */
 @Composable
-private fun KnowButton(onClick: () -> Unit) {
+private fun KnowButton(onClick: () -> Unit, label: String = "Viem to") {
     val c = T.c
     val hx = rememberHaptics()
     Box(
-        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClickLabel = "Preskočiť príklad") { hx.tap(); onClick() }
+        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClickLabel = if (label == "Neviem") "Ukáž riešenie" else "Preskočiť príklad") { hx.tap(); onClick() }
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Text("Viem to", style = MaterialTheme.typography.labelLarge, color = T.hue.text) }
+    ) { Text(label, style = MaterialTheme.typography.labelLarge, color = T.hue.text) }
+}
+
+/** "Opýtať sa Pytagora" over the buttons after "Neviem": the tutor about this problem (docs/TUTOR.md); nothing without it. */
+@Composable
+private fun AskTutorLine(miesto: () -> dev.hamper.tabula.tutor.MiestoAppky) {
+    dev.hamper.tabula.tutor.LocalTutor.current ?: return
+    var open by remember { mutableStateOf(false) }
+    Quiet("Opýtať sa Pytagora", { open = true }, color = T.c.lesson.text, icon = Res.drawable.ic_ask)
+    if (open) TutorPanelDialog(miesto, onZavri = { open = false })
 }
 
 /**

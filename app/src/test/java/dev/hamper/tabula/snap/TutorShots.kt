@@ -84,7 +84,7 @@ class TutorShots : Shots() {
         CompositionLocalProvider(LocalTutor provides UkazkovyTutor(prepis(), vyvojar = false, pripojenie = dev.hamper.tabula.tutor.Pripojenie.Nepripojeny)) { dev.hamper.tabula.screens.TutorPanel(gemMiesto, false, { _, _ -> }, {}) }
     }
 
-    /** A lesson step: the entry in its header. */
+    /** A proof: the entry in its header. */
     @Test fun krok() = shoot("tutor-krok") {
         CompositionLocalProvider(LocalTutor provides UkazkovyTutor(prepis(), vyvojar = false)) { AppAt("proof:p-dim3") }
     }

@@ -6,23 +6,22 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import dev.hamper.tabula.state.LessonRun
 
 /**
- * The step [index] of a lesson [run]: which of its screens is on, and what was done there. Provided by the lesson
- * around each step; null outside a lesson (library, review, a full card), where a screen keeps its state only while
- * it is shown.
+ * Where a screen of several (a definition's text, examples, writing) keeps which one is on and what was done there,
+ * so going back finds it as it was. The lessons provided one per step until 1.6.17; since they left the app nothing
+ * does, and every screen keeps its state while it is shown (saveable). Kept as the seam the screens read through.
  */
-class StepNav(val run: LessonRun, val index: Int) {
-    val step: String = run.ids[index]
-    /** The screen this step stands on (read from the run, so back and the step list move it). */
-    val sub: Int get() = run.sub(index)
-    /** Which way the lesson last moved, for the motion of a step's own screens. */
-    val forward: Boolean get() = run.forward
-    fun open(sub: Int) { if (run.at == index) run.open(sub) }
-    fun get(key: String): String? = run.get(step, key)
-    fun put(key: String, value: String?) = run.put(step, key, value)
-    fun forget(prefix: String) = run.forget(step, prefix)
+interface StepNav {
+    val step: String
+    /** The screen this step stands on. */
+    val sub: Int
+    /** Which way it last moved, for the motion of a step's own screens. */
+    val forward: Boolean
+    fun open(sub: Int)
+    fun get(key: String): String?
+    fun put(key: String, value: String?)
+    fun forget(prefix: String)
 }
 
 val LocalStepNav = compositionLocalOf<StepNav?> { null }

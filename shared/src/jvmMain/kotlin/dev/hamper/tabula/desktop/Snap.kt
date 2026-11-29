@@ -93,7 +93,7 @@ fun shoot(file: File, look: Look, density: Float = prop("density")?.toFloat() ?:
     }
 }
 
-/** A real screen inside the real App, by route (`home`, `lesson:<id>:<step>`, `concept:<id>`, ... `a>b` stacks b on a). */
+/** A real screen inside the real App, by route (`home`, `seria`, `concept:<id>`, ... `a>b` stacks b on a). */
 @Composable
 fun AppAt(store: Store, route: String, course: String?) {
     val app = remember {
@@ -105,25 +105,18 @@ fun AppAt(store: Store, route: String, course: String?) {
     App(app, store, clips, {}, {})
 }
 
-private val Plain = setOf("home", "dnes", "cesta", "nacvik", "gem", "counter", "library", "papers", "review", "mix", "plan", "cvicenia", "where", "kde", "settings", "profile", "result")
+private val Plain = setOf("home", "dnes", "seria", "rozcvicka", "gem", "counter", "library", "papers", "cvicenia", "settings", "profile", "result")
 
 private fun navOf(r: String, a: AppState, store: Store): Nav? {
     val p = r.split(':')
     val id = p.getOrNull(1).orEmpty()
     fun need(ok: Boolean, what: String) { if (!ok) throw IllegalArgumentException("snap route '$r': $what") }
     return when (p[0]) {
-        "lesson" -> {
-            val l = LessonById[id]; need(l != null, "no lesson '$id'")
-            val n = p.getOrNull(2)?.toIntOrNull() ?: 0; need(n in l!!.steps.indices, "the lesson has steps 0..${l.steps.lastIndex}")
-            store.restartLesson(l, n)
-            Nav.Lesson(id)
-        }
         "gen", "template" -> { need(id in Generators, "no generator '$id'"); Nav.Template(id) }
         "concept" -> { need(id in ConceptById, "no concept '$id'"); Nav.Item(r) }
         "theorem" -> { need(id in TheoremById, "no theorem '$id'"); Nav.Item(r) }
         "proof" -> { need(id in ProofById, "no proof '$id'"); Nav.Item(r) }
         "clip" -> { need(ClipLibrary.all.any { it.id == id }, "no clip '$id'"); Nav.Item(r) }
-        "step" -> { need(AllLessons.any { l -> l.steps.any { it.id == id } }, "no step '$id'"); Nav.Item(r) }
         "priklad" -> { need(id.toIntOrNull() != null, "priklad:<n>, a problem of the test"); Nav.TestProblem(id.toInt()) }
         "paper" -> {
             val n = p.getOrNull(2)?.toIntOrNull() ?: 1

@@ -68,39 +68,6 @@ import dev.hamper.tabula.compat.currentTimeMillis
 import dev.hamper.tabula.compat.time.*
 import dev.hamper.tabula.res.*
 
-/** Where the student is (data/Today.kt): the lesson worked on last while unfinished, else the next one. */
-fun nextLesson(store: Store, course: Course = store.course): LessonDef? = todayOf(store, course).first
-
-/**
- * What the reminder and the home-screen widget say about the lessons, in the words of Domov's lesson card: [label]
- * ("Rozrobená", "Ďalšia lekcia") and the lesson's [name], [started] for the button's word, the [route] it opens
- * ("lesson" picks the lesson when tapped, so a stale widget still opens the right one). A fact to choose from, never
- * the day's plan (Teo, 28. 11.). Every lesson [done]: what Domov offers then, the test's papers.
- */
-data class LessonNote(val label: String, val name: String, val started: Boolean, val done: Boolean, val route: String)
-
-fun lessonNote(store: Store, course: Course = store.course): LessonNote {
-    val l = nextLesson(store, course) ?: return LessonNote("Lekcie hotové", "Nácvik ${course.test.word.gen}", started = false, done = true, route = "papers")
-    val started = store.inProgress(l)
-    return LessonNote(if (started) "Rozrobená" else "Ďalšia lekcia", l.name, started, done = false, route = "lesson")
-}
-
-/**
- * Dnes's choice for [course] from the record (data/Today.kt, todayChoice): the hero lesson and the older unfinished
- * ones. The order is the plan's: the test's lessons first while any is left, then the rest of the course.
- */
-fun todayOf(store: Store, course: Course = store.course, today: LocalDate = LocalDate.now()): Pair<LessonDef?, List<LessonDef>> {
-    val sh = course.shown()
-    val order = if (sh.testLessons.any { it.id !in store.lessonsDone }) sh.testLessons + sh.lessons.filter { it !in sh.testLessons } else sh.lessons
-    val states = order.map { l ->
-        LessonState(l.id, l.id in store.lessonsDone, store.inProgress(l), store.lessonTouched[l.id], if (store.inProgress(l)) store.stepsLeft(l) else l.steps.size, l.id in store.lessonGaps, l in sh.testLessons)
-    }
-    val days = runCatching { daysTo(store.testStart(course).toLocalDate(), today) }.getOrNull()
-    val ch = todayChoice(states, currentTimeMillis(), days)
-    val byId = order.associateBy { it.id }
-    return ch.hero?.let { byId[it] } to ch.unfinished.mapNotNull { byId[it] }
-}
-
 /** "2. test z LA1, streda 18. 11. o 18:00"; "Skúška z LA1, skúškové 4. 1. – 14. 2." while it has no day. */
 fun testLine(store: Store, course: Course = store.course): String = "${course.test.short} z ${course.short}, ${testWhen(store, course)}"
 
@@ -128,21 +95,9 @@ fun justWritten(store: Store, course: Course = store.course, now: dev.hamper.tab
     return e.takeIf { end <= now && end.plusDays(7) > now }
 }
 
-fun resumeAt(store: Store, l: LessonDef) = store.farAt(l)
-
-/* ---- Domov ------------------------------------------------------------------------------------------------------ */
-
-/*
- * Domov (Teo, 28. 11.: "nechcem, aby appka diktovala používateľovi, kedy má čo robiť, nech je to viac na ňom"): a place
- * to choose from, not a plan for the day. The courses as tabs, the lesson worked on last (the easiest thing to go on
- * with, not an order), then what else the course offers, always the same four in the same places: Kartičky,
- * Opakovanie, Príklady and the test, each with one fact from the student's record (how many cards wait, how many
- * mistakes, when the test is). No list for the day, no pacing, no minutes as a budget, no days in a row.
- */
-
 /**
- * One way in on Domov: [title], a [fact] about it now (said as a fact, never as a task), [route] it opens, null when
- * the course has nothing there yet (drawn quiet, opens nothing).
+ * A row on the home: [title], a [fact] about it now (said as a fact, never as a task), [route] it opens, null when the
+ * course has nothing there yet.
  */
 data class Offer(val title: String, val fact: String, val route: String?, val motif: Motif)
 
@@ -155,7 +110,6 @@ fun cardsOffer(store: Store, course: Course, today: LocalDate): Offer {
     if (offered.isEmpty()) return Offer("Kartičky", "Pre ${course.short} zatiaľ nie sú", null, Motif.Card)
     val t = cardsToday(offered, store.cards, today)
     val parts = listOfNotNull(
-        // "sa vracajú", not "na zopakovanie": beside the tile Opakovanie it read as that one's things (28. 11.)
         t.due.size.takeIf { it > 0 }?.let { "$it\u00A0${slovakPlural(it, "sa vracia", "sa vracajú", "sa vracia")}" },
         t.fresh.size.takeIf { it > 0 }?.let { "$it\u00A0${slovakPlural(it, "nová", "nové", "nových")}" },
     )
@@ -163,108 +117,11 @@ fun cardsOffer(store: Store, course: Course, today: LocalDate): Offer {
 }
 
 /**
- * Opakovanie (data/Review.kt): today's dose while something is in it; past it the whole queue ("mix", what Všetky
- * cvičenia calls Zmiešané opakovanie), for whoever wants more. Nothing ever gone wrong: quiet, opens nothing.
- */
-fun reviewOffer(store: Store, course: Course, today: LocalDate): Offer {
-    val d = reviewToday(store, today, course)
-    val n = d.items.size
-    if (n > 0) {
-        val wrong = d.items.count { it.back == Back.Wrong }
-        val fact = "$n ${slovakPlural(n, "vec", "veci", "vecí")}" + (if (wrong in 1 until n) ", z toho $wrong ${slovakPlural(wrong, "chyba", "chyby", "chýb")}" else if (wrong == n) ", ${if (n == 1) "chyba" else "všetko chyby"}" else "")
-        return Offer("Opakovanie", fact, "review", Motif.Review)
-    }
-    val queue = dueKeys(store, course).any { it.substringBefore(':') in ReviewKinds }
-    return if (queue || d.done > 0) Offer("Opakovanie", "Na dnes hotové", "mix", Motif.Review)
-        else Offer("Opakovanie", "Zatiaľ žiadne chyby", null, Motif.Review)
-}
-
-/** Príklady: every exercise of the course (Všetky cvičenia), how many problem types it has and how many are mastered. */
-fun practiceOffer(store: Store, course: Course): Offer {
-    val ts = course.shown().templates.map { "gen:" + TemplateOf[it.gen] }.distinct()
-    val done = ts.count { store.mastered(it) }
-    val fact = if (ts.isEmpty()) wholeTestLabel(course)
-        else "${ts.size} ${slovakPlural(ts.size, "druh", "druhy", "druhov")}" + (if (done > 0) ", $done ${slovakPlural(done, "precvičený", "precvičené", "precvičených")}" else "")
-    return Offer("Príklady", fact, "cvicenia", Motif.Param)
-}
-
-/**
- * The test: when it is (or that it is over, or the question whether it was written), and two days before it what the
- * tab Test offers for it, so the two say the same. Opens the tab.
- */
-fun testOffer(store: Store, course: Course, today: LocalDate): Offer {
-    val start = store.testStart(course)
-    val over = store.testOver(course)
-    val window = store.testWindow(course) != null
-    val d = daysTo(start.toLocalDate(), today)
-    // some terms over, none picked: the tab asks whether it was written, so the row does not count down to the next term
-    val asked = sittingQuestion(store, course) != null
-    val at = when { asked -> "Už si ${if (course.test.word == TestWord) "ho" else "ju"} písal?"; over -> "Je za tebou"; window -> testWhen(store, course); d == 0 -> "Dnes${atTime(start)}"; d == 1 -> "Zajtra${atTime(start)}"; else -> testWhen(store, course).replaceFirstChar { it.uppercase() } }
-    val now = if (!asked && !over && !window && d <= 2) testNow(store, testProblems(course), today) else null
-    val fact = if (now != null && (now.route.startsWith("mock:") || now.route == "papers")) "$at · ${now.title.replaceFirstChar { it.lowercase() }}" else at
-    return Offer("${course.test.short.replaceFirstChar { it.uppercase() }} z ${course.short}", fact, "nacvik", Motif.Paper)
-}
-
-/**
- * The newest problem of a whole paper written on time that went wrong, as "Chyba z nácviku: <paper>, príklad 3": the one way
- * back to that single problem (the review round leaves paper problems out, the mock's result offers only its worst one).
- * Null when none.
- */
-fun paperMistake(store: Store, course: Course): Pair<String, String>? {
-    val m = store.mistakes.filter { courseOfRoute(it.key) == course && it.route.substringBefore(':') == "paper" }.maxByOrNull { it.at } ?: return null
-    val (_, id, n) = (m.route.split(':') + listOf("", "")).take(3)
-    val name = runCatching { paperById(id).name }.getOrNull() ?: return null
-    return "Chyba z nácviku: $name, príklad $n" to m.route
-}
-
-/** What Domov offers under the lesson, always these four, in this order. */
-fun homeOffers(store: Store, course: Course, today: LocalDate): List<Offer> =
-    listOf(cardsOffer(store, course, today), reviewOffer(store, course, today), practiceOffer(store, course), testOffer(store, course, today))
-
-@Composable
-fun TodayScreen(store: Store, bottom: Dp, onRoute: (String) -> Unit) {
-    @Suppress("UNUSED_VARIABLE") val v = store.version
-    val course = store.course
-    val today = rememberCurrentDate()
-    val (next, _) = todayOf(store, course, today)
-    // a finished lesson changes the lesson on top: come back to the top so it is the first thing seen, not an old scroll position
-    val scroll = rememberScrollState()
-    var seen by rememberSaveable { mutableIntStateOf(store.lessonsDone.size) }
-    LaunchedEffect(store.lessonsDone.size) { if (store.lessonsDone.size != seen) { seen = store.lessonsDone.size; scroll.scrollTo(0) } }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-    val pad = if (maxWidth < 340.dp) 16.dp else 20.dp
-    CompositionLocalProvider(LocalWindowWidth provides maxWidth) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scroll).padding(horizontal = pad).padding(top = 2.dp, bottom = bottom + 32.dp)) {
-        TopLine(store, today, onRoute)
-        Spacer(Modifier.height(14.dp))
-        val fresh = store.attempts.isEmpty() && store.lessonsDone.isEmpty() && store.lessonAt.isEmpty()
-        val offers = remember(store.version, today, course.id) { homeOffers(store, course, today) }
-        // the lesson on top in the course's own colour, the one place besides its tab that has it (ui/Smer.kt)
-        CompositionLocalProvider(LocalPalette provides withCourse(T.c)) {
-            if (next == null) AllDoneCard(store, onRoute) else HeroCard(store, next, fresh, onRoute)
-        }
-        // said once, under the lesson: the way into the first lesson stays on the first screen (design review 18. 11.)
-        if (!store.statsNoticed && dev.hamper.tabula.system.Telemetry.enabled) {
-            Spacer(Modifier.height(8.dp))
-            StatsNotice({ store.statsNoticed = true; store.save() }) { store.statsNoticed = true; store.save(); onRoute("settings") }
-        }
-        Spacer(Modifier.height(16.dp))
-        OfferTiles(offers, onRoute)
-        // a mistake on paper has no tile of its own: one quiet line, there only while it waits
-        remember(store.version, course.id) { paperMistake(store, course) }?.let { (text, route) -> Quiet(text, { onRoute(route) }, color = T.c.lesson.text) }
-        Spacer(Modifier.height(20.dp))
-        BackupLine(LocalPlatform.current.isWeb) { onRoute("settings") }
-    }
-    }
-    }
-}
-
-/**
  * The courses as tabs and the settings beside them, one row. No date and no days in a row: the marks asked to come
  * back every day, and Domov does not say when to learn (Teo, 28. 11.).
  */
 @Composable
-private fun TopLine(store: Store, today: LocalDate, onRoute: (String) -> Unit) {
+internal fun TopLine(store: Store, today: LocalDate, onRoute: (String) -> Unit) {
     val c = T.c
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) { SubjectTabs(store, today) }
@@ -272,42 +129,6 @@ private fun TopLine(store: Store, today: LocalDate, onRoute: (String) -> Unit) {
         Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { onRoute("settings") }.semantics { contentDescription = "Nastavenia" }, contentAlignment = Alignment.Center) {
             Icon24(Res.drawable.ic_person, tint = c.ink2)
         }
-    }
-}
-
-/**
- * The four offers two by two, each a card of the same size: its picture, its name, its fact. At a large font one under
- * another, the picture left out (the style notes 2), so a fact never breaks a word a line.
- */
-@Composable
-private fun OfferTiles(offers: List<Offer>, onRoute: (String) -> Unit) {
-    val big = LocalDensity.current.fontScale >= 1.5f
-    if (big) { offers.forEach { o -> OfferTile(o, Modifier.fillMaxWidth().padding(bottom = 10.dp), onRoute) }; return }
-    for (row in offers.chunked(2)) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 10.dp)) {
-            row.forEachIndexed { i, o ->
-                if (i > 0) Spacer(Modifier.width(10.dp))
-                OfferTile(o, Modifier.weight(1f).fillMaxHeight(), onRoute)
-            }
-        }
-    }
-}
-
-@Composable
-private fun OfferTile(o: Offer, modifier: Modifier, onRoute: (String) -> Unit) {
-    val c = T.c
-    val on = o.route != null
-    val big = LocalDensity.current.fontScale >= 1.5f
-    Column(
-        modifier.card(radius = 20.dp).clip(RoundedCornerShape(20.dp))
-            .then(if (on) Modifier.clickable(role = Role.Button) { onRoute(o.route!!) } else Modifier)
-            .semantics(mergeDescendants = true) {}
-            .heightIn(min = 64.dp).padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
-    ) {
-        if (!big) { MotifTile(o.motif, size = 44.dp, muted = !on); Spacer(Modifier.height(8.dp)) }
-        Text(o.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = if (on) c.ink else c.ink2)
-        Spacer(Modifier.height(2.dp))
-        Text(o.fact, style = MaterialTheme.typography.bodySmall, color = c.ink2)
     }
 }
 
@@ -464,12 +285,10 @@ private fun CourseSheet(store: Store, today: LocalDate, onDismiss: () -> Unit, o
                 val on = k == store.course
                 val t = store.testStart(k)
                 val d = daysTo(t.toLocalDate(), today)
-                // the lessons for the test the line starts with, counted as Cesta counts them
-                val done = k.shown().testLessons.count { it.id in store.lessonsDone }
                 val past = store.testOver(k)
                 val window = store.testWindow(k)
                 val why = testSoon(store, k, today)
-                    ?: ((if (past) "${k.test.short} je za tebou" else if (window != null) "${k.test.short} v skúškovom ${windowText(window)}" else "${k.test.short} ${inDays(d)}, ${t.format(DayFmt)}") + " · $done z ${k.shown().testLessons.size} lekcií")
+                    ?: ((if (past) "${k.test.short} je za tebou" else if (window != null) "${k.test.short} v skúškovom ${windowText(window)}" else "${k.test.short} ${inDays(d)}, ${t.format(DayFmt)}"))
                 Row(
                     Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(if (on) c.sand else c.card)
                         .border(1.dp, c.line, RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onPick(k.id) }
@@ -488,294 +307,9 @@ private fun CourseSheet(store: Store, today: LocalDate, onDismiss: () -> Unit, o
     }
 }
 
-/**
- * "Po 8. prednáške" and "Dombek, pondelok 16. 11.": the lectures of the student's parallel the lesson follows that
- * were already held, and the day of the last of them. A lesson opened before its lecture: "K 8. prednáške" and that
- * lecture's day. (Inspector, 18. 11.: "Po 7. a 8. prednáške · Spěvák, streda 11. 11." stood above "8. prednáška …
- * streda 18. 11." on the same screen: the 8th was still to come and the day was the 7th's.)
- */
-fun lectureOf(store: Store, course: Course, l: LessonDef, now: dev.hamper.tabula.compat.time.LocalDateTime = dev.hamper.tabula.compat.time.LocalDateTime.now()): Pair<String, String>? = runCatching {
-    val p = course.parallel(store.parallel(course))
-    // every lecture of the parallel that teaches the lesson's topics: one is "Po 8.", two "Po 7. a 8.", more "Po 6.–8."
-    val all = course.lectures(p.id).filter { lec -> course.lessonsFor(lec).any { it.id == l.id } && lec.label.removePrefix("P").toIntOrNull() != null }
-    if (all.isEmpty()) return@runCatching null
-    val held = all.filter { lectureEnd(p, it) <= now }
-    val ls = held.ifEmpty { listOf(all.first()) }
-    val ns = ls.map { it.label.removePrefix("P").toInt() }
-    val which = when (ns.size) { 1 -> "${ns[0]}."; 2 -> "${ns[0]}. a ${ns[1]}."; else -> "${ns.first()}.–${ns.last()}." }
-    val lec = ls.last()
-    (if (held.isEmpty()) "K $which prednáške" else "Po $which prednáške") to "${p.teacher}, ${weekday(lec.date)} ${lec.date.format(DayFmt)}"
-}.getOrNull()
-
-/**
- * "asi 14 min", from an hour and a half on in hours ("asi 4 h", "asi 1,5 h"): 235 minutes is a sum to work out. One
- * unbreakable phrase: at a large font "asi" ended a line and "15 min" began the next (inspector, 18. 11.).
- */
-fun aboutTime(min: Int): String {
-    if (min < 90) return "asi\u00A0$min\u00A0min"
-    val halves = (min + 15) / 30
-    return "asi\u00A0${halves / 2}${if (halves % 2 == 1) ",5" else ""}\u00A0h"
-}
-
-/** Minutes still to go in [l]: the rest of it when it is open, else all of it. */
-fun minutesToGo(store: Store, l: LessonDef): Int = if (store.inProgress(l)) minutesLeft(l, resumeAt(store, l)) else l.minutes
-
-/** Minutes left in a lesson at step [at] of its steps, at least one. */
-fun minutesLeft(l: LessonDef, at: Int): Int = (l.minutes * (l.steps.size - at) + l.steps.size - 1) / l.steps.size.coerceAtLeast(1)
-
-/**
- * How far and how long: "kúsok 2 z 5" and the minutes to the end of the lesson (its pieces never stop it, so a piece's
- * own minutes promised a break that does not come; student, 19. 11.). Not begun: "5 kúskov". A lesson of one piece
- * counts its steps as before.
- */
-fun pieceFar(l: LessonDef, at: Int, started: Boolean): Pair<String, String> {
-    val ps = pieces(l)
-    val time = aboutTime(minutesLeft(l, if (started) at else 0))
-    if (ps.size < 2) return (if (started) "krok ${at + 1} z ${l.steps.size}" else "${l.steps.size} ${slovakPlural(l.steps.size, "krok", "kroky", "krokov")}") to time
-    return (if (started) "kúsok ${pieceOf(l, at) + 1} z ${ps.size}" else "${ps.size} ${slovakPlural(ps.size, "kúsok", "kúsky", "kúskov")}") to time
-}
-
-/**
- * The pieces of a lesson as segments as long as their steps (as the step bar in the lesson draws them): those done
- * full, the one on as far as it got, the rest empty.
- */
-@Composable
-fun PieceBar(l: LessonDef, at: Int, modifier: Modifier = Modifier) {
-    val c = T.c
-    val ps = pieces(l)
-    val i = pieceOf(l, at)
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        ps.forEachIndexed { k, r ->
-            val f = when { k < i -> 1f; k > i -> 0f; else -> ((at - r.first).toFloat() / r.count()).coerceIn(0f, 1f) }
-            Box(Modifier.weight(r.count().toFloat()).height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.sand)) {
-                if (f > 0f) Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(c.lesson.main))
-            }
-        }
-    }
-}
-
-/**
- * The hero (locked order): the picture, "Po N. prednáške · lecturer, day", the lesson, what it teaches, "krok X z Y" and
- * "asi N min", the bar, Pokračovať. A lesson not started yet says how many steps and starts.
- */
-@Composable
-private fun HeroCard(store: Store, next: LessonDef, fresh: Boolean, onRoute: (String) -> Unit) {
-    when (SmerNow) {
-        Smer.Zosit -> HeroZosit(store, next, fresh, onRoute)
-        Smer.Sadzba -> HeroSadzba(store, next, fresh, onRoute)
-        Smer.Odvazna, Smer.CPlus -> HeroOdvazna(store, next, fresh, onRoute)
-        Smer.Dnes -> HeroToday(store, next, fresh, onRoute)
-    }
-}
-
-/** What every hero says: the kicker (lecture, whose, when), how far and how long, the button's words. */
-private class HeroWords(store: Store, next: LessonDef, fresh: Boolean, big: Boolean) {
-    val started = store.inProgress(next)
-    val at = resumeAt(store, next)
-    val kick = lectureOf(store, store.course, next).let { lec -> listOfNotNull(lec?.first ?: if (fresh) "Začni tu" else null, lec?.second?.takeIf { !big }) }
-    val far = pieceFar(next, at, started).first
-    val time = pieceFar(next, at, started).second
-    val go = if (started) "Pokračovať" else "Začať lekciu"
-    val progress = at.toFloat() / next.steps.size
-}
-
-/**
- * A: a slip of squared paper with a red margin, the lesson's sketch large and Pytagoras beside the kicker, saying
- * what is on today; blue ink.
- */
-@Composable
-private fun HeroZosit(store: Store, next: LessonDef, fresh: Boolean, onRoute: (String) -> Unit) {
-    val c = T.c
-    val big = LocalDensity.current.fontScale >= 1.5f
-    val w = HeroWords(store, next, fresh, big)
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.art.paper).squaredPaper(c.art.grid, margin = c.art.margin)
-            .border(1.dp, c.line, RoundedCornerShape(10.dp)).padding(start = 44.dp, end = 18.dp, top = 16.dp, bottom = 18.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Pytagoras(Mood.Pleased, size = 40.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(if (w.started) "Pokračujeme tam, kde si skončil" else "Dnes na rade", style = MaterialTheme.typography.labelLarge, color = c.lesson.text)
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                if (w.kick.isNotEmpty()) { Parts(w.kick, style = MaterialTheme.typography.labelMedium, color = c.ink2); Spacer(Modifier.height(6.dp)) }
-                // a narrow phone or a larger font a size down, so no word of the name breaks ("Kongru-encie" at 320 dp, 130 %)
-                WholeWordsText(next.name.nb(), listOfNotNull(MaterialTheme.typography.displaySmall.takeIf { LocalWindowWidth.current >= 380.dp && LocalDensity.current.fontScale <= 1.15f }, MaterialTheme.typography.headlineSmall, MaterialTheme.typography.titleLarge), Modifier.semantics { heading() }, color = c.ink)
-            }
-            // beside the name only where the name keeps its words whole (at 320 dp and 130 % it broke "Kongrue-ncie")
-            if (!big && !(LocalWindowWidth.current < 380.dp && LocalDensity.current.fontScale > 1.15f)) { Spacer(Modifier.width(8.dp)); LessonSketch(motifFor("lesson:${next.id}"), size = if (LocalWindowWidth.current < 340.dp) 96.dp else 116.dp) }
-        }
-        Spacer(Modifier.height(12.dp))
-        Parts(listOf(w.far, w.time), style = MaterialTheme.typography.bodySmall, color = c.ink2)
-        if (w.started) { Spacer(Modifier.height(8.dp)); ProgressBar(w.progress) }
-        Spacer(Modifier.height(16.dp))
-        Cta(w.go, { onRoute("lesson:${next.id}") })
-    }
-}
-
-/**
- * B: no card, the page is the card. A rule, the lesson's name set large in the skriptá's type, and its key statement
- * as the picture; the progress as a hairline; one ultramarine.
- */
-@Composable
-private fun HeroSadzba(store: Store, next: LessonDef, fresh: Boolean, onRoute: (String) -> Unit) {
-    val c = T.c
-    val big = LocalDensity.current.fontScale >= 1.5f
-    val w = HeroWords(store, next, fresh, big)
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Box(Modifier.fillMaxWidth().height(2.dp).background(c.ink))
-        Spacer(Modifier.height(10.dp))
-        Parts(listOf(if (w.started) "Rozrobená" else "Na rade") + w.kick, style = MaterialTheme.typography.labelMedium, color = c.lesson.text)
-        Spacer(Modifier.height(8.dp))
-        WholeWordsText(next.name.nb(), listOf(MaterialTheme.typography.displaySmall, MaterialTheme.typography.headlineSmall, MaterialTheme.typography.titleLarge), Modifier.semantics { heading() }, color = c.ink)
-        keyFormula(next)?.let { f ->
-            Spacer(Modifier.height(14.dp))
-            Box(Modifier.fillMaxWidth().background(c.card).border(1.dp, c.line).padding(horizontal = 12.dp, vertical = 14.dp)) {
-                Rich("$$$f$$", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = c.ink)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Parts(listOf(w.far, w.time), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.ink2)
-        }
-        Spacer(Modifier.height(6.dp))
-        Box(Modifier.fillMaxWidth().height(2.dp).background(c.line)) { Box(Modifier.fillMaxWidth(w.progress.coerceIn(0f, 1f)).fillMaxHeight().background(c.lesson.main)) }
-        Spacer(Modifier.height(16.dp))
-        Cta(w.go, { onRoute("lesson:${next.id}") })
-    }
-}
-
-/**
- * C: one block in full green, the one thing on Dnes: the name large in white, the sketch on a light tile, a white
- * button; everything under it stays quiet.
- */
-@Composable
-private fun HeroOdvazna(store: Store, next: LessonDef, fresh: Boolean, onRoute: (String) -> Unit) {
-    val c = T.c
-    val big = LocalDensity.current.fontScale >= 1.5f
-    val w = HeroWords(store, next, fresh, big)
-    val fill = boldFill(c)
-    val warm = SmerNow == Smer.CPlus
-    CompositionLocalProvider(LocalPalette provides solidOn(c, fill)) {
-        val s = T.c
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(fill).padding(start = 22.dp, end = 22.dp, top = if (warm) 18.dp else 22.dp, bottom = if (warm) 18.dp else 22.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    // C+: Pytagoras in measure beside the label, the one character on Dnes
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (w.started) "Rozrobená" else "Ďalšia lekcia", style = MaterialTheme.typography.labelLarge, color = s.ink2)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    // the largest size at which the name's longest word keeps one line beside the sketch: measured, not
-                    // guessed from the width ("Kongruen/cie" at 360 dp beside the 124 dp sketch, 19. 11.)
-                    val sizes = if (warm || LocalWindowWidth.current < 380.dp || LocalDensity.current.fontScale > 1.15f) listOf(MaterialTheme.typography.headlineSmall, MaterialTheme.typography.headlineMedium, MaterialTheme.typography.titleLarge)
-                        else listOf(MaterialTheme.typography.headlineMedium, MaterialTheme.typography.titleLarge)
-                    WholeWordsText(next.name.nb(), sizes, Modifier.semantics { heading() }, color = s.ink)
-                }
-                if (!big && !(LocalWindowWidth.current < 380.dp && LocalDensity.current.fontScale > 1.15f)) {
-                    Spacer(Modifier.width(10.dp))
-                    // C+: the sketch large on a scrap of squared paper (the grid carries the drawing, nowhere else); on a 320 dp
-                    // phone smaller, so the name keeps its words whole ("Kongruen/cie" beside the 124 dp one, 28. 11.)
-                    Box {
-                        Box(Modifier.clip(RoundedCornerShape(20.dp)).background(c.art.paper).then(if (warm) Modifier.squaredPaper(c.art.grid, 12.dp) else Modifier).padding(4.dp)) { CompositionLocalProvider(LocalPalette provides c) { LessonSketch(motifFor("lesson:${next.id}"), size = if (warm && LocalWindowWidth.current >= 340.dp) 124.dp else 84.dp) } }
-                    }
-                }
-            }
-            if (w.kick.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Parts(w.kick, style = MaterialTheme.typography.bodySmall, color = s.ink2) }
-            Spacer(Modifier.height(16.dp))
-            Parts(listOf(w.far.replaceFirstChar { it.uppercase() }, w.time), style = MaterialTheme.typography.titleMedium, color = s.ink)
-            if (w.started) { Spacer(Modifier.height(8.dp)); PieceBar(next, w.at) }
-            Spacer(Modifier.height(18.dp))
-            Cta(w.go, { onRoute("lesson:${next.id}") })
-        }
-    }
-}
-
-/** Today's hero (1.5.5). */
-@Composable
-private fun HeroToday(store: Store, next: LessonDef, fresh: Boolean, onRoute: (String) -> Unit) {
-    val c = T.c
-    val big = LocalDensity.current.fontScale >= 1.5f
-    val at = resumeAt(store, next)
-    val started = store.inProgress(next)
-    Column(Modifier.fillMaxWidth().card().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 18.dp)) {
-        // after which lecture, whose and when (at a large font only the lecture), then the lesson's name; the sketch of
-        // its topic beside them, so the card stays low and Pokračovať high (judges, 18. 11.: the band above the card
-        // cost the height the button needs)
-        HeroHead(motifFor("lesson:${next.id}"), done = false) {
-            val lec = lectureOf(store, store.course, next)
-            val kick = listOfNotNull(lec?.first ?: if (fresh) "Začni tu" else null, lec?.second?.takeIf { !big })
-            if (kick.isNotEmpty()) { Parts(kick, style = MaterialTheme.typography.labelMedium, color = c.ink2); Spacer(Modifier.height(4.dp)) }
-            WholeWordsText(next.name.nb(), listOf(MaterialTheme.typography.headlineMedium, MaterialTheme.typography.titleLarge), Modifier.semantics { heading() }, color = c.ink)
-        }
-        Spacer(Modifier.height(12.dp))
-        // how far and how long; at a break the dot between them goes, never "krok 6 z 25 ·" / "asi 14 min"
-        val (far, time) = pieceFar(next, at, started)
-        Parts(listOf(far, time), style = MaterialTheme.typography.bodySmall, color = c.ink2)
-        if (started) { Spacer(Modifier.height(8.dp)); PieceBar(next, at) }
-        Spacer(Modifier.height(16.dp))
-        Cta(if (started) "Pokračovať" else "Začať lekciu", { onRoute("lesson:${next.id}") })
-    }
-}
-
-/** The hero's head: [text] on the left, the sketch of [motif] on the right (none from 150 %, the style notes 2). */
-@Composable
-private fun HeroHead(motif: Motif, done: Boolean, text: @Composable ColumnScope.() -> Unit) {
-    if (LocalDensity.current.fontScale >= 1.5f) { Column(content = text); return }
-    // narrower screens a smaller scrap, so the name keeps room for "Kongruencie" on one line
-    val sketch = if (LocalWindowWidth.current < 340.dp) 84.dp else 96.dp
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f).padding(top = 2.dp), content = text)
-        Spacer(Modifier.width(14.dp))
-        LessonSketch(motif, size = sketch, done = done)
-    }
-}
-
-/** One continuous bar, 6 dp: the sunk track and the accent. */
-@Composable
-fun ProgressBar(f: Float, modifier: Modifier = Modifier) {
-    val c = T.c
-    Box(modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.sand)) {
-        if (f > 0f) Box(Modifier.fillMaxWidth(f.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(c.lesson.main))
-    }
-}
-
-/** Every lesson of the course done: said so, and the way to the whole papers. */
-@Composable
-private fun AllDoneCard(store: Store, onRoute: (String) -> Unit) {
-    val c = T.c
-    Column(Modifier.fillMaxWidth().card().padding(20.dp)) {
-        HeroHead(Motif.Paper, done = false) {
-            Text("Všetkých ${store.course.shown().lessons.size} lekcií máš", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, color = c.ink)
-        }
-        Spacer(Modifier.height(16.dp))
-        Cta("Nácvik ${store.course.test.word.gen}", { onRoute("papers") })
-    }
-}
-
-/** "Dnes", "Včera", "V piatok" (the last week), else "12. 11." */
-fun dayPhrase(d: LocalDate, today: LocalDate): String = when (val n = daysTo(today, d)) {
-    0 -> "Dnes"; 1 -> "Včera"
-    in 2..6 -> when (d.dayOfWeek.value) { 1 -> "V pondelok"; 2 -> "V utorok"; 3 -> "V stredu"; 4 -> "Vo štvrtok"; 5 -> "V piatok"; 6 -> "V sobotu"; else -> "V nedeľu" }
-    else -> d.format(DayFmt)
-}
-
-/** "včera zle", "v piatok zle", "zle" when the record has no date. */
-private fun wrongWhen(d: DoseItem, today: LocalDate): String =
-    d.wrongOn?.let { on -> "${dayPhrase(on, today).replaceFirstChar { ch -> ch.lowercase() }} zle" } ?: "zle"
-
-/**
- * Why a thing of today's dose is back, one short line above it in the round: only a mistake and when it was made; the
- * rest needs no reason (Teo, 19. 11.: less to read).
- */
-fun reviewReason(d: DoseItem, today: LocalDate): StepReason? =
-    if (d.back != Back.Wrong) null else StepReason("Vracia sa: **${if (d.wrongOn != null) wrongWhen(d, today) else "predtým zle"}**", true)
-
 /** Where the progress is: a quiet line, no frame, no logo; Settings say more. */
 @Composable
-private fun BackupLine(web: Boolean, onClick: () -> Unit) {
+internal fun BackupLine(web: Boolean, onClick: () -> Unit) {
     val c = T.c
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClickLabel = "Záloha postupu v nastaveniach", onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 8.dp),
@@ -790,249 +324,43 @@ private fun BackupLine(web: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The window's width (the Dnes margins and tabs tighten under 340 dp). */
+/** The window's width (the home's margins and tabs tighten under 340 dp). */
 val LocalWindowWidth: androidx.compose.runtime.ProvidableCompositionLocal<Dp> = androidx.compose.runtime.compositionLocalOf { 400.dp }
 
 
-/* ---- Cesta -------------------------------------------------------------------------------------------------------- */
-
-@Composable
-fun PathScreen(store: Store, bottom: Dp, onRoute: (String) -> Unit) {
-    val c = T.c
-    @Suppress("UNUSED_VARIABLE") val v = store.version
-    var sheet by remember { mutableStateOf<LessonDef?>(null) }
-    val course = store.course
-    val shown = course.shown()
-    val Lessons = shown.lessons
-    val current = nextLesson(store)
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = bottom + 40.dp)) {
-        Label("${course.pathLabel}, na ${course.test.acc}")
-        Spacer(Modifier.height(2.dp))
-        Text(course.chapter, style = MaterialTheme.typography.headlineLarge, color = c.ink)
-        WhereLine(store, course, onRoute)
-        Spacer(Modifier.height(10.dp))
-        val testDone = shown.testLessons.count { it.id in store.lessonsDone }
-        val testN = shown.testLessons.size
-        Text("Na ${course.test.acc}: $testDone z $testN ${if (testN == 1) "lekcie" else "lekcií"} hotových", style = MaterialTheme.typography.labelMedium, color = c.ink2)
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (l in shown.testLessons) Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (l.id in store.lessonsDone) c.lesson.main else c.sand))
-        }
-        Spacer(Modifier.height(16.dp))
-        val now = dev.hamper.tabula.compat.time.LocalDateTime.now()
-        // One focus, as on a plan you study by: a part all done folds into one line, the part with the lesson on turn
-        // stays open with that lesson as its one card, the rest of it quiet rows (judges, 18. 11.: four done lessons
-        // took the screen and the next step sat cut off at the bar). A tap opens a folded part again.
-        var opened by rememberSaveable { mutableStateOf(listOf<String>()) }
-        val items = pathItems(course, shown)
-        val partOf = HashMap<Int, String>()
-        run { var p = ""; items.forEachIndexed { i, it -> if (it is PathItem.Part) p = it.name; partOf[i] = p } }
-        val lessonsIn = items.indices.filter { items[it] is PathItem.Lesson }.groupBy({ partOf.getValue(it) }) { (items[it] as PathItem.Lesson).lesson }
-        fun folded(part: String) = part !in opened && lessonsIn[part].orEmpty().let { ls -> ls.isNotEmpty() && ls.all { it.id in store.lessonsDone } && current !in ls }
-        items.forEachIndexed { i, item ->
-            val part = partOf.getValue(i)
-            if (item !is PathItem.Part && item !is PathItem.Milestone && folded(part)) return@forEachIndexed
-            when (item) {
-                is PathItem.Part -> if (folded(item.name)) DonePart(item.name, lessonsIn[item.name].orEmpty().size) { opened = opened + item.name }
-                    else Text(item.name, style = MaterialTheme.typography.titleMedium, color = c.ink2, modifier = Modifier.padding(top = if (i == 0) 2.dp else 10.dp, bottom = 4.dp).semantics { heading() })
-                is PathItem.Lesson -> { val l = item.lesson
-                    when {
-                        l == current -> NowCard(store, l, { sheet = l }) { onRoute("lesson:${l.id}") }
-                        else -> LessonRow(l, l.id in store.lessonsDone, if (store.inProgress(l)) store.farAt(l) else 0) { sheet = l }
-                    }
-                }
-                is PathItem.Check -> { val cp = item.checkpoint
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 68.dp, bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(c.sand).clickable(role = Role.Button) { onRoute("paper:${cp.paper}:${cp.n}") }.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon24(Res.drawable.ic_write, tint = c.ink2, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("${cp.title}, ${cp.pts}\u00A0b", style = MaterialTheme.typography.titleSmall, color = c.ink2)
-                    }
-                }
-                is PathItem.Milestone -> {
-                    val e = item.exam
-                    val current = e == course.test
-                    val start = examStart(e, store.terms[e.id], now)
-                    val over = (store.terms[e.id]?.plusMinutes((e.minutes ?: 90).toLong()) ?: examOver(e)) < now
-                    val sub = when {
-                        current -> shown.mockShape.let { (n, pts, min) -> "Nácvik: $n ${slovakPlural(n, "príklad", "príklady", "príkladov")}, $pts bodov, $min minút" }
-                        over -> "Za tebou"
-                        else -> "Ďalej, ${e.points} bodov" + (start?.let { s -> ", od ${s.format(DayFmt)} ${s.year}" } ?: "")
-                    }
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onRoute(if (current) "papers" else "where") }.heightIn(min = 64.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                            val ring = if (current) c.lesson.main else c.line
-                            Box(Modifier.size(28.dp).clip(CircleShape).border(3.dp, ring, CircleShape), contentAlignment = Alignment.Center) { Box(Modifier.size(8.dp).clip(CircleShape).background(ring)) }
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(e.short.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleMedium, color = if (over) c.ink2 else c.ink)
-                            Text(sub, style = MaterialTheme.typography.bodySmall, color = c.ink2)
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Second("Definície, vety a klipy", { onRoute("library") })
-    }
-    sheet?.let { l ->
-        ModalBottomSheet({ sheet = null }, sheetState = rememberModalBottomSheetState(true), containerColor = c.card, contentColor = c.ink, sheetMaxWidth = AppWidth) {
-            Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
-                val done = l.id in store.lessonsDone
-                val at = store.farAt(l)
-                val started = store.inProgress(l)
-                Label(when { done -> "Hotová lekcia"; started -> "Rozrobená, ${pieceFar(l, at, true).first}"; l == current -> "Na rade"; else -> "Čaká ťa" })
-                Spacer(Modifier.height(2.dp))
-                Text(l.name, style = MaterialTheme.typography.headlineMedium, color = c.ink)
-                Spacer(Modifier.height(8.dp))
-                Rich(l.learn, style = MaterialTheme.typography.bodyLarge, color = c.ink2)
-                Spacer(Modifier.height(4.dp))
-                val clips = l.steps.count { it is Step.Clip }
-                Text("${l.steps.size} ${slovakPlural(l.steps.size, "krok", "kroky", "krokov")}, $clips ${slovakPlural(clips, "klip", "klipy", "klipov")} z prednášky, asi ${l.minutes} min", style = MaterialTheme.typography.bodySmall, color = c.ink2)
-                Spacer(Modifier.height(16.dp))
-                if (!done && started) ButtonRow {
-                    Second("Od začiatku", { sheet = null; onRoute("lesson:${l.id}:0") })
-                    Cta("Pokračovať", { sheet = null; onRoute("lesson:${l.id}") }, hue = c.lesson)
-                } else Cta(if (done) "Zopakovať" else "Začať lekciu", { sheet = null; onRoute("lesson:${l.id}:0") }, hue = c.lesson)
-            }
-        }
-    }
-}
-
-@Composable
-private fun LessonRow(l: LessonDef, done: Boolean, at: Int, onClick: () -> Unit) {
-    val c = T.c
-    val big = LocalDensity.current.fontScale >= 1.5f
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClickLabel = "Otvoriť lekciu", onClick = onClick)
-            .heightIn(min = if (done) 48.dp else 72.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // every lesson keeps its picture at full strength (Teo, 18. 11.: "nemôžem vidieť obrázky aj na completed? ... takú
-        // malú opacity, to je dobré?"); a done one says so with a check on the picture's corner and its quieter name, one
-        // in progress with its step in the lesson's colour
-        when {
-            big && done -> Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) { DoneMark() }
-            big -> Spacer(Modifier.width(4.dp))
-            else -> Box {
-                LessonThumb(l)
-                if (done) Box(Modifier.align(Alignment.BottomEnd).offset(x = 4.dp).clip(CircleShape).background(c.bg).padding(2.dp)) { DoneMark() }
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(l.name, style = MaterialTheme.typography.titleMedium, color = if (done) c.ink2 else c.ink)
-            if (!done) Text(if (at > 0) "Rozrobená, ${pieceFar(l, at, true).first}" else "Asi ${l.minutes} min", style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (at > 0) FontWeight.SemiBold else null), color = if (at > 0) c.lesson.text else c.ink2)
-        }
-        if (!done) Icon24(Res.drawable.ic_chevron, tint = c.ink3)
-        Spacer(Modifier.width(4.dp))
-    }
-}
-
-/** A part whose every lesson is done, folded into one line; a tap opens it. */
-@Composable
-private fun DonePart(name: String, n: Int, onOpen: () -> Unit) {
-    val c = T.c
-    val big = LocalDensity.current.fontScale >= 1.5f
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 4.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClickLabel = "Rozbaliť lekcie", onClick = onOpen)
-            .semantics { stateDescription = "zbalené" }.heightIn(min = 52.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.width(if (big) 28.dp else 56.dp), contentAlignment = Alignment.Center) { DoneMark() }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f).semantics { heading() }) {
-            Text(name, style = MaterialTheme.typography.titleMedium, color = c.ink)
-            Text("$n ${slovakPlural(n, "lekcia hotová", "lekcie hotové", "lekcií hotových")}", style = MaterialTheme.typography.bodySmall, color = c.ink2)
-        }
-        Icon24(Res.drawable.ic_chevron, tint = c.ink3, modifier = Modifier.graphicsLayer { rotationZ = 90f })
-        Spacer(Modifier.width(4.dp))
-    }
-}
-
-@Composable
-private fun DoneMark() {
-    val c = T.c
-    // on the light page the pale disc alone all but vanished (inspector, 18. 11.): it gets the tick's green as a ring
-    val ring = if (c.dark) Modifier else Modifier.border(1.5.dp, c.good, CircleShape)
-    Box(Modifier.size(24.dp).clip(CircleShape).background(c.goodTint).then(ring), contentAlignment = Alignment.Center) { Icon24(Res.drawable.ic_check, tint = c.good, modifier = Modifier.size(16.dp)) }
-}
+/* ---- every problem type ---------------------------------------------------------------------------------------- */
 
 /**
- * The lesson on turn, the path's one card: where it stands, its name, how far, and the way in. The rest of the card
- * opens the lesson's sheet (start over, what it covers).
- */
-@Composable
-private fun NowCard(store: Store, l: LessonDef, onInfo: () -> Unit, onGo: () -> Unit) {
-    val c = T.c
-    val started = store.inProgress(l)
-    val at = store.farAt(l)
-    Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp).card().clip(RoundedCornerShape(24.dp))) {
-        val (far, time) = pieceFar(l, at, started)
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "O lekcii", onClick = onInfo).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // the words lead; the lesson's sketch beside them at the size Dnes shows it (a 40 dp tile said nothing of the
-            // lesson, judges 18. 11.; none at all hid which lesson it is at a glance, Teo 18. 11.)
-            Column(Modifier.weight(1f)) {
-                Text(if (started) "Rozrobená" else "Na rade", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = c.lesson.text)
-                Text(l.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = c.ink)
-                Text("${far.replace(' ', '\u00A0')}\u00A0· $time", style = MaterialTheme.typography.bodySmall, color = c.ink2)
-            }
-            if (LocalDensity.current.fontScale < 1.5f) { Spacer(Modifier.width(12.dp)); LessonSketch(motifFor("lesson:${l.id}"), size = 72.dp) }
-        }
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)) {
-            if (started) { PieceBar(l, at); Spacer(Modifier.height(14.dp)) }
-            Cta(if (started) "Pokračovať" else "Začať lekciu", onGo)
-        }
-    }
-}
-
-/* ---- Nácvik ------------------------------------------------------------------------------------------------------- */
-
-/**
- * Every exercise of the course, one level below the tab "Test" (what the tab Nácvik listed until 18. 11.): the whole
- * past papers, the page about the test, the problem types with new numbers, the drills, definitions, proofs, review.
+ * Every problem type of the course, a quiet line under a problem's types (screens/Test.kt): those of the current test
+ * and all the others (the past test's, the ones only lessons used to have), the drills, definitions, proofs and clips.
+ * The home's series picks from the test's; this is for whoever wants one in particular.
  */
 @Composable
 fun PracticeScreen(store: Store, onClose: () -> Unit, onRoute: (String) -> Unit) {
     val c = T.c
     @Suppress("UNUSED_VARIABLE") val v = store.version
-    val last = store.mocks.lastOrNull { courseOfRoute("paper:${it.paper}") == store.course }
     StepFrame(0, 0, onClose, closeLabel = "Späť") {
-        H1("Všetky cvičenia")
-        Spacer(Modifier.height(8.dp))
-        val w = store.course.test.word
-        Drill(Motif.Paper, if (w == PisomkaWord) "Celé písomky na čas" else "Celé testy na čas", if (last != null) "Naposledy ${last.total} z ${last.max} b" else "Skutočné zadania z minulých rokov aj nové čísla", false) { onRoute("papers") }
-        if (last != null) Drill(Motif.Review, "Posledný nácvik ${w.gen}", "${last.total} z ${last.max} b, po častiach", false) { onRoute("result") }
-        testPage(store.course.test.id)?.let { page -> Drill(Motif.Card, page.title, pageBlurb(page, store.course.test.word, types = false), false) { onRoute("temy") } }
-        Spacer(Modifier.height(16.dp))
-        Text("Príklady ako na ${store.course.test.word.loc}", style = MaterialTheme.typography.titleLarge, color = c.ink)
+        H1("Všetky typy príkladov")
         Text("Vždy nové čísla, výsledok spočítaný presne.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
         Spacer(Modifier.height(6.dp))
         val course = store.course
         val shown = course.shown()
-        shown.templates.forEachIndexed { i, t ->
-            val key = "gen:" + TemplateOf[t.gen]
-            Drill(motifFor("gen:${t.gen}"), t.title, t.sub, store.mastered(key)) { onRoute("template:${t.gen}") }
+        shown.templates.forEach { t ->
+            Drill(motifFor("gen:${t.gen}"), t.title, t.sub, store.mastered("gen:" + TemplateOf[t.gen])) { onRoute("template:${t.gen}") }
         }
-        Spacer(Modifier.height(16.dp))
-        Text("Cvičenia", style = MaterialTheme.typography.titleLarge, color = c.ink)
-        Spacer(Modifier.height(6.dp))
         course.drills.forEach { d -> Drill(motifFor(d.route), m(d.title), d.sub, false) { onRoute(d.route) } }
+        Spacer(Modifier.height(16.dp))
+        Text("Definície, vety a dôkazy", style = MaterialTheme.typography.titleLarge, color = c.ink)
+        Spacer(Modifier.height(6.dp))
         val Concepts = shown.concepts; val Proofs = shown.proofs
         Drill(Motif.Card, "Definície z pamäti", "${Concepts.size} ${slovakPlural(Concepts.size, "definícia", "definície", "definícií")}, tri vrstvy a písanie z pamäti", false) { onRoute("library") }
         Drill(Motif.Proof, "Dôkazy po riadkoch", "${Proofs.size} ${slovakPlural(Proofs.size, "dôkaz", "dôkazy", "dôkazov")}, ${slovakPlural(Proofs.size, "aj ten", "aj tie", "aj tie")} z minulých ${course.test.word.genPl}", false) { onRoute("library:proofs") }
-        Drill(Motif.Review, "Zmiešané opakovanie", "Chyby a to, čo išlo s pomocou", false) { onRoute("mix") }
         val clips = shown.clips
         if (clips.isNotEmpty()) {
             val lects = clips.map { it.lecture.substringBefore('.').toIntOrNull() ?: 0 }.filter { it > 0 }
             Drill(Motif.Clip, "Klipy z prednášok", "${clips.size} ${slovakPlural(clips.size, "krátke miesto", "krátke miesta", "krátkych miest")} z ${lects.min()}. až ${lects.max()}. prednášky", false) { onRoute("library:clips") }
         }
+        testPage(course.test.id)?.let { page -> Drill(Motif.Card, page.title, pageBlurb(page, course.test.word, types = false), false) { onRoute("temy") } }
     }
 }
 
@@ -1112,62 +440,7 @@ private fun LibRow(title: String, sub: String, done: Boolean, onClick: () -> Uni
     }
 }
 
-/* ---- Review: what went wrong comes back -------------------------------------------------------------------------- */
-
-/** A review round from the queue; when nothing is due, unmastered templates and random definitions. */
-fun reviewRoutes(store: Store, r: kotlin.random.Random): List<String> {
-    val course = store.course
-    val due = dueKeys(store, course)
-    val shown = course.shown()
-    // besides what is due, two problems and a definition from finished lessons only: never something not yet learnt
-    val done = shown.lessons.filter { it.id in store.lessonsDone }
-    val gens = done.flatMap { l -> l.steps.filterIsInstance<Step.Practice>().map { "gen:" + (TemplateOf[it.gen] ?: it.gen) } }.distinct()
-    val defs = done.flatMap { l -> l.steps.filterIsInstance<Step.Def>().map { "concept:${it.concept}" } }.distinct()
-    // only what a review screen can show (RouteItem): a paper problem stays in "Vracia sa ti", it needs paper and a clock
-    val pool = (due.filter { it.substringBefore(':') in ReviewKinds } + gens.shuffled(r).take(2) + defs.shuffled(r).take(1)).distinct()
-    return pool.take(6)
-}
-
-/**
- * A review round. [today]: exactly today's dose (data/Review.kt), each thing with why it is back, every finished one
- * counted towards today; else "Zmiešané opakovanie", which may draw beyond the dose (reviewRoutes).
- */
-@Composable
-fun ReviewScreen(store: Store, clips: ClipHost, onReport: (String) -> Unit, onClose: () -> Unit, today: Boolean = false, onDone: (Int) -> Unit) {
-    val day = remember { LocalDate.now() }
-    val roundStart = remember { currentTimeMillis() }
-    val dose = remember { if (today) reviewToday(store, day) else null }
-    val routes = remember { dose?.items?.map { it.key } ?: reviewRoutes(store, kotlin.random.Random(nanoTime())) }
-    var i by remember { mutableIntStateOf(0) }
-    val total = routes.size
-    // today's dose already done, or all of it answered today elsewhere: the end says so and what comes tomorrow
-    if (total == 0 && dose != null && (dose.done > 0 || dose.tomorrow > 0)) { LaunchedEffect(Unit) { onDone(0) }; return }
-    // before the first lesson there is nothing to go back to: say so instead of a finished round of nothing
-    if (total == 0) {
-        StepFrame(0, 0, onClose, closeLabel = "Zavrieť opakovanie", footer = { Cta("Späť", onClose) }) {
-            H1("Zatiaľ nie je čo opakovať.")
-            Spacer(Modifier.height(6.dp))
-            Sub("Opakovanie skladá chyby a príklady z lekcií, ktoré máš za sebou. Po prvej lekcii tu niečo bude.")
-        }
-        return
-    }
-    if (i >= total) { LaunchedEffect(Unit) { onDone(total) }; return }
-    val route = routes[i]
-    // left after an answer and before its "Ďalej" (the close button or the system back, which pops the screen without
-    // it): that answer still counts towards today's dose, so the round never offers more than the dose
-    if (dose != null) DisposableEffect(route) {
-        onDispose { if (store.attempts.any { it.key == route && it.at >= roundStart } || store.mistakes.any { it.key == route && it.at >= roundStart }) store.reviewedNow(route) }
-    }
-    val frame = Frame(i + 1, total, onClose, onReport, "Zavrieť opakovanie")
-    val next: () -> Unit = { if (dose != null) store.reviewedNow(route); i++ }
-    val reason = dose?.items?.getOrNull(i)?.let { reviewReason(it, day) }
-    CompositionLocalProvider(LocalStepReason provides reason) { key(i) { RouteItem(route, store, clips, frame, next) } }
-}
-
-/** The kinds of route [RouteItem] shows. */
-internal val ReviewKinds = setOf("gen", "concept", "proof", "theorem", "clip", "step")
-
-/** One item by its route, the same views the lessons use. */
+/** One item by its route: a problem type, a definition, a theorem, a proof, a clip. */
 @Composable
 fun RouteItem(route: String, store: Store, clips: ClipHost, frame: Frame, onDone: () -> Unit) {
     val (kind, id) = route.substringBefore(':') to route.substringAfter(':')
@@ -1182,7 +455,6 @@ fun RouteItem(route: String, store: Store, clips: ClipHost, frame: Frame, onDone
         "proof" -> ProofById[id]?.let { ProofFlow(it, store, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
         "theorem" -> TheoremById[id]?.let { TheoremFlow(it, store, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
         "clip" -> ClipLibrary.all.firstOrNull { it.id == id }?.let { ClipFlow(it, store, clips, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
-        "step" -> AllLessons.flatMap { it.steps }.firstOrNull { it.id == id }?.let { StepView(it, frame, store, clips, onDone) } ?: LaunchedEffect(Unit) { onDone() }
         else -> LaunchedEffect(Unit) { onDone() }
     }
 }
@@ -1260,18 +532,6 @@ fun RoundEndScreen(
 
 /** "Na teste ťa čaká": a problem of a past test the lesson prepared for, its first sentence, where it opens. */
 data class TestTeaser(val label: String, val text: String, val route: String)
-
-/** A problem of a past test this lesson prepares for: a part whose review leads into the lesson, else one of a type it practises. */
-fun testTeaser(l: LessonDef, course: Course): TestTeaser? {
-    val gens = l.steps.filterIsInstance<Step.Practice>().map { TemplateOf[it.gen] ?: it.gen }.toSet()
-    fun of(paper: TestPaper, p: PaperProblem, u: PaperPart) = TestTeaser("${paper.name}, príklad ${p.n}" + (if (u.label.isNotEmpty()) ", časť ${u.label}" else "") + ", ${u.pts}\u00A0b", u.text.substringBefore(". ") + if ('.' in u.text) "." else "", "paper:${paper.id}:${p.n}")
-    for (paper in course.papers) for (p in paper.problems) for (u in p.units) {
-        val r = reviewLink(u, course)?.route ?: continue
-        if (r.startsWith("lesson:${l.id}") || (r.startsWith("step:") && l.steps.any { it.id == r.removePrefix("step:") })) return of(paper, p, u)
-    }
-    for (paper in course.papers) for (p in paper.problems) if (p.drill != null && p.drill in gens) return of(paper, p, p.units.first())
-    return null
-}
 
 /**
  * The end of a lesson in directions A, B and C (ui/Smer.kt). The same parts as today's: the moment, what the lesson

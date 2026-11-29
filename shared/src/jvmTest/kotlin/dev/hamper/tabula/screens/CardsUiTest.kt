@@ -47,7 +47,6 @@ class CardsUiTest {
         store.pickCourse("dml")
         store.statsNoticed = true
         store.terms[store.course.test.id] = LocalDate.now().plusDays(30).atStartOfDay()
-        store.finishLesson("dml-tc-delitelnost")
         val app = AppState()
         setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
         waitForIdle()
@@ -95,10 +94,10 @@ class CardsUiTest {
         store.statsNoticed = true
         store.terms[store.course.test.id] = LocalDate.now().plusDays(30).atStartOfDay()
         val app = AppState()
-        app.tab = dev.hamper.tabula.Tab.Nacvik
+        // the round before the test ("karticky:test", the cards' start offers it)
+        app.open("karticky:test", store)
         setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
         waitForIdle()
-        tap("Kartičky na ${store.course.test.acc}")
         val all = dev.hamper.tabula.data.cardsForTest(store.course, store.cards, LocalDate.now()).size
         assertTrue("every card of the test, not ten", all > NewCardsADay && shows("kartička\u00A01\u00A0z\u00A0$all"))
         turn()

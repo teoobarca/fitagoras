@@ -54,16 +54,16 @@ object Notifications {
 
     /**
      * The reminder, fired from settings (there is no scheduler in the prototype). Facts as on Domov, never the day's
-     * plan (Teo, 28. 11.): the title says when the test is, the text the lesson in progress or the next one, opened
-     * also how many cards come back.
+     * plan (Teo, 28. 11.): the title says when the test is, the text the estimate and where most points are lost (the
+     * home's button), and how many cards come back.
      */
     fun reminder(ctx: Context) {
         val store = dev.hamper.tabula.Tabula.store(ctx)
-        val note = dev.hamper.tabula.screens.lessonNote(store)
-        val line = if (note.done) note.label else "${note.label}: ${note.name}"
+        val note = dev.hamper.tabula.screens.widgetNote(store)
+        val line = "${note.label}: ${note.value}"
         val cards = dev.hamper.tabula.screens.cardsOffer(store, store.course, LocalDate.now())
             .takeIf { it.route != null }?.let { "Kartičky: ${it.fact.replaceFirstChar { ch -> ch.lowercase() }}." }
-        val go = when { note.done -> "Nácvik"; note.started -> "Pokračovať"; else -> "Začať lekciu" }
+        val go = note.action
         val later = PendingIntent.getBroadcast(ctx, 1, Intent(ctx, NotificationActionReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, DAILY)
             .setSmallIcon(R.drawable.ic_stat)

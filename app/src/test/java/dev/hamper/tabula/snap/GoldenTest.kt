@@ -21,11 +21,8 @@ class GoldenTest : Shots() {
     }
 
     /** Text with math in both fonts, a source card. */
-    @Test fun definition() { golden("definition", light, "lesson:dml-tc-delitelnost:2"); golden("definition", dark, "lesson:dml-tc-delitelnost:2") }
+    @Test fun definition() { golden("definition", light, "concept:dml-tc-delitelnost"); golden("definition", dark, "concept:dml-tc-delitelnost") }
 
-    /** Canvas drawing: the cube of Z_2^3 with math labels. */
-    @Test fun canvas() = golden("cube", light, "lesson:podpriestory-zp:8")
-
-    /** Answer buttons with math, narrow phone, large font. */
-    @Test fun narrowLargeFont() = golden("ask", light.copy(widthDp = Narrow.first, heightDp = Narrow.second, fontScale = 1.3f), "lesson:dml-tc-delitelnost:4")
+    /** A problem's list of kinds with math, narrow phone, large font. */
+    @Test fun narrowLargeFont() = golden("priklad", light.copy(widthDp = Narrow.first, heightDp = Narrow.second, fontScale = 1.3f), "priklad:3")
 }

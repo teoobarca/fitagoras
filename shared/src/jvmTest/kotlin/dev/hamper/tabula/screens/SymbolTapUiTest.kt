@@ -56,12 +56,9 @@ class SymbolTapUiTest {
     @Test fun advertisedSymbolOpens() = runDesktopComposeUiTest(width = 411, height = 1400) {
         Env.install(debug = true, clipsGuestToken = "", versionName = "test")
         installJvmAssets(); ClipLibrary.load()
-        val l = LessonById.getValue("dml-tc-mocniny")
-        val at = l.steps.indexOfFirst { it is dev.hamper.tabula.data.Step.Def && it.concept == "dml-tc-euler" }
         val store = Store(MemoryStateFile())
-        store.restartLesson(l, at)
         setContent { TabulaTheme(ThemeMode.Light) { CompositionLocalProvider(LocalHapticsOn provides { false }) {
-            LessonFlow(l, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}, {}) {}
+            RouteItem("concept:dml-tc-euler", store, ClipHost(SilentPlayer(), onPip = {}), Frame(0, 0, {}, {})) {}
         } } }
         waitForIdle()
         val read = "nesúdeliteľných"

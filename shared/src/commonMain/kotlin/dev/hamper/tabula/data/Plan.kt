@@ -24,18 +24,3 @@ val La1Checkpoints = listOf(
     Checkpoint("obal", "slon-2024", 3, "Príklad 3 z testu", 11),
     Checkpoint("hladanie", "sova-2025", 2, "Príklad 2 z testu", 12),
 )
-
-/** The review queue: what went wrong or was solved with help, newest first, then what was not tried twice cleanly. */
-fun dueKeys(store: Store, course: Course = store.course): List<String> {
-    val shown = course.shown()
-    val mine = { k: String -> courseOfRoute(k) == course && shown.offersKey(k) }
-    val wrong = store.mistakes.sortedByDescending { it.at }.map { it.key }.filter(mine)
-    val aided = store.attempts.groupBy { it.key }.filter { (k, h) -> h.last().aided && k !in wrong && mine(k) }.keys.toList()
-    val doneTemplates = shown.lessons.filter { it.id in store.lessonsDone }.flatMap { l -> l.steps.filterIsInstance<Step.Practice>().map { "gen:" + TemplateOf[it.gen] } }.distinct()
-    val notYet = doneTemplates.filter { !store.mastered(it) && it !in wrong && it !in aided }
-    // skipped with "Viem to": once, to check
-    val vouched = store.vouched.filter { mine(it) && !store.mastered(it) }
-    // paper steps put off with "Teraz nie": once, on paper
-    val unwritten = store.unwritten.filter(mine)
-    return (wrong + aided + vouched + unwritten + notYet).distinct()
-}

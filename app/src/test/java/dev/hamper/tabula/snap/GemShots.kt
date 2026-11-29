@@ -15,14 +15,9 @@ import dev.hamper.tabula.ui.T
 import org.junit.Test
 
 /**
- * Every step of the GEM component on the real lesson screen ("Krokuj GEM", lesson LN step 11) and a GEM chain inside a
- * worked example: `./gradlew :app:snap -Psnap.test=GemShots -Psnap.theme=light,dark -Psnap.out=/tmp/gem`.
+ * A GEM chain inside a worked solution, step by step: `./gradlew :app:snap -Psnap.test=GemShots -Psnap.theme=light,dark -Psnap.out=/tmp/gem`.
  */
 class GemShots : Shots() {
-    @Test fun krokuj() {
-        for (k in 0..4) shoot("krokuj-gem-$k") { CompositionLocalProvider(LocalGemStep provides k) { AppAt("lesson:ln:10") } }
-    }
-
     @Test fun workedChain() {
         val walk = AllLessons.first { it.id == "ln" }.steps.filterIsInstance<Step.Worked>().first { it.title.startsWith("Overenie LN") }
             .solution.steps.flatMap { it.math }.firstNotNullOf { it.gem }

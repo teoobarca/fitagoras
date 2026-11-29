@@ -65,7 +65,7 @@ import dev.hamper.tabula.store
  * our fonts from res/font), captured by Roborazzi. The status bar and the gesture bar take their room (insets, as on
  * the phone) but are drawn empty: no clock or icons.
  *
- * Agents: `./gradlew :app:snap -Psnap.route=lesson:dml-mz-mnoziny:3 -Psnap.out=/tmp/x` (docs/SYSTEM.md), or a class
+ * Agents: `./gradlew :app:snap -Psnap.route=priklad:2 -Psnap.out=/tmp/x` (docs/SYSTEM.md), or a class
  * of your own in this package that extends [Shots], calls [shoot] and runs with `-Psnap.test=YourShots`.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -228,11 +228,11 @@ fun shoot(name: String, looks: List<Look> = Snap.looks(), dir: File = Snap.out, 
 }
 
 /**
- * A real screen of the app inside the real App (navigation, dialogs, the bottom bar): `home`, `cesta`, `nacvik`,
- * `lesson:<id>:<step>` (0-based), `concept:<id>`, `theorem:<id>`, `proof:<id>`, `clip:<id>`, `gen:<id>`, `paper:<id>:<n>`,
- * `library:defs`, `plan`, `where`, `review`, `papers`, `settings`; `a>b` opens a, then b on top. [course]: la1 or dml,
- * the course Dnes and Cesta show. Lessons, generators and items open even before their lecture (unlike a link on the
- * phone), so content waiting for its lecture can be checked too.
+ * A real screen of the app inside the real App (navigation, dialogs): `home`, `seria`, `rozcvicka`, `priklad:<n>`,
+ * `concept:<id>`, `theorem:<id>`, `proof:<id>`, `clip:<id>`, `gen:<id>`, `paper:<id>:<n>`, `library:defs`, `cvicenia`,
+ * `papers`, `settings`; `a>b` opens a, then b on top. [course]: la1 or dml, the course the home shows. Generators and
+ * items open even before their lecture (unlike a link on the phone), so content waiting for its lecture can be checked
+ * too.
  */
 @Composable
 fun AppAt(route: String, course: String? = null) {
@@ -251,7 +251,7 @@ fun AppAt(route: String, course: String? = null) {
     App(app, store, clips, {}, {})
 }
 
-private val Plain = setOf("home", "dnes", "cesta", "nacvik", "gem", "counter", "library", "papers", "review", "mix", "plan", "cvicenia", "temy", "where", "kde", "settings", "profile", "result")
+private val Plain = setOf("home", "dnes", "seria", "rozcvicka", "gem", "counter", "library", "papers", "cvicenia", "temy", "settings", "profile", "result")
 
 /**
  * The screen [r] names (null: the app's router opened it), or an error: the app quietly falls back (an unknown concept closes, a missing paper problem
@@ -262,18 +262,11 @@ private fun navOf(r: String, a: AppState, store: Store): Nav? {
     val id = p.getOrNull(1).orEmpty()
     fun need(ok: Boolean, what: String) { if (!ok) throw IllegalArgumentException("snap route '$r': $what") }
     return when (p[0]) {
-        "lesson" -> {
-            val l = LessonById[id]; need(l != null, "no lesson '$id'")
-            val n = p.getOrNull(2)?.toIntOrNull() ?: 0; need(n in l!!.steps.indices, "the lesson has steps 0..${l.steps.lastIndex}")
-            store.restartLesson(l, n)
-            Nav.Lesson(id)
-        }
         "gen", "template" -> { need(id in Generators, "no generator '$id'"); Nav.Template(id) }
         "concept" -> { need(id in ConceptById, "no concept '$id'"); Nav.Item(r) }
         "theorem" -> { need(id in TheoremById, "no theorem '$id'"); Nav.Item(r) }
         "proof" -> { need(id in ProofById, "no proof '$id'"); Nav.Item(r) }
         "clip" -> { need(ClipLibrary.all.any { it.id == id }, "no clip '$id'"); Nav.Item(r) }
-        "step" -> { need(AllLessons.any { l -> l.steps.any { it.id == id } }, "no step '$id'"); Nav.Item(r) }
         "priklad" -> { need(id.toIntOrNull() != null, "priklad:<n>, a problem of the test"); Nav.TestProblem(id.toInt()) }
         "paper" -> {
             val n = p.getOrNull(2)?.toIntOrNull() ?: 1

@@ -37,58 +37,12 @@ class CoursesTest {
     private fun lines(ls: List<Line>, where: String) = ls.forEach { l ->
         when (l) { is Para -> checkText(where, l.tex); is Item -> checkText(where, l.tex); is Block -> checkMath(where, l.tex) }
     }
-
-    @Test fun ids_are_unique_across_courses_and_prefixed_by_topic() {
-        val steps = Courses.flatMap { it.lessons }.flatMap { it.steps }.map { it.id }
-        assertEquals("step ids unique", steps.size, steps.toSet().size)
-        for (kind in listOf<(Course) -> List<String>>({ c -> c.lessons.map { it.id } }, { c -> c.concepts.map { it.id } }, { c -> c.theorems.map { it.id } }, { c -> c.proofs.map { it.id } })) {
-            val all = Courses.flatMap(kind)
-            assertEquals("ids unique: ${all.groupBy { it }.filter { it.value.size > 1 }.keys}", all.size, all.toSet().size)
-        }
-        for ((_, t) in topics) {
-            val ids = t.lessons.map { it.id } + t.concepts.map { it.id } + t.theorems.map { it.id } + t.proofs.map { it.id } + t.generators.keys + t.templates.map { it.gen }
-            ids.forEach { assertTrue("${t.id}: id $it must start with ${t.id}-", it.startsWith(t.id + "-")) }
-            t.templates.forEach { assertTrue("${t.id}: template ${it.gen} has no generator", it.gen in t.generators) }
-        }
-    }
-
-    /** Teo, 24. 11.: a definition stood whole in an explanation and whole again in the next step. */
-    @Test fun no_statement_stands_whole_in_two_steps_in_a_row() {
-        val twice = Courses.flatMap { it.lessons }.flatMap { l ->
-            l.steps.indices.drop(1).mapNotNull { i ->
-                val both = statementsOf(shownStep(l, i - 1)) intersect statementsOf(shownStep(l, i))
-                if (both.isEmpty()) null else "${l.steps[i - 1].id} and ${l.steps[i].id}: $both"
-            }
-        }
-        assertEquals(twice.joinToString("\n"), 0, twice.size)
-        // and no statement of a lesson is lost by it: what its steps name, some step of it still shows
-        for (l in Courses.flatMap { it.lessons }) {
-            val named = l.steps.flatMap { statementsOf(it) }.toSet()
-            assertEquals(l.id, named, l.steps.indices.flatMap { statementsOf(shownStep(l, it)) }.toSet())
-        }
-    }
-
-    @Test fun topic_lessons_follow_the_spec_shape() {
-        for ((c, t) in topics) for (l in t.lessons) {
-            assertTrue("${l.id}: ${l.steps.size} steps, want 15 to 25", l.steps.size in 15..25)
-            assertTrue("${l.id} starts with a question", l.steps.first() is Step.Ask)
-            assertTrue("${l.id} has an interactive picture", l.steps.any { it is Step.Explore })
-            assertTrue("${l.id} has an explanation", l.steps.any { it is Step.Explain || it is Step.Def })
-            assertTrue("${l.id} has a worked example", l.steps.any { it is Step.Worked || (it is Step.Explore && it.pic is Pic.Gem) })
-            assertTrue("${l.id} has an attempt", l.steps.any { it is Step.Check || (it is Step.Practice && !it.solo) })
-            assertTrue("${l.id} ends with a problem without help", l.steps.any { it is Step.Practice && it.solo } || l.steps.last() is Step.Check)
-            assertTrue("${l.id}: topics must name lectures of ${c.code}", l.topics.isNotEmpty() && c.schedule.lectures.values.flatten().any { lec -> c.lessonsFor(lec).contains(l) })
-        }
-    }
-
     /**
      * The app has its own formats of exercises and does not copy MARAST's (docs/ZASADY.md, 12a; Teo, 18. 11.): no step
-     * of a lesson is named after it. MARAST stays a source ("Zdroj"), never a format or a title.
+     * template is named after it. MARAST stays a source ("Zdroj"), never a format or a title.
      */
-    @Test fun no_marast_formats_in_lessons() {
-        val bad = (La1.lessons + Dml.lessons).flatMap { l ->
-            l.steps.map { dev.hamper.tabula.screens.stepTitle(it).second }.filter { "MARAST" in it }.map { "${l.id}: a step titled after MARAST: $it" }
-        } + (La1Templates + Courses.flatMap { it.templates }).filter { "MARAST" in it.title }.map { "template ${it.gen}: ${it.title}" }
+    @Test fun no_marast_formats_in_templates() {
+        val bad = (La1Templates + Courses.flatMap { it.templates }).filter { "MARAST" in it.title }.map { "template ${it.gen}: ${it.title}" }
         assertEquals("MARAST as a format or a title (it may only be a source):\n" + bad.joinToString("\n"), emptyList<String>(), bad)
     }
 

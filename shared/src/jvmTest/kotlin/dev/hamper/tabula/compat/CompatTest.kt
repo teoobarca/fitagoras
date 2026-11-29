@@ -56,7 +56,6 @@ class CompatTest {
         val s = Store(file)
         assertEquals("dml", s.courseId)
         assertEquals(LocalDateTime.of(2026, 11, 18, 14, 30), s.terms["la1-test2"])
-        assertEquals(12, s.lessonAt["obal"])
         assertEquals(listOf(listOf(2, 3), listOf(0)), s.mocks.single().got)
         s.save()
         repeat(100) { if (file.read() != stored) return@repeat; delay(10) }

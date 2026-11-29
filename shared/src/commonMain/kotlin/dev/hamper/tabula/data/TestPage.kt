@@ -146,21 +146,19 @@ enum class TopicState(val label: String) { Done("zvládnuté bez pomoci"), Start
 
 private val skillById: Map<String, Skill> by lazy { runCatching { CoverageRegister.load().skills.associateBy { it.id } }.getOrDefault(emptyMap()) }
 
-/** The lesson a step is in. */
-private fun lessonOfStep(stepId: String): LessonDef? = AllLessons.firstOrNull { l -> l.steps.any { it.id == stepId } }
-
 /** Where a topic is practised and explained: the routes of its skills' links and its own, those the course offers, in order. */
 fun topicRoutes(t: TestTopic, course: Course): List<String> {
     val shown = course.shown()
     val refs = t.skills.flatMap { id -> skillById[id]?.links.orEmpty().map { it.ref } } + t.extra
-    return refs.filter { !it.startsWith("paper:") }.distinct().filter { shown.offersKey(it) }
+    // no lessons since 1.7: a lesson or its question is no way in any more
+    return refs.filter { r -> listOf("paper:", "lesson:", "step:").none { r.startsWith(it) } }.distinct().filter { shown.offersKey(it) }
 }
 
-/** The progress keys behind a topic's routes: what the student answers (a definition, a proof, a problem type, a lesson question). */
+/** The progress keys behind a topic's routes: what the student answers (a definition, a proof, a problem type). */
 private fun gradedKey(route: String): String? {
     val (kind, id) = route.substringBefore(':') to route.substringAfter(':')
     return when (kind) {
-        "concept", "proof", "step" -> route
+        "concept", "proof" -> route
         "gen" -> "gen:" + (TemplateOf[id] ?: id)
         else -> null
     }
@@ -169,20 +167,15 @@ private fun gradedKey(route: String): String? {
 fun topicState(t: TestTopic, store: Store, course: Course = store.course): TopicState {
     val routes = topicRoutes(t, course)
     val keys = routes.mapNotNull(::gradedKey).distinct()
-    // what counts: the definitions, proofs and problem types; a topic with none of those, its lesson questions
-    val core = keys.filter { !it.startsWith("step:") }.ifEmpty { keys }
-    fun done(k: String) = if (k.startsWith("step:")) store.history(k).lastOrNull()?.let { it.ok && !it.aided } == true else store.mastered(k)
-    if (core.isNotEmpty() && core.all(::done)) return TopicState.Done
-    val lessons = routes.mapNotNull { r -> if (r.startsWith("step:")) lessonOfStep(r.substringAfter(':'))?.id else null }
-    val begun = keys.any { store.tried(it) } || lessons.any { it in store.lessonsDone || (store.lessonAt[it] ?: 0) > 0 }
-    return if (begun) TopicState.Started else TopicState.New
+    // what counts: the definitions, proofs and problem types
+    if (keys.isNotEmpty() && keys.all { store.mastered(it) }) return TopicState.Done
+    return if (keys.any { store.tried(it) }) TopicState.Started else TopicState.New
 }
 
-/** A route of a topic as a tappable label: the lesson of a lesson question, a definition, a theorem, a proof, a problem type. */
+/** A route of a topic as a tappable label: a definition, a theorem, a proof, a problem type. */
 fun topicLink(route: String, course: Course): Pair<String, String>? {
     val (kind, id) = route.substringBefore(':') to route.substringAfter(':')
     return when (kind) {
-        "step" -> lessonOfStep(id)?.let { "Lekcia: ${it.name}" to "lesson:${it.id}" }
         "concept" -> ConceptById[id]?.let { "Definícia: ${it.name}" to route }
         "theorem" -> TheoremById[id]?.let { "${it.src.removePrefix("Skriptá, ")}: ${it.name}" to route }
         "proof" -> ProofById[id]?.let { "Dôkaz: ${it.title}" to route }
@@ -203,20 +196,18 @@ fun routeState(route: String, store: Store): TopicState? {
             val key = if (kind == "gen") "gen:" + (TemplateOf[id] ?: id) else route
             when { store.mastered(key) -> TopicState.Done; store.tried(key) -> TopicState.Started; else -> TopicState.New }
         }
-        "lesson" -> when { id in store.lessonsDone -> TopicState.Done; (store.lessonAt[id] ?: 0) > 0 -> TopicState.Started; else -> TopicState.New }
         // a written paper says its points instead (mockNote): one sitting is not "done without help"
         "mock" -> if (store.mocks.any { it.paper == id }) null else TopicState.New
         else -> null
     }
 }
 
-/** A route as a short label for the page: a definition, a proof, a problem type, a lesson, a test paper. */
+/** A route as a short label for the page: a definition, a proof, a problem type, a test paper (a lesson: none, 1.7). */
 fun routeLabel(route: String, course: Course): String? {
     val (kind, id) = route.substringBefore(':') to route.substringAfter(':')
     return when (kind) {
         "paper" -> course.papers.firstOrNull { it.id == id.substringBefore(':') }?.name?.let { n -> id.substringAfter(':', "").toIntOrNull()?.let { "$n, $it.\u00A0príklad" } ?: n }
         "mock" -> course.papers.firstOrNull { it.id == id }?.let { (if (course.test.word == PisomkaWord) "Celá písomka: " else "Celý test: ") + it.name }
-        "lesson" -> LessonById[id]?.let { "Lekcia: ${it.name}" }
         else -> topicLink(route, course)?.first
     }
 }

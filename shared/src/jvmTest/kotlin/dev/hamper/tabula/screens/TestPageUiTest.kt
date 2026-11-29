@@ -37,7 +37,6 @@ class TestPageUiTest {
         repeat(2) { store.record("concept:tn", ok = true, aided = false) }
         store.record("gen:arith", ok = false, aided = false)                 // T^n: one of two begun → the topic is begun
         store.record("gen:param", ok = true, aided = true)                   // with help: begun, never done
-        store.finishLesson("obal")
         store.mocks += MockResult("veverka-2024", 0L, listOf(listOf(5), listOf(8), listOf(8)), 21, 30)
         // every fold open: the states are checked on all of it (the page is layered, Teo 18. 11.)
         setContent { TabulaTheme(ThemeMode.Light) { androidx.compose.runtime.CompositionLocalProvider(dev.hamper.tabula.ui.LocalUnfoldAll provides true) { TestTopicsScreen(store, {}, {}, examId = "la1-test2") } } }

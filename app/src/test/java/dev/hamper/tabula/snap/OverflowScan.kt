@@ -22,8 +22,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Every step of every lesson of both courses, rendered at 320 dp and 200 % (the narrowest phone, the largest font):
- * no formula may be wider than its card. Inline math wraps, display math shrinks to 75 % at most and then scrolls
+ * Every screen of content the app shows (each definition, theorem and proof, a problem of each type), both courses,
+ * rendered at 320 dp and 200 % (the narrowest phone, the largest font): no formula may be wider than its card. Inline math wraps, display math shrinks to 75 % at most and then scrolls
  * inside its own box; anything else is an overflow and fails here with the step and the formula.
  * Run: `./gradlew :app:snap -Psnap.test=OverflowScan*` (both classes; PNGs of every step land in -Psnap.out).
  */
@@ -45,11 +45,14 @@ class OverflowScan : Shots() {
         val bad = ArrayList<String>()
         MathOverflow.on = true
         try {
-            for (c in Courses) for (l in c.lessons) for (i in l.steps.indices) {
-                MathOverflow.found.clear()
-                val route = "lesson:${l.id}:$i"
-                shoot(File(dir, "${l.id}-$i-${look.tag}.png"), look) { AppAt(route, c.id) }
-                MathOverflow.found.distinct().forEach { bad += "$route (${l.steps[i].javaClass.simpleName}): $it" }
+            for (c in Courses) {
+                val sh = c.shown()
+                val routes = sh.concepts.map { "concept:${it.id}" } + sh.theorems.map { "theorem:${it.id}" } + sh.proofs.map { "proof:${it.id}" } + sh.templates.map { "gen:${it.gen}" }
+                for (route in routes.filter { r -> Snap.get("only")?.let { it in r } ?: true }) {
+                    MathOverflow.found.clear()
+                    shoot(File(dir, "${route.replace(':', '-')}-${look.tag}.png"), look) { AppAt(route, c.id) }
+                    MathOverflow.found.distinct().forEach { bad += "$route: $it" }
+                }
             }
         } finally { MathOverflow.on = false }
         assertTrue("${bad.size} formulas run past their card at 320 dp / 200 %:\n" + bad.joinToString("\n"), bad.isEmpty())

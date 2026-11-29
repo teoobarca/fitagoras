@@ -81,9 +81,8 @@ class ButtonLabelTest : Shots() {
 
     @Test
     fun screens() {
-        val routes = mutableListOf("home", "cesta", "nacvik", "settings", "papers", "cvicenia", "priklad:1", "priklad:2", "priklad:3", "where")
+        val routes = mutableListOf("home", "rozcvicka", "settings", "papers", "cvicenia", "priklad:1", "priklad:2", "priklad:3")
         val seen = mutableSetOf<String>()
-        for (c in Courses) for (l in c.lessons) l.steps.forEachIndexed { i, s -> if (seen.add(s::class.simpleName!!)) routes += "lesson:${l.id}:$i" }
         routes += "gen:${Generators.keys.first()}"
         for (r in routes) shoot(File(out, "${r.replace(Regex("[^A-Za-z0-9._-]+"), "_")}-${look.tag}.png"), look) { AppAt(r) }
         assertTrue("cut button labels at 200 % on ${routes.size} screens: ${LabelAudit.cut}", LabelAudit.cut.isEmpty())
