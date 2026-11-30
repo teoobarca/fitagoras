@@ -616,7 +616,7 @@ fun MockGradeScreen(paper: TestPaper, store: Store, onRoute: (String) -> Unit = 
         if (leave) AlertDialog(
             onDismissRequest = { leave = false },
             title = { Text("Prestať hodnotiť?", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("Body z tohto nácviku sa neuložia a do odhadu sa nezarátajú.", style = MaterialTheme.typography.bodyMedium) },
+            text = { Text("Body z tohto nácviku sa neuložia.", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = { TextButton({ leave = false; onLeave() }) { Text("Prestať") } },
             dismissButton = { TextButton({ leave = false }) { Text("Hodnotiť ďalej") } },
             containerColor = T.c.card, shape = RoundedCornerShape(24.dp), modifier = Modifier.widthIn(max = DialogWidth),

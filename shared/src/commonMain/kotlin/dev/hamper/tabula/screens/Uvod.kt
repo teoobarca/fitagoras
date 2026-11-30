@@ -143,7 +143,7 @@ private fun EstimateBlock(e: TestEstimate?, course: Course, onRoute: (String) ->
                     }
                     // a problem left out of the total says so on the home, not only after a tap (LA1's eigenvalues)
                     e.left.takeIf { it.isNotEmpty() }?.let { l ->
-                        Text(if (l.size == 1) "Bez príkladu ${l[0].n} za ${l[0].points} b, ten appka zatiaľ nemá." else "Bez príkladov ${l.joinToString(", ") { "${it.n}" }}, tie appka zatiaľ nemá.", style = MaterialTheme.typography.bodySmall, color = o.ink2)
+                        Text(if (l.size == 1) "Bez príkladu ${l[0].n} za ${l[0].points} b, ${if (l[0].notLectured) "ten ešte nebol na prednáške" else "ten appka zatiaľ nemá"}." else "Bez príkladov ${l.joinToString(", ") { "${it.n}" }}, tie appka zatiaľ nemá.", style = MaterialTheme.typography.bodySmall, color = o.ink2)
                     }
                     Spacer(Modifier.height(16.dp))
                     val next = remember(e) { nextType(e) }
@@ -184,7 +184,7 @@ private fun ProblemRow(p: ProblemEstimate, ready: Boolean, named: MutableSet<Str
             val weak = p.weak?.takeIf { k -> k.keys.none { it in named } }
             val fresh = p.untried?.takeIf { k -> k.keys.none { it in named } }
             val line = when {
-                !on -> "Appka tieto príklady zatiaľ nemá" to c.ink2
+                !on -> (if (p.notLectured) "Ešte nebolo na prednáške" else "Appka tieto príklady zatiaľ nemá") to c.ink2
                 weak != null -> { named += weak.keys; "Nejde ti: ${weak.name}" to c.badInk }
                 fresh != null -> { named += fresh.keys; "Ešte si nepočítal: ${fresh.name}" to c.ink2 }
                 else -> null

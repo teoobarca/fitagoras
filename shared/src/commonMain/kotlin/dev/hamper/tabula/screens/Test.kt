@@ -162,7 +162,8 @@ fun TestProblemScreen(store: Store, n: Int, onClose: () -> Unit, onRoute: (Strin
                 k.measured == Measured.Unmeasured -> "Appka to zatiaľ nemá" to c.ink2
                 sc == null -> (if (k.gen != null) "Ešte si nepočítal" else "Ešte si nepísal") to c.ink2
                 sc.weak -> "Nejde ti" to c.badInk
-                sc.mean >= 0.8 -> "Ide ti" to c.good
+                // a kind of several definitions or proofs goes only once each of them was written
+                sc.mean >= 0.8 && k.keys.filter { !it.startsWith("gen:") }.all { key -> store.tried(key) || cardEvidence(store, key).isNotEmpty() } -> "Ide ti" to c.good
                 else -> "Čiastočne" to c.ink2
             }
             Row(

@@ -158,6 +158,8 @@ class ProblemEstimate(
     val shape: ProblemShape, val name: String, val kinds: List<KindEstimate>,
     /** The problem is counted: the app has problem types for most of it. */
     val counted: Boolean,
+    /** Not counted because most of it was not lectured yet (else the app has no problem type for it). */
+    val notLectured: Boolean = false,
     /** Anything to go on: a type tried, or the problem written on paper. */
     val evidence: Boolean,
     val mean: Double?, val lo: Double?, val hi: Double?,
@@ -196,11 +198,19 @@ private val PaperGot = Regex("""Na papieri (\d+) z (\d+) b""")
 fun paperEvidence(store: Store, course: Course, examId: String, n: Int): List<Pair<Double, Long>> {
     val singles = store.attempts.filter { a ->
         a.key.startsWith("paper:") && a.key.split(':').let { s -> s.size == 3 && s[2].toIntOrNull() == n && paperOfExam(course, examId, s[1]) != null }
-    }.map { a ->
-        val old = if (a.got != null || a.ok) null else store.mistakes.lastOrNull { it.key == a.key }?.let { m -> PaperGot.find(m.detail)?.groupValues?.let { (_, g, of) -> g.toDouble() / of.toDouble().coerceAtLeast(1.0) } }
-        (a.got ?: if (a.ok) 1.0 else old ?: 0.5) to a.at
     }
-    val mocks = store.mocks.mapNotNull { m ->
+    // the record keeps one mistake per problem, the newest: its points belong to the newest attempt that lost some
+    val newestLost = singles.filter { !it.ok }.groupBy { it.key }.mapValues { (_, xs) -> xs.maxOf { it.at } }
+    return (singles.map { a ->
+        val old = if (a.got != null || a.ok || newestLost[a.key] != a.at) null
+            else store.mistakes.lastOrNull { it.key == a.key }?.let { m -> PaperGot.find(m.detail)?.groupValues?.let { (_, g, of) -> (g.toDouble() / of.toDouble().coerceAtLeast(1.0)).coerceIn(0.0, 1.0) } }
+        (a.got ?: if (a.ok) 1.0 else old ?: 0.5) to a.at
+    } + mocksOf(store, course, examId, n)).sortedBy { it.second }
+}
+
+/** The whole papers written on time for problem [n]: (share of points, when). */
+private fun mocksOf(store: Store, course: Course, examId: String, n: Int): List<Pair<Double, Long>> {
+    return store.mocks.mapNotNull { m ->
         val paper = paperOfExam(course, examId, m.paper) ?: return@mapNotNull null
         val offered = course.shown().offered(paper) ?: return@mapNotNull null
         val k = offered.problems.indexOfFirst { it.n == n }.takeIf { it >= 0 } ?: return@mapNotNull null
@@ -209,7 +219,6 @@ fun paperEvidence(store: Store, course: Course, examId: String, n: Int): List<Pa
         if (m.nehodnotene.getOrNull(k)?.size == offered.problems[k].checklist.size && got.sum() == 0) return@mapNotNull null
         (got.sum().toDouble() / offered.problems[k].pts.coerceAtLeast(1)).coerceIn(0.0, 1.0) to m.at
     }
-    return (singles + mocks).sortedBy { it.second }
 }
 
 /** The days over which a paper written weighs half as much. */
@@ -253,7 +262,8 @@ fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.ha
         val papers = paperEvidence(store, course, course.test.id, s.n)
         val evidence = tried.isNotEmpty() || papers.isNotEmpty()
         val name = s.title ?: ks.firstOrNull()?.name ?: "Príklad ${s.n}"
-        if (!counted || testAvg == null && papers.isEmpty()) return@map ProblemEstimate(s, name, ks, counted, evidence, null, null, null)
+        val notLectured = ks.filter { it.measured == Measured.NotLectured }.sumOf { it.share } > ks.filter { it.measured == Measured.Unmeasured }.sumOf { it.share }
+        if (!counted || testAvg == null && papers.isEmpty()) return@map ProblemEstimate(s, name, ks, counted, notLectured, evidence, null, null, null)
         val base = untriedBase(tried, testAvg) ?: papers.last().first
         // the kinds the app measures, a kind never tried as half of [base], a quarter of it either way
         var mean = 0.0; var lo = 0.0; var hi = 0.0; var q = 0.0; var halves = 0.0
@@ -289,7 +299,7 @@ fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.ha
         }
         sumMean += mean * s.points; sumLo += lo * s.points; sumHi += hi * s.points; linear += halves * s.points; quad += q * s.points * s.points; total += s.points
         val own = sqrt(0.5 * halves * halves + 0.5 * q)
-        ProblemEstimate(s, name, ks, true, evidence, mean, (lo - own).coerceAtLeast(0.0) * s.points, (hi + own).coerceAtMost(1.0) * s.points)
+        ProblemEstimate(s, name, ks, true, false, evidence, mean, (lo - own).coerceAtLeast(0.0) * s.points, (hi + own).coerceAtMost(1.0) * s.points)
     }
     val ready = problems.filter { it.counted }.let { c -> c.isNotEmpty() && c.all { it.evidence } }
     val spread = sqrt(0.5 * linear * linear + 0.5 * quad)
@@ -345,8 +355,9 @@ fun warmUp(e: TestEstimate): List<NextType> =
 /** One sentence each: what the number is made of, shown after a tap on it (never on the home itself). */
 fun estimateWhy(e: TestEstimate, word: ExamWord): List<String> = listOfNotNull(
     "Body a váhy typov sú zo starých ${word.genPl}; pri každom type rátam tvoje odpovede, novšie vážia viac.",
-    if (e.untriedTypes > 0) "Typ, ktorý si ešte nepočítal, rátam za polovicu toho, ako ti idú ostatné, preto je to zatiaľ rozpätie." else null,
+    if (e.untriedTypes > 0) "Typ, ktorý si ešte nepočítal, rátam za polovicu toho, ako ti idú ostatné, preto je to zatiaľ rozpätie."
+    else if (!e.sure) "Rozpätie ostáva pre časti, ktoré appka zmerať nevie: definície, ktoré si ešte nepísal, a úlohy, ktoré na teste bývajú, no appka ich nemá." else null,
     "Definície rátam z toho, čo si napísal z pamäti, inak z kartičiek označených Viem.",
     "Príklad zo skutočnej starej ${word.gen} napísaný na papier rátam ako skutočný výsledok.",
-    e.left.takeIf { it.isNotEmpty() }?.let { l -> if (l.size == 1) "Príklad ${l[0].n} appka zatiaľ nevie precvičiť, preto ho nerátam." else "Príklady ${l.joinToString(", ") { "${it.n}" }} appka zatiaľ nevie precvičiť, preto ich nerátam." },
+    e.left.takeIf { it.isNotEmpty() }?.let { l -> if (l.size == 1) "Príklad ${l[0].n} ${if (l[0].notLectured) "ešte nebol na prednáške" else "appka zatiaľ nevie precvičiť"}, preto ho nerátam." else "Príklady ${l.joinToString(", ") { "${it.n}" }} appka zatiaľ nevie precvičiť, preto ich nerátam." },
 )
