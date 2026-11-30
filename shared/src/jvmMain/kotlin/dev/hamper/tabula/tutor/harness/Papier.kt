@@ -26,12 +26,27 @@ import java.io.File
  *
  *   papier export --out F.jsonl                  every proof and definition with its checklist, for writing cases
  *   papier posud --sada F.jsonl [--out DIR]      the judgement on each case; cache by case × instructions
+ *                                                (a case's "ciel": proof:<id>, concept:<id>, gen:<id>:<seed> for an exercise's proof on paper)
  *   papier fotky --ciel proof:<id> FOTO…         reading and judgement of real photos, printed
  */
 object Papier {
     fun uloha(ciel: String): UlohaNaPapier? = when {
         ciel.startsWith("proof:") -> ProofById[ciel.removePrefix("proof:")]?.let { naPapier(it, polozkyDokazu(it)) }
         ciel.startsWith("concept:") -> ConceptById[ciel.removePrefix("concept:")]?.takeIf { it.units.isNotEmpty() }?.let { naPapier(it) }
+        // gen:<id>:<seed>: the exercise's part on paper, the parts before it answered right (as the phone sends it)
+        ciel.startsWith("gen:") -> ciel.split(':').let { p ->
+            val ex = dev.hamper.tabula.data.Generators[p[1]]?.invoke(kotlin.random.Random(p.getOrNull(2)?.toIntOrNull() ?: 1)) ?: return null
+            val answers = ArrayList<Any>()
+            for (part in ex.parts) {
+                when (val a = part(answers).answer) {
+                    is dev.hamper.tabula.data.Answer.Paper -> return dev.hamper.tabula.tutor.miesto(ex, answers, null, null, if (p[1].startsWith("dml")) "dml" else "la1").papier
+                    is dev.hamper.tabula.data.Answer.Choice -> answers.add(a.correct)
+                    is dev.hamper.tabula.data.Answer.Numbers -> answers.add(a.expected)
+                    else -> return null
+                }
+            }
+            null
+        }
         else -> null
     }
 

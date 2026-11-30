@@ -290,10 +290,12 @@ private fun ExerciseBody(
                         is Answer.Vectors -> VectorsInput(vecs!!, enabled = verdict == null, firstAnswer = Modifier.firstAnswer(fit))
                         is Answer.Paper -> if (!paperOpen) Sub("Napíš to na papier vlastnými slovami. Vzor ukážem, až budeš mať.", Modifier.firstAnswer(fit))
                             else Column {
-                                SourceCard("Vzor") { a.sample.forEach { l -> Rich(l, style = MaterialTheme.typography.bodyLarge, color = c.ink); Spacer(Modifier.height(6.dp)) } }
+                                // a whole proof: its model along the goals of the method, as the solution shows it
+                                if (a.model != null) { Label("Vzor"); Spacer(Modifier.height(8.dp)); SolutionView(a.model) }
+                                else SourceCard("Vzor") { a.sample.forEach { l -> Rich(l, style = MaterialTheme.typography.bodyLarge, color = c.ink); Spacer(Modifier.height(6.dp)) } }
                                 // stays after the verdict: the tutor's reasons on a photo are what explains a "neuznal by som"
                                 Spacer(Modifier.height(6.dp))
-                                PorovnanieSPapierom(miestoTutora, a.look, paperSaid, { h, _ -> if (verdict == null) paperSaid = h })
+                                PorovnanieSPapierom(miestoTutora, a.look, paperSaid, { h, _ -> if (verdict == null) paperSaid = h }, body = a.pts)
                             }
                         is Answer.Choice -> {}
                     }
