@@ -205,8 +205,8 @@ class SetsTest {
             val first = ex.parts[0](emptyList()).answer as Answer.Choice
             if (first.correct != 1) continue
             // the right counterexample option is in the why; the others say they keep the identity
-            if (ex.parts.size > 1) {
-                val second = ex.parts[1](listOf(1)).answer as Answer.Choice
+            // the counterexample choice, when drawn (the part after it is the proof on paper)
+            (ex.parts.getOrNull(1)?.invoke(listOf(1))?.answer as? Answer.Choice)?.let { second ->
                 assertTrue(second.why.startsWith("Táto voľba vzťah porušuje"))
                 second.wrong.values.forEach { assertTrue(it.startsWith("Táto voľba vzťah spĺňa")) }
             }

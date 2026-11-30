@@ -140,14 +140,14 @@ internal fun injSurjRubric(inj: Boolean, sur: Boolean, drill: String? = "dml-mz-
     Rubric(mm("Definícia injektivity s kvantifikátormi"), 1, drill),
     Rubric(mm(if (inj) "Injektivita pre ľubovoľné dva prvky: z §f(u)=f(v)§ odvodené §u=v§" else "Neinjektivita: dva konkrétne rôzne prvky s rovnakým obrazom, obrazy vypočítané"), 2, drill),
     Rubric(mm("Definícia surjektivity s kvantifikátormi"), 1, drill),
-    Rubric(mm(if (sur) "Surjektivita: ku ľubovoľnému prvku cieľa vzor, ktorý leží v definičnom obore a zobrazí sa naň" else "Nesurjektivita: konkrétny prvok cieľa a dôkaz, že ho nemá žiadny prvok, nielen že sa vzor nenašiel"), 2, drill),
+    Rubric(mm(if (sur) "Surjektivita: k ľubovoľnému prvku cieľa vzor, ktorý leží v definičnom obore a zobrazí sa naň" else "Nesurjektivita: konkrétny prvok cieľa a dôkaz, že ho nemá žiadny prvok, nielen že sa vzor nenašiel"), 2, drill),
 )
 
 /** The proof on paper as the last part of an injectivity exercise: the model its own solution, the checklist the rubric. */
 internal fun injSurjPaper(sol: Solution, inj: Boolean, sur: Boolean): (List<Any>) -> Part = { _ ->
     Part(mm("Na papier: obe definície a dôkaz z definície, alebo protipríklad."), paperOf(sol, injSurjRubric(inj, sur),
         mm("Pri každej vlastnosti najprv definícia, potom dôkaz pre ľubovoľné prvky alebo konkrétny overený protipríklad. Samotné „áno, nie“ bez nich dáva podľa zoznamu 0 zo 6 b.")),
-        aim = 0, hint = mm("Injektivita: z §f(u)=f(v)§ odvoď §u=v§, alebo dva rôzne prvky s rovnakým obrazom. Surjektivita: ku ľubovoľnému §y§ vzor, alebo prvok, ktorý vzor nemá."))
+        aim = 0, hint = mm("Injektivita: z §f(u)=f(v)§ odvoď §u=v§, alebo dva rôzne prvky s rovnakým obrazom. Surjektivita: k ľubovoľnému §y§ vzor, alebo prvok, ktorý vzor nemá."))
 }
 
 fun identityExercise(r: Random): Exercise {
@@ -155,7 +155,7 @@ fun identityExercise(r: Random): Exercise {
     val (id, names) = renamedWith(identity(pool.s), r)
     val pick = pool.copy(key = renameTex(pool.key, names))
     // the relation as a display formula of its own: inside the sentence it broke at "=" on a 320 dp phone (Zásada 11)
-    val text = "Nechť §${id.vars.joinToString(",")}§ jsou libovolné podmnožiny společného universa §\\mathcal{U}§. Rozhodněte, zda vztah §§${id.tex()}§§ vždy platí. $IdentityAsk"
+    val text = "Nechť §${id.vars.joinToString(",")}§ jsou libovolné podmnožiny společného universa §\\mathcal{U}§. Rozhodněte, zda vztah §§${id.tex()}§§ vždy platí.${if (id.defined) " $IdentityAsk" else ""}"
     val defined = id.defined
     val holds = defined && id.holds()
     val verdict = when { !defined -> 2; holds -> 0; else -> 1 }
@@ -217,7 +217,7 @@ fun identityExercise(r: Random): Exercise {
             end(mm("Protipríklad: §${concreteTex(c)}§. Potom ${sidesTex(id, c)}, a vzťah §${id.rel.tex}§ neplatí."))
         }
     }
-    if (verdict != 2) parts += { _ -> Part(mm(if (verdict == 0) "Na papier: dôkaz odvodením pre ľubovoľný prvok, bez Vennovho diagramu." else "Na papier: rozpísanie oboch strán a protipríklad s overením."),
+    if (verdict != 2) parts += { _ -> Part(mm(if (verdict == 0) "Na papier: dôkaz odvodením pre ľubovoľný prvok, bez Vennovho diagramu." else "Na papier: protipríklad s overením."),
         paperOf(sol, identityRubric(holds, sub), mm(if (verdict == 0) "Dôkaz potrebuje ľubovoľný prvok, obe strany rozpísané podľa definícií operácií a pomenované logické zákony až po ${if (sub) "implikáciu" else "ekvivalenciu"}. Vennov diagram ani príklad na konkrétnych množinách dôkaz nie sú."
             else "Protipríklad potrebuje konkrétne univerzum a množiny a vypočítané obe strany, na ktorých vidno, že vzťah neplatí. Samotný zoznam množín nestačí.")),
         aim = if (verdict == 0) 2 else 3, hint = mm("Prepíš príslušnosť k obom stranám na formuly, zvonku dovnútra; ${if (verdict == 0) "potom logické zákony" else "potom množiny, na ktorých sa formuly líšia"}.")) }
@@ -239,8 +239,8 @@ internal fun identityRubric(holds: Boolean, sub: Boolean, drill: String? = "dml-
     (if (sub) "Z formuly ľavej strany odvodená formula pravej, logické zákony pomenované" else "Ekvivalencia formúl oboch strán, logické zákony pomenované") to 1,
     "Záver: vzťah platí pre každý prvok, teda vždy" to 1,
 ) else listOf(
-    "Obe strany rozpísané na formuly a nájdené, kde sa líšia" to 1,
-    "Konkrétne univerzum a množiny" to 1,
+    // the test asks for the counterexample and its check only (balík kap. 5, "Vyvrátenie množinovej rovnosti")
+    "Konkrétne univerzum a množiny" to 2,
     "Obe strany na nich vypočítané a ukázané, že vzťah neplatí" to 2,
 )).map { (t, p) -> Rubric(mm(t), p, drill) }
 
@@ -476,7 +476,7 @@ fun SolutionScope.injectivity(f: Affine, aim: Aim) {
     val eqs = f.m.indices.map { i -> linTex(f.m[i], vs, f.c[i]) + "=" + linTex(f.m[i], vs, f.c[i], "'") }
     val diffs = f.m.indices.map { i -> Terms.lin(f.m[i].map { Frac.of(it) }, a.map { v -> "($v-$v')" }) + "=0" }
     aim(mm("Podľa Definície 5.9 je §f§ prosté, ak z rovnosti obrazov plynie rovnosť argumentov. Rovnosť obrazov rozpíšem po zložkách a prevediem na rozdiely."),
-        Formula("(\\forall ${args.let { if (f.k == 1) it else "($it)" }},${args2.let { if (f.k == 1) it else "($it)" }})\\big(f($args)=f($args2)\\Rightarrow ${if (f.k == 1) "$args=$args2" else "($args)=($args2)"}\\big)"),
+        Formula("(\\forall ${args.let { if (f.k == 1) it else "($it)" }},${args2.let { if (f.k == 1) it else "($it)" }}\\in ${spaceTex(f.real, f.k)})\\big(f($args)=f($args2)\\Rightarrow ${if (f.k == 1) "$args=$args2" else "($args)=($args2)"}\\big)"),
         Formula("f($args)=f($args2)\\Leftrightarrow " + eqs.joinToString("\\wedge ") { "($it)" } + "\\Leftrightarrow " + diffs.joinToString("\\wedge ") { "($it)" }))
     if (f.injective) {
         if (f.k == 1) aim(mm("Keďže §${f.m[0][0]}\\neq 0§, plynie §${a[0]}-${a[0]}'=0§, teda §${a[0]}=${a[0]}'§. Zobrazenie **je** injektívne."))
@@ -709,9 +709,10 @@ private val DefinitionAsks = listOf(
 fun setsGeneratedProblem(r: Random): PaperProblem {
     val defs = DefinitionAsks.random(r)
     val card = cardinalityExercise(r)
-    val third = when (r.nextInt(4)) { 0, 1 -> identityExercise(r); 2 -> affineExercise(r, listOf(AffShape.Z22, AffShape.R32, AffShape.Z21).random(r)); else -> nonlinearExercise(r) }
+    // the same draws as before the maps that are not linear came: a saved mock result is graded against the same problem
+    val third = if (r.nextBoolean()) identityExercise(r) else affineExercise(r, listOf(AffShape.Z22, AffShape.R32, AffShape.Z21).random(r))
     val text = "a) $defs b) ${card.prompt.replace('$', '§')} c) ${third.prompt.replace('$', '§')}" +
-        "" // each drill's prompt ends with the test's own instruction (InjSurjAsk, IdentityAsk)
+        (if (third.prompt.contains(IdentityAsk) || third.prompt.contains(InjSurjAsk)) "" else " $IdentityAsk")
     return PaperProblem(
         n = 2, pts = 10, title = "Množiny a zobrazenia", text = mm(text), minutes = 25,
         checklist = listOf(
