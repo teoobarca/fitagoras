@@ -235,14 +235,17 @@ fun SeriesScreen(store: Store, warm: Boolean, onReport: (String) -> Unit, onClos
     key(round, seed) {
         val ex = remember { Generators.getValue(gen)(kotlin.random.Random(seed)) }
         val first = remember { !store.tried("gen:${ex.template}") }
+        // a scored proof on paper: the share of its points the tutor found (ExerciseView onScore)
+        var got by remember { mutableStateOf<Double?>(null) }
         val last = warm && round == plan.lastIndex
         ExerciseView(
             ex, solo = false, frame = Frame(if (warm) warmDone + round + 1 else 0, if (warm) warmDone + plan.size else 0, onClose, onReport, "Zavrieť", unit = "príklad"),
             doneLabel = if (last) "Ukáž odhad" else "Ďalší príklad", firstTime = first,
             heading = if (warm) "Rozcvička, príklad ${pick.n} na ${course.test.acc}" else "Príklad ${pick.n} na ${course.test.acc}",
-            onNew = if (warm) null else { ok, aided -> recordExercise(store, ex, ok, aided); seed = kotlin.random.Random.nextInt() },
+            onNew = if (warm) null else { ok, aided -> recordExercise(store, ex, ok, aided, got); seed = kotlin.random.Random.nextInt() },
+            onScore = { got = it },
         ) { ok, aided ->
-            recordExercise(store, ex, ok, aided)
+            recordExercise(store, ex, ok, aided, got)
             skip = if (ok && !aided) "gen:${ex.template}" else null
             if (last) onClose() else round++
         }

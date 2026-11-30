@@ -449,7 +449,8 @@ fun RouteItem(route: String, store: Store, clips: ClipHost, frame: Frame, onDone
             val gen = genOf(id) ?: Generators.keys.first()
             var seed by remember(route) { mutableIntStateOf(kotlin.random.Random.nextInt()) }
             val ex = remember(seed) { Generators.getValue(gen)(kotlin.random.Random(seed)) }
-            ExerciseView(ex, solo = true, frame = frame) { ok, aided -> recordExercise(store, ex, ok, aided); onDone() }
+            var got by remember(ex) { mutableStateOf<Double?>(null) }
+            ExerciseView(ex, solo = true, frame = frame, onScore = { got = it }) { ok, aided -> recordExercise(store, ex, ok, aided, got); onDone() }
         }
         "concept" -> ConceptById[id]?.let { ConceptFlow(it, store, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
         "proof" -> ProofById[id]?.let { ProofFlow(it, store, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }

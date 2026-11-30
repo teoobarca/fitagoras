@@ -562,13 +562,8 @@ private val matice = lesson("dml-mi-matice", "Mocnina matice", 16, "Najčastejš
 
 /* ---- Past papers: this topic's problem 1 ------------------------------------------------------------------------- */
 
-private fun matrixRubric(pts: Int, drill: String) = listOf(
-    Rubric("Niekoľko mocnín spočítaných a odhad §A^n§", 3, drill),
-    Rubric("ZK pre §n=1§", 1, "proof:dml-mi-p-matice"),
-    Rubric("IK: IP pre pevné ľubovoľné §n§ a cieľ §V(n+1)§", 2, "proof:dml-mi-p-matice"),
-    Rubric("§A^{n+1}=A^n\\cdot A§ s vyznačeným IP a úprava na odhad", pts - 7, drill),
-    Rubric("Záver podľa princípu MI", 1, "proof:dml-mi-p-matice"),
-).map { it.copy(text = m(it.text)) }
+/** The rubric every matrix power is graded by (InductionGen.kt), its lines about the induction sending to the proof. */
+private fun matrixRubric(pts: Int, drill: String) = miMatrixRubric(pts, drill, "proof:dml-mi-p-matice")
 
 
 private val paper2025e = PaperProblem(1, 10, "Mocnina matice", pMatice.task, 25, matrixRubric(10, "dml-mi-matica-jordan"),

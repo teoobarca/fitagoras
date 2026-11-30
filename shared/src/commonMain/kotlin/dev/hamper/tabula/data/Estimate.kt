@@ -95,7 +95,8 @@ fun typeKey(route: String): String = "gen:" + route.removePrefix("gen:").let { T
 /**
  * What one answer says about a type, 0 to 1: right without help 1; right with the method, a hint or the solution 0.6; a
  * part wrong and then corrected 0.5 (on paper that part's points are gone, the rest stands); wrong with help (also
- * "Neviem") 0.2. A problem written on paper counts the share of its points the student gave or the tutor found; a
+ * "Neviem") 0.2. A problem written on paper, also a proof at the end of a problem, counts the share of its points the
+ * student gave or the tutor found; a
  * definition or a proof written from memory is right (1) or not (0.2).
  */
 fun answerValue(a: Attempt): Double = a.got ?: when {
@@ -104,6 +105,18 @@ fun answerValue(a: Attempt): Double = a.got ?: when {
     a.ok -> 0.6
     !a.aided -> 0.5
     else -> 0.2
+}
+
+/**
+ * A proof on paper scored like a test problem ([Answer.Paper.pts]): the share of its points on the lines the tutor's
+ * sure verdict found; null without points or lines, and for a refused paper with every line found (that would read as
+ * full marks for a paper the tutor would not accept).
+ */
+fun paperShare(pts: List<Int>, found: Set<Int>?, refused: Boolean): Double? {
+    val all = pts.sum().takeIf { it > 0 } ?: return null
+    found ?: return null
+    if (refused && found.size >= pts.size) return null
+    return pts.filterIndexed { i, _ -> i in found }.sum().toDouble() / all
 }
 
 /** How much newer answers weigh: the newest 1, the one before it 0.6, then 0.36, … */

@@ -116,7 +116,7 @@ fun miesto(ex: Exercise, answers: List<Any>, odpoved: String?, vazba: String?, k
             when (val a = p.answer) {
                 is Answer.Numbers -> appendLine("Správna odpoveď (appka ju ukáže po odpovedi): ${t(a.shown)}")
                 is Answer.Choice -> { a.options.forEachIndexed { k, o -> appendLine("  ${'a' + k}) ${t(o)}" + if (k == a.correct) "  (správna)" else "") }; appendLine("Prečo: ${t(a.why)}") }
-                is Answer.Paper -> { appendLine("Píše sa na papier. Vzor: " + a.sample.joinToString(" ") { t(it) }); appendLine("Na čo sa pozerá cvičiaci: " + a.look.joinToString("; ") { t(it) }) }
+                is Answer.Paper -> { appendLine("Píše sa na papier. Vzor: " + a.sample.joinToString(" ") { t(it) }); appendLine("Na čo sa pozerá cvičiaci: " + a.look.indices.joinToString("; ") { i -> t(a.look[i]) + (a.pts.getOrNull(i)?.let { " ($it b)" } ?: "") }) }
                 else -> {}
             }
             p.hint?.let { appendLine("Nápoveda appky: ${t(it)}") }
@@ -129,7 +129,7 @@ fun miesto(ex: Exercise, answers: List<Any>, odpoved: String?, vazba: String?, k
     // a part written on paper is judged from a photo against its model, as a test problem's part is
     val papier = (part?.answer as? Answer.Paper)?.let { a ->
         UlohaNaPapier("uloha", ex.label, t(ex.prompt) + "\nTáto časť: " + t(part.q), vzor = a.sample.map { t(it) }, body = a.look.map { t(it) },
-            pravidla = KurzKontext.zhrnutie(kurz).take(8), zdroj = ex.src)
+            pravidla = KurzKontext.zhrnutie(kurz).take(8), pts = a.pts.takeIf { it.isNotEmpty() }, zdroj = ex.src)
     }
     return MiestoAppky(ex.label, kurz, opis, gem = gem, odpoved = odpoved, papier = papier, route = "gen:${ex.template}")
 }

@@ -109,9 +109,10 @@ suspend fun citajText(klient: ResponsesKlient, n: Nastavenie, u: UlohaNaPapier, 
 /**
  * What a teacher would say about the paper (Teo, 18. 11.: "či by mi táto definícia bola uznaná", not whether it ticks
  * the app's boxes). [text] is the answer itself, the verdict first; [splnene] are the app's checklist items the paper
- * covers in substance, ticked quietly where a lesson keeps the list.
+ * covers in substance, ticked quietly where a lesson keeps the list; [najdene] the same before a refused paper's
+ * ticks are dropped, for a scored list that shows what the paper has.
  */
-data class Posudok(val verdikt: Verdikt, val text: String, val splnene: Set<Int>, val istota: String) {
+data class Posudok(val verdikt: Verdikt, val text: String, val splnene: Set<Int>, val istota: String, val najdene: Set<Int> = splnene) {
     enum class Verdikt { UZNAL_BY, S_VYHRADOU, NEUZNAL_BY }
 }
 
@@ -171,7 +172,8 @@ fun posudokZJson(text: String, u: UlohaNaPapier): Posudok? {
         v == Posudok.Verdikt.NEUZNAL_BY && b0.size == u.body.size -> emptySet()
         else -> b0
     }
-    return Posudok(v, t, b, j.optString("istota", "stredna"))
+    // what the paper has, as the tutor found it (a scored list shows it), also on a refused paper that has every line
+    return Posudok(v, t, b, j.optString("istota", "stredna"), if (j.optString("istota") == "nizka") emptySet() else b0)
 }
 
 /**

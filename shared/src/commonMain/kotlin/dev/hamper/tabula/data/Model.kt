@@ -352,9 +352,24 @@ sealed interface Answer {
      * the tutor's verdict, or say "Mám to" / "Nemám". Nothing to tick. [sample]: the model lines, shown only once the
      * student has written theirs; [look]: what a grader looks for (folded background, the tutor's checklist); [miss]:
      * the feedback after "Nemám", its first sentence what the text must contain. The value kept for a done part is 1.
+     * [pts]: the points of each [look] line, as a test problem of this kind is scored (empty = no points; the split is
+     * the app's estimate, the tests give points per problem only). [model]: the model as a whole solution along its
+     * Postup, shown instead of the [sample] lines (which are then its text, for the tutor); build both with [paperOf].
      */
-    data class Paper(val sample: List<String>, val look: List<String>, val miss: String) : Answer
+    data class Paper(val sample: List<String>, val look: List<String>, val miss: String, val pts: List<Int> = emptyList(), val model: Solution? = null) : Answer {
+        init { require(pts.isEmpty() || pts.size == look.size) { "a point for every look line" } }
+    }
 }
+
+/**
+ * A proof written on paper against a model solution and a scored checklist: the model is the exercise's own solution
+ * (Zásada 13: nothing typed next to it), the checklist the [rubric] of a test problem of this kind, the same lines a
+ * generated paper grades.
+ */
+fun paperOf(model: Solution, rubric: List<Rubric>, miss: String): Answer.Paper = Answer.Paper(
+    model.steps.map { st -> (listOf(st.say) + st.math.map { f -> "$$" + f.tex + "$$" }).joinToString(" ") },
+    rubric.map { it.text }, miss, rubric.map { it.pts }, model,
+)
 
 /** The verdict on the student's own list: [head] the summary (its first sentence the verdict), [each] per entry what is wrong with it (null = fine). */
 data class VectorsResult(val ok: Boolean, val head: String, val each: List<String?>)

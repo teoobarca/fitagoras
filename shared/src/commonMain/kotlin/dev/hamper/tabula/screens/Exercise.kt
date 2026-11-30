@@ -51,7 +51,7 @@ fun parseFrac(s: String): Frac? {
 @Composable
 fun ExerciseView(
     ex: Exercise, solo: Boolean, frame: Frame, doneLabel: String = "Pokračovať", onNew: ((ok: Boolean, aided: Boolean) -> Unit)? = null, firstTime: Boolean = false,
-    onKnow: (() -> Unit)? = null, heading: String? = null, onDone: (ok: Boolean, aided: Boolean) -> Unit,
+    onKnow: (() -> Unit)? = null, heading: String? = null, onScore: (Double?) -> Unit = {}, onDone: (ok: Boolean, aided: Boolean) -> Unit,
 ) {
     // in a lesson the exercise is kept in its step (gone back to, it shows what was answered); answers that cannot be
     // read back (never expected) leave it unkept rather than half restored
@@ -67,13 +67,13 @@ fun ExerciseView(
         }
     }
     LaunchedEffect(nav, fp) { nav?.put("ex.fp", fp) }
-    CompositionLocalProvider(LocalStepNav provides nav) { ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onDone) }
+    CompositionLocalProvider(LocalStepNav provides nav) { ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onScore, onDone) }
 }
 
 @Composable
 private fun ExerciseBody(
     ex: Exercise, solo: Boolean, frame: Frame, doneLabel: String, onNew: ((ok: Boolean, aided: Boolean) -> Unit)?, firstTime: Boolean,
-    onKnow: (() -> Unit)?, heading: String?, onDone: (ok: Boolean, aided: Boolean) -> Unit,
+    onKnow: (() -> Unit)?, heading: String?, onScore: (Double?) -> Unit, onDone: (ok: Boolean, aided: Boolean) -> Unit,
 ) {
     val c = T.c
     val hx = rememberHaptics()
@@ -317,10 +317,16 @@ private fun ExerciseBody(
                         is Answer.Vectors -> VectorsInput(vecs!!, enabled = verdict == null, firstAnswer = Modifier.firstAnswer(fit))
                         is Answer.Paper -> if (!paperOpen) Sub("Napíš to na papier vlastnými slovami. Vzor ukážem, až budeš mať.", Modifier.firstAnswer(fit))
                             else Column {
-                                SourceCard("Vzor") { a.sample.forEach { l -> Rich(l, style = MaterialTheme.typography.bodyLarge, color = c.ink); Spacer(Modifier.height(6.dp)) } }
+                                // a whole proof: its model along the goals of the method, as the solution shows it
+                                if (a.model != null) { Label("Vzor"); Spacer(Modifier.height(8.dp)); SolutionView(a.model) }
+                                else SourceCard("Vzor") { a.sample.forEach { l -> Rich(l, style = MaterialTheme.typography.bodyLarge, color = c.ink); Spacer(Modifier.height(6.dp)) } }
                                 // stays after the verdict: the tutor's reasons on a photo are what explains a "neuznal by som"
                                 Spacer(Modifier.height(6.dp))
-                                PorovnanieSPapierom(miestoTutora, a.look, paperSaid, { h, _ -> if (verdict == null) paperSaid = h })
+                                PorovnanieSPapierom(miestoTutora, a.look, paperSaid, { h, ps ->
+                                    // the tutor's sure verdict on a scored proof: the share of its points goes to the estimate; the
+                                    // student's own word (no verdict) counts as right or wrong, the last word wins
+                                    if (verdict == null) { paperSaid = h; onScore(ps?.let { paperShare(a.pts, it.najdene, it.verdikt == dev.hamper.tabula.tutor.Posudok.Verdikt.NEUZNAL_BY) }) }
+                                }, body = a.pts)
                             }
                         is Answer.Choice -> {}
                     }

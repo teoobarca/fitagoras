@@ -43,8 +43,9 @@ import dev.hamper.tabula.res.*
 /** Options in a stable shuffled order per item, so the right one isn't always first. Two-option pairs keep their order. */
 fun order(id: String, n: Int): List<Int> = if (n < 3) (0 until n).toList() else (0 until n).shuffled(Random(id.hashCode()))
 
-fun recordExercise(store: Store, ex: Exercise, ok: Boolean, aided: Boolean) {
-    store.record("gen:${ex.template}", ok, aided, Mistake("gen:${ex.template}", ex.label, "Chyba v príklade: ${ex.src}", "gen:${ex.template}", currentTimeMillis()))
+/** [got]: the share of a scored proof's points the tutor found on the paper (data/Estimate.kt, paperShare), else null. */
+fun recordExercise(store: Store, ex: Exercise, ok: Boolean, aided: Boolean, got: Double? = null) {
+    store.record("gen:${ex.template}", ok, aided, Mistake("gen:${ex.template}", ex.label, "Chyba v príklade: ${ex.src}", "gen:${ex.template}", currentTimeMillis()), got)
 }
 
 /* ---- Definition in three layers, then from memory ------------------------------------------------------------- */

@@ -166,22 +166,30 @@ object Hodnotenie {
 /**
  * After the sample, one way (Teo, 18. 11.: "teraz je toho too much … nikdy sa toľko neodklikám"): photograph the paper
  * and get a teacher's verdict in the step; without the tutor one tap, "Mám to" or "Nemám", or nothing at all. The
- * checklist is only background to unfold ("Na čo sa pozerá cvičiaci"), never ticked, no points at its lines.
+ * checklist is only background to unfold ("Na čo sa pozerá cvičiaci"), never ticked; points at its lines only where a proof is scored as a test problem ([body]).
  * [hodnotenie] is the one value the caller keeps (Hodnotenie); the last word wins: a tap replaces a verdict and a new
  * sure verdict replaces a tap. A verdict the tutor is unsure of changes nothing, the student still says it.
+ * [body]: the points of each [podklad] line (a proof scored as a test problem): the folded list says what it is worth,
+ * each line its points, and after a sure verdict which lines the tutor found and their sum. [otvoreny], [otvorFotak]:
+ * the list unfolded and the camera at once (screenshots).
  */
 @Composable
 fun PorovnanieSPapierom(
     miesto: () -> dev.hamper.tabula.tutor.MiestoAppky, podklad: List<String>, hodnotenie: Int?, onHodnotenie: (Int?, Posudok?) -> Unit,
     navyse: List<String> = emptyList(),
+    body: List<Int> = emptyList(),
+    otvoreny: Boolean = false,
+    otvorFotak: Boolean = false,
 ) {
     val c = T.c
     // the newest photo's verdict on screen (null: none yet, or an unsure one)
     var vidno by remember { mutableStateOf<Posudok.Verdikt?>(null) }
-    PapierKontrola(miesto) { ps, _ ->
-        if (ps.istota != "nizka") { vidno = ps.verdikt; onHodnotenie(if (ps.verdikt == Posudok.Verdikt.NEUZNAL_BY) Hodnotenie.TUTOR_NEUZNAL else Hodnotenie.TUTOR_UZNAL, ps) }
+    // the checklist lines the sure verdict found on the paper (shown with their points)
+    var najdene by remember { mutableStateOf<Set<Int>?>(null) }
+    PapierKontrola(miesto, otvorFotak) { ps, _ ->
+        if (ps.istota != "nizka") { vidno = ps.verdikt; najdene = ps.najdene; onHodnotenie(if (ps.verdikt == Posudok.Verdikt.NEUZNAL_BY) Hodnotenie.TUTOR_NEUZNAL else Hodnotenie.TUTOR_UZNAL, ps) }
         // an unsure verdict on a new photo: an older photo's verdict no longer speaks for this paper, the student does
-        else { vidno = null; if (hodnotenie == Hodnotenie.TUTOR_UZNAL || hodnotenie == Hodnotenie.TUTOR_NEUZNAL) onHodnotenie(null, ps) }
+        else { vidno = null; najdene = null; if (hodnotenie == Hodnotenie.TUTOR_UZNAL || hodnotenie == Hodnotenie.TUTOR_NEUZNAL) onHodnotenie(null, ps) }
     }
     // the student can always say it themselves, also against a verdict (the last word counts)
     run {
@@ -200,10 +208,22 @@ fun PorovnanieSPapierom(
     }
     if (podklad.isNotEmpty()) {
         Spacer(Modifier.height(10.dp))
-        var otvor by remember { mutableStateOf(false) }
-        Quiet(if (otvor) "Skryť podklad" else "Na čo sa pozerá cvičiaci", { otvor = !otvor }, color = c.ink2)
+        var otvor by remember { mutableStateOf(otvoreny) }
+        // a scored list (a proof as a test problem): its points by each line, the whole as the test gives it, and what
+        // the tutor's sure verdict found on the paper, in the same points
+        val spolu = body.sum().takeIf { body.size == podklad.size && it > 0 }
+        Quiet(if (otvor) "Skryť podklad" else if (spolu != null) "Ako sa to boduje ($spolu b)" else "Na čo sa pozerá cvičiaci", { otvor = !otvor }, color = c.ink2)
         if (otvor) {
-            podklad.forEach { p -> Row(Modifier.padding(bottom = 6.dp)) { Text("•  ", style = MaterialTheme.typography.bodyMedium, color = c.ink2); Rich(p, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink2) } }
+            // a refused paper with every line found would read as full marks: then the list says nothing of the paper
+            val n = najdene.takeIf { spolu != null && vidno != null && !(vidno == Posudok.Verdikt.NEUZNAL_BY && it?.size == podklad.size) }
+            n?.let { f -> Text("Pytagoras našiel na papieri ${body.filterIndexed { i, _ -> i in f }.sum()} z $spolu b.", style = MaterialTheme.typography.labelLarge, color = c.ink); Spacer(Modifier.height(6.dp)) }
+            podklad.forEachIndexed { i, p -> Row(Modifier.padding(bottom = 6.dp)) {
+                val ok = n?.contains(i) == true
+                Text(if (ok) "✓  " else "•  ", style = MaterialTheme.typography.bodyMedium, color = if (ok) c.good else c.ink2)
+                Rich(p, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                if (spolu != null) Text("  ${body[i]} b", style = MaterialTheme.typography.labelLarge, color = c.ink, softWrap = false)
+            } }
+            if (spolu != null) Text("Body za riadky sú odhad appky; písomky dávajú body za celý príklad.", style = MaterialTheme.typography.bodySmall, color = c.ink3)
             if (navyse.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text("Navyše zo skrípt, netreba", style = MaterialTheme.typography.labelLarge, color = c.ink3)

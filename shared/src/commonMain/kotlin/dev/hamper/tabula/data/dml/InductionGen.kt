@@ -60,6 +60,45 @@ private fun <T> Random.shuffled(correct: T, wrong: List<T>): Pair<List<T>, Int> 
     return all to all.indexOf(correct)
 }
 
+/* ---- Rubrics: how a test scores a proof by induction ------------------------------------------------------------- */
+
+/*
+ * One rubric per kind of problem 1, the same lines for a past paper, a generated paper and the exercise's proof on paper.
+ * The tests give points per problem only (9 or 10; zdroje/testy-dml-2.md), the split per line is the app's estimate:
+ * the guess and the base case are worth little, the step with the IP marked carries the most (the papers ask for it in
+ * words: "Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad").
+ */
+
+private fun rub(drill: String?, vararg r: Pair<String, Int>) = r.map { (t, p) -> Rubric(m(t), p, drill) }
+
+/** A matrix power, [pts] 9 or 10; [proof] where the lines about the induction itself send to practise. */
+internal fun miMatrixRubric(pts: Int = 10, drill: String? = "dml-mi-matica", proof: String? = drill) = listOf(
+    Rubric(m("Niekoľko mocnín spočítaných a odhad §A^n§"), 3, drill),
+    Rubric(m("ZK pre §n=1§"), 1, proof),
+    Rubric(m("IK: IP pre pevné ľubovoľné §n§ a cieľ §V(n+1)§"), 2, proof),
+    Rubric(m("§A^{n+1}=A^n\\cdot A§ s vyznačeným IP a úprava na odhad"), pts - 7, drill),
+    Rubric(m("Záver podľa princípu MI"), 1, proof),
+)
+
+/** A two-step recurrence by strong induction; [L] the sequence's letter. */
+internal fun miRecRubric(pts: Int = 10, drill: String? = "dml-mi-rek", L: String = "A") = rub(drill,
+    "ZK pre §n=1§ aj §n=2§" to 2, "Silná indukcia: IP pre §k\\in\\{1,\\dots,n\\}§, §n\\geq 2§" to 2,
+    "Rekurencia a IP pre §${L}_n§ aj §${L}_{n-1}§, vyznačené" to pts - 7, "Úprava na tvar pre §n+1§" to 2, "Záver podľa silného princípu MI" to 1)
+
+/** A sum by weak induction. */
+internal fun miSumRubric(drill: String? = "dml-mi-suma") = rub(drill,
+    "ZK: obe strany pre §n=1§" to 2, "IK: IP pre pevné ľubovoľné §n§ a cieľ §V(n+1)§" to 2,
+    "Súčet do §n+1§ rozdelený na súčet do §n§ a posledný člen, IP vyznačené, úprava na pravú stranu §V(n+1)§" to 4, "Záver podľa princípu MI" to 2)
+
+/** Divisibility by weak induction. */
+internal fun miDivRubric(drill: String? = "dml-mi-del") = rub(drill,
+    "ZK s výpočtom pre §n=1§ a násobok" to 2, "IP pre pevné ľubovoľné §n§, rozpísané: §T(n)=d\\ell§, §\\ell\\in\\mathbb{Z}§" to 2,
+    "Výraz pre §n+1§ ako násobok výrazu pre §n§ a zvyšok, IP vyznačené, výsledok §d\\cdot(\\text{celé číslo})§" to 4, "Záver podľa princípu MI" to 2)
+
+/** The proof on paper as the last part of an induction exercise: the model is its own solution, the checklist its rubric. */
+private fun miPaperPart(sol: Solution, rubric: List<Rubric>, q: String, miss: String, hint: String): (List<Any>) -> Part =
+    { _ -> Part(m(q), paperOf(sol, rubric, m(miss)), aim = 2, hint = m(hint)) }
+
 /* ---- 1. Sums: Σ f(k) = F(n) --------------------------------------------------------------------------------------- */
 
 internal class MiSumFamily(
@@ -222,6 +261,7 @@ internal fun miSum(r: Random): Pair<Exercise, String> {
     val l1 = s.f(1)
     val (stepOpts, stepOk) = r.shuffled(s.fNext, listOf(s.fTex("n"), s.nextTex))
     val (endOpts, endOk) = r.shuffled(s.nextTex, listOf(s.partialTex, s.thirdTex))
+    val sol = miSumSolution(s)
     return Exercise(
         "dml-mi-suma", "Súčet indukciou", s.src,
         m("""Dokažte matematickou indukcí, že pro všechna §n\in\mathbb{N}§ platí §$claim§."""),
@@ -241,9 +281,12 @@ internal fun miSum(r: Random): Pair<Exercise, String> {
                 wrong = endOpts.withIndex().filter { it.index != endOk }.associate { (i, o) ->
                     i to m(if (o == s.partialTex) s.partialWhy else s.thirdWhy)
                 }), hint = m("Indukčný krok dokazuje §V(n+1)§. Ako vyzerá pravá strana tvrdenia, keď do nej za §n§ dosadíš §n+1§?"), aim = 2) },
+            miPaperPart(sol, miSumRubric(), "Na papier: celý dôkaz indukciou, so ZK, IK a vyznačeným IP.",
+                "Celý dôkaz má ZK, IP pre pevné ľubovoľné §n§, krok s vyznačeným IP a záver. V kroku rozdelíš súčet do §n+1§ na súčet do §n§ a posledný člen. Za ZK a záver bez kroku dáva zoznam len 4 z 10 b.",
+                "Súčet do §n+1§ je súčet do §n§ plus člen pre §k=n+1§; na súčet do §n§ použi IP a uprav na pravú stranu §V(n+1)§."),
         ),
         postup = MiWeakPostup,
-        solution = { miSumSolution(s) },
+        solution = { sol },
         hint = m("Súčet do §n+1§ rozdeľ na súčet do §n§ a posledný člen. Na súčet do §n§ použi IP."),
     ) to m("Rovnosť §$claim§ platí pre všetky §n\\in\\mathbb{N}§.")
 }
@@ -320,11 +363,11 @@ internal fun miDiv(r: Random): Pair<Exercise, String> {
     val d = dv.d; val t = dv.tex(); val t1v = dv.at(1)
     // T(n+1) = G·T(n) + K·(t2 written for n)
     val kk = dv.k
-    val rest = if (dv.t2.base == 1L) "${kk * dv.t2.coef}" else miTimes(kk * dv.t2.coef, miPow(dv.t2.base, miLin(dv.t2.e.toLong(), dv.t2.s.toLong())))
     val (ipOpts, ipOk) = r.shuffled(
         "Nech §n\\in\\mathbb{N}§ je pevné a §$d\\mid $t§, teda §$t=$d\\ell§ pre nejaké §\\ell\\in\\mathbb{Z}§.",
         listOf("Predpokladajme, že §$d\\mid $t§ pre všetky §n\\in\\mathbb{N}§.", "Predpokladajme, že §$d\\mid ${dv.tex("n+1")}§."),
     )
+    val sol = miDivSolution(dv)
     return Exercise(
         "dml-mi-del", "Deliteľnosť indukciou", "Skriptá, Cvičenie 4.1 a 4.2",
         m("""Dokažte matematickou indukcí, že §$t§ je dělitelné §$d§ pro všechna §n\in\mathbb{N}§."""),
@@ -347,23 +390,31 @@ internal fun miDiv(r: Random): Pair<Exercise, String> {
                 wrong = ipOpts.withIndex().filter { it.index != ipOk }.associate { (i, o) ->
                     i to m(if (o.contains("všetky")) "To je celé tvrdenie, ktoré máš dokázať. Dombek: opravujúci sa tu zastaví, „to jsme měli dokázat“." else "To je záver kroku, ten predpokladať nesmieš. Predpokladáš tvrdenie pre §n§.")
                 }), hint = m("IP je to, z čoho v indukčnom kroku dokazuješ §V(n+1)§. Pre aké §n§ ho smieš predpokladať?"), aim = 2) },
+            miPaperPart(sol, miDivRubric(), "Na papier: celý dôkaz indukciou, so ZK, IK a vyznačeným IP.",
+                "Celý dôkaz má ZK, rozpísaný IP pre pevné ľubovoľné §n§, krok s vyznačeným IP a záver. IP znie §$t=$d\\ell§, §\\ell\\in\\mathbb{Z}§; v kroku napíšeš výraz pre §n+1§ ako násobok výrazu pre §n§ a zvyšok. Za ZK a záver bez kroku dáva zoznam len 4 z 10 b.",
+                "Výraz pre §n+1§ napíš ako §${dv.g}\\cdot\\big($t\\big)§ plus zvyšok, za zátvorku dosaď §$d\\ell§ z IP a vytkni §$d§."),
         ),
         postup = MiWeakPostup,
-        solution = {
-            val (claimAim, zk, ik, end) = MiWeakPostup
-            MiWeakPostup.solve {
-                claimAim("Dokazujem slabou indukciou výrok §V(n)§ pre všetky §n\\in\\mathbb{N}§.", "$d\\mid $t")
-                zk("Pre §n=1§ vyjde §$t1v§, a to je násobok §$d§.", "$t1v=$d\\cdot ${Terms.paren(t1v / d)}")
-                ik("Nech §n\\in\\mathbb{N}§ je pevné ľubovoľné a §$t=$d\\ell§ pre nejaké §\\ell\\in\\mathbb{Z}§ (IP). Výraz pre §n+1§ napíšem ako násobok výrazu pre §n§ a zvyšok.",
-                    Formula(dv.tex("n+1") + "=" + Terms.times(dv.g, "\\big($t\\big)") + plusTerm(rest), "Prvý člen vytknem, zvyšok dopočítam."))
-                ik("Za výraz v zátvorke dosadím z IP a vytknem §$d§; číslo v zátvorke je celé.",
-                    Formula("\\stackrel{IP}{=}" + Terms.times(dv.g, "$d\\ell") + plusTerm(rest) + "=$d\\Big(" + Terms.times(dv.g, "\\ell") + plusTerm(if (dv.t2.base == 1L) "${kk * dv.t2.coef / d}" else miTimes(kk * dv.t2.coef / d, miPow(dv.t2.base, miLin(dv.t2.e.toLong(), dv.t2.s.toLong())))) + "\\Big)", "Tu som použil IP."))
-                ik("Teda §$d\\mid ${dv.tex("n+1")}§, a to je §V(n+1)§.")
-                end("Podľa slabého princípu MI je §$t§ deliteľné §$d§ pre všetky §n\\in\\mathbb{N}§.")
-            }
-        },
+        solution = { sol },
         hint = m("Napíš člen pre §n+1§ ako násobok člena pre §n§. Vytkni výraz z IP a pozri, čo zvýši."),
     ) to m("§$d\\mid $t§ pre všetky §n\\in\\mathbb{N}§.")
+}
+
+/** The solution of a divisibility by weak induction, the same for the exercise and its proof on paper (Zásada 13). */
+internal fun miDivSolution(dv: MiDiv): Solution {
+    val d = dv.d; val t = dv.tex(); val t1v = dv.at(1); val kk = dv.k
+    val rest = if (dv.t2.base == 1L) "${kk * dv.t2.coef}" else miTimes(kk * dv.t2.coef, miPow(dv.t2.base, miLin(dv.t2.e.toLong(), dv.t2.s.toLong())))
+    val (claimAim, zk, ik, end) = MiWeakPostup
+    return MiWeakPostup.solve {
+        claimAim("Dokazujem slabou indukciou výrok §V(n)§ pre všetky §n\\in\\mathbb{N}§.", "$d\\mid $t")
+        zk("Pre §n=1§ vyjde §$t1v§, a to je násobok §$d§.", "$t1v=$d\\cdot ${Terms.paren(t1v / d)}")
+        ik("Nech §n\\in\\mathbb{N}§ je pevné ľubovoľné a §$t=$d\\ell§ pre nejaké §\\ell\\in\\mathbb{Z}§ (IP). Výraz pre §n+1§ napíšem ako násobok výrazu pre §n§ a zvyšok.",
+            Formula(dv.tex("n+1") + "=" + Terms.times(dv.g, "\\big($t\\big)") + plusTerm(rest), "Prvý člen vytknem, zvyšok dopočítam."))
+        ik("Za výraz v zátvorke dosadím z IP a vytknem §$d§; číslo v zátvorke je celé.",
+            Formula("\\stackrel{IP}{=}" + Terms.times(dv.g, "$d\\ell") + plusTerm(rest) + "=$d\\Big(" + Terms.times(dv.g, "\\ell") + plusTerm(if (dv.t2.base == 1L) "${kk * dv.t2.coef / d}" else miTimes(kk * dv.t2.coef / d, miPow(dv.t2.base, miLin(dv.t2.e.toLong(), dv.t2.s.toLong())))) + "\\Big)", "Tu som použil IP."))
+        ik("Teda §$d\\mid ${dv.tex("n+1")}§, a to je §V(n+1)§.")
+        end("Podľa slabého princípu MI je §$t§ deliteľné §$d§ pre všetky §n\\in\\mathbb{N}§.")
+    }
 }
 
 /* ---- 3. Matrix powers: guess A^n, prove it ------------------------------------------------------------------------ */
@@ -519,6 +570,16 @@ internal fun miMatrix(r: Random, kind: Int = r.nextInt(4)): Pair<Exercise, Strin
         "Predpokladám, že tvar platí pre všetky §n\\in\\mathbb{N}§." to "To je celé tvrdenie, ktoré máš dokázať. Predpokladáš ho len pre jedno pevné §n§ (Dombek, 19. 10.).",
         "V tvare §A^n§ nahradím §n§ výrazom §n+1§." to "To je cieľ kroku, nie jeho dôkaz. Treba ho vypočítať ako §A^n\\cdot A§.",
     )
+    val (guess, zk, ik, end) = MiMatrixPostup
+    val sol = MiMatrixPostup.solve {
+        guess("Najprv spočítam niekoľko mocnín a hľadám, čo sa mení s §n§.", "A^2=${miPmatL(a2)},\\quad A^3=${miPmatL(a3)}")
+        guess("Odhad zapíšem ako výrok §V(n)§ pre všetky §n\\in\\mathbb{N}§.", "A^n=${f.right.tex("n")}")
+        zk("Pre §n=1§ dá odhad maticu §${miPmatL(f.right.at(1))}§, a to je §A^1=A§.")
+        ik("Nech §n\\in\\mathbb{N}§ je pevné ľubovoľné a platí §A^n=${f.right.tex("n")}§ (IP). §A^{n+1}§ rozložím na §A^n\\cdot A§ a za §A^n§ dosadím odhad.",
+            listOf(Formula("A^{n+1}=A^n\\cdot A\\stackrel{IP}{=}${f.right.tex("n")}\\cdot ${miPmatL(f.a)}", "Tu som použil IP.")) + f.middle.map { Formula("=$it") })
+        ik("Vyšiel tvar odhadu s §n+1§ namiesto §n§, teda §V(n+1)§.")
+        end("Podľa slabého princípu MI platí §A^n=${f.right.tex("n")}§ pre všetky §n\\in\\mathbb{N}§.")
+    }
     return Exercise(
         "dml-mi-matica", "Mocnina matice", f.src,
         m("""Uvažujme matici §\mathbf{A}=${miPmatL(f.a)}\in\mathbb{R}^{$sz,$sz}§. Výpočtem pro několik prvních hodnot §n\in\mathbb{N}§ odhadněte, čemu se rovná §\mathbf{A}^n§ pro obecné §n\in\mathbb{N}§ a tento svůj odhad dokažte matematickou indukcí. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."""),
@@ -538,20 +599,12 @@ internal fun miMatrix(r: Random, kind: Int = r.nextInt(4)): Pair<Exercise, Strin
                 m("Rozložíš §A^{n+1}§ na §A^n\\cdot A§ a použiješ IP. IP hovorí len o §A^n§, preto ju z §A^{n+1}§ vyčleníš a dosadíš za ňu odhad; zostane vynásobiť ho maticou §A§ a porovnať s odhadom pre §n+1§."),
                 wrong = ikOpts.withIndex().filter { it.index != ikOk }.associate { (i, o) -> i to m(ikWhy.getValue(o)) }),
                 hint = m("Mocnina je opakovaný súčin. Zapíš §A^{n+1}§ cez §A^n§ tak, aby si za §A^n§ mohol dosadiť IP."), aim = 2) },
+            miPaperPart(sol, miMatrixRubric(10, "dml-mi-matica"), "Na papier: odhad a celý dôkaz indukciou, so ZK, IK a vyznačeným IP.",
+                "Celý dôkaz má odhad, ZK, IK s vyznačeným IP a záver. V IK pre pevné ľubovoľné §n§ rozložíš §A^{n+1}=A^n\\cdot A§ a dosadíš IP. Za samotný odhad dáva zoznam len 3 z 10 b, za IK s IP 5.",
+                "§A^{n+1}=A^n\\cdot A§, za §A^n§ dosaď odhad z IP, vynásob a porovnaj s odhadom pre §n+1§."),
         ),
         postup = MiMatrixPostup,
-        solution = {
-            val (guess, zk, ik, end) = MiMatrixPostup
-            MiMatrixPostup.solve {
-                guess("Najprv spočítam niekoľko mocnín a hľadám, čo sa mení s §n§.", "A^2=${miPmatL(a2)},\\quad A^3=${miPmatL(a3)}")
-                guess("Odhad zapíšem ako výrok §V(n)§ pre všetky §n\\in\\mathbb{N}§.", "A^n=${f.right.tex("n")}")
-                zk("Pre §n=1§ dá odhad maticu §${miPmatL(f.right.at(1))}§, a to je §A^1=A§.")
-                ik("Nech §n\\in\\mathbb{N}§ je pevné ľubovoľné a platí §A^n=${f.right.tex("n")}§ (IP). §A^{n+1}§ rozložím na §A^n\\cdot A§ a za §A^n§ dosadím odhad.",
-                    listOf(Formula("A^{n+1}=A^n\\cdot A\\stackrel{IP}{=}${f.right.tex("n")}\\cdot ${miPmatL(f.a)}", "Tu som použil IP.")) + f.middle.map { Formula("=$it") })
-                ik("Vyšiel tvar odhadu s §n+1§ namiesto §n§, teda §V(n+1)§.")
-                end("Podľa slabého princípu MI platí §A^n=${f.right.tex("n")}§ pre všetky §n\\in\\mathbb{N}§.")
-            }
-        },
+        solution = { sol },
         hint = m("Spočítaj §A^2§ a §A^3§ a hľadaj, čo sa mení s §n§. V kroku rozlož §A^{n+1}=A^n\\cdot A§."),
     ) to m("§A^n=${f.right.tex("n")}§ pre všetky §n\\in\\mathbb{N}§.")
 }
@@ -605,7 +658,7 @@ internal fun miRec(r: Random): Pair<Exercise, String> {
         "Lebo vzorec obsahuje dve mocniny." to "Počet mocnín nerozhoduje. Rozhoduje, koľko predošlých členov potrebuje rekurencia.",
     )
     val e1 = miLin(1, (-1 - rc.d1).toLong()); val e2 = miLin(1, (-1 - rc.d2).toLong())
-    val pr1 = rc.p * rc.r1 + rc.q; val pr2 = rc.p * rc.r2 + rc.q
+    val sol = miRecSolution(rc)
     return Exercise(
         "dml-mi-rek", "Rekurencia silnou indukciou", "Písomka 25. 11. 2022, príklad 4; písomka 6. 12. 2023 (variant A), príklad 1; Skriptá, Cvičení 4.6",
         m(text),
@@ -622,9 +675,12 @@ internal fun miRec(r: Random): Pair<Exercise, String> {
                 m("Lebo krok potrebuje §A_n§ aj §A_{n-1}§. Slabý IP hovorí len o §A_n§."),
                 wrong = whyOpts.withIndex().filter { it.index != whyOk }.associate { (i, o) -> i to m(whyWhy.getValue(o)) }),
                 hint = m("§A_{n+1}§ rozpíš rekurenciou. Pre ktoré predošlé členy potom potrebuješ IP?"), aim = 2) },
+            miPaperPart(sol, miRecRubric(10), "Na papier: celý dôkaz silnou indukciou, so základnými krokmi a vyznačeným IP.",
+                "Celý dôkaz má ZK pre §n=1§ aj §n=2§, silný IP, krok s vyznačeným IP a záver. IP platí pre všetky §k\\in\\{1,\\dots,n\\}§, §n\\geq 2§; v kroku §A_{n+1}§ rozpíšeš rekurenciou a IP použiješ na §A_n§ aj §A_{n-1}§. Za ZK a záver bez kroku dáva zoznam len 3 z 10 b.",
+                "§A_{n+1}=${cf(rc.p)}A_n${plusTerm(cf(rc.q) + "A_{n-1}")}§; na oba členy dosaď vzorec z IP a vytkni nižšie mocniny."),
         ),
         postup = MiStrongPostup,
-        solution = { miRecSolution(rc) },
+        solution = { sol },
         hint = m("§A_{n+1}§ rozpíš rekurenciou na §A_n§ a §A_{n-1}§, na oba použi IP."),
     ) to m("§A_n=${rc.closedTex()}§ pre všetky §n\\in\\mathbb{N}§, silnou indukciou so ZK pre §n=1,2§.")
 }
@@ -665,8 +721,6 @@ val MiGenerators: Map<String, (Random) -> Exercise> = mapOf(
 
 /* ---- 5. Problem 1 of a generated paper, 10 points ------------------------------------------------------------------ */
 
-private fun rubric(vararg r: Pair<String, Int>, drill: String) = r.map { (t, p) -> Rubric(m(t), p, drill) }
-
 /** Mostly the matrix power (problem 1 of every paper 2023 to 2025), sometimes a recurrence, a sum or divisibility. */
 fun miGeneratedProblem(r: Random): PaperProblem {
     val roll = r.nextInt(10)
@@ -677,12 +731,12 @@ fun miGeneratedProblem(r: Random): PaperProblem {
         else -> "dml-mi-del" to miDiv(r)
     }
     val (ex, answer) = built
+    // the same rubric as the exercise's proof on paper
     val checks = when (gen) {
-        "dml-mi-matica" -> rubric("Niekoľko mocnín spočítaných a odhad §A^n§" to 3, "ZK pre §n=1§" to 1, "IK: IP pre pevné ľubovoľné §n§ a cieľ §V(n+1)§" to 2,
-            "§A^{n+1}=A^n\\cdot A§ s vyznačeným IP a úprava na odhad" to 3, "Záver podľa princípu MI" to 1, drill = gen)
-        "dml-mi-rek" -> rubric("ZK pre §n=1§ aj §n=2§" to 2, "Silná indukcia: IP pre §k\\in\\{1,\\dots,n\\}§, §n\\geq 2§" to 2,
-            "Rekurencia a IP pre §A_n§ aj §A_{n-1}§, vyznačené" to 3, "Úprava na tvar pre §n+1§" to 2, "Záver podľa silného princípu MI" to 1, drill = gen)
-        else -> rubric("ZK s výpočtom pre §n=1§" to 2, "IP pre pevné ľubovoľné §n§" to 2, "Rozklad výrazu pre §n+1§ s vyznačeným IP" to 4, "Záver podľa princípu MI" to 2, drill = gen)
+        "dml-mi-matica" -> miMatrixRubric(10, gen)
+        "dml-mi-rek" -> miRecRubric(10, gen)
+        "dml-mi-suma" -> miSumRubric(gen)
+        else -> miDivRubric(gen)
     }
     return PaperProblem(1, 10, ex.label, ex.prompt, 25, checks, answer, gen, ex.solution(emptyList()))
 }

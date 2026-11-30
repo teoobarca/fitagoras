@@ -31,6 +31,19 @@ class EstimateTest {
 
     private val tests = listOf(Dml to "dml-pisomka2", La1 to "la1-skuska")
 
+    /** A proof on paper at the end of a problem, scored as a test problem: the tutor's lines count, the student's word as right or wrong. */
+    @Test
+    fun aProofOnPaperCountsThePointsTheTutorFound() {
+        org.junit.Assert.assertEquals(0.7, paperShare(listOf(3, 1, 4, 2), setOf(0, 2), refused = false)!!, 1e-9)
+        assertNull(paperShare(listOf(3, 1), setOf(0, 1), refused = true), "a refused paper with every line is not full marks")
+        assertNull(paperShare(emptyList(), setOf(0), refused = false), "a proof without points is the student's word")
+        val g = warmUp(estimate(fresh(), Dml, "dml-pisomka2")).first().gen
+        val found = fresh().also { s -> warmUp(estimate(s, Dml, "dml-pisomka2")).forEach { s.answer(it.gen, ok = true) }; s.attempts += Attempt(typeKey(g), t0 + 1, false, false, got = 0.3) }
+        val said = fresh().also { s -> warmUp(estimate(s, Dml, "dml-pisomka2")).forEach { s.answer(it.gen, ok = true) }; s.attempts += Attempt(typeKey(g), t0 + 1, true, false) }
+        val p = { s: Store -> estimate(s, Dml, "dml-pisomka2").counted.first { q -> q.kinds.any { it.gen == g } }.mean!! }
+        assertTrue(p(found) < p(said), "3 of 10 found on the paper weighs less than \"Mám to\" (${p(found)} < ${p(said)})")
+    }
+
     @Test
     fun definitionCardsCountAsTheStudentsWordUntilSomethingIsWritten() {
         val s = fresh()
