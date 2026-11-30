@@ -211,7 +211,7 @@ fun PapierKontrola(miesto: () -> MiestoAppky, otvorFotak: Boolean = false, onPos
     // after the verdict, the ways on fade in; after an error its own button is the one way on
     // (after an error only a new photo: the error says its own way on, and a photo it could not read needs a new one;
     // a sign-in error has the sign-in alone)
-    val prihlasenieChyba = t?.chyba?.druh == TutorChyba.Druh.ODPOJENE || t?.chyba?.druh == TutorChyba.Druh.NEPOVOLENE
+    val prihlasenieChyba = t?.chyba?.let { it.druh == TutorChyba.Druh.ODPOJENE || (it.druh == TutorChyba.Druh.NEPOVOLENE && povolenieChyba(it)) } == true
     AnimatedVisibility(t != null && t.hotovo && !prihlasenieChyba, enter = vstup, exit = fadeOut(androidx.compose.animation.core.tween(0)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(if (still) 0 else 180))) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (t?.chyba == null) Quiet("Opýtať sa ďalej", { if (miestoTeraz() != null) panel = true }, Modifier.weight(1f), color = c.lesson.text, icon = Res.drawable.ic_ask)
@@ -227,9 +227,9 @@ fun PapierKontrola(miesto: () -> MiestoAppky, otvorFotak: Boolean = false, onPos
             else sluzba.Fotak(maxStran = 6, onHotovo = { f -> fotit = false; m?.let { stav.opytaj(sluzba, scope, it, null, f, onPosudok) } }, onZavri = { fotit = false })
         }
     }
-    if (prihlasit && !fotit) TutorOknoDialog({ prihlasit = false; stav.poPrihlaseni = false; if (sluzba.pripojenie.value is Pripojenie.Pripaja) sluzba.zrusPrihlasenie() }) { zavri ->
+    if (prihlasit && !fotit) TutorOknoDialog({ prihlasit = false; if (sluzba.pripojenie.value is Pripojenie.Pripaja) sluzba.zrusPrihlasenie() }) { zavri ->
         dev.hamper.tabula.compat.DialogBars(light = !T.c.dark)
-        AppColumn { PrvePripojenie(sluzba, p, zavri, onZrus = { stav.poPrihlaseni = false }) }
+        AppColumn { PrvePripojenie(sluzba, p, zavri) }
     }
     // the follow-up opens on the field, the judgement above it (the model has it in its history)
     if (panel) TutorPanelDialog({ m!! }, onPosudok = onPosudok, stav = stav, zaostrit = true, onZavri = { panel = false })
@@ -399,7 +399,7 @@ internal fun chybaSlovami(e: TutorChyba): String = when (e.druh) {
     TutorChyba.Druh.PRERUSENE -> "Spojenie sa prerušilo uprostred odpovede. Skús to znova."
     TutorChyba.Druh.ODPOJENE -> "Prihlásenie do ChatGPT vypršalo. Po prihlásení sa opýtam znova sám."
     TutorChyba.Druh.NEPOVOLENE -> if (povolenieChyba(e)) "Pytagoras ešte nemá povolenie používať tvoj ChatGPT plán. Po povolení sa opýtam znova sám."
-        else "Tvoj ChatGPT účet Pytagorovi plán nepustí (tento typ účtu na to nemá nárok)."
+        else "ChatGPT túto požiadavku odmietol: tvoj účet alebo plán ju teraz nepúšťa. Skús to znova neskôr."
     else -> "Tu sa mi niečo pokazilo a odpoveď nedokončím. Skús to znova."
 }
 
@@ -415,7 +415,8 @@ private fun ChybaRiadok(e: TutorChyba, onZnova: () -> Unit, onPrihlas: (Boolean)
         Text(chybaSlovami(e), style = MaterialTheme.typography.bodyMedium, color = c.ink)
         when (e.druh) {
             TutorChyba.Druh.ODPOJENE -> Quiet("Prihlásiť sa znova", { onPrihlas(false) }, color = c.lesson.text)
-            TutorChyba.Druh.NEPOVOLENE -> if (povolenieChyba(e)) Quiet("Povoliť v ChatGPT", { onPrihlas(true) }, color = c.lesson.text) else Spacer(Modifier.height(12.dp))
+            TutorChyba.Druh.NEPOVOLENE -> if (povolenieChyba(e)) Quiet("Povoliť v ChatGPT", { onPrihlas(true) }, color = c.lesson.text)
+                else Quiet("Skúsiť znova", onZnova, color = c.ink, icon = Res.drawable.ic_refresh)
             // the usage page says when the plan resets; trying again stays for when it has
             TutorChyba.Druh.LIMIT -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Quiet("Pozrieť limit", { sluzba.spravovatVyuzitie() }, Modifier.weight(1f), color = c.lesson.text)
@@ -521,12 +522,15 @@ class TutorStav {
         tahy.remove(t); opytaj(sluzba, scope, m, t.otazka, t.fotky, onPosudok)
     }
 
-    /** A turn failed on the sign-in: the next sign-in asks it again; "Zrušiť" (or closing the sign-in) clears it. */
+    /**
+     * A turn failed on the sign-in: the next return to signed in asks it again, whichever sign-in button got there.
+     * A cancelled attempt that brings the old sign-in back asks too; at worst that fails once more with the same words.
+     */
     var poPrihlaseni = false
 
     /**
      * Signed in again after [poPrihlaseni]: every turn that failed on the sign-in goes again, in order, with its photos,
-     * so the student is back where he was. A cancelled sign-in sends nothing (the old sign-in is back, not a new one).
+     * so the student is back where he was.
      */
     fun znovaPoPrihlaseni(sluzba: TutorSluzba, scope: kotlinx.coroutines.CoroutineScope, m: MiestoAppky, onPosudok: (Posudok, PrepisTextu?) -> Unit) {
         if (!poPrihlaseni) return
@@ -571,7 +575,7 @@ fun TutorPanel(m: MiestoAppky, fotakNaZaciatku: Boolean, onPosudok: (Posudok, Pr
     LaunchedEffect(prihlaseny) { if (prihlaseny && !bolPrihlaseny) stav.znovaPoPrihlaseni(sluzba, scope, m, onPosudok); bolPrihlaseny = prihlaseny }
     // the sign-in and the panel change places by a short cross-fade, never a cut
     androidx.compose.animation.Crossfade(prihlaseny, animationSpec = androidx.compose.animation.core.tween(if (still) 0 else 260), label = "prihlasenie") { ok ->
-        if (!ok) PrvePripojenie(sluzba, p, onZavri, onZrus = { stav.poPrihlaseni = false })
+        if (!ok) PrvePripojenie(sluzba, p, onZavri)
         else PanelRozhovoru(m, fotakNaZaciatku, onPosudok, onZavri, stav, scope, zaostrit)
     }
 }

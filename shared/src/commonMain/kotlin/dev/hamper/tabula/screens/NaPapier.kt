@@ -59,7 +59,7 @@ fun TutorRam(kicker: String, onZavri: () -> Unit, content: @Composable ColumnSco
  * question's field.
  */
 @Composable
-internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojenie, onZavri: () -> Unit, onZrus: () -> Unit = {}) {
+internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojenie, onZavri: () -> Unit) {
     val c = T.c
     val still = calm()
     TutorRam("Pytagoras", onZavri) {
@@ -87,7 +87,7 @@ internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojeni
                 Spacer(Modifier.height(12.dp))
                 Second("Otvoriť prihlásenie znova", { t.pripoj() })
                 t.CakamNaPrihlasenie()
-                Quiet("Zrušiť", { onZrus(); t.zrusPrihlasenie() })
+                Quiet("Zrušiť", { t.zrusPrihlasenie() })
             }
             f == 3 -> Text("Prihlásené.", style = MaterialTheme.typography.bodyLarge, color = c.ink, modifier = Modifier.heightIn(min = 56.dp))
             f == 2 -> {

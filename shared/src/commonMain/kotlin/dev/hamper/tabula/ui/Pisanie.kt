@@ -216,12 +216,15 @@ fun Cakanie(stav: String, modifier: Modifier = Modifier) {
             }
         }
         Spacer(Modifier.width(10.dp))
-        AnimatedContent(ukazany, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            transitionSpec = { if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) else fadeIn(tween(260, 90)) togetherWith fadeOut(tween(160)) }) { s ->
-            Text(s, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+        // the count goes under the words when the line is narrow (a 360 dp phone with three photos beside it)
+        androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f, fill = false), itemVerticalAlignment = Alignment.CenterVertically) {
+            AnimatedContent(ukazany, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                transitionSpec = { if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) else fadeIn(tween(260, 90)) togetherWith fadeOut(tween(160)) }) { s ->
+                Text(s, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+            }
+            // the count belongs to the words on screen (a count of the reading never stands by "Posudzujem")
+            val n = pocet.takeIf { ukazany == slova }
+            if (n != null) Text(" · $n", style = MaterialTheme.typography.bodyMedium, color = c.ink3, softWrap = false)
         }
-        // the count belongs to the words on screen (a count of the reading never stands by "Posudzujem")
-        val n = pocet.takeIf { ukazany == slova }
-        if (n != null) Text(" · $n", style = MaterialTheme.typography.bodyMedium, color = c.ink3, softWrap = false)
     }
 }
