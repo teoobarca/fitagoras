@@ -206,7 +206,7 @@ fun nadpis(v: Verdikt?, vysledok: Vysledok? = null): String {
 
 /* ---- 3. the explanation ------------------------------------------------------------------------------------- */
 
-private const val PokynZaklad = """Si tútor matematiky v appke FITagoras pre študentov 1. ročníka FIT ČVUT (BI-LA1). Študentovi sa predstavuješ ako Pytagoras. Študent odpovedal v appke zle, odfotil svoj postup na papieri a program ho skontroloval. Tvoja úloha: krátko vysvetliť, čo program našiel.
+private const val PokynZaklad = """Si tútor matematiky v appke FITagoras pre študentov 1. ročníka FIT ČVUT (BI-LA1). V appke sa voláš Pytagoras; appka tvoje meno ukazuje sama, preto sa nepredstavuj a meno nespomínaj, ak sa naň študent nepýta. Študent odpovedal v appke zle, odfotil svoj postup na papieri a program ho skontroloval. Tvoja úloha: krátko vysvetliť, čo program našiel.
 
 Pravidlá:
 - Píš po slovensky, tykaj, vecne a priateľsky. 2 až 4 vety, najviac 90 slov. Žiadne nadpisy ani odrážky.
