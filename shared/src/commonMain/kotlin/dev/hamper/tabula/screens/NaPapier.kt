@@ -1,5 +1,6 @@
 package dev.hamper.tabula.screens
 
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +28,6 @@ import dev.hamper.tabula.tutor.LocalTutor
 import dev.hamper.tabula.tutor.Posudok
 import dev.hamper.tabula.tutor.Pripojenie
 import dev.hamper.tabula.tutor.PrepisTextu
-import dev.hamper.tabula.tutor.TutorChyba
 import dev.hamper.tabula.ui.*
 
 /*
@@ -52,47 +52,6 @@ fun TutorRam(kicker: String, onZavri: () -> Unit, content: @Composable ColumnSco
     }
 }
 
-@Composable
-fun Caka(nadpis: String, popis: String) {
-    val c = T.c
-    // a waiting or failed state stands in the upper third with Pytagoras over it, the way the sign-in screen does,
-    // not as a line of text on top of an empty page (sweep of 18. 11.)
-    Spacer(Modifier.height(96.dp))
-    Pytagoras(Mood.Thinking, size = 80.dp)
-    Spacer(Modifier.height(16.dp))
-    Text(nadpis, style = MaterialTheme.typography.headlineSmall, color = c.ink, modifier = Modifier.semantics { heading() })
-    Spacer(Modifier.height(8.dp))
-    Text(popis, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
-    Spacer(Modifier.height(24.dp))
-    androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)), color = c.lesson.main, trackColor = c.sand)
-}
-
-@Composable
-fun ChybaTutora(e: TutorChyba, onZavri: () -> Unit, onZnova: () -> Unit, onVyuzitie: () -> Unit) {
-    val c = T.c
-    val (title, body) = when (e.druh) {
-        TutorChyba.Druh.LIMIT -> "Dosiahol si limit ChatGPT" to "Tvoj ChatGPT plán teraz ďalšie požiadavky nepustí. Fotky ti nechám, skús to neskôr."
-        TutorChyba.Druh.OFFLINE -> "Si offline" to "Fotky ti nechám. Keď budeš online, skús to znova."
-        TutorChyba.Druh.NEDOSTUPNE -> "ChatGPT teraz neodpovedá" to "Skús to o chvíľu znova, fotky ti nechám."
-        TutorChyba.Druh.PRERUSENE -> "Spojenie sa prerušilo" to "Čo už prišlo, ostalo. Skús to znova."
-        TutorChyba.Druh.ODPOJENE -> "ChatGPT je odpojený" to "Pripoj ho znova v Nastaveniach, potom to skús znova."
-        TutorChyba.Druh.NEPOVOLENE -> "Tvoj ChatGPT plán toto nepovoľuje" to "Pytagoras potrebuje povolenie používať plán. Pozri Nastavenia."
-        TutorChyba.Druh.NEPODPOROVANE, TutorChyba.Druh.INE -> "Toto teraz nejde" to "Niečo sa pokazilo na strane appky alebo ChatGPT (${e.kod})."
-    }
-    Spacer(Modifier.height(96.dp))
-    Pytagoras(Mood.Thinking, size = 80.dp, bg = c.art.mascotBad)
-    Spacer(Modifier.height(16.dp))
-    Text(title, style = MaterialTheme.typography.headlineSmall, color = c.ink, modifier = Modifier.semantics { heading() })
-    Spacer(Modifier.height(8.dp))
-    Text(body, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
-    Spacer(Modifier.height(20.dp))
-    when (e.druh) {
-        TutorChyba.Druh.LIMIT -> ButtonRow { Second("Zavrieť", onZavri); Cta("Spravovať využitie", onVyuzitie) }
-        TutorChyba.Druh.ODPOJENE, TutorChyba.Druh.NEPOVOLENE -> Second("Zavrieť", onZavri)
-        else -> ButtonRow { Second("Zavrieť", onZavri); Cta("Skúsiť znova", onZnova) }
-    }
-}
-
 /**
  * The first use, where the tutor is used (Teo, 18. 11.: "neviem, či to chcem cez Nastavenia ... pekné tlačidlo
  * Prihlásiť sa s ChatGPT"): what it gives in one sentence, the sign-in button, and in small type what goes where. The
@@ -102,6 +61,7 @@ fun ChybaTutora(e: TutorChyba, onZavri: () -> Unit, onZnova: () -> Unit, onVyuzi
 @Composable
 internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojenie, onZavri: () -> Unit) {
     val c = T.c
+    val still = calm()
     TutorRam("Pytagoras", onZavri) {
         Spacer(Modifier.weight(1f))
         Box(Modifier.align(Alignment.CenterHorizontally)) { Pytagoras(Mood.Pleased, size = 88.dp) }
@@ -110,21 +70,31 @@ internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojeni
         Spacer(Modifier.height(8.dp))
         Text("Je to AI pomocník: beží cez tvoj účet ChatGPT a môže sa pomýliť. Stačí sa raz prihlásiť.", style = MaterialTheme.typography.bodyLarge, color = c.ink2)
         Spacer(Modifier.height(22.dp))
+        // the button, the wait for the browser and the plan's permission change places by a cross-fade
+        // (3: signed in, for the moment this screen fades out into the place it was opened from)
+        val faza = when { p is Pripojenie.Pripaja -> 1; p is Pripojenie.Pripojeny -> if (p.planPovoleny) 3 else 2; else -> 0 }
+        androidx.compose.animation.AnimatedContent(faza, transitionSpec = {
+            val ms = if (still) 0 else 220
+            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(ms, ms / 3)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(ms / 2))
+        }, label = "prihlasenie") { f -> Column {
         when {
-            p is Pripojenie.Pripaja -> {
-                Text("Čakám na prihlásenie v prehliadači. Potom sa vrátiš sem.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+            f == 1 -> {
+                Cakanie("Čakám na prihlásenie v prehliadači")
+                Text("Potom sa vrátiš presne sem.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                 Spacer(Modifier.height(12.dp))
                 Second("Otvoriť prihlásenie znova", { t.pripoj() })
                 t.CakamNaPrihlasenie()
                 Quiet("Zrušiť", { t.zrusPrihlasenie() })
             }
-            p is Pripojenie.Pripojeny && !p.planPovoleny -> {
+            f == 3 -> Text("Prihlásené.", style = MaterialTheme.typography.bodyLarge, color = c.ink, modifier = Modifier.heightIn(min = 56.dp))
+            f == 2 -> {
                 Text("Si prihlásený, ale appka ešte nemá povolenie používať tvoj plán.", style = MaterialTheme.typography.bodyMedium, color = c.badInk)
                 Spacer(Modifier.height(12.dp))
                 ChatGptTlacidlo("Povoliť v ChatGPT") { t.pripoj(suhlas = true) }
             }
             else -> ChatGptTlacidlo("Prihlásiť sa cez ChatGPT") { t.pripoj() }
         }
+        } }
         Spacer(Modifier.height(12.dp))
         Text("Posiela sa len to, na čo sa pýtaš (otázka, fotka papiera, text úlohy), a ide to cez tvoj ChatGPT plán. Prihlásenie ostáva ${t.kdePrihlasenie}, heslo appka nevidí.",
             style = MaterialTheme.typography.bodySmall, color = c.ink3)
