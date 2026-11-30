@@ -59,7 +59,7 @@ fun TutorRam(kicker: String, onZavri: () -> Unit, content: @Composable ColumnSco
  * question's field.
  */
 @Composable
-internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojenie, onZavri: () -> Unit) {
+internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojenie, onZavri: () -> Unit, onZrus: () -> Unit = {}) {
     val c = T.c
     val still = calm()
     TutorRam("Pytagoras", onZavri) {
@@ -72,7 +72,10 @@ internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojeni
         Spacer(Modifier.height(22.dp))
         // the button, the wait for the browser and the plan's permission change places by a cross-fade
         // (3: signed in, for the moment this screen fades out into the place it was opened from)
-        val faza = when { p is Pripojenie.Pripaja -> 1; p is Pripojenie.Pripojeny -> if (p.planPovoleny) 3 else 2; else -> 0 }
+        // ("Prihlásené." only after this screen saw the sign-in run: a dialog opened over a sign-in being started waits)
+        var bezalo by remember { mutableStateOf(false) }
+        if (p is Pripojenie.Pripaja) bezalo = true
+        val faza = when { p is Pripojenie.Pripaja -> 1; p is Pripojenie.Pripojeny -> if (!p.planPovoleny) 2 else if (bezalo) 3 else 1; else -> 0 }
         androidx.compose.animation.AnimatedContent(faza, transitionSpec = {
             val ms = if (still) 0 else 220
             androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(ms, ms / 3)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(ms / 2))
@@ -84,7 +87,7 @@ internal fun PrvePripojenie(t: dev.hamper.tabula.tutor.TutorSluzba, p: Pripojeni
                 Spacer(Modifier.height(12.dp))
                 Second("Otvoriť prihlásenie znova", { t.pripoj() })
                 t.CakamNaPrihlasenie()
-                Quiet("Zrušiť", { t.zrusPrihlasenie() })
+                Quiet("Zrušiť", { onZrus(); t.zrusPrihlasenie() })
             }
             f == 3 -> Text("Prihlásené.", style = MaterialTheme.typography.bodyLarge, color = c.ink, modifier = Modifier.heightIn(min = 56.dp))
             f == 2 -> {

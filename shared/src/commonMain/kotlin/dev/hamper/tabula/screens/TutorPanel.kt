@@ -182,10 +182,13 @@ fun PapierKontrola(miesto: () -> MiestoAppky, otvorFotak: Boolean = false, onPos
     val p by sluzba.pripojenie.collectAsState()
     val prihlaseny = (p as? Pripojenie.Pripojeny)?.planPovoleny == true
     // signed in again: the sign-in screen goes and the photo that failed on it is judged by itself
+    var bolPrihlaseny by remember { mutableStateOf(prihlaseny) }
     LaunchedEffect(prihlaseny) {
-        if (!prihlaseny) return@LaunchedEffect
+        val navrat = prihlaseny && !bolPrihlaseny
+        bolPrihlaseny = prihlaseny
+        if (!navrat) return@LaunchedEffect
         prihlasit = false
-        t?.takeIf { it.hotovo && (it.chyba?.druh == TutorChyba.Druh.ODPOJENE || it.chyba?.druh == TutorChyba.Druh.NEPOVOLENE) }?.let { tt -> miestoTeraz()?.let { stav.znova(sluzba, scope, it, tt, onPosudok) } }
+        if (stav.poPrihlaseni) miestoTeraz()?.let { stav.znovaPoPrihlaseni(sluzba, scope, it, onPosudok) }
     }
     val vstup = if (still) fadeIn(androidx.compose.animation.core.tween(0)) else fadeIn(androidx.compose.animation.core.tween(260, 60)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(260))
 
@@ -199,16 +202,19 @@ fun PapierKontrola(miesto: () -> MiestoAppky, otvorFotak: Boolean = false, onPos
             if (tt == null) Second("Odfoť riešenie, Pytagoras ho skontroluje", { if (miestoTeraz() != null) fotit = true }, icon = Res.drawable.ic_camera)
             else {
                 PosudokKarta(tt, onZnova = { miestoTeraz()?.let { stav.znova(sluzba, scope, it, tt, onPosudok) } }, sluzba = sluzba,
-                    onPrihlas = { suhlas -> sluzba.pripoj(suhlas); prihlasit = true })
+                    onPrihlas = { suhlas -> stav.poPrihlaseni = true; sluzba.pripoj(suhlas); prihlasit = true })
                 Spacer(Modifier.height(10.dp))
             }
         }
     }
     if (nejde) { Text("Pytagoras je teraz nedostupný. Odškrtni si to sám podľa zoznamu.", style = MaterialTheme.typography.bodyMedium, color = c.ink2); Spacer(Modifier.height(10.dp)) }
     // after the verdict, the ways on fade in; after an error its own button is the one way on
-    AnimatedVisibility(t != null && t.hotovo && t.chyba == null, enter = vstup, exit = fadeOut(androidx.compose.animation.core.tween(0)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(if (still) 0 else 180))) {
+    // (after an error only a new photo: the error says its own way on, and a photo it could not read needs a new one;
+    // a sign-in error has the sign-in alone)
+    val prihlasenieChyba = t?.chyba?.druh == TutorChyba.Druh.ODPOJENE || t?.chyba?.druh == TutorChyba.Druh.NEPOVOLENE
+    AnimatedVisibility(t != null && t.hotovo && !prihlasenieChyba, enter = vstup, exit = fadeOut(androidx.compose.animation.core.tween(0)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(if (still) 0 else 180))) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Quiet("Opýtať sa ďalej", { if (miestoTeraz() != null) panel = true }, Modifier.weight(1f), color = c.lesson.text, icon = Res.drawable.ic_ask)
+            if (t?.chyba == null) Quiet("Opýtať sa ďalej", { if (miestoTeraz() != null) panel = true }, Modifier.weight(1f), color = c.lesson.text, icon = Res.drawable.ic_ask)
             Quiet("Odfotiť znova", { if (miestoTeraz() != null) fotit = true }, Modifier.weight(1f), icon = Res.drawable.ic_camera)
         }
     }
@@ -217,13 +223,13 @@ fun PapierKontrola(miesto: () -> MiestoAppky, otvorFotak: Boolean = false, onPos
         dev.hamper.tabula.compat.DialogBars(light = !T.c.dark && !prihlaseny)
         // the first use signs in on its one screen, then the camera opens by itself
         AppColumn {
-            if (!prihlaseny) PrvePripojenie(sluzba, p) { fotit = false }
+            if (!prihlaseny) PrvePripojenie(sluzba, p, onZavri = { fotit = false })
             else sluzba.Fotak(maxStran = 6, onHotovo = { f -> fotit = false; m?.let { stav.opytaj(sluzba, scope, it, null, f, onPosudok) } }, onZavri = { fotit = false })
         }
     }
-    if (prihlasit && !fotit) TutorOknoDialog({ prihlasit = false; if ((sluzba.pripojenie.value as? Pripojenie.Pripojeny)?.planPovoleny != true) sluzba.zrusPrihlasenie() }) { zavri ->
+    if (prihlasit && !fotit) TutorOknoDialog({ prihlasit = false; stav.poPrihlaseni = false; if (sluzba.pripojenie.value is Pripojenie.Pripaja) sluzba.zrusPrihlasenie() }) { zavri ->
         dev.hamper.tabula.compat.DialogBars(light = !T.c.dark)
-        AppColumn { PrvePripojenie(sluzba, p, zavri) }
+        AppColumn { PrvePripojenie(sluzba, p, zavri, onZrus = { stav.poPrihlaseni = false }) }
     }
     // the follow-up opens on the field, the judgement above it (the model has it in its history)
     if (panel) TutorPanelDialog({ m!! }, onPosudok = onPosudok, stav = stav, zaostrit = true, onZavri = { panel = false })
@@ -253,7 +259,7 @@ private fun verdiktVzhlad(v: Posudok.Verdikt?, vPaneli: Boolean = true): Triple<
  * the words only grow at the end.
  */
 @Composable
-private fun PosudokKarta(t: Tah, onZnova: () -> Unit, sluzba: TutorSluzba, nahlady: Boolean = true, onPrihlas: (Boolean) -> Unit = { sluzba.pripoj(it) }) {
+private fun PosudokKarta(t: Tah, onZnova: () -> Unit, sluzba: TutorSluzba, nahlady: Boolean = true, onPrihlas: (Boolean) -> Unit) {
     val c = T.c
     val still = calm()
     val v = t.posudok?.first?.verdikt ?: t.verdikt
@@ -272,7 +278,9 @@ private fun PosudokKarta(t: Tah, onZnova: () -> Unit, sluzba: TutorSluzba, nahla
         }
         val chyba = t.chyba
         val zivo = remember(t) { !t.hotovo }
-        val zobraz = plynulo(t.text, zivo, t.hotovo, hned = t.zastavene || chyba != null)
+        val zobraz = plynulo(t.text, zivo, t.hotovo, hned = t.zastavene || t.cele || chyba != null)
+        val dopisuje = t.hotovo && zobraz.length < t.text.length
+        SideEffect { t.dopisuje = dopisuje }
         // what the tutor does now, then the verdict in the same place
         val hlavicka: Any = when { slovo != null -> v!!; !t.hotovo -> "cakam"; else -> "nic" }
         // nothing read yet: the photos sit at the end of this line (the waiting, the verdict), not alone above it
@@ -380,6 +388,9 @@ internal fun prvaVeta(t: String): Pair<String, String> {
     return t to ""
 }
 
+/** A permission the student can grant (the plan's scope), not an account that may not use it at all. */
+private fun povolenieChyba(e: TutorChyba) = e.kod == "missing_scope" || e.kod == "insufficient_scope"
+
 /** What went wrong, in words, with no internal code (the panel and the step say the same). */
 internal fun chybaSlovami(e: TutorChyba): String = when (e.druh) {
     TutorChyba.Druh.LIMIT -> "Tvoj ChatGPT plán teraz ďalšie otázky nepustí (dosiahol si limit). V ChatGPT uvidíš, kedy sa obnoví."
@@ -387,14 +398,15 @@ internal fun chybaSlovami(e: TutorChyba): String = when (e.druh) {
     TutorChyba.Druh.NEDOSTUPNE -> "ChatGPT je práve preťažený a neodpovedal. Skús to o chvíľu znova."
     TutorChyba.Druh.PRERUSENE -> "Spojenie sa prerušilo uprostred odpovede. Skús to znova."
     TutorChyba.Druh.ODPOJENE -> "Prihlásenie do ChatGPT vypršalo. Po prihlásení sa opýtam znova sám."
-    TutorChyba.Druh.NEPOVOLENE -> "Pytagoras ešte nemá povolenie používať tvoj ChatGPT plán. Po povolení sa opýtam znova sám."
+    TutorChyba.Druh.NEPOVOLENE -> if (povolenieChyba(e)) "Pytagoras ešte nemá povolenie používať tvoj ChatGPT plán. Po povolení sa opýtam znova sám."
+        else "Tvoj ChatGPT účet Pytagorovi plán nepustí (tento typ účtu na to nemá nárok)."
     else -> "Tu sa mi niečo pokazilo a odpoveď nedokončím. Skús to znova."
 }
 
 /**
- * An error in words and the one way on: try again; sign in again or allow the plan, after which the question goes
- * again by itself ([onPrihlas], true: ask for the plan); or, at the plan's limit, the plan's usage, where ChatGPT
- * says when it resets (trying again at once would only fail again).
+ * An error in words and the way on: try again; sign in again or allow the plan, after which the question goes again by
+ * itself ([onPrihlas], true: ask for the plan); at the plan's limit, the plan's usage (ChatGPT says when it resets)
+ * and trying again for when it has.
  */
 @Composable
 private fun ChybaRiadok(e: TutorChyba, onZnova: () -> Unit, onPrihlas: (Boolean) -> Unit, sluzba: TutorSluzba) {
@@ -403,8 +415,12 @@ private fun ChybaRiadok(e: TutorChyba, onZnova: () -> Unit, onPrihlas: (Boolean)
         Text(chybaSlovami(e), style = MaterialTheme.typography.bodyMedium, color = c.ink)
         when (e.druh) {
             TutorChyba.Druh.ODPOJENE -> Quiet("Prihlásiť sa znova", { onPrihlas(false) }, color = c.lesson.text)
-            TutorChyba.Druh.NEPOVOLENE -> Quiet("Povoliť v ChatGPT", { onPrihlas(true) }, color = c.lesson.text)
-            TutorChyba.Druh.LIMIT -> Quiet("Pozrieť limit v ChatGPT", { sluzba.spravovatVyuzitie() }, color = c.lesson.text)
+            TutorChyba.Druh.NEPOVOLENE -> if (povolenieChyba(e)) Quiet("Povoliť v ChatGPT", { onPrihlas(true) }, color = c.lesson.text) else Spacer(Modifier.height(12.dp))
+            // the usage page says when the plan resets; trying again stays for when it has
+            TutorChyba.Druh.LIMIT -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Quiet("Pozrieť limit", { sluzba.spravovatVyuzitie() }, Modifier.weight(1f), color = c.lesson.text)
+                Quiet("Skúsiť znova", onZnova, Modifier.weight(1f), color = c.ink, icon = Res.drawable.ic_refresh)
+            }
             else -> Quiet("Skúsiť znova", onZnova, color = c.ink, icon = Res.drawable.ic_refresh)
         }
     }
@@ -424,6 +440,10 @@ class Tah internal constructor(val otazka: String?, val fotky: List<ByteArray>) 
     var verdikt by mutableStateOf<Posudok.Verdikt?>(null)
     /** The student stopped it: what was written stays, readable, with no error. */
     var zastavene by mutableStateOf(false)
+    /** The screen still writes what already came (the stream ended, the words catch up): "Stop" stays until they have. */
+    var dopisuje by mutableStateOf(false)
+    /** "Stop" while the words catch up: the rest shows at once. */
+    var cele by mutableStateOf(false)
     internal var job: kotlinx.coroutines.Job? = null
 }
 
@@ -473,7 +493,11 @@ class TutorStav {
                 // what the student saw stays in the history: a follow-up refers to the stopped answer
                 else if (zacal) rozhovor?.zastavene(t.otazka, t.text)
                 throw e
-            } catch (e: TutorChyba) { t.chyba = e } catch (e: Throwable) {
+            } catch (e: TutorChyba) {
+                t.chyba = e
+                // a sign-in that ran out (or a plan not allowed): the next sign-in asks this again by itself
+                if (e.druh == TutorChyba.Druh.ODPOJENE || e.druh == TutorChyba.Druh.NEPOVOLENE) poPrihlaseni = true
+            } catch (e: Throwable) {
                 // the cause stays in the log for a bug report, the student gets words and a way to try again
                 t.chyba = TutorChyba(TutorChyba.Druh.INE, "internal", e::class.simpleName ?: "chyba")
             } finally {
@@ -486,7 +510,8 @@ class TutorStav {
 
     /** "Stop": the answer being written ends where it is; a question waiting behind it still runs. */
     fun zastav() {
-        val t = tahy.firstOrNull { !it.hotovo } ?: return
+        // the stream is over and the screen only catches up: the rest is shown at once (nothing to cancel)
+        val t = tahy.firstOrNull { !it.hotovo } ?: run { tahy.lastOrNull { it.dopisuje }?.cele = true; return }
         t.zastavene = true
         t.job?.cancel()
     }
@@ -494,6 +519,21 @@ class TutorStav {
     fun znova(sluzba: TutorSluzba, scope: kotlinx.coroutines.CoroutineScope, m: MiestoAppky, t: Tah, onPosudok: (Posudok, PrepisTextu?) -> Unit) {
         if (bezi) return
         tahy.remove(t); opytaj(sluzba, scope, m, t.otazka, t.fotky, onPosudok)
+    }
+
+    /** A turn failed on the sign-in: the next sign-in asks it again; "Zrušiť" (or closing the sign-in) clears it. */
+    var poPrihlaseni = false
+
+    /**
+     * Signed in again after [poPrihlaseni]: every turn that failed on the sign-in goes again, in order, with its photos,
+     * so the student is back where he was. A cancelled sign-in sends nothing (the old sign-in is back, not a new one).
+     */
+    fun znovaPoPrihlaseni(sluzba: TutorSluzba, scope: kotlinx.coroutines.CoroutineScope, m: MiestoAppky, onPosudok: (Posudok, PrepisTextu?) -> Unit) {
+        if (!poPrihlaseni) return
+        poPrihlaseni = false
+        for (t in tahy.filter { it.hotovo && (it.chyba?.druh == TutorChyba.Druh.ODPOJENE || it.chyba?.druh == TutorChyba.Druh.NEPOVOLENE) }) {
+            tahy.remove(t); opytaj(sluzba, scope, m, t.otazka, t.fotky, onPosudok)
+        }
     }
 }
 
@@ -526,13 +566,12 @@ fun TutorPanel(m: MiestoAppky, fotakNaZaciatku: Boolean, onPosudok: (Posudok, Pr
     val scope = stav.scope ?: vlastny
     // signed in again after the sign-in ran out (or the plan was allowed): the question that failed on it goes again
     // by itself, so the student is back where he was, not one more tap away
-    LaunchedEffect(prihlaseny) {
-        if (prihlaseny) stav.tahy.lastOrNull()?.takeIf { it.hotovo && (it.chyba?.druh == TutorChyba.Druh.ODPOJENE || it.chyba?.druh == TutorChyba.Druh.NEPOVOLENE) }
-            ?.let { stav.znova(sluzba, scope, m, it, onPosudok) }
-    }
+    // only on the way back in (signed out or signing in → signed in), never just because the panel opened
+    var bolPrihlaseny by remember { mutableStateOf(prihlaseny) }
+    LaunchedEffect(prihlaseny) { if (prihlaseny && !bolPrihlaseny) stav.znovaPoPrihlaseni(sluzba, scope, m, onPosudok); bolPrihlaseny = prihlaseny }
     // the sign-in and the panel change places by a short cross-fade, never a cut
     androidx.compose.animation.Crossfade(prihlaseny, animationSpec = androidx.compose.animation.core.tween(if (still) 0 else 260), label = "prihlasenie") { ok ->
-        if (!ok) PrvePripojenie(sluzba, p, onZavri)
+        if (!ok) PrvePripojenie(sluzba, p, onZavri, onZrus = { stav.poPrihlaseni = false })
         else PanelRozhovoru(m, fotakNaZaciatku, onPosudok, onZavri, stav, scope, zaostrit)
     }
 }
@@ -598,20 +637,19 @@ private fun PanelRozhovoru(m: MiestoAppky, fotakNaZaciatku: Boolean, onPosudok: 
                 Rich(m.nazov.replace('§', '$'), style = MaterialTheme.typography.titleSmall, color = c.ink)
             }
         }
-        Column(Modifier.weight(1f).nestedScroll(nested).verticalScroll(scroll).padding(horizontal = 20.dp)) {
-            // an empty panel says what can be asked, and the suggestions sit here, where the answer will be: on the first
-            // question they fade out above it (lying over the conversation, they move nothing) and never move the field
-            Box {
-            Column {
-            for (t in tahy) key(t) { TahView(t, m, stav.rozhovor?.art, sluzba, onZnova = { stav.znova(sluzba, scope, m, t, onPosudok) }) }
-            Spacer(Modifier.height(16.dp))
+        // an empty panel says what can be asked (on top) and offers its suggestions right above the field, by the thumb;
+        // lying over the conversation's place, it fades out on the first question and moves nothing, the field least
+        Box(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxSize().nestedScroll(nested).verticalScroll(scroll).padding(horizontal = 20.dp)) {
+                for (t in tahy) key(t) { TahView(t, m, stav.rozhovor?.art, sluzba, onZnova = { stav.znova(sluzba, scope, m, t, onPosudok) }, onPrihlas = { suhlas -> stav.poPrihlaseni = true; sluzba.pripoj(suhlas) }) }
+                Spacer(Modifier.height(16.dp))
             }
             PrazdnyPanel(tahy.isEmpty(), m, still, onFoto = { fotak = 2 }, onOtazka = { opytaj(it, emptyList()) })
-            }
         }
         // photos waiting to be sent: a tap on the cross removes one, the last tile adds more; the row opens and closes
         // instead of pushing the field up in one frame
-        AnimatedVisibility(cakajuce.isNotEmpty(), enter = fadeIn() + androidx.compose.animation.expandVertically(), exit = fadeOut() + androidx.compose.animation.shrinkVertically()) {
+        AnimatedVisibility(cakajuce.isNotEmpty(), enter = if (still) androidx.compose.animation.EnterTransition.None else fadeIn() + androidx.compose.animation.expandVertically(),
+            exit = if (still) androidx.compose.animation.ExitTransition.None else fadeOut() + androidx.compose.animation.shrinkVertically()) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 cakajuce.forEachIndexed { i, f -> key(f) {
                     Box {
@@ -640,7 +678,7 @@ private fun PanelRozhovoru(m: MiestoAppky, fotakNaZaciatku: Boolean, onPosudok: 
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = { posli() }))
             }
             val moze = otazka.isNotBlank() || cakajuce.isNotEmpty()
-            val stop = bezi && !moze
+            val stop = (bezi || tahy.any { it.dopisuje }) && !moze
             val fill by androidx.compose.animation.animateColorAsState(if (stop) c.ink else if (moze) c.lesson.main else c.sand, androidx.compose.animation.core.tween(180))
             Box(Modifier.padding(start = 6.dp).size(48.dp).clip(CircleShape).background(fill).clickable(role = Role.Button, enabled = moze || stop) { if (stop) stav.zastav() else posli() }
                 .semantics { contentDescription = if (stop) "Zastaviť odpoveď" else "Poslať" }, contentAlignment = Alignment.Center) {
@@ -659,21 +697,20 @@ private fun PanelRozhovoru(m: MiestoAppky, fotakNaZaciatku: Boolean, onPosudok: 
 @Composable
 private fun PrazdnyPanel(vidno: Boolean, m: MiestoAppky, still: Boolean, onFoto: () -> Unit, onOtazka: (String) -> Unit) {
     val c = T.c
-            AnimatedVisibility(vidno, enter = fadeIn(), exit = fadeOut(androidx.compose.animation.core.tween(if (still) 0 else 140))) {
-                Column(Modifier.fillMaxWidth().background(c.bg)) {
-                    Spacer(Modifier.height(24.dp))
-                    H1("Na čo sa chceš opýtať?")
-                    Spacer(Modifier.height(6.dp))
-                    Sub("Pytagoras vidí, na čom si, netreba to prepisovať. Napíš otázku alebo odfoť svoje riešenie.")
-                    val cipy = remember(m) { navrhy(m) }
-                    if (cipy.isNotEmpty()) {
-                        Spacer(Modifier.height(18.dp))
-                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for ((label, q) in cipy) Cip(label, if (q == null) Res.drawable.ic_camera else null) { if (q == null) onFoto() else onOtazka(q) }
-                        }
-                    }
-                }
+    AnimatedVisibility(vidno, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut(androidx.compose.animation.core.tween(if (still) 0 else 140))) {
+        Column(Modifier.fillMaxSize().background(c.bg).padding(horizontal = 20.dp)) {
+            Spacer(Modifier.height(24.dp))
+            H1("Na čo sa chceš opýtať?")
+            Spacer(Modifier.height(6.dp))
+            Sub("Pytagoras vidí, na čom si, netreba to prepisovať. Napíš otázku alebo odfoť svoje riešenie.")
+            Spacer(Modifier.weight(1f))
+            val cipy = remember(m) { navrhy(m) }
+            if (cipy.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // (a second tap during the fade-out sends nothing)
+                for ((label, q) in cipy) Cip(label, if (q == null) Res.drawable.ic_camera else null) { if (vidno) { if (q == null) onFoto() else onOtazka(q) } }
             }
+        }
+    }
 }
 
 /** A quiet suggestion: a thin outline, the text in ink2, never louder than the field. */
@@ -697,7 +734,7 @@ private fun odseky(s: String): List<String> = s.split(Regex("\\n\\s*\\n")).filte
 }
 
 @Composable
-private fun TahView(t: Tah, m: MiestoAppky, art: Artefakty?, sluzba: TutorSluzba, onZnova: () -> Unit) {
+private fun TahView(t: Tah, m: MiestoAppky, art: Artefakty?, sluzba: TutorSluzba, onZnova: () -> Unit, onPrihlas: (Boolean) -> Unit) {
     val c = T.c
     Spacer(Modifier.height(16.dp))
     // the student's turn, right-aligned: the photos as thumbnails (a tap enlarges), the question in the accent; photos
@@ -716,12 +753,14 @@ private fun TahView(t: Tah, m: MiestoAppky, art: Artefakty?, sluzba: TutorSluzba
     Spacer(Modifier.height(12.dp))
     // a paper judged with no question: the same card as in the step
     if (t.otazka == null && t.fotky.isNotEmpty() && t.postup == null && (t.posudok != null || t.verdikt != null || (m.papier != null && m.gem == null))) {
-        PosudokKarta(t, onZnova, sluzba, nahlady = false)
+        PosudokKarta(t, onZnova, sluzba, nahlady = false, onPrihlas = onPrihlas)
         return
     }
     t.postup?.let { (vys, k) -> if (remember(vys) { runCatching { nadpis(vys.hlavny, vys); vys.hlavny?.let { studentovPostup(it); spravnyKrok(it) } }.isSuccess }) { Nabeh { PostupBlok(vys, k) }; Spacer(Modifier.height(12.dp)) } }
     val zivo = remember(t) { !t.hotovo }
-    val zobraz = plynulo(t.text, zivo, t.hotovo, hned = t.zastavene || t.chyba != null)
+    val zobraz = plynulo(t.text, zivo, t.hotovo, hned = t.zastavene || t.cele || t.chyba != null)
+    val dopisuje = t.hotovo && zobraz.length < t.text.length
+    SideEffect { t.dopisuje = dopisuje }
     // what the tutor is doing now (reading the paper, checking a computation), in the place the first words will take
     val caka = !t.hotovo && zobraz.isEmpty()
     val still = calm()
@@ -747,10 +786,11 @@ private fun TahView(t: Tah, m: MiestoAppky, art: Artefakty?, sluzba: TutorSluzba
     }
     }
     // a tool called in the middle of an answer: its state under the words written so far
-    AnimatedVisibility(!t.hotovo && !caka && t.stav != null, enter = fadeIn() + androidx.compose.animation.expandVertically(), exit = fadeOut() + androidx.compose.animation.shrinkVertically()) {
+    AnimatedVisibility(!t.hotovo && !caka && t.stav != null, enter = if (still) androidx.compose.animation.EnterTransition.None else fadeIn() + androidx.compose.animation.expandVertically(),
+        exit = if (still) androidx.compose.animation.ExitTransition.None else fadeOut() + androidx.compose.animation.shrinkVertically()) {
         Cakanie(t.stav ?: "", Modifier.padding(top = 8.dp))
     }
-    t.chyba?.let { e -> if (zobraz.isNotEmpty()) Spacer(Modifier.height(10.dp)); ChybaRiadok(e, onZnova, { sluzba.pripoj(it) }, sluzba) }
+    t.chyba?.let { e -> if (zobraz.isNotEmpty()) Spacer(Modifier.height(10.dp)); Nabeh { ChybaRiadok(e, onZnova, onPrihlas, sluzba) } }
     if (t.zastavene && t.chyba == null) { Spacer(Modifier.height(6.dp)); Text("Zastavené.", style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
     // with a question, the words above are the answer to it; the judgement of the paper follows as the same card as
     // without one: the paper, the verdict, why and what to fix

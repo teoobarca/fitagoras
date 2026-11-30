@@ -149,6 +149,7 @@ tasks.withType<Test>().configureEach {
     maxParallelForks = (findProperty("test.forks") as String?)?.toInt() ?: 2
     // the tutor's motion frames (screens/TutorPohybTest): -Ppohyb.out=<folder>, skipped without it
     providers.gradleProperty("pohyb.out").orNull?.let { systemProperty("pohyb.out", it); outputs.upToDateWhen { false } }
+    providers.gradleProperty("pohyb.dark").orNull?.let { systemProperty("pohyb.dark", it) }
 }
 
 // Screenshots on the desktop JVM (Skia), no emulator: -Psnap.route=…, -Psnap.out=…, theme, width, font, height,

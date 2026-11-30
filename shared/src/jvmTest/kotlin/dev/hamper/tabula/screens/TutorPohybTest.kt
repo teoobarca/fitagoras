@@ -230,6 +230,22 @@ class TutorPohybTest {
         }
     }
 
+    /** The sign-in ran out mid-conversation: sign in again in place, and the question goes again by itself. */
+    @Test fun vyprsalo() {
+        assumeTrue("frames only with -Ppohyb.out", out != null)
+        runDesktopComposeUiTest(width = 900, height = 1700) {
+            val t = PomalyTutor(listOf(odpoved2), chyby = mutableListOf(TutorChyba.Druh.ODPOJENE))
+            ram(t) { TutorPanel(m, false, { _, _ -> }, {}) }
+            mainClock.autoAdvance = false
+            frames("vyprsalo", 9000, mapOf(
+                320L to { onNode(hasSetTextAction()).performTextInput("Prečo je hodnosť 2?") },
+                800L to { onNode(hasContentDescription("Poslať")).performClick() },
+                3600L to { onAllNodes(hasText("Prihlásiť sa znova", substring = true) and hasClickAction()).onFirst().performClick() },
+                5600L to { t.pripojenie.value = Pripojenie.Pripojeny("student@example.com", true) },
+            ))
+        }
+    }
+
     private fun ComposeUiTest.frames(name: String, ms: Long, akcie: Map<Long, () -> Unit> = emptyMap()) {
         val dir = File(out, name + if (dark) "-dark" else "").also { it.mkdirs() }
         var t = 0L
