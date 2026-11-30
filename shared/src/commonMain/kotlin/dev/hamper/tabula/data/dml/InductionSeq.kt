@@ -133,7 +133,9 @@ fun miSeq(t: MiSeqTask): Exercise {
                 })
             }), aim = 2, hint = tx("IP dáva §x_{n-1}<$k§ aj §x_n<$k§; dosaď ich do predpisu. Odmocnina je rastúca, preto sa nerovnosť zachová.")) },
             { _ -> Part(tx("Na papier: celý dôkaz silnou indukciou, so základnými krokmi a vyznačeným IP."), Answer.Paper(sample.map(::tx), look.map(::tx),
-                tx("Dôkaz potrebuje dva základné kroky a IP pre všetky predošlé §j§. Krok siaha dva členy späť, preto §n=$from§ aj §n=${from + 1}§; v kroku dosadíš §x_{n-1}<$k§ aj §x_n<$k§ a povieš, že odmocnina je rastúca.")),
+                tx("Dôkaz potrebuje dva základné kroky a IP pre všetky predošlé §j§. Krok siaha dva členy späť, preto §n=$from§ aj §n=${from + 1}§; v kroku dosadíš §x_{n-1}<$k§ aj §x_n<$k§ a povieš, že odmocnina je rastúca."),
+                // scored as the test of 5. 12. 2025 (K) in Induction.kt: answer 2, base cases 2, the IP 2, the estimate 3, conclusion 1
+                pts = listOf(2, 2, 2, 3, 1)),
                 aim = 2, hint = tx("Základné kroky §n=$from§ a §n=${from + 1}§; v kroku §x_{n+1}<\\sqrt{${t.step}}<$k§.")) },
         ),
         postup = MiSeqPostup,
