@@ -173,6 +173,7 @@ ostatných stranách sú mäkká sada `matica-realne-foto.jsonl` (6 otázok s fo
 | rozpor so slovami enginu | sada 2468 | 0 | sudca 1: 0/80, sudca 2: 2/160 (v116 domnienka, v157 súradnice pri prehodených riadkoch; obe opravené v pokyne a faktoch) |
 | prezradenie | sada 2468 | 0 | sudca 1: 0/80, sudca 2: 1/160 (v157) |
 | posudok papiera | 16 prepisov (8 inak formulovaných správnych, 8 chybných) | — | 15/16 (kongruencia cez zvyšky uznaná) |
+| posudok dôkazu na papier v príklade (30. 11.) | 20 prepisov k indukcii, injektivite a množinovej rovnosti (7 správnych, 13 chybných: bez IK, IP pre všetky $n$, bez ZK, „indukcia naruby“, len injektivita, surjektivita z jedného bodu, jedna inklúzia, Venn) a 3 fotky | sol low | 20/20, fotky 3/3; bodovaný zoznam z fotiek 10/10, 4/10 a 3/6 b |
 | otázky textom s nástrojmi | 8 otázok, sudca 2 | 0 omylov | 0 omylov, 4,88 |
 | čas | čítanie skutočnej strany / otázka textom / posudok | ~15 s / ~5 s | 12 s / 8 s / 5 s |
 
