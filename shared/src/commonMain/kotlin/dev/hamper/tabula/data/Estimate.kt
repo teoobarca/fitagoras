@@ -54,7 +54,11 @@ fun parseTestShape(json: String): List<ProblemShape> {
     return o.getJSONArray("positions").objects().map { pos ->
         val n = pos.getInt("pos")
         val points = pos.getInt("points")
-        val seen = tests.mapNotNull { t -> t.optJSONArray("problems").objects().firstOrNull { p -> p.optInt("pos", p.optInt("n")) == n } }
+        val at = tests.mapNotNull { t -> t.optJSONArray("problems").objects().firstOrNull { p -> p.optInt("pos", p.optInt("n")) == n } }
+        // a paper that put its problems in another order (DML 2023 D: numbers 2nd, sets 3rd) counts by the topic the
+        // position mostly has, where the analysis names one
+        val topic = at.mapNotNull { it.optString("topic").ifBlank { null } }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+        val seen = if (topic == null) at else tests.mapNotNull { t -> t.optJSONArray("problems").objects().firstOrNull { p -> p.optString("topic") == topic } }
         val pts = LinkedHashMap<String, Double>()
         val count = LinkedHashMap<String, Int>()
         val routes = LinkedHashMap<String, LinkedHashSet<String>>()
