@@ -355,7 +355,7 @@ private fun PartsReview(
                         // "Mám to": the whole part; a sure verdict: the lines it found; "Nemám" or nothing: none
                         val nove = when { h == Hodnotenie.MAM -> vsetky; ps != null -> ps.splnene.map { it + off }.toSet(); else -> emptySet() }
                         ticks[ak] = ticks[ak].filter { it !in vsetky }.toSet() + nove
-                    }, body = part.checklist.map { it.pts })
+                    })
                 }
                 reviewLink(part, course)?.let { l ->
                     Spacer(Modifier.height(6.dp))

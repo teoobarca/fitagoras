@@ -166,9 +166,12 @@ object Hodnotenie {
 /**
  * After the sample, one way (Teo, 18. 11.: "teraz je toho too much … nikdy sa toľko neodklikám"): photograph the paper
  * and get a teacher's verdict in the step; without the tutor one tap, "Mám to" or "Nemám", or nothing at all. The
- * checklist is only background to unfold ("Na čo sa pozerá cvičiaci"), never ticked, no points at its lines.
+ * checklist is only background to unfold ("Na čo sa pozerá cvičiaci"), never ticked; points at its lines only where a proof is scored as a test problem ([body]).
  * [hodnotenie] is the one value the caller keeps (Hodnotenie); the last word wins: a tap replaces a verdict and a new
  * sure verdict replaces a tap. A verdict the tutor is unsure of changes nothing, the student still says it.
+ * [body]: the points of each [podklad] line (a proof scored as a test problem): the folded list says what it is worth,
+ * each line its points, and after a sure verdict which lines the tutor found and their sum. [otvoreny], [otvorFotak]:
+ * the list unfolded and the camera at once (screenshots).
  */
 @Composable
 fun PorovnanieSPapierom(
@@ -176,14 +179,15 @@ fun PorovnanieSPapierom(
     navyse: List<String> = emptyList(),
     body: List<Int> = emptyList(),
     otvoreny: Boolean = false,
+    otvorFotak: Boolean = false,
 ) {
     val c = T.c
     // the newest photo's verdict on screen (null: none yet, or an unsure one)
     var vidno by remember { mutableStateOf<Posudok.Verdikt?>(null) }
     // the checklist lines the sure verdict found on the paper (shown with their points)
     var najdene by remember { mutableStateOf<Set<Int>?>(null) }
-    PapierKontrola(miesto) { ps, _ ->
-        if (ps.istota != "nizka") { vidno = ps.verdikt; najdene = ps.splnene; onHodnotenie(if (ps.verdikt == Posudok.Verdikt.NEUZNAL_BY) Hodnotenie.TUTOR_NEUZNAL else Hodnotenie.TUTOR_UZNAL, ps) }
+    PapierKontrola(miesto, otvorFotak) { ps, _ ->
+        if (ps.istota != "nizka") { vidno = ps.verdikt; najdene = ps.najdene; onHodnotenie(if (ps.verdikt == Posudok.Verdikt.NEUZNAL_BY) Hodnotenie.TUTOR_NEUZNAL else Hodnotenie.TUTOR_UZNAL, ps) }
         // an unsure verdict on a new photo: an older photo's verdict no longer speaks for this paper, the student does
         else { vidno = null; najdene = null; if (hodnotenie == Hodnotenie.TUTOR_UZNAL || hodnotenie == Hodnotenie.TUTOR_NEUZNAL) onHodnotenie(null, ps) }
     }
