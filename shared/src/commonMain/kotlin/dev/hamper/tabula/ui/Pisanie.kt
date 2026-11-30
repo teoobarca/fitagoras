@@ -177,16 +177,21 @@ fun Modifier.nabehKonca(dlzka: Int, layout: () -> TextLayoutResult?): Modifier {
 
 /**
  * What the tutor is doing, said in words ("Čítam papier", "Overujem výpočet"), with three dots breathing in the
- * accent: a calm sign that it works, no spinner, no time estimate. A new state cross-fades in place.
+ * accent: a calm sign that it works, no spinner, no time estimate. A new state cross-fades in place; a count after
+ * " · " ("Čítam papier · 7 riadkov", a page read line by line for ~12 s) changes alone, the words stay still (before,
+ * the whole line faded out and in at every line read). With reduced motion the dots stand and nothing fades.
  */
 @Composable
 fun Cakanie(stav: String, modifier: Modifier = Modifier) {
     val c = T.c
+    val still = calm()
+    val slova = stav.substringBefore(" · ")
+    val pocet = stav.substringAfter(" · ", "").ifEmpty { null }
     // each state stays readable (≥ 0,7 s): a tool that answers at once still says what it did; a pile-up keeps the last
     val rad = remember { kotlinx.coroutines.channels.Channel<String>(kotlinx.coroutines.channels.Channel.UNLIMITED) }
-    var ukazany by remember { mutableStateOf(stav) }
-    val poslany = remember { mutableStateOf(stav) }
-    LaunchedEffect(stav) { if (stav != poslany.value) { poslany.value = stav; rad.trySend(stav) } }
+    var ukazany by remember { mutableStateOf(slova) }
+    val poslany = remember { mutableStateOf(slova) }
+    LaunchedEffect(slova) { if (slova != poslany.value) { poslany.value = slova; rad.trySend(slova) } }
     LaunchedEffect(Unit) {
         val cakajuce = ArrayDeque<String>()
         while (true) {
@@ -199,18 +204,24 @@ fun Cakanie(stav: String, modifier: Modifier = Modifier) {
     }
     val tr = rememberInfiniteTransition()
     val faza by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart))
-    Row(modifier.heightIn(min = 28.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.heightIn(min = 28.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             for (i in 0 until 3) {
                 // a soft wave across the dots: each rises and fades in turn
-                val x = ((faza - i * .18f) % 1f + 1f) % 1f
-                val v = if (x < .5f) FastOutSlowInEasing.transform(x * 2f) else FastOutSlowInEasing.transform((1f - x) * 2f)
-                Box(Modifier.size(7.dp).graphicsLayer { alpha = .28f + .72f * v; scaleX = .8f + .2f * v; scaleY = .8f + .2f * v }.background(c.lesson.main, CircleShape))
+                Box(Modifier.size(7.dp).graphicsLayer {
+                    val x = ((faza - i * .18f) % 1f + 1f) % 1f
+                    val v = if (still) .6f else if (x < .5f) FastOutSlowInEasing.transform(x * 2f) else FastOutSlowInEasing.transform((1f - x) * 2f)
+                    alpha = .28f + .72f * v; scaleX = .8f + .2f * v; scaleY = .8f + .2f * v
+                }.background(c.lesson.main, CircleShape))
             }
         }
         Spacer(Modifier.width(10.dp))
-        AnimatedContent(ukazany, transitionSpec = { fadeIn(tween(260, 90)) togetherWith fadeOut(tween(160)) }) { s ->
+        AnimatedContent(ukazany, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            transitionSpec = { if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) else fadeIn(tween(260, 90)) togetherWith fadeOut(tween(160)) }) { s ->
             Text(s, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
         }
+        // the count belongs to the words on screen (a count of the reading never stands by "Posudzujem")
+        val n = pocet.takeIf { ukazany == slova }
+        if (n != null) Text(" · $n", style = MaterialTheme.typography.bodyMedium, color = c.ink3, softWrap = false)
     }
 }

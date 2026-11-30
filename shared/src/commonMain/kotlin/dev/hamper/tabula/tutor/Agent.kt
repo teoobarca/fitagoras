@@ -99,7 +99,7 @@ val Nastroje: List<Nastroj> = listOf(
     ) { vk, _ ->
         val k = vk.art.vopred?.second ?: vk.miesto.gem!!
         val vys = vk.art.vopred?.first ?: run {
-            val (prepis, o) = citaj(vk.klient, vk.nastavenie, k, vk.fotky) { n -> vk.onStav("Čítam papier, prečítané matice: $n") }
+            val (prepis, o) = citaj(vk.klient, vk.nastavenie, k, vk.fotky) { n -> vk.onStav("Čítam papier · " + pocet(n, "matica", "matice", "matíc")) }
             vk.spotreba += o.usage
             vk.onStav("Overujem každú úpravu")
             vyhodnot(k.ulohy, prepis)
@@ -119,7 +119,7 @@ val Nastroje: List<Nastroj> = listOf(
         dostupny = { m, f -> f && m.papier != null },
     ) { vk, _ ->
         val u = vk.miesto.papier!!
-        val (p, o) = citajText(vk.klient, vk.nastavenie, u, vk.fotky) { n -> vk.onStav("Čítam papier, prečítané riadky: $n") }
+        val (p, o) = citajText(vk.klient, vk.nastavenie, u, vk.fotky) { n -> vk.onStav("Čítam papier · " + pocet(n, "riadok", "riadky", "riadkov")) }
         vk.spotreba += o.usage
         vk.art.prepisPapiera = p
         if (p.riadky.isEmpty()) return@Nastroj "Na fotkách nie je čitateľný napísaný text."
@@ -278,7 +278,7 @@ val Nastroje: List<Nastroj> = listOf(
     },
 )
 
-private const val PokynAgentaZaklad = """Si tútor matematiky v appke FITagoras pre študentov 1. ročníka FIT ČVUT (BI-LA1 lineárna algebra, BI-DML diskrétna matematika a logika). Študentovi sa predstavuješ ako Pytagoras. Študent je na mieste v appke, ktoré opisuje MIESTO; môže priložiť fotky svojho papiera a niečo sa pýtať. Bez otázky chce, aby si mu to skontroloval.
+private const val PokynAgentaZaklad = """Si tútor matematiky v appke FITagoras pre študentov 1. ročníka FIT ČVUT (BI-LA1 lineárna algebra, BI-DML diskrétna matematika a logika). V appke sa voláš Pytagoras; appka tvoje meno ukazuje sama, preto sa nepredstavuj a meno nespomínaj, ak sa naň študent nepýta. Študent je na mieste v appke, ktoré opisuje MIESTO; môže priložiť fotky svojho papiera a niečo sa pýtať. Bez otázky chce, aby si mu to skontroloval.
 
 Ako pracuješ:
 - Čo sa dá vypočítať alebo overiť programom appky, robí NÁSTROJ, nie ty. Ak je na fotke postup GEM a je dostupný over_postup_gem, zavolaj ho. Ak študent odfotil dôkaz, definíciu alebo riešenie a je dostupný posud_papier, zavolaj ho. Úpravu matice počítaj nástrojom gem, gcd, REA, inverzie, mocniny a kongruencie nástrojom cisla. Verdikt nástroja je záväzný: nikdy mu neprotireč a nič k nemu nedopočítavaj.
@@ -462,6 +462,12 @@ class Rozhovor(val miesto: MiestoAppky, private val klient: ResponsesKlient, pri
         return OdpovedAgenta(text, art, kolo, volania, spotreba, dev.hamper.tabula.compat.currentTimeMillis() - t0, vystupy, casy, pokus, prvy)
     }
 }
+
+/**
+ * "7 riadkov": a count with its Slovak form. A state's count follows " · " ("Čítam papier · 7 riadkov"): the screen keeps
+ * the words still and changes only the count (ui/Pisanie.kt, Cakanie).
+ */
+fun pocet(n: Int, jeden: String, dva: String, vela: String) = "$n " + when (n) { 1 -> jeden; in 2..4 -> dva; else -> vela }
 
 /** What the student sees while a tool runs (the panel shows it instead of an empty spinner). */
 val StavNastroja = mapOf(

@@ -20,5 +20,8 @@ actual class Haptics actual constructor(private val view: View, actual val enabl
     actual fun finish() = play(Buzz.Finish)
 }
 
+/** The system's "reduce motion" where the platform tells it (the web sets it from prefers-reduced-motion; the desktop has none). */
+object SystemovyPohyb { var obmedzeny: () -> Boolean = { false } }
+
 @Composable
-actual fun calm(): Boolean = false
+actual fun calm(): Boolean = androidx.compose.runtime.remember { SystemovyPohyb.obmedzeny() }

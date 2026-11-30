@@ -39,6 +39,8 @@ import kotlinx.browser.window
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
+private fun reducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
+
 /** The version the build script writes into index.html's meta "fitagoras-version" (scripts/web.sh), else "web". */
 private fun version(): String = document.querySelector("meta[name=fitagoras-version]")?.getAttribute("content") ?: "web"
 
@@ -55,6 +57,8 @@ private fun clipKey(): String = document.querySelector("meta[name=fitagoras-clip
  * in-app updates; the tutor signs in by a pasted address (tutor/WebTutor).
  */
 fun main() {
+    // the system's "reduce motion" (iOS, Android, macOS settings reach the page as prefers-reduced-motion), as calm() reads it on Android
+    dev.hamper.tabula.ui.SystemovyPohyb.obmedzeny = { runCatching { reducedMotion() }.getOrDefault(false) }
     MainScope().launch {
         try {
             start()
