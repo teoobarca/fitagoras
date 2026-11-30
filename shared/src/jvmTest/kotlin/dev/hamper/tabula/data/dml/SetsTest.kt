@@ -218,7 +218,7 @@ class SetsTest {
         for (seed in 0 until 300) {
             val ex = identityExercise(Random(seed))
             val vars = Regex("\\$?([A-Z](,[A-Z])*)\\$? jsou libovolné").find(ex.prompt)!!.groupValues[1].split(",").toSet()
-            val texts = ex.parts.flatMap { p -> (p(listOf(1)).answer as Answer.Choice).let { listOf(it.why) + it.wrong.values } } + ex.solution(emptyList()).steps.flatMap { s -> listOf(s.say) + s.math.map { "$" + it.tex + "$" } }
+            val texts = ex.parts.flatMap { p -> when (val a = p(listOf(1)).answer) { is Answer.Choice -> listOf(a.why) + a.wrong.values; is Answer.Paper -> a.sample + a.look + a.miss; else -> emptyList() } } + ex.solution(emptyList()).steps.flatMap { s -> listOf(s.say) + s.math.map { "$" + it.tex + "$" } }
             for (t in texts) for ((i, part) in t.split('$').withIndex()) if (i % 2 == 1)
                 single.findAll(part).forEach { assertTrue("$seed: ${it.value} not among $vars in: $t", it.value in vars + "U") }
         }
