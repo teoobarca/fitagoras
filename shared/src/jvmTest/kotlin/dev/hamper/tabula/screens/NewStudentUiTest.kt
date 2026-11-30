@@ -63,12 +63,14 @@ class NewStudentUiTest {
             waitForIdle()
             fun has(t: String) = onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty()
             fun tap(t: String) { onAllNodes(hasText(t, substring = true) and hasClickAction() and isEnabled())[0].performClick(); waitForIdle() }
+            // "Neviem" stands with the help above the answer, folded into "Pomoc" when the line is short
+            fun dontKnow() { if (!has("Neviem")) tap("Pomoc"); tap("Neviem") }
             assertTrue("$cid: no number before anything is computed", !has("Keby si"))
             shot("home-new-$cid")
             tap("Rozcvička")
             var n = 0
             while (app.stack.last() is Nav.Series && n++ < 10) {
-                tap("Neviem")
+                dontKnow()
                 assertTrue("$cid: after Neviem the solution is open", has("Pozri si postup"))
                 tap(if (has("Ukáž odhad")) "Ukáž odhad" else "Ďalší príklad")
             }
@@ -79,8 +81,8 @@ class NewStudentUiTest {
             shot("home-after-warm-up-$cid")
             tap("Počítať príklad")
             assertTrue(app.stack.last() is Nav.Series)
-            tap("Neviem"); tap("Ďalší príklad")
-            tap("Neviem")
+            dontKnow(); tap("Ďalší príklad")
+            dontKnow()
             assertTrue("$cid: the next problem without the home in between", app.stack.size == 2 && app.stack.last() is Nav.Series)
             assertEquals(warm + 1, store.attempts.size)
         }

@@ -1,6 +1,6 @@
 # FITagoras
 
-**Pochop LA1 a DML medzi prednáškami.** Appka na Lineární algebru 1 a Diskrétní matematiku a logiku na FIT ČVUT,
+**Príklady z LA1 a DML na najbližší test.** Appka na Lineární algebru 1 a Diskrétní matematiku a logiku na FIT ČVUT,
 pre Android aj iPhone, zadarmo.
 
 <p>
@@ -10,16 +10,16 @@ pre Android aj iPhone, zadarmo.
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/zabery/klip-tmava.png">
-  <img src="docs/zabery/klip-svetla.png" width="410" alt="Krok lekcie s klipom zo 6. prednášky Lineárnej algebry: prednášajúci pri tabuli a pod videom titulky, zvýraznený riadok „Prohodit dva řádky, vynásobit řádek nenulovým číslem“">
+  <img src="docs/zabery/klip-svetla.png" width="410" alt="Klip zo 6. prednášky Lineárnej algebry: prednášajúci pri tabuli a pod videom titulky, zvýraznený riadok „Prohodit dva řádky, vynásobit řádek nenulovým číslem“">
 </picture>
 </p>
 
 - **Pytagoras.** Odfotíš svoje riešenie z papiera a dozvieš sa, či by ti ho cvičiaci uznal a čo opraviť. Je to AI
   pomocník: beží cez tvoj účet ChatGPT a míňa limit tvojho plánu.
-- **Lekcia.** Tá istá látka ako na prednáške, v krátkych lekciách, v ktorých hneď sám počítaš. Kúsok prednášky,
-  kde to prednášajúci vysvetľuje, máš priamo v lekcii.
-- **Opakovanie.** Čo ti nešlo, sa vráti, kým to nevieš.
+- **Body na test.** Appka z tvojich príkladov odhadne, koľko bodov by si mal na najbližšom teste, a jedným ťuknutím
+  ti dá príklad tam, kde strácaš najviac, vždy s novými číslami.
 - **Test.** Vieš, čo na teste býva a za koľko bodov, a skutočný test z minulých rokov si napíšeš celý nanečisto, na čas.
+- **Kartičky.** Definície a vety zo skrípt na opakovanie.
 
 **[Stiahnuť pre Android](https://fitagoras.hamper.dev/?zariadenie=android)** (Android 13 a novší) ·
 **[Otvoriť na iPhone](https://fitagoras.hamper.dev/app/)** (v Safari, iOS 18.2 a novší) ·
@@ -69,7 +69,7 @@ pozri [docs/VYVOJ.md](docs/VYVOJ.md).
 
 Počas práce púšťaj testy toho, čo meníš (`./gradlew :shared:jvmTest --tests '*.PapersTest'`), celú sadu raz pred
 odovzdaním. Obrazovku si pozrieš bez emulátora:
-`./gradlew :app:snap -Psnap.route=lesson:<id lekcie>:<krok> -Psnap.out=<priečinok>`.
+`./gradlew :app:snap -Psnap.route=priklad:2 -Psnap.out=<priečinok>`.
 
 Obsah sú dáta v kóde: predmet sa skladá z tém a nová látka je nový súbor témy v
 `shared/src/commonMain/kotlin/dev/hamper/tabula/data/` (`dml/`, `la1/`). Pred zmenou obsahu si prečítaj

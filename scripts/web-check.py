@@ -141,6 +141,11 @@ async def has(page, name: str, wait: int = 0) -> bool:
         await page.wait_for_timeout(200)
 
 
+async def on_problem(page, wait: int = 4000) -> bool:
+    """A problem waits for its answer: its "Neviem" is there, alone or folded into "Pomoc" on a narrow phone."""
+    return await has(page, "Neviem", wait) or await has(page, "Pomoc")
+
+
 async def gone(page, name: str, wait: int = 4000) -> bool:
     end = time.time() + wait / 1000
     while await page.get_by_role("button", name=name).count() > 0:
@@ -194,34 +199,39 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(await has(page, "Rozcvička", 4000), "úvod ponúka rozcvičku pred prvým odhadom")
 
         await tap(page, "Rozcvička", 1500)
-        check(await has(page, "Neviem", 4000), "rozcvička otvorí príklad")
+        check(await on_problem(page), "rozcvička otvorí príklad")
         check("#rozcvicka" in page.url, f"adresa drží rozcvičku ({page.url.split('/app/')[-1]})")
+        # "Neviem" beside "Skontrolovať" (numbers), else with the help on the question's line, folded into "Pomoc"
+        if not await has(page, "Neviem", 1500):
+            await tap(page, "Pomoc", 900)
         await tap(page, "Neviem", 1200)
-        check(await has(page, "Pozri si postup", 4000), "„Neviem“ otvorí riešenie")
+        await shot(page, f"{engine}-2-neviem")
+        # the verdict is text, not a button: its one button is the way on
+        check(await has(page, "Ďalší príklad", 4000), "„Neviem“ otvorí riešenie a ponúkne ďalší príklad")
         await tap(page, "Ďalší príklad", 1500)
-        check(await has(page, "Neviem", 4000) and "#rozcvicka" in page.url, "ďalší príklad príde bez návratu na úvod")
+        check(await on_problem(page) and "#rozcvicka" in page.url, "ďalší príklad príde bez návratu na úvod")
         await shot(page, f"{engine}-2-priklad")
         state = await page.evaluate("() => localStorage.getItem('fitest.state') || ''")
         check('"attempts":[{' in state, f"odpoveď uložená ({len(state)} znakov)")
 
         await page.reload(wait_until="commit")
         await ready(page)
-        check(await has(page, "Neviem", 4000) and "#rozcvicka" in page.url, "po obnovení stránky je študent späť v rozcvičke")
+        check(await on_problem(page) and "#rozcvicka" in page.url, "po obnovení stránky je študent späť v rozcvičke")
         await shot(page, f"{engine}-3-po-obnoveni")
         await page.go_back()
-        check(await gone(page, "Neviem") and await has(page, "Kartičky", 4000), "späť (gesto, tlačidlo) vráti na úvod")
+        check(await has(page, "Kartičky", 4000) and not await has(page, "Neviem") and not await has(page, "Pomoc"), "späť (gesto, tlačidlo) vráti na úvod")
         check("#" not in page.url, "adresa je zas bez príkladu")
 
         # a link straight into a problem of the test (a new tab): back leaves it, and a second back doesn't open it again
         link = await ctx.new_page()
         await link.goto(url + "#priklad:1", wait_until="commit")
         await ready(link)
-        check(await has(link, "Čo tam býva", 4000), "odkaz #priklad:1 otvorí príklad testu")
+        check(await has(link, "Všetky typy príkladov", 4000), "odkaz #priklad:1 otvorí príklad testu")
         await link.go_back()
-        ok = await gone(link, "Čo tam býva")
+        ok = await gone(link, "Všetky typy príkladov")
         await link.go_back()
         await link.wait_for_timeout(1500)
-        check(ok and not await has(link, "Čo tam býva") and await has(link, "Kartičky"), "z príkladu z odkazu späť na úvod a tam ostane")
+        check(ok and not await has(link, "Všetky typy príkladov") and await has(link, "Kartičky"), "z príkladu z odkazu späť na úvod a tam ostane")
         await link.close()
 
         # Kartičky (screens/Cards.kt): on the home of DML a tap opens the start, where the student picks: today's round
@@ -528,7 +538,14 @@ async def clips(p, engine: str, device: str, url: str, dark: bool = False, wide:
 async def spread(page) -> tuple[float, float]:
     """The leftmost and rightmost edge of every button and tab the screen exposes (Compose draws on a canvas)."""
     els = await page.get_by_role("button").all() + await page.get_by_role("tab").all()
-    boxes = [b for b in [await el.bounding_box() for el in els] if b and b["width"] > 0]
+    boxes = []
+    for el in els:
+        try:
+            b = await el.bounding_box(timeout=1000)
+        except Exception:  # noqa: BLE001 - a button gone mid-transition has no box to measure
+            b = None
+        if b and b["width"] > 0:
+            boxes.append(b)
     return min(b["x"] for b in boxes), max(b["x"] + b["width"] for b in boxes)
 
 
@@ -579,7 +596,7 @@ async def wide(p, engine: str, url: str) -> None:
             await page.goto(url, wait_until="commit")
             await ready(page)
             await tap(page, "Rozcvička", 1500)
-            check(await has(page, "Neviem", 4000), f"{w}x{h}: príklad sa otvorí")
+            check(await on_problem(page), f"{w}x{h}: príklad sa otvorí")
             left, right = await spread(page)
             check(right - left <= COLUMN and abs((left + right) / 2 - w / 2) <= 2,
                   f"{w}x{h}: príklad v strede, nie širší než {COLUMN} px ({left:.0f} až {right:.0f})")

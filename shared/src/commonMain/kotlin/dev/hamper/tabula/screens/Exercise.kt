@@ -129,6 +129,10 @@ private fun ExerciseBody(
         if (ok) { if (missedPart) hx.rightAgain() else hx.right(); answers.add(value); nav?.put("ex.answers", encodeAnswers(answers)) } else { hx.wrong(); wrongEver = true; missedPart = true }
     }
 
+    // "Neviem" (Teo, 29. 11.): the method and the whole solution open, the tutor is offered; it counts as not done
+    fun giveUp() { gaveUp = true; solution = true; aided = true; wrongEver = true; method = true; above = false; fitDecided = true; Telemetry.help("dont-know", key) }
+    val canGiveUp = !solo && !gaveUp && verdict == null && !finished
+
     fun toggleMethod() {
         // free on a first encounter and after the last part is already right; otherwise it is help
         val done = verdict == true && part + 1 >= ex.parts.size
@@ -206,9 +210,16 @@ private fun ExerciseBody(
                                 if (a.p != null && k != "⌫" && field < fields.size - 1) field++
                             })
                             val vals = fields.map(::parseFrac)
-                            Cta("Skontrolovať", { judge(vals == a.expected, a.expected, fields.joinToString("; ")) }, enabled = vals.all { it != null })
+                            // "Neviem" beside the check, where it is always in sight (a long prompt pushes the question under the keypad)
+                            if (canGiveUp) ButtonRow {
+                                Second("Neviem", ::giveUp)
+                                Cta("Skontrolovať", { judge(vals == a.expected, a.expected, fields.joinToString("; ")) }, enabled = vals.all { it != null })
+                            } else Cta("Skontrolovať", { judge(vals == a.expected, a.expected, fields.joinToString("; ")) }, enabled = vals.all { it != null })
                         }
-                        is Answer.Pick -> Cta("Skontrolovať", { judge(a.ok(picks.toSet()), picks.toSet(), picks.sorted().joinToString("; ") { a.options[it] }) }, enabled = picks.size in a.count)
+                        is Answer.Pick -> if (canGiveUp) ButtonRow {
+                            Second("Neviem", ::giveUp)
+                            Cta("Skontrolovať", { judge(a.ok(picks.toSet()), picks.toSet(), picks.sorted().joinToString("; ") { a.options[it] }) }, enabled = picks.size in a.count)
+                        } else Cta("Skontrolovať", { judge(a.ok(picks.toSet()), picks.toSet(), picks.sorted().joinToString("; ") { a.options[it] }) }, enabled = picks.size in a.count)
                         // a wrong list stays as it was: the student fixes the entries marked wrong
                         is Answer.Vectors -> VectorsPad(vecs!!) { val list = vecs.submit(); val res = a.check(list); vecs.result = res; vecs.stale.clear(); judge(res.ok, list) }
                         // first the paper, then the model: the button only opens it, the verdict is said under it
@@ -236,8 +247,6 @@ private fun ExerciseBody(
                 Label(ex.label + if (solo) " · bez pomoci" else "", Modifier.weight(1f))
                 // "Viem to": before anything is answered; skipped, not a mistake, checked once in review
                 if (onKnow != null && part == 0 && verdict == null && !wrongEver && !aided && !solution) KnowButton(onKnow)
-                // "Neviem": while a part waits for its answer; the method and the solution open, the tutor is offered
-                else if (!solo && !finished && !gaveUp && verdict == null) KnowButton({ gaveUp = true; solution = true; aided = true; wrongEver = true; method = true; above = false; fitDecided = true; Telemetry.help("dont-know", key) }, "Neviem")
             }
             Spacer(Modifier.height(6.dp))
             val bringTask = remember { BringIntoViewRequester() }
@@ -289,6 +298,9 @@ private fun ExerciseBody(
                         question = { Rich(current.q, Modifier.then(if (current.answer is Answer.Choice) Modifier.testTag(QuestionTag).onGloballyPositioned { fit(it.wholeOnScreen()) } else Modifier), style = MaterialTheme.typography.titleLarge, color = c.ink) },
                         howTo = if (!solo && verdict == null && !method) ({ toggleMethod(); helpScope.launch { delay(120); bringHelp.bringIntoView() } }) else null,
                         askHint = if (!solo && verdict == null && !hint && partHint != null) ({ hint = true; aided = true; fitDecided = true; Telemetry.help("hint", key); helpScope.launch { delay(120); bringHelp.bringIntoView() } }) else null,
+                        // "Neviem" with the help on the question's line where the footer has no check button of its own
+                        // (options, vectors, paper); numbers and picks have it beside "Skontrolovať"
+                        dontKnow = if (canGiveUp && current.answer !is Answer.Numbers && current.answer !is Answer.Pick) ::giveUp else null,
                     )
                     Spacer(Modifier.height(10.dp))
                     when (val a = current.answer) {
@@ -472,8 +484,8 @@ fun padOff(p: Int?, fractions: Boolean): Set<String> = when {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun QuestionWithHelp(part: Int, question: @Composable () -> Unit, howTo: (() -> Unit)?, askHint: (() -> Unit)?) {
-    val links = listOfNotNull(howTo?.let { "Ako na to?" to it }, askHint?.let { "Nápoveda" to it })
+private fun QuestionWithHelp(part: Int, question: @Composable () -> Unit, howTo: (() -> Unit)?, askHint: (() -> Unit)?, dontKnow: (() -> Unit)? = null) {
+    val links = listOfNotNull(howTo?.let { "Ako na to?" to it }, askHint?.let { "Nápoveda" to it }, dontKnow?.let { "Neviem" to it })
     // "Pomoc" tapped: the two links under the question, for this part
     var unfolded by remember(part) { mutableStateOf(false) }
     if (links.isEmpty()) { question(); return }
