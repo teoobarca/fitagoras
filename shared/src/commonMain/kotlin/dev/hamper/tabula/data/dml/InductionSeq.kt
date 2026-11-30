@@ -92,12 +92,6 @@ fun miSeq(t: MiSeqTask): Exercise {
         else -> listOf("x_4=\\sqrt{${a + b * c2 + d * root(sq3)}}<\\sqrt{$kk}=$k", "x_5=\\sqrt{" + Terms.sum("$a", Terms.times(b, x3Tex), Terms.times(d, "x_4")) + "}<\\sqrt{" + Terms.sum("$a", Terms.times(b, x3Tex), Terms.times(d, "$k")) + "}=\\sqrt{${a + b * root(sq3) + d * k}}<$k")
     }
     val answerTex = if (from == 1) "x_n<$k\\ \\text{pre všetky}\\ n\\in\\mathbb{N}" else "x_n<$k\\ \\Leftrightarrow\\ n\\geq $from"
-    val sample = listOf(
-        "Odhad: §$answerTex§" + (if (from > 1) "; pre §n<$from§ je §x_n\\geq $k§ (prvé členy)." else "."),
-        "§V(n)§: §x_n<$k§. Základné kroky §n=$from§ a §n=${from + 1}§: §" + base.joinToString(",\\ ") + "§.",
-        "Indukčný krok: nech §n\\geq ${from + 1}§ je pevné ľubovoľné a §x_j<$k§ pre všetky §j\\in\\{$from,\\dots,n\\}§ (IP). Potom §x_{n+1}=\\sqrt{" + Terms.sum("$a", Terms.times(b, "x_{n-1}"), Terms.times(d, "x_n")) + "}\\stackrel{IP}{<}$stepTex<$k§, lebo odmocnina je rastúca a §${t.step}<$kk§.",
-        "Záver: podľa silného princípu MI platí §x_n<$k§ pre všetky §n\\geq $from§.",
-    )
     val look = listOf(
         "Prvé členy spočítané a odpoveď §$answerTex§" + (if (from > 1) ", aj prečo pre §n<$from§ nie" else ""),
         "Dva základné kroky, §n=$from§ a §n=${from + 1}§, lebo krok siaha dva členy späť",
@@ -111,6 +105,17 @@ fun miSeq(t: MiSeqTask): Exercise {
         3 -> "§x_3=" + (if (isSquare(sq3)) "$x3Tex" else "\\sqrt{$sq3}") + "§"
         else -> "§x_4^2=${a + b * c2 + d * root(sq3)}§"
     }
+    val (first, baseAim, ik, end) = MiSeqPostup
+    val sol = MiSeqPostup.solve {
+        first(tx("Prvé členy porovnám s §$k§ cez druhé mocniny, lebo odmocnina je rastúca: §\\sqrt{N}<$k§ práve vtedy, keď §N<$kk§."), firstLines.map { Formula(it) })
+        first(tx("Odhad zapíšem ako výrok §V(n)§: §x_n<$k§ pre §n\\geq $from§."), answerTex)
+        baseAim(tx("Krok siaha dva členy späť, preto overím §n=$from§ aj §n=${from + 1}§."), base.map { Formula(it) })
+        ik(tx("Nech §n\\geq ${from + 1}§ je pevné ľubovoľné a §V(j)§ platí pre všetky §j\\in\\{$from,\\dots,n\\}§ (IP). Na §x_{n-1}§ aj §x_n§ použijem IP, lebo §n-1\\geq $from§."),
+            Formula("x_{n+1}=\\sqrt{" + Terms.sum("$a", Terms.times(b, "x_{n-1}"), Terms.times(d, "x_n")) + "}\\stackrel{IP}{<}$stepTex<\\sqrt{$kk}=$k", tx("Odmocnina je rastúca, preto z menšieho výrazu pod ňou je menšia aj ona; §${t.step}<$kk§.")))
+        end(tx("Podľa silného princípu MI platí §x_n<$k§ pre všetky §n\\geq $from§" + (if (from > 1) "; pre §n<$from§ je §x_n\\geq $k§ podľa prvých členov." else ".")))
+    }
+    // scored as the test of 5. 12. 2025 (K) in Induction.kt: answer 2, base cases 2, the IP 2, the estimate 3, conclusion 1
+    val rubric = look.zip(listOf(2, 2, 2, 3, 1)).map { (t, p) -> Rubric(tx(t), p, "dml-mi-postupnost") }
     return Exercise(
         "dml-mi-postupnost", "Postupnosť s odmocninou", "Šablóna písomky 5. 12. 2025 (variant K), príklad 1",
         tx("Mějme posloupnost reálných čísel definovanou předpisem §x_1=$c1§, §x_2=$c2§ a §$rec§ pro všechna §n\\in\\mathbb{N}§. Zjistěte, pro která §n\\in\\mathbb{N}§ platí §x_n<$k§. Své tvrzení dokažte matematickou indukcí. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."),
@@ -132,24 +137,13 @@ fun miSeq(t: MiSeqTask): Exercise {
                     else -> "Za §x_{n-1}§ aj §x_n§ dosaď hranicu §$k§ z IP: §A=" + Terms.sum("$a", Terms.times(b, "$k"), Terms.times(d, "$k")) + "=${t.step}§."
                 })
             }), aim = 2, hint = tx("IP dáva §x_{n-1}<$k§ aj §x_n<$k§; dosaď ich do predpisu. Odmocnina je rastúca, preto sa nerovnosť zachová.")) },
-            { _ -> Part(tx("Na papier: celý dôkaz silnou indukciou, so základnými krokmi a vyznačeným IP."), Answer.Paper(sample.map(::tx), look.map(::tx),
-                tx("Dôkaz potrebuje dva základné kroky a IP pre všetky predošlé §j§. Krok siaha dva členy späť, preto §n=$from§ aj §n=${from + 1}§; v kroku dosadíš §x_{n-1}<$k§ aj §x_n<$k§ a povieš, že odmocnina je rastúca."),
-                // scored as the test of 5. 12. 2025 (K) in Induction.kt: answer 2, base cases 2, the IP 2, the estimate 3, conclusion 1
-                pts = listOf(2, 2, 2, 3, 1)),
+            // the model is the solution with the first terms computed (what the rubric's first line scores)
+            { _ -> Part(tx("Na papier: celý dôkaz silnou indukciou, so základnými krokmi a vyznačeným IP."), paperOf(sol, rubric,
+                tx("Dôkaz potrebuje dva základné kroky a IP pre všetky predošlé §j§. Krok siaha dva členy späť, preto §n=$from§ aj §n=${from + 1}§; v kroku dosadíš §x_{n-1}<$k§ aj §x_n<$k§ a povieš, že odmocnina je rastúca.")),
                 aim = 2, hint = tx("Základné kroky §n=$from§ a §n=${from + 1}§; v kroku §x_{n+1}<\\sqrt{${t.step}}<$k§.")) },
         ),
         postup = MiSeqPostup,
-        solution = { _ ->
-            val (first, baseAim, ik, end) = MiSeqPostup
-            MiSeqPostup.solve {
-                first(tx("Prvé členy porovnám s §$k§ cez druhé mocniny, lebo odmocnina je rastúca: §\\sqrt{N}<$k§ práve vtedy, keď §N<$kk§."), firstLines.map { Formula(it) })
-                first(tx("Odhad zapíšem ako výrok §V(n)§: §x_n<$k§ pre §n\\geq $from§."), answerTex)
-                baseAim(tx("Krok siaha dva členy späť, preto overím §n=$from§ aj §n=${from + 1}§."), base.map { Formula(it) })
-                ik(tx("Nech §n\\geq ${from + 1}§ je pevné ľubovoľné a §V(j)§ platí pre všetky §j\\in\\{$from,\\dots,n\\}§ (IP). Na §x_{n-1}§ aj §x_n§ použijem IP, lebo §n-1\\geq $from§."),
-                    Formula("x_{n+1}=\\sqrt{" + Terms.sum("$a", Terms.times(b, "x_{n-1}"), Terms.times(d, "x_n")) + "}\\stackrel{IP}{<}$stepTex<\\sqrt{$kk}=$k", tx("Odmocnina je rastúca, preto z menšieho výrazu pod ňou je menšia aj ona; §${t.step}<$kk§.")))
-                end(tx("Podľa silného princípu MI platí §x_n<$k§ pre všetky §n\\geq $from§" + (if (from > 1) "; pre §n<$from§ je §x_n\\geq $k§ podľa prvých členov." else ".")))
-            }
-        },
+        solution = { _ -> sol },
         hint = tx("Prvé členy porovnaj s §$k§ cez druhé mocniny, potom silná indukcia s dvoma základnými krokmi."),
     )
 }
