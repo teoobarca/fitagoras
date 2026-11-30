@@ -220,7 +220,11 @@ private fun Door(title: String, fact: String, onClick: () -> Unit) {
 @Composable
 fun SeriesScreen(store: Store, warm: Boolean, onReport: (String) -> Unit, onClose: () -> Unit) {
     val course = store.course
-    val plan = remember { if (warm) testEstimate(store, course)?.let(::warmUp).orEmpty() else emptyList() }
+    val start = remember { if (warm) testEstimate(store, course) else null }
+    val plan = remember { start?.let(::warmUp).orEmpty() }
+    // the count is the whole warm-up, one problem of each test problem: a warm-up left after one goes on as "2 z 3"
+    val warmAll = remember { start?.counted?.count { p -> p.kinds.any { it.gen != null } } ?: 0 }
+    val warmDone = (warmAll - plan.size).coerceAtLeast(0)
     var round by remember { mutableIntStateOf(0) }
     // a type just answered right is not given again at once
     var skip by remember { mutableStateOf<String?>(null) }
@@ -233,7 +237,7 @@ fun SeriesScreen(store: Store, warm: Boolean, onReport: (String) -> Unit, onClos
         val first = remember { !store.tried("gen:${ex.template}") }
         val last = warm && round == plan.lastIndex
         ExerciseView(
-            ex, solo = false, frame = Frame(if (warm) round + 1 else 0, if (warm) plan.size else 0, onClose, onReport, "Zavrieť", unit = "príklad"),
+            ex, solo = false, frame = Frame(if (warm) warmDone + round + 1 else 0, if (warm) warmDone + plan.size else 0, onClose, onReport, "Zavrieť", unit = "príklad"),
             doneLabel = if (last) "Ukáž odhad" else "Ďalší príklad", firstTime = first,
             heading = if (warm) "Rozcvička, príklad ${pick.n} na ${course.test.acc}" else "Príklad ${pick.n} na ${course.test.acc}",
             onNew = if (warm) null else { ok, aided -> recordExercise(store, ex, ok, aided); seed = kotlin.random.Random.nextInt() },
