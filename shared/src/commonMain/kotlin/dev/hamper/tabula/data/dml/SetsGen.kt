@@ -155,7 +155,7 @@ fun identityExercise(r: Random): Exercise {
     val (id, names) = renamedWith(identity(pool.s), r)
     val pick = pool.copy(key = renameTex(pool.key, names))
     // the relation as a display formula of its own: inside the sentence it broke at "=" on a 320 dp phone (Zásada 11)
-    val text = "Nechť §${id.vars.joinToString(",")}§ jsou libovolné podmnožiny společného universa §\\mathcal{U}§. Rozhodněte, zda vztah §§${id.tex()}§§ vždy platí.${if (id.defined) " $IdentityAsk" else ""}"
+    val text = "Nechť §${id.vars.joinToString(",")}§ jsou libovolné podmnožiny společného universa §\\mathcal{U}§. Rozhodněte, zda vztah §§${id.tex()}§§ vždy platí. $IdentityAsk"
     val defined = id.defined
     val holds = defined && id.holds()
     val verdict = when { !defined -> 2; holds -> 0; else -> 1 }
@@ -585,7 +585,19 @@ fun affineExercise(r: Random, shape: AffShape = AffShape.entries.random(r)): Exe
         mapOf((if (sur) 1 else 0) to mm(if (sur) "Každý bod cieľa má vzor, vzorec pre vzor dáva vždy ${if (f.real) "reálne" else "celé"} čísla." else
             "Nájsť vzor pre jeden bod nestačí, musí ho mať každý. Bod §${ptTex(f.noPreimage()!!)}§ ho nemá (Varovanie 5.4)."))),
         hint = mm("Z §f(\\cdot)=y§ vyjadri vzor pre všeobecné §y§ a pozri, či leží v definičnom obore."), aim = 1) }
-    // the counterexample is the paper's to find (the proof on paper below); a choice among three points used to stand here
+    // the counterexample is the paper's to find (the proof on paper below); a choice among three points used to stand
+    // here, and its draws stay, so a saved generated paper of the same seed keeps its later problems
+    if (!inj) {
+        val d = f.kernel()!!; val z = List(f.k) { 0L }
+        val cands = listOf(List(f.k) { if (it == 0) 1L else 0L }, List(f.k) { if (it == f.k - 1) 1L else 0L }, List(f.k) { 1L }, List(f.k) { if (it == 0) -1L else 0L })
+            .filter { it != d && f.at(it) != f.at(z) }.distinct().take(2)
+        if (cands.size == 2) listOf(0, 1, 2).shuffled(r)
+    }
+    if (!sur) {
+        val y0 = f.noPreimage()!!
+        val imgs = listOf(f.at(List(f.k) { 0L }), f.at(List(f.k) { if (it == 0) 1L else 0L }), f.at(List(f.k) { 1L })).filter { it != y0 }.distinct().take(2)
+        if (imgs.size == 2) listOf(0, 1, 2).shuffled(r)
+    }
     val sol = InjSurjPostup.solve { injectivity(f, InjSurjPostup[0]); surjectivity(f, InjSurjPostup[1]) }
     parts += injSurjPaper(sol, inj, sur)
     val src = when (shape) {
@@ -712,7 +724,7 @@ fun setsGeneratedProblem(r: Random): PaperProblem {
     // the same draws as before the maps that are not linear came: a saved mock result is graded against the same problem
     val third = if (r.nextBoolean()) identityExercise(r) else affineExercise(r, listOf(AffShape.Z22, AffShape.R32, AffShape.Z21).random(r))
     val text = "a) $defs b) ${card.prompt.replace('$', '§')} c) ${third.prompt.replace('$', '§')}" +
-        (if (third.prompt.contains(IdentityAsk) || third.prompt.contains(InjSurjAsk)) "" else " $IdentityAsk")
+        "" // each drill's prompt ends with the test's own instruction (InjSurjAsk, IdentityAsk)
     return PaperProblem(
         n = 2, pts = 10, title = "Množiny a zobrazenia", text = mm(text), minutes = 25,
         checklist = listOf(

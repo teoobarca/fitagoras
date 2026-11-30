@@ -214,7 +214,8 @@ fun PorovnanieSPapierom(
         val spolu = body.sum().takeIf { body.size == podklad.size && it > 0 }
         Quiet(if (otvor) "Skryť podklad" else if (spolu != null) "Ako sa to boduje ($spolu b)" else "Na čo sa pozerá cvičiaci", { otvor = !otvor }, color = c.ink2)
         if (otvor) {
-            val n = najdene.takeIf { spolu != null && vidno != null }
+            // a refused paper with every line found would read as full marks: then the list says nothing of the paper
+            val n = najdene.takeIf { spolu != null && vidno != null && !(vidno == Posudok.Verdikt.NEUZNAL_BY && it?.size == podklad.size) }
             n?.let { f -> Text("Pytagoras našiel na papieri ${body.filterIndexed { i, _ -> i in f }.sum()} z $spolu b.", style = MaterialTheme.typography.labelLarge, color = c.ink); Spacer(Modifier.height(6.dp)) }
             podklad.forEachIndexed { i, p -> Row(Modifier.padding(bottom = 6.dp)) {
                 val ok = n?.contains(i) == true

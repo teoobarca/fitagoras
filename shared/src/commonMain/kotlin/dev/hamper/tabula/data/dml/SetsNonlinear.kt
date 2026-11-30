@@ -195,11 +195,14 @@ internal fun nonlinearExercise(f: NlMap): Exercise {
         "dml-mz-injsurj", "Injektivita a surjektivita", f.src,
         mm("Vyšetřete injektivitu a surjektivitu zobrazení §${f.text}§. $InjSurjAsk"),
         parts = listOf(
+            // a right answer does not give the proof away: the witness is the paper's to find (the model shows it after)
             { _ -> Part(mm("Je §f§ injektívne?"), Answer.Choice(yn, if (f.inj) 0 else 1, mm(if (f.inj) "Áno. ${f.injWhy}" else "Nie. ${f.injWhy}"),
                 mapOf((if (f.inj) 1 else 0) to mm(if (f.inj) "Protipríklad neexistuje. ${f.injWhy}" else "Nie je. ${f.injWhy}"))),
+                after = mm(if (f.inj) "Na papieri to dokážeš z definície." else "Na papieri nájdeš dva rôzne prvky s rovnakým obrazom."),
                 hint = mm("Z §f(u)=f(v)§ skús odvodiť §u=v§. Ak to nejde, hľadaj dva rôzne prvky s rovnakým obrazom."), aim = 0) },
             { _ -> Part(mm("Je §f§ surjektívne?"), Answer.Choice(yn, if (f.sur) 0 else 1, mm(if (f.sur) "Áno. ${f.surWhy}" else "Nie. ${f.surWhy}"),
                 mapOf((if (f.sur) 1 else 0) to mm(if (f.sur) "Je. ${f.surWhy}" else "Nie je. ${f.surWhy}"))),
+                after = mm(if (f.sur) "Na papieri vyjadríš vzor ľubovoľného prvku cieľa." else "Na papieri nájdeš prvok cieľa a ukážeš, že ho nedá žiadny prvok."),
                 hint = mm("Z §f(x)=y§ skús vyjadriť vzor pre ľubovoľné §y§ a over, či leží v definičnom obore."), aim = 1) },
             injSurjPaper(sol, f.inj, f.sur),
         ),

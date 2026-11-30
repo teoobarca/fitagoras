@@ -35,7 +35,7 @@ object Papier {
         ciel.startsWith("concept:") -> ConceptById[ciel.removePrefix("concept:")]?.takeIf { it.units.isNotEmpty() }?.let { naPapier(it) }
         // gen:<id>:<seed>: the exercise's part on paper, the parts before it answered right (as the phone sends it)
         ciel.startsWith("gen:") -> ciel.split(':').let { p ->
-            val ex = dev.hamper.tabula.data.Generators[p[1]]?.invoke(kotlin.random.Random(p.getOrNull(2)?.toIntOrNull() ?: 1)) ?: return null
+            val ex = dev.hamper.tabula.data.Generators[p[1]]?.invoke(kotlin.random.Random(p.getOrNull(2)?.toIntOrNull() ?: return null)) ?: return null
             val answers = ArrayList<Any>()
             for (part in ex.parts) {
                 when (val a = part(answers).answer) {
