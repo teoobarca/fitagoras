@@ -35,7 +35,9 @@ Teo: „tútora chcem fakt veľmi poriadne zakomponovať“, „streaming a nat�
   neroluje hore; dole alebo novou otázkou sa znova pripojí. „Stop“ (tlačidlo odoslania počas písania) ukončí odpoveď
   tam, kde je, a ukáže všetko prijaté.
 - **Čakanie** (`Cakanie`): tri bodky v zelenej appky a čo tútor robí („Čítam papier“, „Overujem výpočet“, „Hľadám
-  vetu v skriptách“, `StavNastroja`); bez odhadu času. Prvý stav sa objaví v tom istom snímku ako ťuk.
+  vetu v skriptách“, `StavNastroja`); bez odhadu času. Prvý stav sa objaví v tom istom snímku ako ťuk. Počet za „ · “
+  („Čítam papier · 7 riadkov“, strana sa číta ~12 s) sa mení sám, slová stoja (30. 11.: celý riadok predtým zablikal
+  pri každom prečítanom riadku). Čakanie a prvé slová majú jedno miesto: riadok zmizne tam, kde začne odpoveď.
 - **Posudok v kroku** (`PosudokKarta`, Teo 20. 11.): poradie ako pri opravenej písomke. Navrchu „Tvoj papier“, čo
   Pytagoras prečítal, bežným písmom (hneď po čítaní, ešte počas posudzovania; nad 10 riadkov prvé riadky a „Zobraziť
   celé“), potom verdikt, prvá veta ako dôvod a zvyšok pod obyčajným nadpisom „Čo opraviť“ (bez čiary a farby). Verdikt
@@ -44,8 +46,15 @@ Teo: „tútora chcem fakt veľmi poriadne zakomponovať“, „streaming a nat�
   Žiadny riadok, ktorý len hovorí, kto hovorí: v paneli to povie hlavička, v kroku verdikt („Pytagoras by to
   neuznal“). Kontrola GEM má to isté poradie; že chybu našiel výpočet appky, hovorí pod verdiktom „Každú úpravu
   prepočítala appka.“
-- **Vstup**: fotky z foťáka čakajú pod poľom (odobrať, pridať), Enter alebo kláves odoslania pošle, 2–3 tiché čipy
-  podľa miesta (`navrhy`). Druhá otázka počas písania čaká na prvú (jedna história).
+- **Vstup**: fotky z foťáka čakajú pod poľom (odobrať, pridať), Enter alebo kláves odoslania pošle. Tiché čipy podľa
+  miesta (`navrhy`: pri zlej odpovedi „Kde mám chybu?“, pri príklade „Ako začať?“, „Vysvetli mi riešenie“, kde je papier
+  „Odfotiť riešenie“) len v prázdnom paneli, pod otázkou „Na čo sa chceš opýtať?“; s prvou otázkou zmiznú a pole sa
+  nikdy nepohne (30. 11.: rad pri poli sa po každej odpovedi objavil a posunul ho). Druhá otázka počas písania čaká na
+  prvú (jedna história).
+- **Prechody** (30. 11.): okno Pytagora príde a odíde krátkym zjavením s malým zdvihom (240/140 ms), prihlásenie
+  a panel sa prelínajú, v kroku tlačidlo „Odfoť riešenie“ prejde do karty posudku v tom istom mieste, karta rastie
+  do toho, čo príde („Tvoj papier“, verdikt, riadky), a cesty ďalej sa po verdikte zjavia. Systémové „obmedziť pohyb“
+  (Android: mierka animácií 0, web: `prefers-reduced-motion`, `calm()`) vypne zjavenia, posuny aj nábeh slov.
 - **Skutočné streamy**: `scripts/tutor.sh tutor … --zaznam FILE` zapíše udalosti streamu tak, ako ich dostane
   obrazovka (kúsky textu, stavy, resety, skorý verdikt, s časom, bez tokenov), `--stop-po N` zastaví po N znakoch ako
   „Stop“. 11 záznamov z 19. 11. (otázky s nástrojmi `la`, `tvrdenie`, `cisla`, `gem`, značky `<veta/>` a
@@ -53,9 +62,17 @@ Teo: „tútora chcem fakt veľmi poriadne zakomponovať“, „streaming a nat�
   `shared/src/jvmTest/resources/tutor/stream/`; `StreamZaznamyTest` ich prehrá cez písanie na virtuálnych hodinách:
   na obrazovke je vždy začiatok prijatého textu, nikdy otvorený vzorec ani značka, na konci celá odpoveď.
 - **Prihlásenie** sa dá pri „Čakám na prihlásenie“ zrušiť (`zrusPrihlasenie`: telefón zavrie poslucháča na
-  127.0.0.1, web zabudne rozbehnutý pokus).
-- **Overenie pohybu**: `TutorPohybTest` (desktop, virtuálny čas, model s nárazmi tokenov) zapíše snímky každých 40 ms
-  s `-Ppohyb.out=DIR`; bez neho sa preskočí.
+  127.0.0.1, web zabudne rozbehnutý pokus). Keď prihlásenie vyprší uprostred (alebo chýba povolenie plánu), chyba
+  ponúkne prihlásenie na mieste (v kroku jeho vlastná obrazovka, aby web dostal pole na vloženú adresu) a otázka alebo
+  fotka, ktorá na ňom zlyhala, ide po návrate znova sama. Chyba má jednu cestu ďalej; pri limite plánu odkaz do
+  ChatGPT, kde je vidieť, kedy sa obnoví (hneď „Skúsiť znova“ by len znova zlyhalo).
+- **Meno**: pokyny hovoria, že sa volá Pytagoras, ale nepredstavuje sa (30. 11.: 4 z 8 odpovedí začínali „Som
+  Pytagoras.“, hoci meno je v hlavičke; po zmene 0 z 8; slepý sudca na tých istých 8 otázkach: 0 matematických chýb na oboch stranách, nič prezradené,
+  skóre 40 nové / 36 staré, rozdiely len v úvodnej vete).
+- **Overenie pohybu**: `TutorPohybTest` (desktop, virtuálny čas, model s časovaním skutočných záznamov: strana čítaná
+  riadok po riadku, kolo nástroja, nárazy tokenov) zapíše snímky každých 40 ms s `-Ppohyb.out=DIR` (`-Ppohyb.dark=true`
+  tmavá) pre štyri cesty: otázka a ďalšia otázka, fotka dôkazu v kroku, prihlásenie a návrat, chyba siete; bez neho
+  sa preskočí. Video: `ffmpeg -framerate 25 -pattern_type glob -i 'DIR/papier/*.png' …`.
 
 ## Kde je čo
 
