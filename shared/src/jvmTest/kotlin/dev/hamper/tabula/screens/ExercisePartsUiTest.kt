@@ -1,5 +1,8 @@
 package dev.hamper.tabula.screens
 
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toAwtImage
+
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -56,6 +59,30 @@ class ExercisePartsUiTest {
 
     private fun ComposeUiTest.methodOpen() = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Rozbalené")).fetchSemanticsNodes().isNotEmpty()
     private fun ComposeUiTest.nowCount() = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Teraz"), useUnmergedTree = true).fetchSemanticsNodes().size
+
+    /**
+     * A proof on paper not there ("Nemám"): the student is not stuck on another try, the way on is beside it and counts
+     * as not done, as after "Neviem" (Teo, 30. 11.).
+     */
+    @Test fun aProofNotWrittenStillGoesOn() = runComposeUiTest {
+        val paper = Exercise(
+            "test-papier", "Príklad", "Test", "Zadanie.", parts = listOf(
+                { _ -> Part("Na papier: celý dôkaz.", Answer.Paper(listOf("Vzorový riadok."), listOf("Základný krok"), "Bez základného kroku dôkaz nestojí.")) },
+            ),
+            postup = postup, solution = { dev.hamper.tabula.data.Solution(postup, emptyList()) }, hint = "Rada.",
+        )
+        var done: Pair<Boolean, Boolean>? = null
+        setContent { TabulaTheme(ThemeMode.Light) { ExerciseView(paper, false, Frame(0, 0, {}, {}), doneLabel = "Ďalší príklad", onNew = { _, _ -> }) { ok, aided -> done = ok to aided } } }
+        waitForIdle()
+        tap("Mám napísané")
+        tap("Nemám")
+        tap("Pokračovať")
+        assertTrue("another try stays", shows("Skúsiť znova"))
+        java.io.File("build/reports").mkdirs()
+        javax.imageio.ImageIO.write(onAllNodes(androidx.compose.ui.test.isRoot()).let { it[it.fetchSemanticsNodes().size - 1] }.captureToImage().toAwtImage(), "png", java.io.File("build/reports/papier-nemam.png"))
+        tap("Ďalší príklad")
+        assertEquals("on, as not done and with help", false to true, done)
+    }
 
     @Test fun hintAndMethodCloseForTheNextPart() = runComposeUiTest {
         setContent { TabulaTheme(ThemeMode.Light) { ExerciseView(ex, false, Frame(1, 1, {}, {})) { _, _ -> } } }

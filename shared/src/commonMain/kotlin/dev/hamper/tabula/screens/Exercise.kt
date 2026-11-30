@@ -190,9 +190,18 @@ private fun ExerciseBody(
                         val otvor = TutorOtvor(answerShown(a, fields, choice), shown)
                         SideEffect { zla = otvor }
                         OdfotRiesenie(miestoTutora, quiet = true, label = "Odfoť postup, Pytagoras nájde chybu")
-                        ButtonRow {
+                        val retry = { zla = null; verdict = null; choice = null; paperSaid = null; picks.clear(); for (i in fields.indices) fields[i] = ""; field = 0 }
+                        // a proof on paper not there ("Nemám", or the tutor would not accept it): the model is already on
+                        // screen, so the way on is offered beside another try; it counts as not done, as after "Neviem"
+                        if (a is Answer.Paper) {
+                            Quiet("Skúsiť znova", retry, color = c.badInk)
+                            if (onNew != null) ButtonRow {
+                                Second("Nové čísla", { onNew(false, true) }, line = c.badLine)
+                                Cta(doneLabel, { onDone(false, true) })
+                            } else Cta(doneLabel, { onDone(false, true) })
+                        } else ButtonRow {
                             if (!solution) Second("Riešenie", { solution = true; aided = true; Telemetry.help("solution", key) }, line = c.badLine)
-                            Cta("Skúsiť znova", { zla = null; verdict = null; choice = null; paperSaid = null; picks.clear(); for (i in fields.indices) fields[i] = ""; field = 0 })
+                            Cta("Skúsiť znova", retry)
                         }
                     }
                     else -> when (val a = current!!.answer) {
