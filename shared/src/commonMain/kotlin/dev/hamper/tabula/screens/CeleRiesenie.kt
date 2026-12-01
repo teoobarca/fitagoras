@@ -379,9 +379,17 @@ internal fun cestaPrikladu(ex: Exercise): List<Any> {
 /** The photo of a whole solution is offered where the course has its rubric (data/Rubriky.kt); elsewhere the parts are typed. */
 fun celeRiesenieV(kurz: String): Boolean = dev.hamper.tabula.data.Rubriky.kurzu(kurz) != null
 
-/** Photos taken during a timed practice test, per paper and problem; graded after it is handed in. */
+/**
+ * Photos taken during a timed practice test, per paper and problem; graded after it is handed in. They are kept with
+ * the run outside the process ([dev.hamper.tabula.state.Odkladisko]: files on Android, IndexedDB on the web), so a test
+ * the system killed or a reloaded page comes back with them: "nacvik/<paper>/stav" holds the run's end on the wall
+ * clock and whether it was handed in, "nacvik/<paper>/<n>/<i>" the pages of problem number n. One run at a time; it
+ * goes when graded, left or started again, and a run [Drz] past its end is dropped at the next start.
+ */
 object FotkyNacviku {
     val fotky = mutableStateMapOf<String, List<ByteArray>>()
+    /** Problems whose photo could not be kept outside memory (the browser's storage full or off): said under the photo. */
+    val neulozene = mutableStateMapOf<String, Boolean>()
     /** The gradings after hand-in, outside any screen: back from a "Zopakovať" link they are there, not graded again. */
     internal val kontroly = HashMap<String, CeleKontrola>()
     /** Per paper, once the student went on: the points per checklist line of each problem graded from its photo. */
@@ -389,11 +397,103 @@ object FotkyNacviku {
     internal val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
     fun kluc(paper: String, k: Int) = "$paper:$k"
     fun pre(paper: String): Map<Int, List<ByteArray>> = fotky.filterKeys { it.startsWith("$paper:") }.mapKeys { it.key.substringAfterLast(':').toInt() }
-    /** A run saved, left or started again: its photos and gradings go. */
+
+    /** How long after its end a run that was never finished is still brought back. */
+    const val Drz = 12 * 3_600_000L
+    private const val Koren = "nacvik/"
+
+    // writes in the order they were asked for (a retake right after a photo, a run left right after), off the screen
+    private val zapisy = kotlinx.coroutines.channels.Channel<suspend () -> Unit>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+    private val pisar = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+    init { pisar.launch { for (z in zapisy) runCatching { z() } } }
+    private fun zapis(z: suspend () -> Unit) { zapisy.trySend(z) }
+    private val o get() = dev.hamper.tabula.state.Odkladisko.aktualne
+
+    /** Everything asked so far is written (tests; a write that failed counts as done). */
+    suspend fun zapisane() { val d = kotlinx.coroutines.CompletableDeferred<Unit>(); zapis { d.complete(Unit) }; d.await() }
+
+    private suspend fun zmazVsetko(predpona: String) { for (k in o.kluce(predpona)) o.zmaz(k) }
+    private suspend fun stav(paper: String, koniec: Long, odovzdany: Boolean) = o.zapis("$Koren$paper/stav", "$koniec ${if (odovzdany) 1 else 0}".encodeToByteArray())
+
+    /** A run starts: [koniec] its end on the wall clock. Whatever an earlier run left goes. */
+    fun zacni(paper: String, koniec: Long) {
+        zabudni(paper)
+        zapis { zmazVsetko(Koren); stav(paper, koniec, false) }
+    }
+
+    /** A photo of problem [k] of the running test: kept at once in memory, then outside the process. */
+    fun uloz(paper: String, k: Int, f: List<ByteArray>) {
+        val kl = kluc(paper, k)
+        fotky[kl] = f
+        neulozene.remove(kl)
+        zapis {
+            val ok = runCatching {
+                val n = cislo(paper, k)
+                zmazVsetko("$Koren$paper/$n/")
+                f.forEachIndexed { i, b -> o.zapis("$Koren$paper/$n/$i", b) }
+            }.isSuccess
+            if (!ok) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { if (fotky[kl] === f) neulozene[kl] = true }
+        }
+    }
+
+    /** Handed in: the photos wait for their grading (a restart opens it again); without photos nothing is kept. */
+    fun odovzdaj(paper: String) {
+        if (pre(paper).isEmpty()) { zabudni(paper); return }
+        zapis {
+            val s = o.citaj("$Koren$paper/stav")?.decodeToString()?.split(' ') ?: return@zapis
+            stav(paper, s[0].toLong(), true)
+        }
+    }
+
+    /** A run saved, left or started again: its photos and gradings go, here and outside the process. */
     fun zabudni(paper: String) {
         fotky.keys.filter { it.startsWith("$paper:") }.forEach { fotky.remove(it) }
+        neulozene.keys.filter { it.startsWith("$paper:") }.forEach { neulozene.remove(it) }
         kontroly.keys.filter { it.startsWith("$paper:") }.forEach { kontroly.remove(it) }
         vysledky.remove(paper)
+        zapis { zmazVsetko("$Koren$paper/") }
+    }
+
+    // on the disk a photo is under its problem's number, not its place: a problem unlocked by a lecture meanwhile moves
+    // the others (paperById leaves out what was not lectured yet)
+    private fun cislo(paper: String, k: Int) = paperById(paper).problems[k].n
+    private fun existuje(paper: String) = dev.hamper.tabula.data.Courses.any { c -> c.papers.any { it.id == paper } || c.generatedById(paper) != null }
+
+    /** The run kept outside the process: its paper, its end on the wall clock, handed in, the photos per problem (by place). */
+    class Ulozeny(val paper: String, val koniec: Long, val odovzdany: Boolean, val fotky: Map<Int, List<ByteArray>>)
+
+    /**
+     * After a start: the run that was on, with its photos, put back in memory (photos already there stay); a run past
+     * [Drz], of a paper the app no longer has, or broken, is dropped. Call on the screen's thread.
+     */
+    suspend fun obnov(teraz: Long = dev.hamper.tabula.compat.currentTimeMillis()): Ulozeny? {
+        val d = kotlinx.coroutines.CompletableDeferred<Ulozeny?>()
+        zapis {
+            d.complete(runCatching {
+                val kluce = o.kluce(Koren)
+                val behy = kluce.filter { it.endsWith("/stav") }.mapNotNull { k ->
+                    val paper = k.removePrefix(Koren).removeSuffix("/stav")
+                    val s = o.citaj(k)?.decodeToString()?.split(' ')
+                    val koniec = s?.getOrNull(0)?.toLongOrNull()
+                    if (koniec == null || teraz > koniec + Drz || !existuje(paper)) { zmazVsetko("$Koren$paper/"); null }
+                    else Triple(paper, koniec, s.getOrNull(1) == "1")
+                }
+                // pages without a run (a write cut short) go too
+                for (k in kluce) if (behy.none { k.startsWith("$Koren${it.first}/") }) o.zmaz(k)
+                val (paper, koniec, odovzdany) = behy.maxByOrNull { it.second } ?: return@runCatching null
+                val strany = kluce.filter { it.startsWith("$Koren$paper/") && !it.endsWith("/stav") }.mapNotNull { k ->
+                    val p = k.removePrefix("$Koren$paper/").split('/')
+                    val kk = p.getOrNull(0)?.toIntOrNull(); val i = p.getOrNull(1)?.toIntOrNull()
+                    if (kk == null || i == null) null else Triple(kk, i, k)
+                }
+                val miesto = paperById(paper).problems.withIndex().associate { (k, p) -> p.n to k }
+                val f = strany.groupBy { it.first }.mapNotNull { (n, s) -> miesto[n]?.let { k -> k to s.sortedBy { it.second }.mapNotNull { o.citaj(it.third) } } }.toMap().filterValues { it.isNotEmpty() }
+                Ulozeny(paper, koniec, odovzdany, f)
+            }.getOrNull())
+        }
+        val u = d.await() ?: return null
+        for ((k, f) in u.fotky) if (kluc(u.paper, k) !in fotky) fotky[kluc(u.paper, k)] = f
+        return u
     }
 }
 
@@ -462,13 +562,14 @@ fun FotkaNaCas(paper: String, k: Int) {
     val c = T.c
     val kluc = FotkyNacviku.kluc(paper, k)
     val f = FotkyNacviku.fotky[kluc]
-    OdfotCele({ FotkyNacviku.fotky[kluc] = it }) { otvor ->
+    OdfotCele({ FotkyNacviku.uloz(paper, k, it) }) { otvor ->
         if (f == null) Second("Odfotiť riešenie tohto príkladu", otvor, icon = Res.drawable.ic_camera)
         else Column(Modifier.fillMaxWidth().panel(16.dp).padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Odfotené. Pytagoras to obodová po odovzdaní.", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { f.take(3).forEachIndexed { i, b -> Nahlad(b, i, 40) } }
             }
+            if (FotkyNacviku.neulozene[kluc] == true) Text("Fotku sa nepodarilo uložiť: kým test neodovzdáš, nezatváraj appku ani stránku.", style = MaterialTheme.typography.bodySmall, color = c.badInk)
             Quiet("Odfotiť znova", otvor, icon = Res.drawable.ic_camera)
         }
         Spacer(Modifier.height(12.dp))

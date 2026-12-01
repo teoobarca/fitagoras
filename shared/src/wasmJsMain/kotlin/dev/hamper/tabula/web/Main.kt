@@ -87,6 +87,8 @@ private suspend fun start() {
     // the sounds play through Web Audio, from the app's own files next to index.html (zvuky/)
     Sounds.player = SfxPlayer { s -> jsPlay(s.file, s.gain.toDouble()) }
     val store = Tabula.store { LocalStorageStateFile() }
+    // the photos of a timed test outlive a reload (state/Odkladisko.kt)
+    dev.hamper.tabula.state.Odkladisko.aktualne = WebOdkladisko
     val app = AppState()
     // a timed test still running comes back on top of whatever the address says (a reload, a tab the browser dropped)
     // this tab's own run: handing it in removes only that one (another tab may have started one since)
@@ -118,6 +120,9 @@ private suspend fun start() {
                     { myMock = app.mockPaper?.let { "$it ${app.mockEnd}" }?.also { localStorage.setItem(MOCK, it) } },
                     { if (localStorage.getItem(MOCK) == myMock) localStorage.removeItem(MOCK); myMock = null })
             }
+            // the photos of the timed test that was on come back from IndexedDB; a test handed in but not graded yet
+            // opens its grading (the clock of a running one came back from localStorage above)
+            LaunchedEffect(Unit) { app.resumeMock(store, run = false) }
             // the screen on top stays in the address, so a reload or a later visit comes back to it (web.js route)
             LaunchedEffect(Unit) { snapshotFlow { routeOf(app.stack.lastOrNull()) }.collect { jsRoute(it) } }
             // the splash (index.html) fades out only once the first screen is drawn, so nothing blinks between them

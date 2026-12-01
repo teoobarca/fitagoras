@@ -54,3 +54,8 @@ internal fun jsReady(): Unit = js("window.fitWeb.ready()")
 /** Starting failed: the splash says so in words and offers "Skúsiť znova". */
 internal fun jsFailed(message: String): Unit = js("window.fitWeb.failed(message)")
 internal fun jsLog(s: String): Unit = js("console.log(s)")
+
+internal fun jsKeptPut(key: String, b64: String): Promise<JsString> = js("window.fitWeb.keptPut(key, b64)")
+internal fun jsKeptGet(key: String): Promise<JsString> = js("window.fitWeb.keptGet(key)")
+internal fun jsKeptKeys(prefix: String): Promise<JsString> = js("window.fitWeb.keptKeys(prefix)")
+internal fun jsKeptDelete(key: String): Promise<JsString> = js("window.fitWeb.keptDelete(key)")

@@ -84,6 +84,14 @@ class CeleShots : Shots() {
         CompositionLocalProvider(LocalTutor provides tutor()) { MockRunScreen(paper, dev.hamper.tabula.compat.SystemClock.elapsedRealtime() + 60 * 60_000L) {} }
     }
 
+    /** The first problem photographed, its photo not kept outside memory (the browser's storage full): said under it. */
+    @Test fun naCasNeulozene() = shoot("cele-na-cas-neulozene") {
+        FotkyNacviku.fotky.clear()
+        FotkyNacviku.fotky[FotkyNacviku.kluc(paper.id, 0)] = listOf(ByteArray(0))
+        FotkyNacviku.neulozene[FotkyNacviku.kluc(paper.id, 0)] = true
+        CompositionLocalProvider(LocalTutor provides tutor()) { MockRunScreen(paper, dev.hamper.tabula.compat.SystemClock.elapsedRealtime() + 60 * 60_000L) {} }
+    }
+
     /** After handing in: the photographed problems graded at once, the rest left to the self-check. */
     @Test fun poOdovzdani() = shoot("cele-po-odovzdani") {
         CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false)) {

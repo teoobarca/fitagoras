@@ -72,6 +72,8 @@ class MainActivity : ComponentActivity() {
                 }
                 // in picture-in-picture the app stays composed (the clip step keeps playing) and the clip's one picture fills the window
                 CompositionLocalProvider(LocalPlatform provides platform, dev.hamper.tabula.tutor.LocalTutor provides tutor) { App(app, store, clips, ::startMock, ::stopMock) }
+                // a timed test the system killed comes back with its photos and its notification (AppState.resumeMock)
+                LaunchedEffect(Unit) { app.resumeMock(store, run = true, onRun = ::startMock) }
             }
         }
     }

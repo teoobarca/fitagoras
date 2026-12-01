@@ -10,6 +10,8 @@
 #   - the progress survives the reload (localStorage);
 #   - a problem offers the photo of the whole solution first; with Pytagoras's offline stand-in (?tutor=ukazka) the photo
 #     gets a verdict with points, and "Zadať výsledky" opens the first part with its keypad;
+#   - a photo taken during the timed test is kept in IndexedDB: a reload brings the run back with it, after the hand-in it
+#     waits for its grading, a reload during the grading opens it again and grades it, leaving leaves nothing behind;
 #   - offline, a second visit opens from the service worker;
 #   - the console has no errors (beyond the known ones below) and nothing is fetched from another host;
 #   - the whole test on time starts at its full time and counts down, keeps the time across a switch to another tab, a
@@ -137,6 +139,18 @@ async def has(page, name: str, wait: int = 0) -> bool:
     end = time.time() + wait / 1000
     while True:
         if await page.get_by_role("button", name=name).count() > 0:
+            return True
+        if time.time() >= end:
+            return False
+        await page.wait_for_timeout(200)
+
+
+async def says(page, pattern, wait: int = 0) -> bool:
+    """Whether the page's accessibility tree (what a screen reader reads) has [pattern] anywhere, waiting up to [wait] ms."""
+    end = time.time() + wait / 1000
+    rx = pattern if isinstance(pattern, re.Pattern) else re.compile(re.escape(pattern))
+    while True:
+        if rx.search((await page.locator("body").aria_snapshot()).replace("\u00a0", " ")):
             return True
         if time.time() >= end:
             return False
@@ -332,6 +346,67 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
         await tap(page, "Zadať výsledky", 1500)
         check(await has(page, "Skontrolovať", 6000) and not await has(page, "Odfotiť riešenie"), "„Zadať výsledky“ otvorí prvú časť s klávesnicou")
         await shot(page, f"{engine}-cele-typ")
+        await ctx.close()
+    finally:
+        await browser.close()
+
+
+IDB_KEYS = """() => new Promise((ok) => { const r = indexedDB.open("fitagoras"); r.onerror = () => ok(["!"]);
+  r.onsuccess = () => { const d = r.result; if (!d.objectStoreNames.contains("odlozene")) { d.close(); ok([]); return; }
+    const q = d.transaction("odlozene").objectStore("odlozene").getAllKeys(); q.onsuccess = () => { d.close(); ok(q.result); }; q.onerror = () => ok(["!"]); }; })"""
+
+
+async def timed_photo(p, engine: str, device: str, url: str) -> None:
+    """A photo taken during the timed test is kept with the run in this site's IndexedDB (Teo, 1. 12.; state/Odkladisko.kt):
+    a reload brings the run back with its photo, after the hand-in Pytagoras's offline stand-in (?tutor=ukazka) grades it,
+    a reload during the grading opens the grading again, and leaving the grading leaves nothing behind."""
+    print(f"{engine} ({device}): fotka v teste na čas")
+    browser = await getattr(p, engine).launch()
+    try:
+        ctx = await browser.new_context(**p.devices[device])
+        page = await ctx.new_page()
+        opened = False
+        for paper in ("dml-2025-k", "slon-2024"):
+            await page.goto("about:blank")
+            await page.goto(url + f"?tutor=ukazka#mock:{paper}", wait_until="commit")
+            await ready(page)
+            opened = await has(page, re.compile(r"^Spustiť \d+ minút"), 4000)
+            if opened:
+                break
+        check(opened, "úvod testu na čas sa otvorí")
+        await tap(page, re.compile(r"^Spustiť \d+ minút"), 1500)
+        check(await has(page, "Odfotiť riešenie tohto príkladu", 4000), "pod príkladom testu na čas je fotka")
+        await tap(page, "Odfotiť riešenie tohto príkladu", 2500)
+        # Compose on the web (1.12) stops adding nodes to the accessibility tree once a dialog has been open (the camera's
+        # here, any AlertDialog): until the page loads again a screen reader keeps the screen from before. Known, not
+        # fixable in the app without replacing every dialog; reported, not checked. The kept photo is checked in
+        # IndexedDB and, after the reload below, on the screen.
+        if await says(page, "Odfotené", 2000):
+            print("  pozn. strom prístupnosti sa po dialógu už obnovuje: overiť a vrátiť kontrolu")
+        keys = await page.evaluate(IDB_KEYS)
+        check(any(k.endswith("/stav") for k in keys) and any(re.search(r"/\d+/0$", k) for k in keys), f"beh a fotka sú v IndexedDB ({keys})")
+        await page.reload(wait_until="commit")
+        await ready(page)
+        check(await says(page, "Odfotené", 8000), "po obnovení stránky je test späť aj s fotkou")
+        await shot(page, f"{engine}-nacvik-fotka-po-obnoveni")
+        await tap(page, "Odovzdať", 1200)
+        dialog = page.get_by_role("button", name="Odovzdať").last  # the dialog's, over the screen's
+        b = await dialog.bounding_box()
+        await page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+        await page.wait_for_timeout(4000)
+        keys = await page.evaluate(IDB_KEYS)
+        check(any(re.search(r"/\d+/0$", k) for k in keys), f"po odovzdaní fotka čaká na hodnotenie ({keys})")
+        # the hand-in's dialog froze the accessibility tree (above): the grading is read after a reload
+        await page.reload(wait_until="commit")
+        await ready(page)
+        check(await says(page, "odfotené príklady", 8000) and await says(page, re.compile(r"\d+ z \d+ b"), 10000),
+              "obnovenie počas hodnotenia otvorí hodnotenie znova a Pytagoras odfotený príklad obodová")
+        await shot(page, f"{engine}-nacvik-hodnotenie-po-obnoveni")
+        await tap(page, "Späť", 1200)
+        await tap(page, "Prestať", 1500)
+        await page.wait_for_timeout(800)
+        keys = await page.evaluate(IDB_KEYS)
+        check(keys == [], f"po odchode z hodnotenia v IndexedDB nič neostane ({keys})")
         await ctx.close()
     finally:
         await browser.close()
@@ -686,6 +761,8 @@ async def main() -> int:
             if "--len-foto" in sys.argv:
                 await photo_flow(p, "webkit", "iPhone 13", url)
                 await photo_flow(p, "chromium", "Pixel 7", url)
+                await timed_photo(p, "webkit", "iPhone 13", url)
+                await timed_photo(p, "chromium", "Pixel 7", url)
             elif "--len-klipy" not in sys.argv:
                 await walk(p, "webkit", "iPhone 13", url)
                 await walk(p, "chromium", "Pixel 7", url)
@@ -693,6 +770,8 @@ async def main() -> int:
                 await timed_test(p, "chromium", "Pixel 7", url)
                 await photo_flow(p, "webkit", "iPhone 13", url)
                 await photo_flow(p, "chromium", "Pixel 7", url)
+                await timed_photo(p, "webkit", "iPhone 13", url)
+                await timed_photo(p, "chromium", "Pixel 7", url)
                 await wide(p, "webkit", url)
                 await wide(p, "chromium", url)
             if (key or APP) and "--len-foto" not in sys.argv:

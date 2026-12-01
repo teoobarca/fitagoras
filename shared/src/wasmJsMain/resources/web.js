@@ -477,10 +477,59 @@ window.fitWeb = (() => {
     canvas.dispatchEvent(moved);
   }, { capture: true, passive: false });
 
+  // ---- kept bytes (state/Odkladisko.kt) -------------------------------------------------------------------------
+  // The photos of a timed test outlive a reload in this site's IndexedDB (localStorage holds a few MB of text only).
+  // Bytes cross as base64; every call resolves, a failure as "!" plus the reason, so the app can say a photo was not kept.
+  let keptDb = null;
+  function kept() {
+    if (!keptDb) keptDb = new Promise((ok, fail) => {
+      const r = indexedDB.open("fitagoras", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("odlozene");
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => { keptDb = null; fail(r.error); };
+    });
+    return keptDb;
+  }
+  async function keptOp(mode, f) {
+    const d = await kept();
+    return new Promise((ok, fail) => {
+      const t = d.transaction("odlozene", mode);
+      let out = "";
+      const r = f(t.objectStore("odlozene"));
+      if (r) r.onsuccess = () => { out = r.result; };
+      t.oncomplete = () => ok(out);
+      t.onerror = t.onabort = () => fail(t.error || new Error("abort"));
+    });
+  }
+  const keptFail = (e) => "!" + ((e && (e.name || e.message)) || "error");
+  async function keptPut(key, b64) {
+    try {
+      const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      await keptOp("readwrite", (s) => s.put(bytes.buffer, key));
+      return "";
+    } catch (e) { return keptFail(e); }
+  }
+  // "" when there is nothing under the key, "=" plus the base64 when there is (an empty photo too)
+  async function keptGet(key) {
+    try {
+      const v = await keptOp("readonly", (s) => s.get(key));
+      if (v === undefined || v === "") return "";
+      const bytes = new Uint8Array(v); let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return "=" + btoa(bin);
+    } catch (e) { return keptFail(e); }
+  }
+  async function keptKeys(prefix) {
+    try { return JSON.stringify(await keptOp("readonly", (s) => s.getAllKeys(IDBKeyRange.bound(prefix, prefix + "\uffff")))); } catch (e) { return keptFail(e); }
+  }
+  async function keptDelete(key) { try { await keptOp("readwrite", (s) => s.delete(key)); return ""; } catch (e) { return keptFail(e); } }
+
   async function persist() { try { return navigator.storage && navigator.storage.persist ? String(await navigator.storage.persist()) : "unsupported"; } catch (e) { return "error"; } }
   const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   return { request, stream, abort: (id) => { const c = running.get(id); if (c) c.abort(); }, random, sha256, uuid, base64urlDecode, decode, encode: encodeURIComponent,
-    ready, failed: (m) => failure(m), clip: clipApi, readClipboard, open, openSoon, openNow, download, pickText, pickPhotos, soundsAt, play, onBack, route, onRoute, decodeRoute, chrome, column, persist, standalone, ios };
+    ready, failed: (m) => failure(m), clip: clipApi, readClipboard, open, openSoon, openNow, download, pickText, pickPhotos, soundsAt, play, onBack, route, onRoute, decodeRoute, chrome, column, persist, standalone, ios,
+    keptPut, keptGet, keptKeys, keptDelete };
 })();

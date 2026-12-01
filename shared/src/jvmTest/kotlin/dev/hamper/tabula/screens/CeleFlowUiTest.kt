@@ -25,6 +25,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import kotlin.random.Random
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import dev.hamper.tabula.App
+import dev.hamper.tabula.AppState
+import dev.hamper.tabula.Nav
+import dev.hamper.tabula.compat.media.SilentPlayer
+import dev.hamper.tabula.state.Odkladisko
+import dev.hamper.tabula.state.PametoveOdkladisko
+import dev.hamper.tabula.state.SuboroveOdkladisko
+import kotlinx.coroutines.runBlocking
 
 /**
  * The whole solution on paper tapped through with a fake model (UkazkovyTutor, the stand-in answer that takes one
@@ -93,5 +113,93 @@ class CeleFlowUiTest {
         val lines = got!!.getValue(2)
         assertEquals(paper.problems[2].checklist.size.toLong(), lines.size.toLong())
         assertEquals((paper.problems[2].pts - 1).toLong(), lines.sum().toLong())
+    }
+
+    /**
+     * A photo taken during a timed test outlives the process (Android killed the app, the page was loaded again): after
+     * the restart the test comes back with it, and once handed in Pytagoras grades it; graded and saved, nothing of the
+     * run is left on the disk.
+     */
+    @Test fun aTimedTestsPhotoIsGradedAfterTheProcessWasGone() = runDesktopComposeUiTest(width = 400, height = 1600) {
+        val dir = kotlin.io.path.createTempDirectory("odlozene").toFile()
+        Odkladisko.aktualne = SuboroveOdkladisko(dir)
+        try {
+            val store = Store(MemoryStateFile())
+            store.pickCourse("dml")
+            store.statsNoticed = true
+            var app = AppState()
+            var proces by mutableIntStateOf(0)
+            setContent {
+                TabulaTheme(ThemeMode.Light) {
+                    CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false)) { key(proces) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
+                }
+            }
+            fun loose(t: String) = SemanticsMatcher("text with \"$t\"") { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text.replace('\u00A0', ' ').contains(t) } }
+            fun has(t: String) = onAllNodes(loose(t), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            fun tap(t: String) { onAllNodes(loose(t) and hasClickAction() and isEnabled()).let { it[it.fetchSemanticsNodes().size - 1] }.also { n -> runCatching { n.performScrollTo() } }.performClick(); waitForIdle() }
+            runOnIdle { app.open("mock:dml-2026-r", store) }
+            waitForIdle()
+            tap("Spustiť")
+            assertTrue("the test runs", app.stack.last() is Nav.MockRun)
+            tap("Odfotiť riešenie tohto príkladu")
+            assertTrue("the photo is taken", has("Odfotené"))
+            runBlocking { FotkyNacviku.zapisane() }
+
+            // the process is gone: nothing in memory, a new app, the same folder
+            runOnIdle {
+                FotkyNacviku.fotky.clear(); FotkyNacviku.kontroly.clear(); FotkyNacviku.vysledky.clear()
+                Odkladisko.aktualne = SuboroveOdkladisko(dir)
+                app = AppState(); proces++
+            }
+            waitForIdle()
+            assertTrue("a fresh start is home", app.stack.size == 1 && !has("Odfotené"))
+            runBlocking { app.resumeMock(store, run = true) }
+            waitForIdle()
+            assertTrue("the test came back", app.stack.last() is Nav.MockRun)
+            assertTrue("with its photo", has("Odfotené"))
+
+            tap("Odovzdať"); tap("Odovzdať")
+            assertTrue("grading", app.stack.last() is Nav.MockGrade)
+            repeat(20) { if (!has("Ďalej: ostatné skontroluješ sám")) { mainClock.advanceTimeBy(500); waitForIdle() } }
+            assertTrue("the photo got its points", has("z 10 b"))
+            tap("Ďalej: ostatné skontroluješ sám")
+            var guard = 0
+            while (app.stack.last() is Nav.MockGrade && guard++ < 200) {
+                if (has("Ukázať celé riešenie")) { tap("Ukázať celé riešenie"); continue }
+                val vybrate = onAllNodes(hasAnyDescendant(hasText("Mám to")) and isSelected()).fetchSemanticsNodes().isNotEmpty()
+                if (!vybrate && onAllNodes(hasText("Mám to") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) tap("Mám to")
+                tap(listOf("Ďalšia časť", "Ďalší príklad", "Pozrieť výsledok").first { onAllNodes(loose(it) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() })
+            }
+            assertTrue("the result", app.stack.last() is Nav.MockResult)
+            val r = store.mocks.single()
+            val paper = paperById("dml-2026-r")
+            assertEquals("the photographed problem lost the stand-in's one point", (paper.problems[0].pts - 1).toLong(), r.got[0].sum().toLong())
+            runBlocking { FotkyNacviku.zapisane() }
+            assertTrue("nothing of the run is left: ${dir.walkTopDown().filter { it.isFile }.toList()}", dir.walkTopDown().none { it.isFile })
+        } finally {
+            Odkladisko.aktualne = PametoveOdkladisko()
+            dir.deleteRecursively()
+        }
+    }
+
+    /** A test whose time ran out while the app was gone (a reboot resets the clock behind it) comes back at 0:00, to be handed in. */
+    @Test fun aRunPastItsEndComesBackToBeHandedIn() = runBlocking {
+        Odkladisko.aktualne = PametoveOdkladisko()
+        try {
+            val teraz = dev.hamper.tabula.compat.currentTimeMillis()
+            Odkladisko.aktualne.zapis("nacvik/dml-2026-r/stav", "${teraz - 40 * 60_000L} 0".encodeToByteArray())
+            Odkladisko.aktualne.zapis("nacvik/dml-2026-r/1/0", ByteArray(3))
+            FotkyNacviku.fotky.clear()
+            val app = AppState()
+            var notification = false
+            app.resumeMock(Store(MemoryStateFile()).also { it.pickCourse("dml") }, run = true) { notification = true }
+            assertTrue("back on the test", app.stack.last() is Nav.MockRun)
+            assertTrue("its end is over but positive", app.mockEnd in 1..dev.hamper.tabula.compat.SystemClock.elapsedRealtime())
+            assertTrue("no notification for a test whose time is up", !notification)
+            assertEquals("problem 1's photo is the first problem's", 3L, FotkyNacviku.pre("dml-2026-r")[0]!!.single().size.toLong())
+        } finally {
+            FotkyNacviku.fotky.clear()
+            Odkladisko.aktualne = PametoveOdkladisko()
+        }
     }
 }

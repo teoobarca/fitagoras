@@ -106,6 +106,34 @@ class AppState {
     fun startMock(paper: String) {
         mockPaper = paper
         mockEnd = dev.hamper.tabula.compat.SystemClock.elapsedRealtime() + dev.hamper.tabula.screens.paperMinutes(paper) * 60_000L
+        // kept with its photos outside the process, its end on the wall clock (screens/CeleRiesenie.kt, FotkyNacviku)
+        dev.hamper.tabula.screens.FotkyNacviku.zacni(paper, currentTimeMillis() + (mockEnd - dev.hamper.tabula.compat.SystemClock.elapsedRealtime()))
+    }
+
+    /** Handed in (the screen's "Odovzdať" or the notification's): the photos wait for their grading. */
+    fun handIn(paper: String) { dev.hamper.tabula.screens.FotkyNacviku.odovzdaj(paper) }
+
+    /**
+     * After the process was gone (Android killed it, the page was loaded again): the timed test that was on comes back
+     * with its photos. [run]: bring back a running test too (Android; the web keeps its own, web/Main.kt), [onRun] then
+     * restarts what the platform adds (the notification). A test handed in whose photos were not graded yet opens its
+     * grading. Nothing happens when a test is already on screen.
+     */
+    suspend fun resumeMock(store: Store, run: Boolean, onRun: () -> Unit = {}) {
+        val u = dev.hamper.tabula.screens.FotkyNacviku.obnov() ?: return
+        if (mockEnd > 0L || stack.any { it is Nav.MockRun || it is Nav.MockGrade }) return
+        when {
+            u.odovzdany -> { home(); stack.add(Nav.MockGrade(u.paper)) }
+            run -> {
+                val left = u.koniec - currentTimeMillis()
+                mockPaper = u.paper
+                // a test whose time ran out while it was gone comes back at 0:00, to be handed in (never an end at or
+                // below 0: after a reboot the clock behind elapsedRealtime starts again near 0); no notification then
+                mockEnd = (dev.hamper.tabula.compat.SystemClock.elapsedRealtime() + left).coerceAtLeast(1L)
+                if (left > 0) onRun() else Tabula.mockPaper = u.paper
+                open("mockrun", store)
+            }
+        }
     }
 
     /** Rows of the home, shortcuts, the widget and notifications all land here. */
@@ -132,7 +160,8 @@ class AppState {
                 parts.getOrNull(1)?.let { id -> store.course.papers.any { it.id == id } } == true -> push(Nav.MockIntro(parts[1]))
                 else -> push(Nav.Papers)
             }
-            "grade" -> mockPaper?.let { home(); stack.add(Nav.MockGrade(it)) }
+            // the notification's "Odovzdať" can reach a new activity of a living process: its paper is in Tabula
+            "grade" -> (mockPaper ?: Tabula.mockPaper)?.let { mockPaper = it; handIn(it); home(); stack.add(Nav.MockGrade(it)) }
             "result" -> push(Nav.MockResult)
             "paper" -> {
                 val p = parts.getOrNull(1) ?: return
@@ -248,8 +277,8 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, onMoc
             is Nav.Library -> LibraryScreen(store, key.section, { app.pop() }, route)
             Nav.Papers -> PapersScreen(store, { app.pop() }, onPage = { route("temy") }) { app.push(Nav.MockIntro(it)) }
             is Nav.Paper -> { val p = paperById(key.paper); PaperProblemScreen(p, p.problems.firstOrNull { it.n == key.n } ?: p.problems.first(), store, report, route) { app.pop() } }
-            is Nav.MockIntro -> MockIntroScreen(paperById(key.paper), { app.pop() }) { dev.hamper.tabula.screens.FotkyNacviku.zabudni(key.paper); app.startMock(key.paper); onMockStart(); app.swap(Nav.MockRun(key.paper)) }
-            is Nav.MockRun -> MockRunScreen(paperById(key.paper), app.mockEnd) { app.mockEnd = 0L; onMockStop(); app.swap(Nav.MockGrade(key.paper)) }
+            is Nav.MockIntro -> MockIntroScreen(paperById(key.paper), { app.pop() }) { app.startMock(key.paper); onMockStart(); app.swap(Nav.MockRun(key.paper)) }
+            is Nav.MockRun -> MockRunScreen(paperById(key.paper), app.mockEnd) { app.mockEnd = 0L; onMockStop(); app.handIn(key.paper); app.swap(Nav.MockGrade(key.paper)) }
             is Nav.MockGrade -> MockGradeScreen(paperById(key.paper), store, route, onLeave = { app.pop() }) { app.swap(Nav.MockResult) }
             Nav.MockResult -> MockResultScreen(store, { app.pop() }) { app.pop(); app.open(it, store) }
             Nav.CardsStart -> CardsStartScreen(store, { app.pop() }) { app.push(Nav.Cards(it)) }

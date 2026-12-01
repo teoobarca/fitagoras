@@ -93,6 +93,15 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   riadkami, kde sa strhávalo; body; po riadkoch bodovania čo sa strhlo, kde a prečo, pri opakovanom strhnutí
   „Tretíkrát to isté“ (`Store.strhy`), „Prečo strhávajú“ (citát vyučujúceho s časom) a „Opýtať sa“ (panel s týmto
   strhnutím v kontexte); čo appka sama prepočítala; „Najprv oprav“; riešenie.
+- **Fotky v teste na čas prežijú proces** (`FotkyNacviku`, `state/Odkladisko.kt`): s bežiacim testom sú mimo pamäte,
+  na Androide súbory v `noBackupFilesDir`, na webe IndexedDB stránky (localStorage drží len pár MB textu). Záznam behu
+  (koniec na hodinách steny, odovzdaný) je pri nich, takže Android po zabití procesu vráti test aj s oznámením a web po
+  obnovení stránky fotky; odovzdaný a ešte neohodnotený test otvorí hodnotenie znova (`AppState.resumeMock`). Zmažú sa
+  po uložení alebo opustení hodnotenia, pri novom teste a 12 h po konci. Web neudrží: súkromné okno po zatvorení,
+  vymazanie dát stránky (Safari po 7 dňoch bez návštevy, ak appka nie je na ploche), plné úložisko; vtedy appka pod
+  fotkou povie, že sa neuložila. `CeleFlowUiTest` (fotka pred smrťou procesu ohodnotená po reštarte),
+  `scripts/web-check.py` (obnovenie stránky). Strom prístupnosti Compose na webe (1.12) sa po prvom dialógu (foťák,
+  potvrdenie odovzdania) prestane dopĺňať až do obnovenia stránky; v appke sa to bez náhrady každého dialógu opraviť nedá.
 - **Bez siete**: `UkazkovyTutor` odpovedá na obe volania (`UkazkaCele`), web s `?tutor=ukazka` (kontrola
   `scripts/web-check.py`), `CeleFlowUiTest`, `CeleShots`.
 - **Harness**: `scripts/tutor.sh cele export --out F.json` (typy 2. písomky s úlohou, rubrikou a vzorom),
