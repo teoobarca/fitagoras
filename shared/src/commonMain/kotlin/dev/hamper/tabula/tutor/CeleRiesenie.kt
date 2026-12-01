@@ -376,7 +376,7 @@ fun prepisCelyZJson(text: String, u: UlohaCela): PrepisCely? {
         }
     }
     val vypocty = j.optJSONArray("vypocty")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { it.intOrNull("riadok") to it.optString("zapis") }.filter { it.second.isNotBlank() } }.orEmpty()
-    return PrepisCely(zaklad.strany, zaklad.riadky, zaklad.nejasne, j.optBoolean("ine_zadanie", false), hodnoty, vypocty)
+    return PrepisCely(zaklad.strany, zaklad.riadky.map(::opravTex), zaklad.nejasne, j.optBoolean("ine_zadanie", false), hodnoty, vypocty)
 }
 
 suspend fun citajCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, fotky: List<ByteArray>, onRiadok: (Int) -> Unit = {}): Pair<PrepisCely, Spotreba> {
@@ -427,8 +427,9 @@ const val PokynHodnoteniaCeleho = """Si opravujúci písomky BI-DML alebo BI-LA1
 Hodnoť ako cvičiaci tohto kurzu:
 - Správne riešenie inými slovami, iným správnym postupom alebo v inom poradí je správne. Nevyžaduj formulácie zo vzoru ani veci, ktoré kurz nežiada; „UZNÁ SA“ sú veci, ktoré opravujúci výslovne uznávajú.
 - KONTROLA APPKY je záväzná: hodnota, ktorú appka označila za správnu, je správna; hodnota označená za zlú je zlá; výpočet, ktorý appka prepočítala ako nesprávny, je nesprávny. Nikdy jej neprotireč a nič nové nepočítaj. Appka porovnáva len hodnotu v tvare, ako ju našla; medzivýsledok, ktorý zadanie nežiada a iný správny postup nepotrebuje, nevyžaduj.
+- Body sú za napísaný postup, nie za výsledok („neopomeňte žádný logický krok“): riadok BODOVANIA, ktorého obsah zvolený správny postup potrebuje a na papieri chýba (napr. podmienka riešiteľnosti, základný krok), stratí body aj pri správnom výsledku. Čo zadanie výslovne žiada uviesť (kde sa využíva indukčný predpoklad, definíciu skúmanej vlastnosti), musí byť na papieri.
 - Pri každom riadku BODOVANIA vypíš strhnutia (môže ich byť 0). Každé má „kod“ z KATALÓGU, „kde“ = čísla riadkov papiera, kde to je (prázdne, ak niečo chýba), a „preco“: jedna krátka veta po slovensky (do 20 slov), čo presne je na papieri zle alebo čo chýba, s krátkym citátom z prepisu v „…“, ak niečo napísal. Matematika v $…$, každé tvrdenie pravdivé.
-- Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
+- Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. Vynechaný „(mod m)“ v riadku výpočtu, kde je modul jasný z predošlého riadku a v príklade sa nemení, nie je chyba; chyba je „=“ medzi číslami, ktoré sa rovnajú len modulo, alebo vynechaný modul tam, kde sa v príklade mení. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
 - „dobre“: pri riadku, ktorý je celý v poriadku alebo z časti, jedna krátka veta, čo je správne (do 12 slov), inak prázdny reťazec.
 - „najprv“: jedna veta, čo má študent opraviť ako prvé (prázdny reťazec, ak nie je čo).
 - „citatelne“: „nie“, ak prepis nedovoľuje hodnotiť (nečitateľné, iný príklad, prázdne); „ciastocne“, ak časť nejde prečítať; inak „ano“.
@@ -483,6 +484,14 @@ fun teloHodnoteniaCeleho(n: Nastavenie, u: UlohaCela, p: PrepisCely, k: Kontrola
     return telo
 }
 
+/**
+ * A model's TeX that went through JSON with one backslash: "\\frac" arrives as a form feed and "frac", "\\times" as
+ * a tab (1. 12.: "\u000Bequiv" on a verdict). The control character before letters is put back as its command.
+ */
+internal fun opravTex(s: String): String = Regex("[\u0008\u0009\u000B\u000C\u000D](?=[A-Za-z])").replace(s) { m ->
+    when (m.value[0]) { '\u0008' -> "\\b"; '\u0009' -> "\\t"; '\u000B' -> "\\v"; '\u000C' -> "\\f"; else -> "\\r" }
+}.let { t -> Regex("\\$[^$]*\\$").replace(t) { m -> m.value.replace(Regex("\n(?=[a-z])"), "\\\\n") } }
+
 /** The judge's answer as given (before the app's rules). */
 data class SudcaCely(val citatelne: String, val riadky: Map<Int, Pair<List<Triple<String, List<Int>, String>>, String>>, val najprv: String)
 
@@ -496,12 +505,12 @@ fun sudcaZJson(text: String, u: UlohaCela): SudcaCely? {
         val idx = (r.intOrNull("riadok") ?: continue) - 1
         if (idx !in u.riadky.indices) continue
         val strhy = r.optJSONArray("strhy")?.let { s -> (0 until s.length()).mapNotNull { s.optJSONObject(it) }.map { x ->
-            Triple(x.optString("kod"), x.optJSONArray("kde")?.let { k -> (0 until k.length()).mapNotNull { (k.opt(it) as? Number)?.toInt() } }.orEmpty(), x.optString("preco"))
+            Triple(x.optString("kod"), x.optJSONArray("kde")?.let { k -> (0 until k.length()).mapNotNull { (k.opt(it) as? Number)?.toInt() } }.orEmpty(), opravTex(x.optString("preco")))
         } }.orEmpty()
         val pred = riadky[idx]
-        riadky[idx] = ((pred?.first.orEmpty()) + strhy) to (r.optString("dobre").ifBlank { pred?.second.orEmpty() })
+        riadky[idx] = ((pred?.first.orEmpty()) + strhy) to (opravTex(r.optString("dobre")).ifBlank { pred?.second.orEmpty() })
     }
-    return SudcaCely(c, riadky, j.optString("najprv"))
+    return SudcaCely(c, riadky, opravTex(j.optString("najprv")))
 }
 
 /* ---- the verdict ------------------------------------------------------------------------------------------ */
@@ -533,7 +542,8 @@ data class HodnotenieCele(
  * - only deductions of the catalogue count; their points are the rubric's, a line never below 0;
  * - a value the app checked as right is not called wrong: "vysledok" goes when every result found is right;
  * - a value the app found wrong, or a line of arithmetic that does not hold, is never left without a deduction: the
- *   app adds one ("vysledok" on the first result line, "vypocet" for the arithmetic) when the judge named none;
+ *   app adds one ("vysledok" on that result's line, "vypocet" for the arithmetic) when the judge named none, also
+ *   for a course without a catalogue;
  * - unreadable or another problem: no points, the student retakes the photo.
  */
 fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): HodnotenieCele {
@@ -541,8 +551,8 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
     if (necit) return HodnotenieCele(u, p, k, u.riadky.map { RiadokHodnotenia(it, 0, emptyList(), "") }, "", necitatelne = true, ciastocne = false)
     val katalog = u.strhy.associateBy { it.id }
     // every result the task asks for is on the paper and the app confirmed it: no deduction may call a result wrong
-    // (results asked by the task but not found on the paper are the judge's to weigh as missing, not as wrong)
-    val vysledkyDobre = k.hodnoty.none { it.ok == false } && k.hodnoty.any { it.ok == true && u.hladane[it.h].konecny }
+    val konecne = k.hodnoty.filter { u.hladane[it.h].konecny }
+    val vysledkyDobre = konecne.isNotEmpty() && konecne.all { it.ok == true } && k.hodnoty.none { it.ok == false }
     val strhy = u.riadky.indices.map { i ->
         s!!.riadky[i]?.first.orEmpty().mapNotNull { (kod, kde, preco) ->
             val st = katalog[kod] ?: return@mapNotNull null
@@ -550,24 +560,40 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
             StrhNaPapieri(st, kde.filter { it in 1..p.riadky.size }, preco.trim(), if (st.cela) u.riadky[i].body else st.body)
         }.distinctBy { it.strh.id to it.kde }.toMutableList()
     }
-    // a wrong value the judge left without a deduction that costs the result: the app names it on the first result line
-    // (a step on the way the guided parts ask for may legitimately differ in another right method: the judge weighs it)
+    // the result lines, and which of them holds the k-th result counted from the last (a problem's results come in order)
+    val vysledkoveRiadky = u.riadky.indices.filter { u.riadky[it].vysledok }.ifEmpty { listOf(u.riadky.lastIndex) }
+    fun riadokVysledku(h: Int): Int {
+        val poradie = u.hladane.indices.filter { u.hladane[it].konecny }
+        val odKonca = poradie.size - 1 - poradie.indexOf(h)
+        return vysledkoveRiadky[(vysledkoveRiadky.size - 1 - odKonca).coerceIn(0, vysledkoveRiadky.lastIndex)]
+    }
+    // the app's own word, whatever the catalogue holds (a course without a rubric has none of these)
+    val appkaVysledok = katalog["vysledok"] ?: Strh("vysledok", "Výsledok nesedí", 1, false, "vysledok", emptyList())
+    val appkaVypocet = katalog["vypocet"] ?: Strh("vypocet", "Chyba vo výpočte", 1, false, "vypocet", emptyList())
+    val opravene = HashSet<Int>()
+    // a wrong result the judge left without a deduction that costs the result: the app names it on that result's line
     val zle = k.zleHodnoty.filter { u.hladane[it.h].konecny }
     if (zle.isNotEmpty() && strhy.flatten().none { it.strh.druh in setOf("vysledok", "vypocet", "krok", "chyba") }) {
-        val i = u.riadky.indexOfFirst { it.vysledok }.takeIf { it >= 0 } ?: u.riadky.lastIndex
-        val h = zle.first(); val q = u.hladane[h.h]
-        katalog["vysledok"]?.let { st -> strhy[i] += StrhNaPapieri(st, listOfNotNull(h.riadok), "Appka vypočítala ${q.spravne}, na papieri je „${h.napisane}“.", st.body, appka = true) }
+        for (h in zle) {
+            val i = riadokVysledku(h.h); val q = u.hladane[h.h]
+            strhy[i] += StrhNaPapieri(appkaVysledok, listOfNotNull(h.riadok), "Appka vypočítala ${q.spravne}, na papieri je „${h.napisane}“.", appkaVysledok.body, appka = true)
+            opravene += i
+        }
     }
     // arithmetic that does not hold and that no deduction points at
     for (c in k.zlePocty) {
         if (strhy.flatten().any { c.riadok != null && c.riadok in it.kde }) continue
-        val i = u.riadky.indexOfFirst { it.vysledok }.takeIf { it >= 0 } ?: u.riadky.lastIndex
-        katalog["vypocet"]?.let { st -> strhy[i] += StrhNaPapieri(st, listOfNotNull(c.riadok), "Výpočet „${c.zapis}“ nesedí.", st.body, appka = true) }
+        val i = vysledkoveRiadky.first()
+        strhy[i] += StrhNaPapieri(appkaVypocet, listOfNotNull(c.riadok), "Výpočet „${c.zapis}“ nesedí.", appkaVypocet.body, appka = true)
+        opravene += i
         break
     }
     val riadky = u.riadky.mapIndexed { i, r ->
-        val stratene = strhy[i].sumOf { it.body }.coerceAtMost(r.body)
-        RiadokHodnotenia(r, r.body - stratene, strhy[i], s!!.riadky[i]?.second.orEmpty().trim())
+        // what each deduction shows is what it really took: the line never goes below 0
+        var zostava = r.body
+        val ukazane = strhy[i].map { x -> val b = minOf(x.body, zostava); zostava -= b; x.copy(body = b) }
+        // praise the app's own check contradicts is not shown
+        RiadokHodnotenia(r, zostava, ukazane, if (i in opravene) "" else s!!.riadky[i]?.second.orEmpty().trim())
     }
     return HodnotenieCele(u, p, k, riadky, s!!.najprv.trim(), necitatelne = false, ciastocne = s.citatelne == "ciastocne")
 }

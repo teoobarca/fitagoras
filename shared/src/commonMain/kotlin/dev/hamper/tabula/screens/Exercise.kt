@@ -73,7 +73,8 @@ fun ExerciseView(
     // the whole problem on paper first, photographed once (screens/CeleRiesenie.kt); typing the parts one by one is the
     // second way, and stays once chosen or once a part is answered (Teo, 1. 12.)
     val tutor = dev.hamper.tabula.tutor.LocalTutor.current
-    var typed by remember(nav, ex) { mutableStateOf(!naPapier || tutor == null || nav?.get("ex.cesta") == "typ" || nav?.get("ex.answers")?.let(::decodeAnswers)?.isNotEmpty() == true) }
+    val maRubriku = remember(ex) { celeRiesenieV(dev.hamper.tabula.data.courseOfRoute("gen:${ex.template}")?.id ?: if (ex.template.startsWith("dml")) "dml" else "la1") }
+    var typed by remember(nav, ex) { mutableStateOf(!naPapier || tutor == null || !maRubriku || nav?.get("ex.cesta") == "typ" || nav?.get("ex.answers")?.let(::decodeAnswers)?.isNotEmpty() == true) }
     CompositionLocalProvider(LocalStepNav provides nav) {
         if (!typed) CelyPriklad(ex, solo, frame, doneLabel, onNew, heading, onScore, onTyped = { typed = true; nav?.put("ex.cesta", "typ") }, onDone = onDone)
         else ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onScore, onDone)

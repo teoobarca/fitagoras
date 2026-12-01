@@ -104,24 +104,33 @@ object Cele {
                     val fotky = rk.nakresliText(riadky, r, c.optBoolean("rozmazat")).mapIndexed { i, f -> File(fotkyDir, "$id-${i + 1}.jpg").also { it.writeBytes(f.jpeg) }.readBytes() }
                     val kluc = (riadky.joinToString("\n") + c.getString("ciel") + (if (c.optBoolean("rozmazat")) "rozmazat-2" else "")).hashCode().toUInt().toString(16)
                     val f = File(cache, "$id-$kluc.json")
-                    val o = if (f.exists()) JSONObject(f.readText()) else {
+                    // the cache keeps what the models said (the paper read, the judge's answer); the app's rules run
+                    // on it every time, so a report always shows the rules of the code as it is
+                    val surove = if (f.exists()) JSONObject(f.readText()) else {
                         val t0 = System.currentTimeMillis()
                         val o = JSONObject().put("id", id)
                         try {
-                            val (p, _) = dev.hamper.tabula.tutor.sOpakovanim { citajCele(k, n, u, fotky) }
+                            val (prep, _) = dev.hamper.tabula.tutor.sOpakovanim { citajCele(k, n, u, fotky) }
                             val t1 = System.currentTimeMillis()
-                            val kk = over(u, p)
-                            val s = if (p.ineZadanie || p.necitatelne || p.riadky.isEmpty()) null else dev.hamper.tabula.tutor.sOpakovanim { hodnotCele(k, n, u, p, kk) }.first
-                            val v = vyhodnot(u, p, kk, s)
-                            o.put("ms_citanie", t1 - t0).put("ms", System.currentTimeMillis() - t0).put("vystup", zapis(v)).put("vstup_sudcu", if (s != null) vstupHodnoteniaCeleho(u, p, kk) else "")
+                            val kk = over(u, prep)
+                            val s = if (prep.ineZadanie || prep.necitatelne || prep.riadky.isEmpty()) null else dev.hamper.tabula.tutor.sOpakovanim { hodnotCele(k, n, u, prep, kk) }.first
+                            o.put("ms_citanie", t1 - t0).put("ms", System.currentTimeMillis() - t0).put("prepis", prepisJson(prep)).put("sudca", s?.let(::sudcaJson) ?: JSONObject.NULL)
                         } catch (e: TutorChyba) {
                             if (e.druh == TutorChyba.Druh.LIMIT) System.err.println("LIMIT: ${e.popis()}")
                             o.put("chyba", e.popis())
                         }
                         if (!o.has("chyba")) f.writeText(o.toString())
-                        System.err.println("  $id: " + (o.optString("chyba").ifEmpty { o.getJSONObject("vystup").let { "${it.getInt("body")}/${it.getInt("max")} " + it.getJSONArray("kody") } }))
                         o
                     }
+                    val o = JSONObject(surove.toString())
+                    if (!o.has("chyba")) {
+                        val prep = prepisZJson(o.getJSONObject("prepis"), u)
+                        val kk = over(u, prep)
+                        val s = o.optJSONObject("sudca")?.let { sudcaZ(it, u) }
+                        val v = vyhodnot(u, prep, kk, s)
+                        o.put("vystup", zapis(v)).put("vstup_sudcu", if (s != null) vstupHodnoteniaCeleho(u, prep, kk) else "")
+                    }
+                    System.err.println("  $id: " + (o.optString("chyba").ifEmpty { o.getJSONObject("vystup").let { "${it.getInt("body")}/${it.getInt("max")} " + it.getJSONArray("kody") } }))
                     c to o
                 }
             }
@@ -162,6 +171,17 @@ object Cele {
         println(md)
         0
     }
+
+    private fun prepisJson(p: dev.hamper.tabula.tutor.PrepisCely) = JSONObject()
+        .put("strany", JSONArray().apply { p.strany.forEach { put(JSONObject().put("strana", it.strana).put("citatelnost", it.citatelnost.name.lowercase()).put("otocenie", it.otocenie).put("problem", it.problem ?: JSONObject.NULL)) } })
+        .put("riadky", JSONArray(p.riadky)).put("nejasne", JSONArray(p.nejasne)).put("ine_zadanie", p.ineZadanie)
+        .put("hodnoty", JSONArray().apply { p.hodnoty.forEach { (i, h) -> put(JSONObject().put("polozka", i).put("hodnoty", JSONArray().apply { h.hodnoty.forEach { put(it ?: JSONObject.NULL) } }).put("volba", h.volba ?: JSONObject.NULL).put("riadok", h.riadok ?: JSONObject.NULL)) } })
+        .put("vypocty", JSONArray().apply { p.vypocty.forEach { (r, z) -> put(JSONObject().put("riadok", r ?: JSONObject.NULL).put("zapis", z)) } })
+    private fun prepisZJson(o: JSONObject, u: UlohaCela) = dev.hamper.tabula.tutor.prepisCelyZJson(o.toString(), u)!!
+    private fun sudcaJson(s: dev.hamper.tabula.tutor.SudcaCely) = JSONObject().put("citatelne", s.citatelne).put("najprv", s.najprv)
+        .put("riadky", JSONArray().apply { s.riadky.forEach { (i, r) -> put(JSONObject().put("riadok", i + 1).put("dobre", r.second)
+            .put("strhy", JSONArray().apply { r.first.forEach { (kod, kde, preco) -> put(JSONObject().put("kod", kod).put("kde", JSONArray(kde)).put("preco", preco)) } })) } })
+    private fun sudcaZ(o: JSONObject, u: UlohaCela) = dev.hamper.tabula.tutor.sudcaZJson(o.toString(), u)
 
     /** What a verdict says, for the report and for blind judges. */
     fun zapis(v: HodnotenieCele): JSONObject = JSONObject()

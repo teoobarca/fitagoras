@@ -22,7 +22,8 @@ class CeleRiesenieTest {
 
     /** Every task the student can photograph in DML: each generator over seeds, each paper problem. */
     private fun ulohy(): List<UlohaCela> {
-        val gens = Generators.keys.filter { it.startsWith("dml-") }.flatMap { g -> (0 until 6).mapNotNull { s -> runCatching { ulohaCela(Generators[g]!!(Random(s)), "dml") }.getOrNull() } }
+        // every generator of both courses (LA1 has no rubric yet: the app's own check must hold without a catalogue)
+        val gens = Generators.keys.flatMap { g -> (0 until 6).mapNotNull { s -> runCatching { ulohaCela(Generators[g]!!(Random(s)), if (g.startsWith("dml")) "dml" else "la1") }.getOrNull() } }
         val course = Courses.first { it.id == "dml" }
         val papers = course.papers.flatMap { p -> p.problems.map { ulohaCela("${p.name}, ${it.n}", it, "dml") } } +
             (0 until 6).flatMap { s -> course.generatedPaper(s).problems.map { ulohaCela("gen $s, ${it.n}", it, "dml") } }

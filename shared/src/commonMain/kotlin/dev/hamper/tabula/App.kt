@@ -248,7 +248,7 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, onMoc
             is Nav.Library -> LibraryScreen(store, key.section, { app.pop() }, route)
             Nav.Papers -> PapersScreen(store, { app.pop() }, onPage = { route("temy") }) { app.push(Nav.MockIntro(it)) }
             is Nav.Paper -> { val p = paperById(key.paper); PaperProblemScreen(p, p.problems.firstOrNull { it.n == key.n } ?: p.problems.first(), store, report, route) { app.pop() } }
-            is Nav.MockIntro -> MockIntroScreen(paperById(key.paper), { app.pop() }) { app.startMock(key.paper); onMockStart(); app.swap(Nav.MockRun(key.paper)) }
+            is Nav.MockIntro -> MockIntroScreen(paperById(key.paper), { app.pop() }) { dev.hamper.tabula.screens.FotkyNacviku.zabudni(key.paper); app.startMock(key.paper); onMockStart(); app.swap(Nav.MockRun(key.paper)) }
             is Nav.MockRun -> MockRunScreen(paperById(key.paper), app.mockEnd) { app.mockEnd = 0L; onMockStop(); app.swap(Nav.MockGrade(key.paper)) }
             is Nav.MockGrade -> MockGradeScreen(paperById(key.paper), store, route, onLeave = { app.pop() }) { app.swap(Nav.MockResult) }
             Nav.MockResult -> MockResultScreen(store, { app.pop() }) { app.pop(); app.open(it, store) }

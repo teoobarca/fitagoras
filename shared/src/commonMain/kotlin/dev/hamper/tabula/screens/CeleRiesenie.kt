@@ -43,11 +43,15 @@ class CeleKontrola {
     var opakovane by mutableStateOf<Map<String, Int>>(emptyMap())
     /** The check failed on the sign-in: the next sign-in runs it again with the same photos. */
     var poPrihlaseni = false
+    /** A verdict was shown already (with the solution under it): a new photo is a retake, counted as with help. */
+    var opakovanie by mutableStateOf(false)
+    private var spocitane = false
     private var job: Job? = null
     val bezi: Boolean get() = stav != null
 
     fun spusti(sluzba: TutorSluzba, scope: CoroutineScope, uloha: () -> UlohaCela, f: List<ByteArray>, store: dev.hamper.tabula.state.Store?, onHotovo: (HodnotenieCele) -> Unit = {}) {
         job?.cancel()
+        if (hodnotenie?.necitatelne == false) opakovanie = true
         fotky = f; hodnotenie = null; chyba = null; stav = "Čítam papier"; poPrihlaseni = false
         job = scope.launch {
             try {
@@ -58,7 +62,8 @@ class CeleKontrola {
                 try {
                     val h = ohodnotCele(k, n, u, f) { stav = it }
                     // a repeated deduction is named as such: counted once per paper, the result's own kinds not
-                    if (!h.necitatelne) opakovane = store?.zapisStrhy(h.riadky.flatMap { r -> r.strhy.map { it.strh.id } }.filter { it !in Neopakuj }.distinct()).orEmpty()
+                    // counted once per problem, from its first graded paper (a retake of the same paper is no habit)
+                    if (!h.necitatelne && !spocitane) { spocitane = true; opakovane = store?.zapisStrhy(h.riadky.flatMap { r -> r.strhy.map { it.strh.id } }.filter { it !in Neopakuj }.distinct()).orEmpty() }
                     hodnotenie = h
                     onHotovo(h)
                 } finally { sluzba.drz(null) }
@@ -171,9 +176,9 @@ fun HodnotenieView(h: HodnotenieCele, fotky: List<ByteArray>, opakovane: Map<Str
             Text("${r.ziskane}/${r.riadok.body}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = if (r.ziskane == r.riadok.body) c.lesson.text else c.badInk, softWrap = false)
         }
-        if (r.strhy.isEmpty() && r.dobre.isNotBlank()) { Spacer(Modifier.height(2.dp)); Rich(r.dobre, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
+        if (r.strhy.isEmpty() && r.dobre.isNotBlank()) { Spacer(Modifier.height(2.dp)); Rich(vysaditelne(r.dobre), style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
         for (s in r.strhy) { Spacer(Modifier.height(8.dp)); StrhRiadok(s, opakovane[s.strh.id] ?: 0) { opytaj = s } }
-        if (r.strhy.isNotEmpty() && r.dobre.isNotBlank()) { Spacer(Modifier.height(6.dp)); Rich(r.dobre, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
+        if (r.strhy.isNotEmpty() && r.dobre.isNotBlank()) { Spacer(Modifier.height(6.dp)); Rich(vysaditelne(r.dobre), style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
     }
     // what the app checked itself: each value found on the paper against its own, and the arithmetic it recomputed
     val najdene = h.kontrola.hodnoty.filter { it.ok != null }
@@ -206,7 +211,7 @@ fun HodnotenieView(h: HodnotenieCele, fotky: List<ByteArray>, opakovane: Map<Str
         Spacer(Modifier.height(14.dp))
         Label("Najprv oprav")
         Spacer(Modifier.height(2.dp))
-        Rich(h.najprv, style = MaterialTheme.typography.bodyLarge, color = c.ink)
+        Rich(vysaditelne(h.najprv), style = MaterialTheme.typography.bodyLarge, color = c.ink)
     }
     Spacer(Modifier.height(10.dp))
     Text("Body za riadky sú odhad appky podľa rubriky; písomka dáva body za celý príklad. Hodnotí AI cez tvoj ChatGPT a môže sa pomýliť.",
@@ -240,7 +245,7 @@ private fun StrhRiadok(s: StrhNaPapieri, kolkyKrat: Int, onOpytaj: () -> Unit) {
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
             Rich(s.strh.co + (if (s.kde.isNotEmpty()) " · riadok ${s.kde.joinToString(", ")}" else ""), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.ink)
-            if (s.preco.isNotBlank()) Rich(s.preco, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+            if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
             if (kolkyKrat >= 2) Text(opakovaneSlovom(kolkyKrat) + " to isté.", style = MaterialTheme.typography.labelLarge, color = c.badInk)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val z = s.strh.zdroje.firstOrNull { it.citat != null && it.zdroj.rec != null } ?: s.strh.zdroje.firstOrNull()
@@ -281,7 +286,7 @@ private fun PapierSOznacenim(riadky: List<String>, oznacene: Set<Int>, fotky: Li
             val zle = (i + 1) in oznacene
             Row(Modifier.fillMaxWidth().then(if (zle) Modifier.clip(RoundedCornerShape(6.dp)).background(c.badTint) else Modifier).padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                 Text("${i + 1}", style = MaterialTheme.typography.labelSmall, color = if (zle) c.badInk else c.ink3, modifier = Modifier.width(26.dp).padding(start = 4.dp, top = 3.dp))
-                Rich(riadky[i], Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+                Rich(vysaditelne(riadky[i]), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink)
             }
         }
         if (!cele) Text("Zobraziť celý papier", Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { cele = true }.wrapContentHeight(Alignment.CenterVertically),
@@ -320,7 +325,7 @@ fun CelyPriklad(
                     when {
                         hotovo -> ButtonRow {
                             Second("Odfotiť znova", otvor, icon = Res.drawable.ic_camera)
-                            if (onNew != null) Cta("Ďalší príklad", { onNew(h!!.plne, false) }) else Cta(doneLabel, { onDone(h!!.plne, false) })
+                            if (onNew != null) Cta("Ďalší príklad", { onNew(h!!.plne, k.opakovanie) }) else Cta(doneLabel, { onDone(h!!.plne, k.opakovanie) })
                         }
                         k.bezi -> Quiet("Zadať výsledky", onTyped, color = c.ink2)
                         else -> ButtonRow {
@@ -371,12 +376,25 @@ internal fun cestaPrikladu(ex: Exercise): List<Any> {
     return answers
 }
 
+/** The photo of a whole solution is offered where the course has its rubric (data/Rubriky.kt); elsewhere the parts are typed. */
+fun celeRiesenieV(kurz: String): Boolean = dev.hamper.tabula.data.Rubriky.kurzu(kurz) != null
+
 /** Photos taken during a timed practice test, per paper and problem; graded after it is handed in. */
 object FotkyNacviku {
     val fotky = mutableStateMapOf<String, List<ByteArray>>()
+    /** The gradings after hand-in, outside any screen: back from a "Zopakovať" link they are there, not graded again. */
+    internal val kontroly = HashMap<String, CeleKontrola>()
+    /** Per paper, once the student went on: the points per checklist line of each problem graded from its photo. */
+    val vysledky = mutableStateMapOf<String, Map<Int, List<Int>>>()
+    internal val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
     fun kluc(paper: String, k: Int) = "$paper:$k"
     fun pre(paper: String): Map<Int, List<ByteArray>> = fotky.filterKeys { it.startsWith("$paper:") }.mapKeys { it.key.substringAfterLast(':').toInt() }
-    fun zabudni(paper: String) { fotky.keys.filter { it.startsWith("$paper:") }.forEach { fotky.remove(it) } }
+    /** A run saved, left or started again: its photos and gradings go. */
+    fun zabudni(paper: String) {
+        fotky.keys.filter { it.startsWith("$paper:") }.forEach { fotky.remove(it) }
+        kontroly.keys.filter { it.startsWith("$paper:") }.forEach { kontroly.remove(it) }
+        vysledky.remove(paper)
+    }
 }
 
 /**
@@ -395,6 +413,11 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
     fun spusti(f: List<ByteArray>) { if (sluzba != null) k.spusti(sluzba, scope, { uloha.value }, f, store) }
     val h = k.hodnotenie
     val hotovo = h != null && !h.necitatelne
+    fun zapis(h: HodnotenieCele) = store.record("paper:${paper.id}:${p.n}", h.plne, k.opakovanie,
+        dev.hamper.tabula.state.Mistake("paper:${paper.id}:${p.n}", nazov, "Na papieri ${h.body} z ${h.max} b", "paper:${paper.id}:${p.n}", dev.hamper.tabula.compat.currentTimeMillis()),
+        got = h.body.toDouble() / h.max.coerceAtLeast(1))
+    // back keeps a graded paper (as "Hotovo"); before a verdict it goes to the self-check's start, the timer screen
+    dev.hamper.tabula.compat.BackHandler { if (hotovo) { zapis(h!!); onClose() } else onSelf() }
     CompositionLocalProvider(LocalTutorMiesto provides { miesto(nazov, p.units.first(), kurz, p.text, p) }) {
         OdfotCele(::spusti, hned = true) { otvor ->
             StepFrame(0, 0, onClose, closeLabel = "Zavrieť príklad", trailing = { ReportButton { onReport("paper:${paper.id}:${p.n}") } },
@@ -403,12 +426,7 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
                     when {
                         hotovo -> ButtonRow {
                             Second("Odfotiť znova", otvor, icon = Res.drawable.ic_camera)
-                            Cta("Hotovo", {
-                                store.record("paper:${paper.id}:${p.n}", h!!.plne, false,
-                                    dev.hamper.tabula.state.Mistake("paper:${paper.id}:${p.n}", nazov, "Na papieri ${h.body} z ${h.max} b", "paper:${paper.id}:${p.n}", dev.hamper.tabula.compat.currentTimeMillis()),
-                                    got = h.body.toDouble() / h.max.coerceAtLeast(1))
-                                onClose()
-                            })
+                            Cta("Hotovo", { zapis(h!!); onClose() })
                         }
                         k.bezi -> Quiet("Skontrolovať sám", onSelf, color = c.ink2)
                         else -> ButtonRow {
@@ -440,6 +458,7 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
 @Composable
 fun FotkaNaCas(paper: String, k: Int) {
     LocalTutor.current ?: return
+    if (!celeRiesenieV(paperCourse(paper).id)) return
     val c = T.c
     val kluc = FotkyNacviku.kluc(paper, k)
     val f = FotkyNacviku.fotky[kluc]
@@ -466,12 +485,12 @@ fun NacvikZFotiek(paper: dev.hamper.tabula.data.TestPaper, fotky: Map<Int, List<
     val c = T.c
     val sluzba = LocalTutor.current
     val store = LocalStore.current
-    val scope = rememberCoroutineScope()
     val kurz = paperCourse(paper.id).id
-    val kontroly = remember(paper.id) { fotky.keys.sorted().associateWith { CeleKontrola() } }
+    val kontroly = remember(paper.id) { fotky.keys.sorted().associateWith { k -> FotkyNacviku.kontroly.getOrPut(FotkyNacviku.kluc(paper.id, k)) { CeleKontrola() } } }
     val ulohy = remember(paper.id) { kontroly.keys.associateWith { k -> lazy { ulohaCela("${paper.name}, príklad ${paper.problems[k].n}", paper.problems[k], kurz) } } }
-    fun spusti(k: Int) { if (sluzba != null) kontroly[k]!!.spusti(sluzba, scope, { ulohy[k]!!.value }, fotky[k]!!, store) }
-    LaunchedEffect(paper.id) { kontroly.keys.forEach(::spusti) }
+    fun spusti(k: Int) { if (sluzba != null) kontroly[k]!!.spusti(sluzba, FotkyNacviku.scope, { ulohy[k]!!.value }, fotky[k]!!, store) }
+    // only what was never graded: a screen shown again finds its verdicts
+    LaunchedEffect(paper.id) { kontroly.forEach { (k, kk) -> if (kk.hodnotenie == null && kk.chyba == null && !kk.bezi) spusti(k) } }
     val bezi = kontroly.values.any { it.bezi }
     val ostatne = paper.problems.indices.count { k -> kontroly[k]?.hodnotenie?.necitatelne != false }
     dev.hamper.tabula.compat.BackHandler(onBack = onLeave)

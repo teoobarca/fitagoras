@@ -54,7 +54,8 @@ private fun version(): String = document.querySelector("meta[name=fitagoras-vers
  * of the photo flow (scripts/web-check.py); nothing is sent anywhere.
  */
 private val webTutor: dev.hamper.tabula.tutor.TutorSluzba by lazy {
-    if ("tutor=ukazka" in window.location.search) dev.hamper.tabula.tutor.UkazkovyTutor("", vyvojar = false) else WebTutor
+    // only on this machine's own server (the check's): on the public site the address cannot turn the real Pytagoras off
+    if ("tutor=ukazka" in window.location.search && window.location.hostname in setOf("127.0.0.1", "localhost")) dev.hamper.tabula.tutor.UkazkovyTutor("", vyvojar = false) else WebTutor
 }
 
 private fun clipKey(): String = document.querySelector("meta[name=fitagoras-clips]")?.getAttribute("content").orEmpty()

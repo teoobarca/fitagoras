@@ -162,7 +162,7 @@
       ]
     },
     "tc.rovnost": {
-      "co": "Rovnosť namiesto kongruencie alebo chýba modul",
+      "co": "Rovnosť namiesto kongruencie, alebo chýba modul tam, kde sa mení",
       "body": 1,
       "druh": "forma",
       "zdroje": [
@@ -175,6 +175,11 @@
           "z": "dombek-16-11",
           "t": "0:46:40",
           "citat": "Prosím vás, tady tu syntax musíme dodržovat. Symbol kongruence je trojité rovná se."
+        },
+        {
+          "z": "dombek-16-11",
+          "t": "1:29:50",
+          "citat": "Budete mít ty příklady, ty jsou velice populární, mocnina s mocninou, kde se v jednom příkladu dvakrát změní modulo. Takže i to vynechávání té závorky mod M může bolet"
         }
       ]
     },
@@ -257,7 +262,7 @@
       ]
     },
     "tc.podmienka": {
-      "co": "Riešiteľnosť nie je zdôvodnená podmienkou deliteľnosti ani iným platným postupom",
+      "co": "Chýba napísaná podmienka riešiteľnosti s $\\gcd$",
       "body": 1,
       "druh": "zdovodnenie",
       "zdroje": [
@@ -395,7 +400,7 @@
       ]
     },
     "mi.ip": {
-      "co": "Z dôkazu nie je zrejmé, kde sa použil indukčný predpoklad",
+      "co": "Nie je vyznačené, kde sa použil indukčný predpoklad",
       "body": 1,
       "druh": "forma",
       "zdroje": [

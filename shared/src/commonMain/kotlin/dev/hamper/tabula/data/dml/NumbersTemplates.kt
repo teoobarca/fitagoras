@@ -340,7 +340,8 @@ fun tcLdr(task: TcLdrTask): Exercise {
                 listOf(a / g, b / g) to "Prehodil si: pri §x§ je §b/\\gcd§, pri §y§ je §-a/\\gcd§ (Věta 6.8).",
                 listOf(a, b) to "Prehodené a nekrátené. Pri §x§ je §b/\\gcd§, pri §y§ je §-a/\\gcd§ (Věta 6.8).",
             )) { "Krok musí riešiť §${a}x+${b}y=0§ a byť najmenší: §(b/\\gcd,-a/\\gcd)§ (Věta 6.8)." }
-        }, aim = 3, hint = tx("Rozdiel dvoch riešení rieši §ax+by=0§. Najmenší taký krok dostaneš, keď §a§ aj §b§ vydelíš ich §\\gcd§.")) }
+        // on a photographed paper the step written the other way round, (−s, t), is the same set of solutions
+        }.copy(ok = { gv -> gv == listOf(Frac.of(b / g), Frac.of(a / g)) || gv == listOf(Frac.of(-b / g), Frac.of(-a / g)) }), aim = 3, hint = tx("Rozdiel dvoch riešení rieši §ax+by=0§. Najmenší taký krok dostaneš, keď §a§ aj §b§ vydelíš ich §\\gcd§.")) }
     }
     return Exercise(
         "dml-tc-ldr", "Diofantická rovnica", "Šablóna Cvičení 6.8; Věty 6.7 a 6.8, Důsledek 6.1",

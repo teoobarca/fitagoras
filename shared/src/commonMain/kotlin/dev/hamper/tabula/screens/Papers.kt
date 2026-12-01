@@ -417,7 +417,7 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
         StepFrame(phase + 1, 3, onClose, closeLabel = "Zavrieť príklad", trailing = { ReportButton { onReport("paper:${paper.id}:${p.n}") } }, footer = {
             when (phase) {
                 0 -> Cta("Spustiť ${p.minutes} ${slovakPlural(p.minutes, "minútu", "minúty", "minút")}", { phase = 1 }, icon = Res.drawable.ic_timer)
-                else -> if (dev.hamper.tabula.tutor.LocalTutor.current != null) ButtonRow {
+                else -> if (dev.hamper.tabula.tutor.LocalTutor.current != null && celeRiesenieV(paperCourse(paper.id).id)) ButtonRow {
                     Second("Skontrolovať sám", { phase = 2 })
                     Cta("Odfotiť riešenie", { phase = 3 }, icon = Res.drawable.ic_camera)
                 } else Cta("Mám to na papieri", { phase = 2 }, icon = Res.drawable.ic_write)
@@ -626,14 +626,15 @@ fun MockGradeScreen(paper: TestPaper, store: Store, onRoute: (String) -> Unit = 
             onDismissRequest = { leave = false },
             title = { Text("Prestať hodnotiť?", style = MaterialTheme.typography.headlineSmall) },
             text = { Text("Body z tohto nácviku sa neuložia.", style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton({ leave = false; onLeave() }) { Text("Prestať") } },
+            confirmButton = { TextButton({ leave = false; FotkyNacviku.zabudni(paper.id); onLeave() }) { Text("Prestať") } },
             dismissButton = { TextButton({ leave = false }) { Text("Hodnotiť ďalej") } },
             containerColor = T.c.card, shape = RoundedCornerShape(24.dp), modifier = Modifier.widthIn(max = DialogWidth),
         )
         // the problems photographed during the test are graded first (all at once); the rest, and any whose photo could
         // not be graded, are checked by the student part by part as before
         val fotky = remember(paper.id) { FotkyNacviku.pre(paper.id) }
-        var zFotiek by remember(paper.id) { mutableStateOf<Map<Int, List<Int>>?>(if (fotky.isEmpty()) emptyMap() else null) }
+        // what the photos got is kept with them (FotkyNacviku): back from a "Zopakovať" link nothing is graded again
+        val zFotiek = if (fotky.isEmpty()) emptyMap() else FotkyNacviku.vysledky[paper.id]
         fun uloz(got: List<List<Int>>, ticks: List<Set<Int>>, nic: List<Set<Int>>) {
             store.mocks += MockResult(paper.id, currentTimeMillis(), got, got.sumOf { it.sum() }, paper.problems.sumOf { it.pts }, nic)
             store.markActive()
@@ -644,7 +645,7 @@ fun MockGradeScreen(paper: TestPaper, store: Store, onRoute: (String) -> Unit = 
             onDone()
         }
         val zf = zFotiek
-        if (zf == null) { NacvikZFotiek(paper, fotky, onLeave = { leave = true }) { zFotiek = it }; return@CompositionLocalProvider }
+        if (zf == null) { NacvikZFotiek(paper, fotky, onLeave = { leave = true }) { FotkyNacviku.vysledky[paper.id] = it }; return@CompositionLocalProvider }
         val ostatne = paper.problems.indices.filter { it !in zf }
         // the lines of a graded photo: its points per line; a line with every point is "ticked"
         fun zFotky(k: Int) = zf[k]!!.let { g -> g to paper.problems[k].checklist.indices.filter { g.getOrNull(it) == paper.problems[k].checklist[it].pts }.toSet() }
