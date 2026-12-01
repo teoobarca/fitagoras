@@ -163,7 +163,7 @@ fun App(app: AppState, store: Store, clips: ClipHost, onMockStart: () -> Unit, o
     val accent = store.course.id
     SideEffect { if (CourseAccentNow != accent) { if (AccentT >= 1f) AccentFrom = accent; CourseAccentNow = accent } }
     CompositionLocalProvider(
-        LocalHapticsOn provides { store.haptics }, LocalRefs provides RefIndexes[store.course.id],
+        LocalHapticsOn provides { store.haptics }, LocalRefs provides RefIndexes[store.course.id], dev.hamper.tabula.state.LocalStore provides store,
         LocalFullCard provides { r: String, close: () -> Unit -> RouteItem(r, store, clips, Frame(0, 0, close, { app.report = it }, "Zavrieť"), close) },
     ) {
         Box(Modifier.fillMaxSize()) {

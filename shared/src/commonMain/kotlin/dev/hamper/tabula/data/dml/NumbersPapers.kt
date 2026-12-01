@@ -28,13 +28,13 @@ private fun rb(text: String, pts: Int, drill: String? = null) = Rubric(text.repl
 
 private fun problem(pts: Int, title: String, text: String, ex: Exercise, rubric: List<Rubric>, drill: String): PaperProblem {
     val (answer, solution) = answersOf(ex)
-    return PaperProblem(0, pts, title, text.replace('§', '$'), 25, rubric, answer, drill, solution)
+    return PaperProblem(0, pts, title, text.replace('§', '$'), 25, rubric, answer, drill, solution, ex = ex)
 }
 
 private fun towerRubric(pts: Int) = listOf(
     rb("a) Základ zredukovaný a overené §\\gcd=1§, preto Eulerova veta; §\\varphi§ z rozkladu", 3, "dml-tc-pow"),
     rb("a) Exponent zredukovaný modulo §\\varphi(m)§, nie modulo §m§; výsledok", pts - 7, "dml-tc-pow"),
-    rb("b) Modul je prvočíslo, MFV: exponent stačí modulo §p-1§, a ten je výsledok a)", 2, "dml-tc-tower"),
+    rb("b) Modul je prvočíslo a nedelí základ, MFV: exponent stačí modulo §p-1§, a ten je výsledok a)", 2, "dml-tc-tower"),
     rb("b) Výsledok, §=§ a §\\equiv§ rozlíšené", 2, "dml-tc-tower"),
 )
 

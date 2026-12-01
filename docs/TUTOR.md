@@ -74,6 +74,31 @@ Teo: „tútora chcem fakt veľmi poriadne zakomponovať“, „streaming a nat�
   tmavá) pre štyri cesty: otázka a ďalšia otázka, fotka dôkazu v kroku, prihlásenie a návrat, chyba siete; bez neho
   sa preskočí. Video: `ffmpeg -framerate 25 -pattern_type glob -i 'DIR/papier/*.png' …`.
 
+## Celé riešenie (1. 12.)
+
+Teo: „nechcem, aby to bolo navádzané… tlačidlo, kde odfotím riešenie celého príkladu a FITagoras ho ohodnotí“, ako
+opravujúci písomky. Každý príklad (okrem rozcvičky, tá je rýchly odhad) sa najprv ponúkne celý na papier a jedna fotka
+(„Odfotiť riešenie“); písanie častí („Zadať výsledky“) je druhá cesta. To isté v príklade na čas (po napísaní) a v celej
+písomke na čas: pod každým príkladom fotka, hodnotí sa až po odovzdaní, všetky naraz; príklad bez fotky (alebo s
+fotkou, ktorá sa nedala ohodnotiť) ide do sebakontroly ako predtým. Body idú tam, kam body z písania: `onScore`
+podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po riadkoch jej rubriky.
+
+- **Kto čo rozhoduje** (`tutor/CeleRiesenie.kt`): čítanie naslepo (prepis, hodnoty pre to, čo appka vie vypočítať, čistá
+  aritmetika v prísnom zápise) → appka porovná hodnoty so svojím výpočtom a prepočíta aritmetiku (`Pocty`) → sudca
+  (model) dá strhnutia len z katalógu rubriky ([RUBRIKY.md](RUBRIKY.md)) s miestom na papieri a dôvodom → pravidlá
+  appky (`vyhodnot`): zlý výsledok podľa appky nikdy nemá plné body, potvrdený výsledok nikto nenazve zlým,
+  nečitateľné alebo iný príklad sa neboduje. Body počíta appka z rubriky. Úloha s viac správnymi výsledkami
+  (Bézoutova dvojica, partikulárne riešenie LDR) má `Answer.Numbers.ok`, trieda `x ≡ x₀ (mod M)` sa porovnáva ako trieda.
+- **Obrazovka** (`screens/CeleRiesenie.kt`): ako opravená písomka. Papier s očíslovanými riadkami a vyznačenými
+  riadkami, kde sa strhávalo; body; po riadkoch bodovania čo sa strhlo, kde a prečo, pri opakovanom strhnutí
+  „Tretíkrát to isté“ (`Store.strhy`), „Prečo strhávajú“ (citát vyučujúceho s časom) a „Opýtať sa“ (panel s týmto
+  strhnutím v kontexte); čo appka sama prepočítala; „Najprv oprav“; riešenie.
+- **Bez siete**: `UkazkovyTutor` odpovedá na obe volania (`UkazkaCele`), web s `?tutor=ukazka` (kontrola
+  `scripts/web-check.py`), `CeleFlowUiTest`, `CeleShots`.
+- **Harness**: `scripts/tutor.sh cele export --out F.json` (typy 2. písomky s úlohou, rubrikou a vzorom),
+  `cele hodnot --sada F.jsonl --out DIR` (vzorky ako fotky rukopisu `Rukopis.nakresliText`, tou istou cestou ako
+  telefón; správa po typoch: zhoda, správne bez straty, zlý výsledok s plnými bodmi).
+
 ## Kde je čo
 
 | čo | kde |
@@ -91,6 +116,7 @@ Teo: „tútora chcem fakt veľmi poriadne zakomponovať“, „streaming a nat�
 | harness | `jvmMain/.../tutor/harness/`, spúšťa `scripts/tutor.sh` (`tutor --miesto <route> [--otazka …] [FOTKA…]`, `papier posud`) |
 | všeobecná slučka, nástroje, značky | `commonMain/.../tutor/Agent.kt`; miesto `Miesto.kt`; papier `Posudok.kt`, `NaPapier.kt` |
 | panel a vstup | `commonMain/.../screens/TutorPanel.kt`, prvé prihlásenie a bloky `screens/NaPapier.kt` |
+| celé riešenie z fotky (čítanie, kontroly appky, sudca, pravidlá; obrazovky) | `commonMain/.../tutor/CeleRiesenie.kt`, `screens/CeleRiesenie.kt`, rubriky `data/Rubriky.kt` |
 
 ## Web (18. 11.)
 

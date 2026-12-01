@@ -8,6 +8,8 @@
 #   - the address keeps the warm-up, a reload comes back into it, and the browser's back leaves it for the home; a link
 #     to a problem of the test opens it, back leaves it and stays home;
 #   - the progress survives the reload (localStorage);
+#   - a problem offers the photo of the whole solution first; with Pytagoras's offline stand-in (?tutor=ukazka) the photo
+#     gets a verdict with points, and "Zadať výsledky" opens the first part with its keypad;
 #   - offline, a second visit opens from the service worker;
 #   - the console has no errors (beyond the known ones below) and nothing is fetched from another host;
 #   - the whole test on time starts at its full time and counts down, keeps the time across a switch to another tab, a
@@ -297,6 +299,40 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         await ctx.set_offline(False)
 
         check(not log, "konzola bez chýb, nič z cudzích adries" + ("" if not log else ": " + " | ".join(log[:5])))
+    finally:
+        await browser.close()
+
+
+async def photo_flow(p, engine: str, device: str, url: str) -> None:
+    """The whole problem on paper (Teo, 1. 12.): a problem offers the photo first; with Pytagoras's offline stand-in
+    (?tutor=ukazka: fixed answers, nothing sent) the photo gets a verdict with points; "Zadať výsledky" goes to the parts."""
+    print(f"{engine} ({device}): celé riešenie z fotky")
+    browser = await getattr(p, engine).launch()
+    try:
+        ctx = await browser.new_context(**p.devices[device])
+        page = await ctx.new_page()
+        await page.goto(url + "?tutor=ukazka#gen:dml-tc-combo", wait_until="commit")
+        await ready(page)
+        check(await has(page, "Odfotiť riešenie", 8000) and await has(page, "Zadať výsledky"), "príklad ponúkne najprv fotku celého riešenia, písanie častí druhé")
+        await shot(page, f"{engine}-cele-ponuka")
+        await tap(page, "Odfotiť riešenie", 2500)
+        # the verdict is drawn, but the page's accessibility tree keeps the buttons from before the camera's dialog
+        # (Compose on the web), so the check taps the footer's right button where it is drawn and reads the progress:
+        # the problem is recorded with the share of points the paper got
+        await page.wait_for_timeout(6000)
+        await shot(page, f"{engine}-cele-verdikt")
+        vw, vh = page.viewport_size["width"], page.viewport_size["height"]
+        await page.mouse.click(vw * 0.75, vh - 48)
+        await page.wait_for_timeout(1500)
+        state = await page.evaluate("localStorage.getItem('fitest.state') || ''")
+        check('"k":"gen:dml-tc-combo"' in state and '"g":0.9' in state, "odfotené riešenie dostane body a „Ďalší príklad“ ich zapíše (9 z 10 b)")
+        await page.goto("about:blank")
+        await page.goto(url + "?tutor=ukazka#gen:dml-tc-combo", wait_until="commit")
+        await ready(page)
+        await tap(page, "Zadať výsledky", 1500)
+        check(await has(page, "Skontrolovať", 6000) and not await has(page, "Odfotiť riešenie"), "„Zadať výsledky“ otvorí prvú časť s klávesnicou")
+        await shot(page, f"{engine}-cele-typ")
+        await ctx.close()
     finally:
         await browser.close()
 
@@ -647,14 +683,19 @@ async def main() -> int:
             return 2
         url = APP or f"http://127.0.0.1:{port}/app/"
         async with async_playwright() as p:
-            if "--len-klipy" not in sys.argv:
+            if "--len-foto" in sys.argv:
+                await photo_flow(p, "webkit", "iPhone 13", url)
+                await photo_flow(p, "chromium", "Pixel 7", url)
+            elif "--len-klipy" not in sys.argv:
                 await walk(p, "webkit", "iPhone 13", url)
                 await walk(p, "chromium", "Pixel 7", url)
                 await timed_test(p, "webkit", "iPhone 13", url)
                 await timed_test(p, "chromium", "Pixel 7", url)
+                await photo_flow(p, "webkit", "iPhone 13", url)
+                await photo_flow(p, "chromium", "Pixel 7", url)
                 await wide(p, "webkit", url)
                 await wide(p, "chromium", url)
-            if key or APP:
+            if (key or APP) and "--len-foto" not in sys.argv:
                 await clips(p, "webkit", "iPhone 13", url)
                 await clips(p, "webkit", "iPhone 13", url, dark=True)
                 await clips(p, "chromium", "Pixel 7", url)

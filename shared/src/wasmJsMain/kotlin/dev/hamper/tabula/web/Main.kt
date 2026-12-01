@@ -49,6 +49,14 @@ private fun version(): String = document.querySelector("meta[name=fitagoras-vers
  * (clipsWebToken). Public by design, like the APK's: the server opens only lecture clips with it and can swap it on its
  * own. Without it (a development build) clips are read as captions.
  */
+/**
+ * `?tutor=ukazka`: Pytagoras without the network, answering from fixed texts (tutor/Ukazka.kt), for the browser check
+ * of the photo flow (scripts/web-check.py); nothing is sent anywhere.
+ */
+private val webTutor: dev.hamper.tabula.tutor.TutorSluzba by lazy {
+    if ("tutor=ukazka" in window.location.search) dev.hamper.tabula.tutor.UkazkovyTutor("", vyvojar = false) else WebTutor
+}
+
 private fun clipKey(): String = document.querySelector("meta[name=fitagoras-clips]")?.getAttribute("content").orEmpty()
 
 /**
@@ -104,7 +112,7 @@ private suspend fun start() {
             // than the app's column the tone around it (ui/AppColumn.kt), as the splash had them (index.html)
             val c = T.c
             SideEffect { jsChrome(css(c.bg), css(c.around), css(c.aroundLine)) }
-            CompositionLocalProvider(LocalPlatform provides WebPlatform, LocalTutor provides WebTutor) {
+            CompositionLocalProvider(LocalPlatform provides WebPlatform, LocalTutor provides webTutor) {
                 App(app, store, clips,
                     { myMock = app.mockPaper?.let { "$it ${app.mockEnd}" }?.also { localStorage.setItem(MOCK, it) } },
                     { if (localStorage.getItem(MOCK) == myMock) localStorage.removeItem(MOCK); myMock = null })

@@ -51,7 +51,10 @@ fun parseFrac(s: String): Frac? {
 @Composable
 fun ExerciseView(
     ex: Exercise, solo: Boolean, frame: Frame, doneLabel: String = "Pokračovať", onNew: ((ok: Boolean, aided: Boolean) -> Unit)? = null, firstTime: Boolean = false,
-    onKnow: (() -> Unit)? = null, heading: String? = null, onScore: (Double?) -> Unit = {}, onDone: (ok: Boolean, aided: Boolean) -> Unit,
+    onKnow: (() -> Unit)? = null, heading: String? = null, onScore: (Double?) -> Unit = {},
+    /** The whole problem on paper and one photo first (false: the warm-up, a quick estimate, starts with the parts). */
+    naPapier: Boolean = true,
+    onDone: (ok: Boolean, aided: Boolean) -> Unit,
 ) {
     // in a lesson the exercise is kept in its step (gone back to, it shows what was answered); answers that cannot be
     // read back (never expected) leave it unkept rather than half restored
@@ -67,7 +70,14 @@ fun ExerciseView(
         }
     }
     LaunchedEffect(nav, fp) { nav?.put("ex.fp", fp) }
-    CompositionLocalProvider(LocalStepNav provides nav) { ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onScore, onDone) }
+    // the whole problem on paper first, photographed once (screens/CeleRiesenie.kt); typing the parts one by one is the
+    // second way, and stays once chosen or once a part is answered (Teo, 1. 12.)
+    val tutor = dev.hamper.tabula.tutor.LocalTutor.current
+    var typed by remember(nav, ex) { mutableStateOf(!naPapier || tutor == null || nav?.get("ex.cesta") == "typ" || nav?.get("ex.answers")?.let(::decodeAnswers)?.isNotEmpty() == true) }
+    CompositionLocalProvider(LocalStepNav provides nav) {
+        if (!typed) CelyPriklad(ex, solo, frame, doneLabel, onNew, heading, onScore, onTyped = { typed = true; nav?.put("ex.cesta", "typ") }, onDone = onDone)
+        else ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onScore, onDone)
+    }
 }
 
 @Composable

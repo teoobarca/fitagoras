@@ -1,0 +1,93 @@
+package dev.hamper.tabula.snap
+
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.hamper.tabula.data.Generators
+import dev.hamper.tabula.screens.CelyPriklad
+import dev.hamper.tabula.screens.ExerciseView
+import dev.hamper.tabula.screens.FotkyNacviku
+import dev.hamper.tabula.screens.Frame
+import dev.hamper.tabula.screens.MockRunScreen
+import dev.hamper.tabula.screens.NacvikZFotiek
+import dev.hamper.tabula.screens.paperById
+import dev.hamper.tabula.state.LocalStore
+import dev.hamper.tabula.state.MemoryStateFile
+import dev.hamper.tabula.state.Store
+import dev.hamper.tabula.tutor.LocalTutor
+import dev.hamper.tabula.tutor.UkazkovyTutor
+import org.junit.Test
+import kotlin.random.Random
+
+/**
+ * The whole solution on paper (screens/CeleRiesenie.kt) with a fake model and the real app checks and rules: the
+ * problem with the photo offered, the marked paper, the typed way, a timed test with photos and its grading.
+ * `./gradlew :app:snap -Psnap.test=CeleShots -Psnap.theme=light,dark -Psnap.height=2600 -Psnap.out=<dir>`.
+ */
+class CeleShots : Shots() {
+    /** The system of congruences of the 2nd test, seed 1: 21x ≡ 0 (mod 54), 76x ≡ 4 (mod 83). */
+    private val ex get() = Generators.getValue("dml-tc-combo")(Random(1))
+
+    /** A student's paper for it, right all through, with "=" written once where "≡" belongs. */
+    private val prepis = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":[
+        "1) ${'$'}21x\\equiv 0\\pmod{54}${'$'}, ${'$'}\\gcd(21,54)=3${'$'} a ${'$'}3\\mid 0${'$'}",
+        "${'$'}7x\\equiv 0\\pmod{18}${'$'} (krátim 3 aj modul)",
+        "${'$'}\\gcd(7,18)=1\\Rightarrow x=0\\pmod{18}${'$'}",
+        "2) ${'$'}76x\\equiv 4\\pmod{83}${'$'}, ${'$'}\\gcd(76,83)=1${'$'}",
+        "REA: ${'$'}83=1\\cdot 76+7${'$'}, ${'$'}76=10\\cdot 7+6${'$'}, ${'$'}7=1\\cdot 6+1${'$'}",
+        "${'$'}1=11\\cdot 7-76=11\\cdot 83-12\\cdot 76${'$'}",
+        "${'$'}76^{-1}\\equiv -12\\equiv 71\\pmod{83}${'$'}",
+        "${'$'}x\\equiv 4\\cdot 71=284\\equiv 35\\pmod{83}${'$'}",
+        "3) ${'$'}\\gcd(18,83)=1${'$'}, ČVZ: jediné riešenie mod ${'$'}1494${'$'}",
+        "${'$'}x=18t${'$'}: ${'$'}18t\\equiv 35\\pmod{83}${'$'}, ${'$'}18^{-1}\\equiv 60${'$'}",
+        "${'$'}t\\equiv 35\\cdot 60=2100\\equiv 25\\pmod{83}${'$'}",
+        "${'$'}x\\equiv 18\\cdot 25=450\\pmod{1494}${'$'}",
+        "Najväčšie záporné: ${'$'}450-1494=-1044${'$'}"],
+        "nejasne":[],"ine_zadanie":false,
+        "hodnoty":[{"polozka":0,"hodnoty":["0","18"],"volba":null,"riadok":3},{"polozka":1,"hodnoty":["35","83"],"volba":null,"riadok":8},
+            {"polozka":2,"hodnoty":["450","1494"],"volba":null,"riadok":12},{"polozka":3,"hodnoty":["-1044"],"volba":null,"riadok":13}],
+        "vypocty":[{"riadok":1,"zapis":"gcd(21,54) = 3"},{"riadok":5,"zapis":"83 = 1*76 + 7"},{"riadok":5,"zapis":"76 = 10*7 + 6"},{"riadok":5,"zapis":"7 = 1*6 + 1"},
+            {"riadok":6,"zapis":"1 = 11*83 - 12*76"},{"riadok":8,"zapis":"4*71 = 284"},{"riadok":8,"zapis":"284 ≡ 35 (mod 83)"},{"riadok":10,"zapis":"18*60 ≡ 1 (mod 83)"},
+            {"riadok":11,"zapis":"35*60 = 2100"},{"riadok":11,"zapis":"2100 ≡ 25 (mod 83)"},{"riadok":12,"zapis":"18*25 = 450"},{"riadok":13,"zapis":"450 - 1494 = -1044"}]}"""
+
+    private val hodnotenie = """{"citatelne":"ano","riadky":[
+        {"riadok":1,"strhy":[{"kod":"tc.rovnost","kde":[3],"preco":"Na riadku 3 je „${'$'}x=0\\pmod{18}${'$'}“: medzi triedami patrí ${'$'}\\equiv${'$'}."}],"dobre":"Krátenie aj s modulom a podmienka ${'$'}3\\mid 0${'$'} sú správne."},
+        {"riadok":2,"strhy":[],"dobre":"Inverzia z REA a výsledok ${'$'}x\\equiv 35\\pmod{83}${'$'}."},
+        {"riadok":3,"strhy":[],"dobre":"Podmienka ${'$'}\\gcd(18,83)=1${'$'} a modul ${'$'}1494${'$'}."},
+        {"riadok":4,"strhy":[],"dobre":"Všetky riešenia aj najväčšie záporné sedia."}],
+        "najprv":"Kongruenciu píš vždy so symbolom ${'$'}\\equiv${'$'} a s modulom v zátvorke."}"""
+
+    private fun tutor() = UkazkovyTutor("", vyvojar = false, prepisCely = prepis, hodnotenieCele = hodnotenie)
+    private fun store() = Store(MemoryStateFile()).also { it.strhy["tc.rovnost"] = 2 }
+    private val frame = Frame(0, 0, {}, {}, "Zavrieť príklad")
+
+    /** The problem as it opens: the task and the photo first, typing the parts second. */
+    @Test fun ponuka() = shoot("cele-ponuka") {
+        CompositionLocalProvider(LocalTutor provides tutor()) { ExerciseView(ex, solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> } }
+    }
+
+    /** The photographed paper graded: the paper with its marked line, the points, the deduction and why, what the app recomputed. */
+    @Test fun verdikt() = shoot("cele-verdikt") {
+        CompositionLocalProvider(LocalTutor provides tutor(), LocalStore provides store()) {
+            CelyPriklad(ex, false, frame, "Hotovo", { _, _ -> }, null, {}, {}, otvorFotak = true) { _, _ -> }
+        }
+    }
+
+    /** "Zadať výsledky": the guided way, part by part, as before. */
+    @Test fun typ() = shoot("cele-typ") {
+        ExerciseView(ex, solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> }
+    }
+
+    private val paper get() = paperById("dml-2026-r")
+
+    /** The timed test: under each problem its photo for later; the second problem already photographed. */
+    @Test fun naCas() = shoot("cele-na-cas") {
+        FotkyNacviku.fotky.clear()
+        CompositionLocalProvider(LocalTutor provides tutor()) { MockRunScreen(paper, dev.hamper.tabula.compat.SystemClock.elapsedRealtime() + 60 * 60_000L) {} }
+    }
+
+    /** After handing in: the photographed problems graded at once, the rest left to the self-check. */
+    @Test fun poOdovzdani() = shoot("cele-po-odovzdani") {
+        CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false)) {
+            NacvikZFotiek(paper, mapOf(0 to listOf(ByteArray(0)), 2 to listOf(ByteArray(0))), {}) {}
+        }
+    }
+}

@@ -106,6 +106,9 @@ class TutorFlowUiTest {
         val t = UkazkovyTutor(prepis(), "x")
         setContent { TabulaTheme(ThemeMode.Light) { CompositionLocalProvider(LocalTutor provides t) { ExerciseView(ex, false, Frame(1, 1, {}, {})) { _, _ -> } } } }
         waitForIdle()
+        // the whole problem on paper comes first; the parts are the second way
+        onAllNodes(hasText("Zadať výsledky") and hasClickAction()).onFirst().performClick()
+        waitForIdle()
         assertTrue(!shows("Odfoť postup"))
         onAllNodes(hasText(a.options[1 - a.correct]) and hasClickAction()).onFirst().performClick()
         waitForIdle()
@@ -124,6 +127,8 @@ class TutorFlowUiTest {
         val a = ex.parts.first()(emptyList()).answer as dev.hamper.tabula.data.Answer.Choice
         val t = UkazkovyTutor(prepis(), "x", pripojenie = dev.hamper.tabula.tutor.Pripojenie.Nepripojeny)
         setContent { TabulaTheme(ThemeMode.Light) { CompositionLocalProvider(LocalTutor provides t) { ExerciseView(ex, false, Frame(1, 1, {}, {})) { _, _ -> } } } }
+        onAllNodes(hasText("Zadať výsledky") and hasClickAction()).onFirst().performClick()
+        waitForIdle()
         onAllNodes(hasText(a.options[1 - a.correct]) and hasClickAction()).onFirst().performClick()
         waitForIdle()
         onAllNodes(hasText("Odfoť postup", substring = true) and hasClickAction()).onFirst().performClick()

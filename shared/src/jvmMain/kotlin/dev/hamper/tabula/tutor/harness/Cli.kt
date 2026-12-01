@@ -49,6 +49,7 @@ fun main(args: Array<String>) {
             "papier" -> Papier.main(rest)
             "tutor" -> Tutor.main(rest)
             "realne" -> Realne.main(rest)
+            "cele" -> Cele.main(rest)
             else -> { System.err.println("Príkazy: login [--url URL] [--suhlas] [--cakaj s], stav, modely, obnov, odhlas, sonda, citanie, vysvetlenie, data"); 2 }
         }
     } catch (e: TutorChyba) {

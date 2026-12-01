@@ -397,6 +397,11 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
         val total = p.minutes * 60
         var seconds by rememberSaveable(paper.id, p.n) { mutableIntStateOf(total) }
         LaunchedEffect(phase) { while (phase == 1 && seconds > 0) { delay(1000); seconds-- } }
+        // the whole problem photographed (screens/CeleRiesenie.kt): graded like a marked test, its points as the paper's lines
+        if (phase == 3) {
+            NaCasZFotky(paper, p, store, onReport, { phase = 2 }, onClose)
+            return@CompositionLocalProvider
+        }
         if (phase == 2) {
             PartsReview(paper, listOf(p), onRoute, { phase = 1 }, onReport, "Hotovo") { ticks, nic ->
                 val got = p.checklist.filterIndexed { k, _ -> k in ticks[0] }.sumOf { it.pts }
@@ -412,7 +417,10 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
         StepFrame(phase + 1, 3, onClose, closeLabel = "Zavrieť príklad", trailing = { ReportButton { onReport("paper:${paper.id}:${p.n}") } }, footer = {
             when (phase) {
                 0 -> Cta("Spustiť ${p.minutes} ${slovakPlural(p.minutes, "minútu", "minúty", "minút")}", { phase = 1 }, icon = Res.drawable.ic_timer)
-                else -> Cta("Mám to na papieri", { phase = 2 }, icon = Res.drawable.ic_write)
+                else -> if (dev.hamper.tabula.tutor.LocalTutor.current != null) ButtonRow {
+                    Second("Skontrolovať sám", { phase = 2 })
+                    Cta("Odfotiť riešenie", { phase = 3 }, icon = Res.drawable.ic_camera)
+                } else Cta("Mám to na papieri", { phase = 2 }, icon = Res.drawable.ic_write)
             }
         }) {
             Spacer(Modifier.height(2.dp))
@@ -593,13 +601,14 @@ fun MockRunScreen(paper: TestPaper, endAt: Long, onFinish: () -> Unit) {
                 }
                 ProblemBlocks(p, p.note ?: "Píš na papier, celé vety. Čas beží aj mimo aplikácie.")
                 Spacer(Modifier.height(12.dp))
+                FotkaNaCas(paper.id, cur)
             }
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) { Cta("Odovzdať", { confirm = true }) }
         }
         if (confirm) AlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text("Odovzdať nácvik?", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("Čas sa zastaví. Potom prejdeš riešenie časť po časti a body si dáš podľa papiera.", style = MaterialTheme.typography.bodyMedium) },
+            text = { Text(if (FotkyNacviku.pre(paper.id).isNotEmpty()) "Čas sa zastaví. Pytagoras obodová odfotené príklady, ostatné skontroluješ sám podľa riešenia." else "Čas sa zastaví. Potom prejdeš riešenie časť po časti a body si dáš podľa papiera.", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = { TextButton({ confirm = false; onFinish() }) { Text("Odovzdať") } },
             dismissButton = { TextButton({ confirm = false }) { Text("Ešte píšem") } },
             containerColor = c.card, shape = RoundedCornerShape(24.dp), modifier = Modifier.widthIn(max = DialogWidth),
@@ -621,14 +630,30 @@ fun MockGradeScreen(paper: TestPaper, store: Store, onRoute: (String) -> Unit = 
             dismissButton = { TextButton({ leave = false }) { Text("Hodnotiť ďalej") } },
             containerColor = T.c.card, shape = RoundedCornerShape(24.dp), modifier = Modifier.widthIn(max = DialogWidth),
         )
-        PartsReview(paper, paper.problems, onRoute, { leave = true }, null, "Pozrieť výsledok") { ticks, nic ->
-            val got = paper.problems.mapIndexed { k, pp -> pp.checklist.mapIndexed { r, rb -> if (r in ticks[k]) rb.pts else 0 } }
+        // the problems photographed during the test are graded first (all at once); the rest, and any whose photo could
+        // not be graded, are checked by the student part by part as before
+        val fotky = remember(paper.id) { FotkyNacviku.pre(paper.id) }
+        var zFotiek by remember(paper.id) { mutableStateOf<Map<Int, List<Int>>?>(if (fotky.isEmpty()) emptyMap() else null) }
+        fun uloz(got: List<List<Int>>, ticks: List<Set<Int>>, nic: List<Set<Int>>) {
             store.mocks += MockResult(paper.id, currentTimeMillis(), got, got.sumOf { it.sum() }, paper.problems.sumOf { it.pts }, nic)
             store.markActive()
             dev.hamper.tabula.system.Telemetry.mockTest(store.course.id, paper.id, got.sumOf { it.sum() }, paper.problems.sumOf { it.pts })
             recordLost(store, paper, paper.problems, ticks, nic)
             store.save()
+            FotkyNacviku.zabudni(paper.id)
             onDone()
+        }
+        val zf = zFotiek
+        if (zf == null) { NacvikZFotiek(paper, fotky, onLeave = { leave = true }) { zFotiek = it }; return@CompositionLocalProvider }
+        val ostatne = paper.problems.indices.filter { it !in zf }
+        // the lines of a graded photo: its points per line; a line with every point is "ticked"
+        fun zFotky(k: Int) = zf[k]!!.let { g -> g to paper.problems[k].checklist.indices.filter { g.getOrNull(it) == paper.problems[k].checklist[it].pts }.toSet() }
+        if (ostatne.isEmpty()) { LaunchedEffect(Unit) { val r = paper.problems.indices.map { zFotky(it) }; uloz(r.map { it.first }, r.map { it.second }, paper.problems.map { emptySet() }) }; return@CompositionLocalProvider }
+        PartsReview(paper, ostatne.map { paper.problems[it] }, onRoute, { leave = true }, null, "Pozrieť výsledok") { ticks0, nic0 ->
+            val ticks = paper.problems.indices.map { k -> if (k in zf) zFotky(k).second else ticks0[ostatne.indexOf(k)] }
+            val nic = paper.problems.indices.map { k -> if (k in zf) emptySet() else nic0[ostatne.indexOf(k)] }
+            val got = paper.problems.mapIndexed { k, pp -> if (k in zf) zFotky(k).first else pp.checklist.mapIndexed { r, rb -> if (r in ticks[k]) rb.pts else 0 } }
+            uloz(got, ticks, nic)
         }
     }
 }

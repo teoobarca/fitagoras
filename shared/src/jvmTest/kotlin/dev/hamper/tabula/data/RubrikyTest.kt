@@ -1,0 +1,64 @@
+package dev.hamper.tabula.data
+
+import dev.hamper.tabula.platform.installJvmAssets
+import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
+import org.junit.Test
+import kotlin.random.Random
+
+/**
+ * The rubrics of the whole-solution check (files/rubriky, docs/RUBRIKY.md) stand on their sources and add up: every
+ * deduction has a source, a recording is cited with its time and exact words, a paper's words are in the app's copy of
+ * that paper, a theorem exists; every problem type of the 2nd DML test has a rubric whose lines add up to its points.
+ */
+class RubrikyTest {
+    companion object { @BeforeClass @JvmStatic fun setup() = installJvmAssets() }
+
+    private fun plain(s: String) = s.replace("§", "").replace("$", "").replace(Regex("\\s+"), " ")
+
+    /** The 2nd DML test's problem types the app generates (its kinds on the page about the test, data/dml/Test2Topics.kt). */
+    private val dmlTest2 = listOf(
+        "dml-tc-combo", "dml-tc-crt", "dml-tc-tower", "dml-tc-pow", "dml-tc-lkon", "dml-tc-inv-min", "dml-tc-inv", "dml-tc-rea", "dml-tc-ldr",
+        "dml-mi-matica", "dml-mi-rek", "dml-mi-postupnost", "dml-mz-injsurj", "dml-mz-rovnost", "dml-mz-velkosti",
+    )
+
+    @Test fun everyDeductionStandsOnItsSource() {
+        val r = Rubriky.kurzu("dml")!!
+        val course = Courses.first { it.id == "dml" }
+        val words = (course.papers.flatMap { p -> p.problems.map { plain(it.text) } } + plain(course.paperHeader)).joinToString("\n")
+        val bad = ArrayList<String>()
+        for (s in r.strhy.values) {
+            if (s.zdroje.isEmpty()) bad += "${s.id}: no source"
+            if (!s.cela && s.body < 1) bad += "${s.id}: no points"
+            for (c in s.zdroje) when {
+                c.zdroj.rec != null -> if (c.t == null || !Regex("""\d:\d\d:\d\d""").matches(c.t!!) || c.citat.isNullOrBlank()) bad += "${s.id}: a recording needs its time and the exact words"
+                c.veta != null -> if (TheoremById[c.veta!!] == null) bad += "${s.id}: no theorem ${c.veta}"
+                c.citat != null -> if (plain(c.citat!!) !in words) bad += "${s.id}: „${c.citat}“ is in no paper of the course nor its header"
+                else -> bad += "${s.id}: a source without words"
+            }
+        }
+        for (t in r.typy.values) for ((co, z) in t.uzna) if (z.isEmpty() || z.any { it.zdroj.rec != null && (it.t == null || it.citat == null) }) bad += "${t.typ}: „$co“ without its source"
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun everyTypeOfTheTestHasARubricThatAddsUp() {
+        val r = Rubriky.kurzu("dml")!!
+        val bad = ArrayList<String>()
+        for (id in dmlTest2) if (r.typ(id) == null) bad += "$id: no rubric"
+        for (t in r.typy.values) {
+            if (t.typ !in Generators) { bad += "${t.typ}: no such generator"; continue }
+            if (t.bodyZ.isEmpty() && !t.odhad) bad += "${t.typ}: points need a paper or the estimate flag"
+            val lines = t.riadky?.map { it.body } ?: (0 until 20).firstNotNullOfOrNull { seed ->
+                // the type's own scored checklist: its proof on paper
+                val ex = Generators[t.typ]!!(Random(seed))
+                val ans = ArrayList<Any>()
+                ex.parts.firstNotNullOfOrNull { build -> val a = build(ans).answer; when (a) { is Answer.Paper -> a.pts.takeIf { it.isNotEmpty() }; is Answer.Numbers -> { ans.add(a.expected); null }; is Answer.Choice -> { ans.add(a.correct); null }; else -> { ans.add(1); null } } }
+            }
+            if (lines == null) { bad += "${t.typ}: no scoring lines (none in the rubric, no scored proof on paper)"; continue }
+            if (lines.sum() != t.body) bad += "${t.typ}: lines add up to ${lines.sum()}, not ${t.body}"
+            if (lines.any { it < 1 }) bad += "${t.typ}: a line worth nothing"
+            if (t.riadky != null && t.riadky!!.none { it.vysledok }) bad += "${t.typ}: no line holds the result"
+        }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+}

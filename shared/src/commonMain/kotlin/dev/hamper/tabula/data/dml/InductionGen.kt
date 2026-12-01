@@ -738,5 +738,5 @@ fun miGeneratedProblem(r: Random): PaperProblem {
         "dml-mi-suma" -> miSumRubric(gen)
         else -> miDivRubric(gen)
     }
-    return PaperProblem(1, 10, ex.label, ex.prompt, 25, checks, answer, gen, ex.solution(emptyList()))
+    return PaperProblem(1, 10, ex.label, ex.prompt, 25, checks, answer, gen, ex.solution(emptyList()), ex = ex)
 }

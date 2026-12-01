@@ -244,6 +244,8 @@ fun SeriesScreen(store: Store, warm: Boolean, onReport: (String) -> Unit, onClos
             heading = if (warm) "Rozcvička, príklad ${pick.n} na ${course.test.acc}" else "Príklad ${pick.n} na ${course.test.acc}",
             onNew = if (warm) null else { ok, aided -> recordExercise(store, ex, ok, aided, got); seed = kotlin.random.Random.nextInt() },
             onScore = { got = it },
+            // the warm-up is a quick estimate: its parts typed; the series afterwards is solved on paper first
+            naPapier = !warm,
         ) { ok, aided ->
             recordExercise(store, ex, ok, aided, got)
             skip = if (ok && !aided) "gen:${ex.template}" else null

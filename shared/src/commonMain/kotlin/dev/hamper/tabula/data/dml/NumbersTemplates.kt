@@ -261,7 +261,8 @@ fun tcRea(task: TcReaTask): Exercise {
                     if (v == g) "Platná Bézoutova dvojica, ale nie tá z tabuľky REA. Koeficienty nie sú jednoznačné (Věta 6.4); tabuľka dá §m=$m§, §n=$n§."
                     else "Skúška nesedí: §${p(gv[0])}\\cdot ${p(a)}+${p(gv[1])}\\cdot ${p(b)}=$v\\neq $g§. Prepočítaj §\\alpha_i=\\alpha_{i-2}-q_{i-1}\\alpha_{i-1}§."
                 }
-            }, aim = 1, hint = tx("Koeficienty sú v riadku posledného nenulového zvyšku; pozor, §m§ patrí k §a§ a §n§ k §b§. Pri zápornom čísle otoč znamienko jeho koeficientu.")) },
+            // on a photographed paper any valid pair counts (graders accept a guessed Bézout equality that holds)
+            }.copy(ok = { gv -> gv.size == 2 && gv.all { it.isInt } && runCatching { dev.hamper.tabula.compat.JMath.addExact(dev.hamper.tabula.compat.JMath.multiplyExact(gv[0].num, a), dev.hamper.tabula.compat.JMath.multiplyExact(gv[1].num, b)) == g }.getOrDefault(false) }), aim = 1, hint = tx("Koeficienty sú v riadku posledného nenulového zvyšku; pozor, §m§ patrí k §a§ a §n§ k §b§. Pri zápornom čísle otoč znamienko jeho koeficientu.")) },
             { _ -> Part(tx("§\\lcm($a,$b)§:"), nums(listOf("\\lcm"), listOf(l), "§\\lcm=\\frac{$x\\cdot $y}{$g}=$l§") { gv ->
                 pickDiag(listOf(l), gv, listOf(
                     listOf(x * y) to "Zabudol si deliť §\\gcd§. Platí §\\lcm(a,b)=|a|\\cdot|b|/\\gcd(a,b)§ (Tvrzení 6.3).",
@@ -331,7 +332,8 @@ fun tcLdr(task: TcLdrTask): Exercise {
                     v == -c -> "Znamienko: dosadením vyjde §$v=-c§. Skontroluj znamienka Bézoutových koeficientov."
                     else -> "Nie je to riešenie: §$a\\cdot ${p(gv[0])}+$b\\cdot ${p(gv[1])}=$v\\neq $c§."
                 }
-            } }, aim = 2, hint = tx("Bézoutove koeficienty vynásob číslom §c/\\gcd§. Potom §x§ zmenši zvyškom po delení §b/\\gcd§ a §y§ dopočítaj z rovnice.")) }
+            // on a photographed paper any particular solution counts: the task asks to solve, not for the smallest x
+            } }.copy(ok = { gv -> gv.size == 2 && gv.all { it.isInt } && runCatching { dev.hamper.tabula.compat.JMath.addExact(dev.hamper.tabula.compat.JMath.multiplyExact(gv[0].num, a), dev.hamper.tabula.compat.JMath.multiplyExact(gv[1].num, b)) == c }.getOrDefault(false) }), aim = 2, hint = tx("Bézoutove koeficienty vynásob číslom §c/\\gcd§. Potom §x§ zmenši zvyškom po delení §b/\\gcd§ a §y§ dopočítaj z rovnice.")) }
         parts += { _ -> Part(tx("Všetky riešenia sú §(x,y)+k\\cdot(s,-t)§, §k\\in\\mathbb{Z}§. Zadaj §s,t>0§:"), nums(listOf("s", "t"), listOf(b / g, a / g), "§s=\\frac{$b}{$g}=${b / g}§, §t=\\frac{$a}{$g}=${a / g}§") { gv ->
             pickDiag(listOf(b / g, a / g), gv, listOf(
                 listOf(b, a) to "Nevydelil si §\\gcd=$g§. Bez krátenia vynecháš riešenia (Poznámka 6.5: §6x+4y=0§ má aj §(2,-3)§).",

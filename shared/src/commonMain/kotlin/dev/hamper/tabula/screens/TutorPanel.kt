@@ -118,7 +118,7 @@ fun <T> tutorSafe(f: () -> T): T? = try { f() } catch (e: Throwable) { runCatchi
  * The tutor's screens cover the whole phone, the system bars too (their pages pad for them): a dialog that fits the
  * bars left them grey under its dim over a beige page (emulator, 1.6.2).
  */
-private val TutorOkno get() = dev.hamper.tabula.compat.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+internal val TutorOkno get() = dev.hamper.tabula.compat.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
 
 /**
  * A tutor window: it comes in with a short fade and rise and leaves the same way (the close button, back), instead of
@@ -389,7 +389,7 @@ internal fun prvaVeta(t: String): Pair<String, String> {
 }
 
 /** A permission the student can grant (the plan's scope), not an account that may not use it at all. */
-private fun povolenieChyba(e: TutorChyba) = e.kod == "missing_scope" || e.kod == "insufficient_scope"
+internal fun povolenieChyba(e: TutorChyba) = e.kod == "missing_scope" || e.kod == "insufficient_scope"
 
 /** What went wrong, in words, with no internal code (the panel and the step say the same). */
 internal fun chybaSlovami(e: TutorChyba): String = when (e.druh) {
@@ -409,7 +409,7 @@ internal fun chybaSlovami(e: TutorChyba): String = when (e.druh) {
  * and trying again for when it has.
  */
 @Composable
-private fun ChybaRiadok(e: TutorChyba, onZnova: () -> Unit, onPrihlas: (Boolean) -> Unit, sluzba: TutorSluzba) {
+internal fun ChybaRiadok(e: TutorChyba, onZnova: () -> Unit, onPrihlas: (Boolean) -> Unit, sluzba: TutorSluzba) {
     val c = T.c
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.card).border(1.dp, c.line, RoundedCornerShape(16.dp)).padding(start = 14.dp, end = 14.dp, top = 12.dp)) {
         Text(chybaSlovami(e), style = MaterialTheme.typography.bodyMedium, color = c.ink)
@@ -551,6 +551,7 @@ internal fun navrhy(m: MiestoAppky): List<Pair<String, String?>> {
     val r = m.route
     val priklad = r.startsWith("gen:") || r.startsWith("priklad") || r.startsWith("paper")
     val otazky = when {
+        r == "cele" -> listOf("Prečo je to chyba?", "Ako to napísať správne?")
         m.odpoved != null -> listOf("Kde mám chybu?")
         r.startsWith("concept:") -> listOf("Vysvetli mi to inak", "Ukáž príklad")
         r.startsWith("theorem:") || r.startsWith("proof:") -> listOf("Prečo to platí?", "Aká je myšlienka dôkazu?")
@@ -830,7 +831,7 @@ private fun zmensi(b: androidx.compose.ui.graphics.ImageBitmap, px: Int): androi
 
 /** A photo the student sent, small; a tap opens it whole. */
 @Composable
-private fun Nahlad(jpg: ByteArray, i: Int, dp: Int = 72) {
+internal fun Nahlad(jpg: ByteArray, i: Int, dp: Int = 72) {
     val c = T.c
     // a small copy is kept, the full page decoded only while it is open (six pages of a turn would hold ~70 MB)
     val img = remember(jpg) { runCatching { zmensi(jpg.decodeToImageBitmap(), 160) }.getOrNull() } ?: return

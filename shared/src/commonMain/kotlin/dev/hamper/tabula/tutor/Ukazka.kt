@@ -21,6 +21,9 @@ class UkazkovyTutor(
     private val nastroj: String? = null,
     private val prepisTextu: String = "",
     private val posudok: String = "",
+    /** The whole solution (tutor/CeleRiesenie.kt): the paper as read and the grader's answer. */
+    private val prepisCely: String = UkazkaCele.prepis,
+    private val hodnotenieCele: String = UkazkaCele.hodnotenie,
 ) : TutorSluzba {
     private val stav = MutableStateFlow(pripojenie)
     override val pripojenie: StateFlow<Pripojenie> = stav
@@ -45,7 +48,7 @@ class UkazkovyTutor(
                 if (!uz) return Odpoved("", "gpt-6.2-sol", Spotreba(3000, 0, 50), -1, 150, null,
                     listOf(JSONObject().put("type", "function_call").put("call_id", "c1").put("name", nastroj).put("arguments", "{}")))
             }
-            val t = when (schema) { "prepis" -> prepis; "prepis_textu" -> prepisTextu; "posudok" -> posudok; else -> vysvetlenie }
+            val t = when (schema) { "prepis" -> prepis; "prepis_textu" -> prepisTextu; "posudok" -> posudok; "prepis_celeho" -> prepisCely; "hodnotenie" -> hodnotenieCele; else -> vysvetlenie }
             if (schema == null) t.split(' ').forEach { onText("$it ") }
             return Odpoved(t, "gpt-6.2-sol", Spotreba(4000, 0, 400), 100, 200, null)
         }
@@ -56,4 +59,13 @@ class UkazkovyTutor(
     override fun Fotak(maxStran: Int, onHotovo: (List<ByteArray>) -> Unit, onZavri: () -> Unit) {
         LaunchedEffect(Unit) { onHotovo(listOf(ByteArray(0))) }
     }
+}
+
+/**
+ * A whole-solution answer that fits any problem (the web check's stand-in, `?tutor=ukazka`): a paper of three lines
+ * with nothing the app checks, and a grader who takes one point on line 1 for a missing reason.
+ */
+object UkazkaCele {
+    const val prepis = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":["Riešenie celého príkladu","výpočet a postup","výsledok je podčiarknutý"],"nejasne":[],"ine_zadanie":false,"hodnoty":[],"vypocty":[]}"""
+    const val hodnotenie = """{"citatelne":"ano","riadky":[{"riadok":1,"strhy":[{"kod":"zdovodnenie","kde":[2],"preco":"Krok na riadku 2 nemá napísané, prečo platí."}],"dobre":""}],"najprv":"Ku každému kroku napíš, prečo platí."}"""
 }

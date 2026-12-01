@@ -1,0 +1,1016 @@
+{
+  "kurz": "dml",
+  "o_com": "Za čo opravujúci 2. písomky BI-DML strhávajú body, podľa typu príkladu. Formát a ako ho rozšíriť: docs/RUBRIKY.md. Body za riadky sú odhad appky, písomky dávajú body za celý príklad; body typu sú z písomiek, ktoré appka má.",
+  "zdroje": {
+    "dombek-19-10": {
+      "nazov": "Dombek, prednáška 19. 10. 2026",
+      "rec": "3674210635@sirius.fit.cvut.cz"
+    },
+    "dombek-26-10": {
+      "nazov": "Dombek, prednáška 26. 10. 2026",
+      "rec": "3674210636@sirius.fit.cvut.cz"
+    },
+    "dombek-02-11": {
+      "nazov": "Dombek, prednáška 2. 11. 2026",
+      "rec": "3674210637@sirius.fit.cvut.cz"
+    },
+    "dombek-09-11": {
+      "nazov": "Dombek, prednáška 9. 11. 2026",
+      "rec": "3674210638@sirius.fit.cvut.cz"
+    },
+    "dombek-16-11": {
+      "nazov": "Dombek, prednáška 16. 11. 2026",
+      "rec": "3674210639@sirius.fit.cvut.cz"
+    },
+    "dombek-23-11": {
+      "nazov": "Dombek, prednáška 23. 11. 2026",
+      "rec": "3674210640@sirius.fit.cvut.cz"
+    },
+    "spevak-14-10": {
+      "nazov": "Spěvák, prednáška 14. 10. 2026",
+      "rec": "3675538839@sirius.fit.cvut.cz"
+    },
+    "spevak-11-11": {
+      "nazov": "Spěvák, prednáška 11. 11. 2026",
+      "rec": "3675538842@sirius.fit.cvut.cz"
+    },
+    "spevak-18-11": {
+      "nazov": "Spěvák, prednáška 18. 11. 2026",
+      "rec": "3675538843@sirius.fit.cvut.cz"
+    },
+    "legersky-22-10": {
+      "nazov": "Legerský, prednáška 22. 10. 2026",
+      "rec": "3675538852@sirius.fit.cvut.cz"
+    },
+    "legersky-12-11": {
+      "nazov": "Legerský, prednáška 12. 11. 2026",
+      "rec": "3675538855@sirius.fit.cvut.cz"
+    },
+    "legersky-19-11": {
+      "nazov": "Legerský, prednáška 19. 11. 2026",
+      "rec": "3675538856@sirius.fit.cvut.cz"
+    },
+    "prosem-2122-3": {
+      "nazov": "Proseminář ke 3. cvičení (21/22)",
+      "rec": "youtube-eS7nNfsAlks"
+    },
+    "prosem-2526-04": {
+      "nazov": "Proseminář 04 (25/26): matematická indukce",
+      "rec": "youtube-GWNignQg7OI"
+    },
+    "prosem-2526-05": {
+      "nazov": "Proseminář 05 (25/26): množiny a zobrazení",
+      "rec": "youtube--p-Mw3KqEFQ"
+    },
+    "hlavicka": {
+      "nazov": "hlavička zadania 2. písomky"
+    },
+    "dml-2026-r": {
+      "nazov": "písomka Ř, 5. 1. 2026",
+      "pisomka": "dml-2026-r"
+    },
+    "dml-2025-e": {
+      "nazov": "písomka E, 2025",
+      "pisomka": "dml-2025-e"
+    },
+    "dml-2023-a": {
+      "nazov": "písomka A, 2023",
+      "pisomka": "dml-2023-a"
+    },
+    "dml-2024-j": {
+      "nazov": "písomka J, 2024",
+      "pisomka": "dml-2024-j"
+    },
+    "skripta": {
+      "nazov": "skriptá BI-DML"
+    },
+    "dml-2025-k": {
+      "nazov": "písomka K, 5. 12. 2025",
+      "pisomka": "dml-2025-k"
+    }
+  },
+  "strhy": {
+    "vysledok": {
+      "co": "Výsledok nesedí",
+      "body": 1,
+      "druh": "vysledok",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "odpovědi i výsledky řádně označte"
+        }
+      ]
+    },
+    "vypocet": {
+      "co": "Chyba vo výpočte, ďalej sa počíta s ňou",
+      "body": 1,
+      "druh": "vypocet",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "neopomeňte žádný logický krok"
+        }
+      ]
+    },
+    "krok": {
+      "co": "Krok, ktorý z predošlého neplynie",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Postupujte metodicky, neopomeňte žádný logický krok"
+        }
+      ]
+    },
+    "zdovodnenie": {
+      "co": "Chýba zdôvodnenie kroku",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "své řešení vysvětlujte"
+        },
+        {
+          "z": "dombek-09-11",
+          "t": "1:10:07",
+          "citat": "Proč? No, proto. No, taky do zkoušky nepište, jo."
+        }
+      ]
+    },
+    "zaver": {
+      "co": "Chýba záver alebo označená odpoveď",
+      "body": 1,
+      "druh": "zaver",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "odpovědi i výsledky řádně označte"
+        }
+      ]
+    },
+    "chyba": {
+      "co": "Táto časť na papieri nie je",
+      "cela": true,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "neopomeňte žádný logický krok"
+        }
+      ]
+    },
+    "tc.rovnost": {
+      "co": "Rovnosť namiesto kongruencie alebo chýba modul",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "dombek-16-11",
+          "t": "1:29:50",
+          "citat": "Prostě rovnost a konkurence nejsou to samé. Občas jsou lidi líní, tak to matlaj. Ale pak je to přesně něco, v čem se dá v těch písemkách jako vrtat."
+        },
+        {
+          "z": "dombek-16-11",
+          "t": "0:46:40",
+          "citat": "Prosím vás, tady tu syntax musíme dodržovat. Symbol kongruence je trojité rovná se."
+        }
+      ]
+    },
+    "tc.zlomok": {
+      "co": "Neceločíselný zlomok ako člen kongruencie",
+      "body": 1,
+      "druh": "nezmysel",
+      "zdroje": [
+        {
+          "z": "dombek-23-11",
+          "t": "1:07:29",
+          "citat": "Kdo v tuhle chvíli do písemky napíše x je kongruentní 4 třetiny modulo 5, tak hoří v pekle. Zlomky, které jsou skutečnými zlomky, nepatří do modulární aritmetiky,"
+        }
+      ]
+    },
+    "tc.exponent": {
+      "co": "Exponent zredukovaný modulo $m$ bez zdôvodnenia, že sa zvyšok mocniny nezmení",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "dombek-16-11",
+          "t": "1:33:16",
+          "citat": "A další věc, to studenti strašně rádi dělají v písemkách. Když máte nějaký exponent a student je naučený, že může všude řezat ta modula, odečítat násobky modulů, jak se chce, a teďka to udělá i v exponentu. To je taky blbě."
+        },
+        {
+          "z": "dombek-23-11",
+          "t": "0:51:16",
+          "citat": "a umíme i redukovat velké mocniny, s tím, že víme, že odečítat modulo v exponentu by byl hřích, ale odečítat hodnotu Eulerově funkce za jistých předpokladů můžeme."
+        }
+      ]
+    },
+    "tc.nesudel": {
+      "co": "Eulerova alebo Fermatova veta bez zdôvodnenia, že základ a modul sú nesúdeliteľné",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "spevak-18-11",
+          "t": "1:30:42",
+          "citat": "a to je jenom jako vždycky potřeba, bez toho to nefunguje, ověřit, že ten základ, ta dvojka a devítka jsou nesoudělní čísla."
+        },
+        {
+          "z": "skripta",
+          "veta": "dml-tc-ev"
+        }
+      ]
+    },
+    "tc.phi": {
+      "co": "Eulerova funkcia použitá ako multiplikatívna na súdeliteľné činitele",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "spevak-18-11",
+          "t": "1:27:12",
+          "citat": "Takže jenom pozor na to používání multiplicativity. Tohle funguje jenom, když to M a N jsou nesoudělný čísla."
+        }
+      ]
+    },
+    "tc.kratenie": {
+      "co": "Po krátení číslom $c$ modul nie je $m/\\gcd(c,m)$",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "spevak-18-11",
+          "t": "0:14:57",
+          "citat": "Takže když máte nějakou kongruenci, tak můžete zkrátit, ale museli byste zkrátit i modul."
+        },
+        {
+          "z": "dombek-16-11",
+          "t": "1:34:09",
+          "citat": "První věc. Jak se krátí? Jde to, ale nejde to bez změny modula. Musíte u toho zmínit modulo."
+        },
+        {
+          "z": "skripta",
+          "veta": "dml-tc-kraceni"
+        }
+      ]
+    },
+    "tc.podmienka": {
+      "co": "Riešiteľnosť nie je zdôvodnená podmienkou deliteľnosti ani iným platným postupom",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "dombek-23-11",
+          "t": "1:23:32",
+          "citat": "GCD 6 a 10 musí dělit rozdíl 5 minus 3. GCD 10 a 15 musí dělit rozdíl 3 minus 8. A GCD 6 a 15 musí dělit rozdíl 5 minus 8. Musíte to napsat. Nesmíte udělat takový ten skok důvěry."
+        },
+        {
+          "z": "dombek-09-11",
+          "t": "1:09:51",
+          "citat": "A x plus B y rovná se C má řešení právě tehdy, když největší společný dělitel čísel A a B dělí C. Dělí, bez zbytku. Proč? No, proto. No, taky do zkoušky nepište, jo."
+        }
+      ]
+    },
+    "tc.tvar": {
+      "co": "Podmienka čínskej vety použitá skôr, než majú kongruencie tvar $x\\equiv r_i\\pmod{n_i}$",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "dombek-23-11",
+          "t": "1:23:15",
+          "citat": "První věc si oveřte, jestli je ve správném tváru, jestli před X stojí jedničky. Pokud by před X nestaly jedničky, znamená to, že každou z těch konkurencí musíte ještě předvyřešit."
+        }
+      ]
+    },
+    "tc.modul": {
+      "co": "Riešenia nie sú opísané ako jedna trieda modulo $\\operatorname{lcm}$ modulov",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "dombek-23-11",
+          "t": "1:24:10",
+          "citat": "Vždycky říkáte, že to je 30 a to vám rovnou říká, dobře, ať teďka budeš dělat cokoliv budeš dělat, chci vidět jako výsledek jednoznačné řešení modulo 30."
+        }
+      ]
+    },
+    "tc.rozsah": {
+      "co": "Inverzia v $\\mathbb{Z}_m$ nie je zredukovaná do $\\{0,\\dots,m-1\\}$",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "dombek-16-11",
+          "t": "1:24:31",
+          "citat": "A nebo se taky mohlo stát, že nám toho X0 vyšlo minus 50 tisíc. Což nemůže být multiplikativní inverze, protože to není v množině 0 až M minus 1. Chybička."
+        }
+      ]
+    },
+    "tc.hruba": {
+      "co": "Riešenia hľadané skúšaním všetkých zvyškov, hoci to zadanie vylučuje",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "dml-2026-r",
+          "citat": "Kongruence neřešte hrubou silou."
+        }
+      ]
+    },
+    "tc.ldr-kratenie": {
+      "co": "Krok $(b,-a)$ pri $\\gcd(a,b)>1$ vynecháva celočíselné riešenia",
+      "body": 1,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "legersky-12-11",
+          "t": "1:37:40",
+          "citat": "To první, co musíte provést, je, že vezmete tuhle rovnici a pokrátíte tím gcdčkem. Potřebujete, aby ty koeficienty byly nesoudělné,"
+        }
+      ]
+    },
+    "tc.ldr-bez-postupu": {
+      "co": "Partikulárne riešenie nie je odvodené ani overené dosadením",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "dombek-09-11",
+          "t": "1:09:19",
+          "citat": "pokud to řešení neúhodnete, za což se dost blbě dávají body, tak v podstatě vždycky ten příklad začneme tím, že budeme řešit tuhle z tu rovnici. A tu budeme řešit spoiler rozšířeným euklidovým algoritmem."
+        }
+      ]
+    },
+    "mi.zk": {
+      "co": "Chýba základný krok",
+      "cela": true,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "dombek-19-10",
+          "t": "0:39:09",
+          "citat": "To, co se dokazuje na začátku, ta ruční práce pro první uvažovanou hodnotu, je tzv. krok základní, tohle je tzv. krok indukční. Takže dva kroky. Ani jeden nesmíte vynechat"
+        },
+        {
+          "z": "dombek-19-10",
+          "t": "0:52:35",
+          "citat": "Občas někdo zapomenuje na základní krok. Je to stejně vždycky jednoduché, to vždycky vyjde, tím se nebudu zdržovat. No ale když zapomenete na základní krok, tak byste klidně mohli dokázat,"
+        }
+      ]
+    },
+    "mi.vsetky-n": {
+      "co": "V indukčnom kroku predpokladané tvrdenie pre všetky $n$, teda aj to, čo treba dokázať",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "dombek-19-10",
+          "t": "0:39:57",
+          "citat": "Co je důležité, když už se to takhle člověk mentálně představuje, tak mít tam správně závorky. To se málo ví, v tom se jako chybuje. to je strašně častá chyba v těch písemkách."
+        },
+        {
+          "z": "dombek-19-10",
+          "t": "0:40:49",
+          "citat": "A teďka předpokládám, že pro všechny n, aspoň n0, to vn platí. V tu chvíli se opravující zarazí a řekne, tak co řešíš, to jsme měli dokázat přece, že to platí pro každé N, aspoň N0."
+        }
+      ]
+    },
+    "mi.implikacia": {
+      "co": "Nie je napísané, akú implikáciu indukčný krok dokazuje",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "legersky-22-10",
+          "t": "1:12:08",
+          "citat": "a teďka prosím, nepište tam VN, potom VN plus jedna, napište si tam přímo to, co chcete ukázat. To je jako za mě ten největší základ z toho, jak nezmastit indukci je, napsat si tu implikaci, co chci ukazovat"
+        },
+        {
+          "z": "dml-2026-r",
+          "citat": "Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."
+        }
+      ]
+    },
+    "mi.ip": {
+      "co": "Z dôkazu nie je zrejmé, kde sa použil indukčný predpoklad",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "dml-2026-r",
+          "citat": "Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."
+        }
+      ]
+    },
+    "mi.zaver": {
+      "co": "Chýba záver: pre ktoré $n$ tvrdenie platí podľa princípu indukcie",
+      "body": 1,
+      "druh": "zaver",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "odpovědi i výsledky řádně označte"
+        }
+      ]
+    },
+    "mi.silna-zk": {
+      "co": "Silná indukcia: základný krok nepokrýva všetky potrebné hodnoty",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "prosem-2526-04",
+          "t": "0:40:13",
+          "citat": "Něco může vypadat na první pohled schůdně, ale tady v tomto případě prostě jsem se dopustil toho, že ten základní krok nemám pokrytej pro dva indexy za sebou, ale jenom pro ten jeden."
+        }
+      ]
+    },
+    "mi.odzadu": {
+      "co": "Z dokazovaného tvrdenia odvodená pravda bez zdôvodnenia opačného smeru",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "spevak-14-10",
+          "t": "0:23:19",
+          "citat": "A to je častá chyba, která se vyskytuje, když dokazujete implikaci, tak vy třeba začnete s něčím, co chcete dokázat a odvodíte z toho něco pravdivýho."
+        }
+      ]
+    },
+    "mi.princip": {
+      "co": "Namiesto dôkazu len „princíp indukcie platí“",
+      "cela": true,
+      "druh": "nezmysel",
+      "zdroje": [
+        {
+          "z": "dombek-19-10",
+          "t": "0:39:09",
+          "citat": "Občas studenti píšou v těch písmkách takové legrační fotky, formulace, něco jako princip matematické indukce platí, nebo něco takového."
+        }
+      ]
+    },
+    "mz.syntax": {
+      "co": "Množinová operácia na formulách alebo formula namiesto množiny",
+      "cela": true,
+      "druh": "nezmysel",
+      "zdroje": [
+        {
+          "z": "dombek-26-10",
+          "t": "0:52:06",
+          "citat": "To byste ten papír roztrhali na místě, spálili. Syntax error. Množinová operace aplikovaná na formuly, u které máte průnik s množinou. To nedělejte, takové věci."
+        },
+        {
+          "z": "dombek-26-10",
+          "t": "0:41:03",
+          "citat": "Tohle je množina z jednou formulí. To je pak takové to nula bodovou, pojďme si povídat, co jste tím vlastně myslel, myslela. Takové věci prosím ne-e."
+        },
+        {
+          "z": "dombek-19-10",
+          "t": "0:07:38",
+          "citat": "a to je ve zkratce takovéto video, za co se často strhávají body v druhé zápočtové písemce."
+        }
+      ]
+    },
+    "mz.venn": {
+      "co": "Vennov diagram namiesto odvodenia",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "dombek-26-10",
+          "t": "0:55:48",
+          "citat": "Argument 2, nechceme vám dávat body za to, že vybarvujete kolečka. Argument 3, když bychom vám dávali body za to, že vybarvujete kolečka, a vy jste je vybarveli špatně, my nedokážeme trackovat vaši chybu."
+        },
+        {
+          "z": "dml-2025-e",
+          "citat": "Tvrzení buď podrobně dokažte odvozením (bez Vennova diagramu)"
+        }
+      ]
+    },
+    "mz.overenie": {
+      "co": "Chýba zdôvodnenie, prečo protipríklad tvrdenie vyvracia",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "dml-2025-e",
+          "citat": "nebo nalezněte protipříklad a ukažte, že se o protipříklad skutečně jedná."
+        },
+        {
+          "z": "prosem-2526-05",
+          "t": "0:33:11",
+          "citat": "Je to vidět z obrázku a teďka jenom, kdybych chtěl najít nějaký formální zase protipříklad, tak já potřebuji se podívat, v čem se liší."
+        }
+      ]
+    },
+    "mz.jeden-pripad": {
+      "co": "Všeobecné tvrdenie ukázané len na príklade",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "prosem-2122-3",
+          "t": "0:20:02",
+          "citat": "Rozhodně nestačí takzvaný pro příklad, to studenti občas dělají, že řeknu, hele, tady pro pětku to funguje. To nejde. Dokazujete univerzální tvrzení."
+        },
+        {
+          "z": "dombek-02-11",
+          "t": "0:24:26",
+          "citat": "Ale abyste dokázali takovou věc, nestačí najít nějaký konkrétní případ. Hele, tady jsem si našel dva x a pro ty to platí. To ne."
+        }
+      ]
+    },
+    "mz.vzor": {
+      "co": "Vzor nie je v definičnom obore alebo chýba dôkaz, že každý prvok cieľa vzor má",
+      "body": 1,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "prosem-2122-3",
+          "t": "0:26:53",
+          "citat": "anebo musíte ukázat, že každý prvek ten vzor má. Takže musíte tomu čtenáři poskytnout formulku, hele, tohle je vzoreček."
+        },
+        {
+          "z": "prosem-2122-3",
+          "t": "0:27:47",
+          "citat": "Vypadalo by to jako, že tohle dobře, ale já jsem samozřejmě udělal nesmysl, protože já musím zohlednit, jaké jsou ty obory."
+        }
+      ]
+    },
+    "mz.definicia": {
+      "co": "Chýba definícia skúmanej vlastnosti, ktorú zadanie žiada",
+      "body": 1,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "dml-2025-k",
+          "citat": "Zkoumanou vlastnost vždy definujte."
+        }
+      ]
+    }
+  },
+  "typy": {
+    "dml-tc-combo": {
+      "body": 10,
+      "body_z": [
+        "dml-2026-r",
+        "dml-2023-a"
+      ],
+      "riadky": [
+        {
+          "text": "Prvá kongruencia v tvare $x\\equiv r_1\\pmod{n_1}$, každá úprava zdôvodnená",
+          "body": 3
+        },
+        {
+          "text": "Druhá kongruencia v tvare $x\\equiv r_2\\pmod{n_2}$, každá úprava zdôvodnená",
+          "body": 3
+        },
+        {
+          "text": "Podmienka riešiteľnosti sústavy napísaná a overená",
+          "body": 2
+        },
+        {
+          "text": "Všetky riešenia sústavy a odpoveď na otázku zadania",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.exponent",
+        "tc.nesudel",
+        "tc.kratenie",
+        "tc.podmienka",
+        "tc.tvar",
+        "tc.modul",
+        "tc.hruba"
+      ]
+    },
+    "dml-tc-crt": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Riešiteľnosť: $\\gcd$ modulov delí rozdiel pravých strán, pre každú dvojicu",
+          "body": 2
+        },
+        {
+          "text": "Všetky riešenia odvodené dosadením alebo iným zdôvodneným postupom, bez skúšania všetkých zvyškov",
+          "body": 2
+        },
+        {
+          "text": "Všetky riešenia $x\\equiv x_0\\pmod{M}$, $M$ je $\\operatorname{lcm}$ modulov; alebo záver, že sústava riešenie nemá",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.podmienka",
+        "tc.modul",
+        "tc.hruba"
+      ]
+    },
+    "dml-tc-tower": {
+      "body": 10,
+      "body_z": [
+        "dml-2025-k"
+      ],
+      "riadky": [
+        {
+          "text": "a) Pri Eulerovej vete overené $\\gcd(a,m)=1$ a určené $\\varphi(m)$",
+          "body": 3
+        },
+        {
+          "text": "a) Exponent zmenšený modulo $\\varphi(m)$ a zvyšok",
+          "body": 3,
+          "vysledok": true
+        },
+        {
+          "text": "b) $p$ je prvočíslo a nedelí základ: Fermatova veta, exponent stačí modulo $p-1$, a ten zvyšok je výsledok a)",
+          "body": 2
+        },
+        {
+          "text": "b) Zvyšok",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.exponent",
+        "tc.nesudel",
+        "tc.phi"
+      ]
+    },
+    "dml-tc-pow": {
+      "body": 5,
+      "body_z": [],
+      "riadky": [
+        {
+          "text": "$\\gcd(a,m)=1$ overené a $\\varphi(m)$ z rozkladu, Eulerova veta",
+          "body": 3
+        },
+        {
+          "text": "Exponent zmenšený modulo $\\varphi(m)$ a zvyšok",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.exponent",
+        "tc.nesudel",
+        "tc.phi"
+      ],
+      "odhad": true
+    },
+    "dml-tc-lkon": {
+      "body": 6,
+      "body_z": [],
+      "riadky": [
+        {
+          "text": "Riešiteľnosť: $\\gcd(a,m)$ delí pravú stranu, alebo nedelí a riešenie neexistuje",
+          "body": 2
+        },
+        {
+          "text": "Krátenie s modulom $m/\\gcd(a,m)$ a inverzia: $x\\equiv x_0\\pmod{n}$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Odpoveď na otázku zadania: všetky riešenia, v $\\mathbb{Z}_m$ ich počet, ak ho zadanie žiada",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.kratenie",
+        "tc.podmienka",
+        "tc.hruba"
+      ],
+      "odhad": true
+    },
+    "dml-tc-inv-min": {
+      "body": 10,
+      "body_z": [
+        "dml-2025-e"
+      ],
+      "riadky": [
+        {
+          "text": "Podmienka $\\gcd(a,m)=1$ s odkazom na vetu o existencii inverzie",
+          "body": 3
+        },
+        {
+          "text": "Rozklad $a$ a vylúčené menšie $m$, každé s deliteľom",
+          "body": 3
+        },
+        {
+          "text": "Bézoutova rovnosť (rozšírený Euklidov algoritmus, alebo uhádnutá a overená)",
+          "body": 2
+        },
+        {
+          "text": "Inverzia v $\\{0,\\dots,m-1\\}$ a skúška",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.rozsah"
+      ],
+      "uzna": [
+        {
+          "co": "Bézoutova rovnosť uhádnutá a overená, bez algoritmu",
+          "zdroje": [
+            {
+              "z": "legersky-12-11",
+              "t": "1:20:29",
+              "citat": "Zase, dobrá zpráva je, že když náhodou vás osvítí a napadne vás nějaká lineární kombinace celočíselná, takže dostanete tu jedničku, tak máte hotovo."
+            }
+          ]
+        }
+      ]
+    },
+    "dml-tc-inv": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Existencia: $\\gcd(a,m)=1$, inak inverzia neexistuje",
+          "body": 1
+        },
+        {
+          "text": "Bézoutova rovnosť (rozšírený Euklidov algoritmus, alebo uhádnutá a overená)",
+          "body": 2
+        },
+        {
+          "text": "Inverzia v $\\{0,\\dots,m-1\\}$ overená dosadením, alebo záver, že neexistuje",
+          "body": 1,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.rozsah"
+      ],
+      "uzna": [
+        {
+          "co": "Bézoutova rovnosť uhádnutá a overená, bez algoritmu",
+          "zdroje": [
+            {
+              "z": "legersky-12-11",
+              "t": "1:20:29",
+              "citat": "Zase, dobrá zpráva je, že když náhodou vás osvítí a napadne vás nějaká lineární kombinace celočíselná, takže dostanete tu jedničku, tak máte hotovo."
+            }
+          ]
+        }
+      ]
+    },
+    "dml-tc-rea": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozšírený Euklidov algoritmus, $\\gcd$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Bézoutova rovnosť $\\gcd(a,b)=\\alpha a+\\beta b$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "$\\operatorname{lcm}(a,b)=\\frac{|ab|}{\\gcd(a,b)}$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": []
+    },
+    "dml-tc-ldr": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Riešiteľnosť: $\\gcd(a,b)$ delí pravú stranu, alebo nedelí a riešenie neexistuje",
+          "body": 2
+        },
+        {
+          "text": "Partikulárne celočíselné riešenie s odvodením alebo overením dosadením",
+          "body": 2
+        },
+        {
+          "text": "Všetky celočíselné riešenia s krokom $(b/d,-a/d)$, $d=\\gcd(a,b)$, $k\\in\\mathbb{Z}$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.podmienka",
+        "tc.ldr-kratenie",
+        "tc.ldr-bez-postupu"
+      ],
+      "uzna": [
+        {
+          "co": "Partikulárne riešenie nájdené priamo a overené dosadením",
+          "zdroje": [
+            {
+              "z": "spevak-11-11",
+              "t": "0:17:22",
+              "citat": "takže když vám spadne z nebe to řešení, protože to prostě vidíte, tak ani nemusíte provádět ten rozšířený úkolův algoritmus, jo."
+            }
+          ]
+        }
+      ]
+    },
+    "dml-mi-matica": {
+      "body": 10,
+      "body_z": [
+        "dml-2025-e"
+      ],
+      "strhy": [
+        "mi.zk",
+        "mi.vsetky-n",
+        "mi.implikacia",
+        "mi.ip",
+        "mi.zaver",
+        "mi.odzadu",
+        "mi.princip"
+      ]
+    },
+    "dml-mi-rek": {
+      "body": 10,
+      "odhad": true,
+      "strhy": [
+        "mi.zk",
+        "mi.silna-zk",
+        "mi.vsetky-n",
+        "mi.implikacia",
+        "mi.ip",
+        "mi.zaver",
+        "mi.princip"
+      ]
+    },
+    "dml-mi-postupnost": {
+      "body": 10,
+      "body_z": [
+        "dml-2025-k"
+      ],
+      "strhy": [
+        "mi.zk",
+        "mi.silna-zk",
+        "mi.vsetky-n",
+        "mi.implikacia",
+        "mi.ip",
+        "mi.zaver",
+        "mi.princip"
+      ]
+    },
+    "dml-mi-suma": {
+      "body": 10,
+      "odhad": true,
+      "strhy": [
+        "mi.zk",
+        "mi.vsetky-n",
+        "mi.implikacia",
+        "mi.ip",
+        "mi.zaver",
+        "mi.odzadu",
+        "mi.princip"
+      ]
+    },
+    "dml-mi-del": {
+      "body": 10,
+      "odhad": true,
+      "strhy": [
+        "mi.zk",
+        "mi.vsetky-n",
+        "mi.implikacia",
+        "mi.ip",
+        "mi.zaver",
+        "mi.princip"
+      ]
+    },
+    "dml-mz-injsurj": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Definícia injektivity s množinami zo zadania",
+          "body": 1
+        },
+        {
+          "text": "Definícia surjektivity s množinami zo zadania",
+          "body": 1
+        },
+        {
+          "text": "Injektivita: dôkaz pre ľubovoľné prvky, alebo overený protipríklad",
+          "body": 3,
+          "vysledok": true
+        },
+        {
+          "text": "Surjektivita: každý prvok cieľovej množiny má vzor v definičnom obore, alebo prvok cieľa bez vzoru so zdôvodnením",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mz.definicia",
+        "mz.jeden-pripad",
+        "mz.overenie",
+        "mz.vzor",
+        "mz.syntax"
+      ]
+    },
+    "dml-mz-rovnost": {
+      "body": 4,
+      "body_z": [
+        "dml-2025-e"
+      ],
+      "riadky": [
+        {
+          "text": "Rozhodnutie, či vzťah vždy platí",
+          "body": 1,
+          "vysledok": true
+        },
+        {
+          "text": "Platí: odvodenie pre ľubovoľný prvok cez formuly; neplatí: konkrétne množiny a zdôvodnenie, prečo vzťah vyvracajú",
+          "body": 3
+        }
+      ],
+      "strhy": [
+        "mz.venn",
+        "mz.syntax",
+        "mz.overenie",
+        "mz.jeden-pripad"
+      ]
+    },
+    "dml-mz-velkosti": {
+      "body": 3,
+      "body_z": [
+        "dml-2025-k"
+      ],
+      "riadky": [
+        {
+          "text": "Odpoveď a správny vzťah pre veľkosti zo zadania ($|C\\times D|=|C|\\cdot|D|$ a pod.)",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Zdôvodnenie úplnosti odpovede, alebo konkrétny príklad s overením všetkých podmienok",
+          "body": 1
+        }
+      ],
+      "strhy": [
+        "mz.overenie",
+        "mz.jeden-pripad"
+      ]
+    }
+  },
+  "temy": {
+    "dml-tc": {
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.exponent",
+        "tc.nesudel",
+        "tc.kratenie",
+        "tc.podmienka",
+        "tc.modul",
+        "tc.rozsah"
+      ]
+    },
+    "dml-mi": {
+      "strhy": [
+        "mi.zk",
+        "mi.vsetky-n",
+        "mi.implikacia",
+        "mi.ip",
+        "mi.zaver",
+        "mi.odzadu",
+        "mi.princip"
+      ]
+    },
+    "dml-mz": {
+      "strhy": [
+        "mz.syntax",
+        "mz.venn",
+        "mz.overenie",
+        "mz.jeden-pripad",
+        "mz.vzor",
+        "mz.definicia"
+      ]
+    }
+  }
+}

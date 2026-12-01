@@ -325,9 +325,10 @@ sealed interface Answer {
     data class Choice(val options: List<String>, val correct: Int, val why: String, val wrong: Map<Int, String> = emptyMap()) : Answer
     /**
      * Numbers typed on a keypad, compared exactly with [expected]; [shown] is how the answer is written. [diagnose]
-     * names the likely mistake behind a wrong answer, or the step to check when no known mistake fits.
+     * names the likely mistake behind a wrong answer, or the step to check when no known mistake fits. [ok]: a part with
+     * many right answers (Bézout's coefficients) judged by its property; null = equal to [expected].
      */
-    data class Numbers(val labels: List<String>, val p: Int?, val expected: List<Frac>, val shown: String, val fractions: Boolean = false, val diagnose: ((List<Frac>) -> String)? = null) : Answer
+    data class Numbers(val labels: List<String>, val p: Int?, val expected: List<Frac>, val shown: String, val fractions: Boolean = false, val diagnose: ((List<Frac>) -> String)? = null, val ok: ((List<Frac>) -> Boolean)? = null) : Answer
     /** Pick some of the options; [ok] judges the set (several sets can be right). */
     data class Pick(val options: List<String>, val count: IntRange, val ok: (Set<Int>) -> Boolean, val why: (Set<Int>) -> String) : Answer
     /**
@@ -387,6 +388,8 @@ data class PaperProblem(
     val n: Int, val pts: Int, val title: String, val text: String, val minutes: Int, val checklist: List<Rubric>, val answer: String,
     val drill: String? = null, val solution: Solution? = null, val parts: List<PaperPart> = emptyList(), val note: String? = null,
     val own: OwnBasis? = null,
+    /** The generator's exercise that computed this problem (its numbers): the whole-solution check compares the paper's results with it. */
+    val ex: Exercise? = null,
 ) {
     /** The parts to show and grade: [parts], or the whole problem as one part. */
     val units: List<PaperPart> get() = parts.ifEmpty { listOf(PaperPart("", text, pts, checklist, solution, answer, estimate = false)) }

@@ -103,6 +103,15 @@ class Store(private val file: StateFile) {
      * student says about a card is not an answer the app checked, so it never makes anything mastered.
      */
     val cards = mutableStateMapOf<String, dev.hamper.tabula.data.CardState>()
+    /** How many photographed papers got each deduction of the rubrics (tutor/CeleRiesenie.kt): "tretíkrát to isté". */
+    val strhy = mutableStateMapOf<String, Int>()
+
+    /** One more paper with these deductions: their counts after it. */
+    fun zapisStrhy(kody: Collection<String>): Map<String, Int> {
+        for (k in kody.toSet()) strhy[k] = (strhy[k] ?: 0) + 1
+        save()
+        return kody.associateWith { strhy[it] ?: 0 }
+    }
 
     /** Bumped on every change, so screens that compute from history recompose. */
     var version by mutableIntStateOf(0)
@@ -139,6 +148,7 @@ class Store(private val file: StateFile) {
             snoozedUntil = o.optLong("snoozedUntil", 0L)
             resumeInstallUntil = o.optLong("resumeInstallUntil", 0L)
             for (k in KeptKeys) o.opt(k)?.let { kept[k] = it }
+            o.optJSONObject("strhy")?.let { m -> m.keys().forEach { k -> strhy[k] = m.optInt(k) } }
             o.optJSONArray("attempts")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).run { attempts += Attempt(getString("k"), getLong("t"), getBoolean("ok"), getBoolean("aided"), if (has("g")) optDouble("g") else null) } }
             o.optJSONArray("mistakes")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).run { mistakes += Mistake(getString("k"), getString("title"), getString("detail"), getString("route"), getLong("t")) } }
             o.optJSONArray("mocks")?.let { a ->
@@ -172,6 +182,7 @@ class Store(private val file: StateFile) {
         put("unwritten", JSONArray(unwritten.toList()))
         put("days", JSONArray(activeDays.toList()))
         if (cards.isNotEmpty()) put("cards", JSONObject().apply { cards.forEach { (k, v) -> put(k, JSONObject().put("s", v.step).put("d", v.due.toString()).put("f", v.seen.toString()).apply { if (v.miss > 0) put("m", v.miss) }) } })
+        if (strhy.isNotEmpty()) put("strhy", JSONObject().apply { strhy.forEach { (k, v) -> put(k, v) } })
         put("attempts", JSONArray().apply { attempts.forEach { put(JSONObject().put("k", it.key).put("t", it.at).put("ok", it.ok).put("aided", it.aided).apply { it.got?.let { g -> put("g", g) } }) } })
         put("mistakes", JSONArray().apply { mistakes.forEach { put(JSONObject().put("k", it.key).put("title", it.title).put("detail", it.detail).put("route", it.route).put("t", it.at)) } })
         put("mocks", JSONArray().apply { mocks.forEach { r -> put(JSONObject().put("paper", r.paper).put("t", r.at).put("total", r.total).put("max", r.max).put("got", JSONArray().apply { r.got.forEach { put(JSONArray(it)) } }).apply { if (r.nehodnotene.any { it.isNotEmpty() }) put("nehodnotene", JSONArray().apply { r.nehodnotene.forEach { put(JSONArray(it.sorted())) } }) }) } })
@@ -294,6 +305,9 @@ class Store(private val file: StateFile) {
 
 /** What the record kept for the lessons until 1.6.17, carried over unread ([Store] `kept`). */
 private val KeptKeys = listOf("lessonAt", "lessonsDone", "runs", "doneOn", "touched", "gaps", "reviewed", "streakCheered")
+
+/** The app's store where a screen deep down needs it (the whole-solution check counts repeated deductions). */
+val LocalStore = androidx.compose.runtime.staticCompositionLocalOf<Store?> { null }
 
 /** The speeds a lecture clip offers. */
 val ClipSpeeds = listOf(.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)

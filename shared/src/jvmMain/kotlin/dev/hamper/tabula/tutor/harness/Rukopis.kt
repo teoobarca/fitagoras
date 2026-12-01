@@ -160,6 +160,83 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
         return Fotka(jpeg(zmensi(img, 2048), q), bx, otocenie, styl)
     }
 
+    /**
+     * A page of written lines (a whole solution) as a phone photo: one writer, one pen; "^" raises the next group
+     * (digits, letters or "(…)") as an exponent, "_" lowers it as an index. Lines that do not fit go to the next page.
+     * [rozmazat]: a photo nobody can read (out of focus, dark).
+     */
+    fun nakresliText(riadky: List<String>, r: Random, rozmazat: Boolean = false): List<Fotka> {
+        val styl = LinkedHashMap<String, String>()
+        val W = 1500; val H = 2000
+        val font = fonty.randomOrNull(r)?.let { runCatching { Font.createFont(Font.TRUETYPE_FONT, it) }.getOrNull() }
+        val pero = Pero(
+            listOf(Color(28, 52, 160), Color(20, 30, 110), Color(25, 25, 30), Color(70, 70, 75), Color(10, 60, 140)).random(r),
+            r.nextDouble(2.0, 3.6).toFloat(), font, r.nextInt(1000), r.nextDouble(-0.22, 0.06), r.nextDouble(40.0, 50.0),
+        )
+        styl["pismo"] = font?.fontName ?: "?"
+        val papier = listOf("ciste", "stvorcekovy", "linajkovy").random(r)
+        styl["papier"] = papier
+        val tone = listOf(Color(248, 246, 238), Color(244, 243, 240), Color(250, 249, 244), Color(240, 236, 224)).random(r)
+        val krok = pero.velkost * r.nextDouble(1.55, 1.8)
+        val naStranu = ((H - 200) / krok).toInt()
+        return riadky.chunked(naStranu).map { strana ->
+            val page = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
+            val g = page.createGraphics()
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+            g.color = tone; g.fillRect(0, 0, W, H)
+            if (papier != "ciste") {
+                g.color = if (r.nextBoolean()) Color(150, 175, 210, 110) else Color(140, 140, 140, 90)
+                g.stroke = BasicStroke(1.6f)
+                val step = r.nextInt(40, 52)
+                var yy = r.nextInt(step); while (yy < H) { g.drawLine(0, yy, W, yy); yy += step }
+                if (papier == "stvorcekovy") { var xx = r.nextInt(step); while (xx < W) { g.drawLine(xx, 0, xx, H); xx += step } }
+            }
+            var y = r.nextDouble(110.0, 160.0)
+            for (line in strana) {
+                riadokTextu(g, line, r.nextDouble(70.0, 110.0), y, pero, r)
+                y += krok * r.nextDouble(0.95, 1.08)
+            }
+            g.dispose()
+            val photo = fotit(page, r, styl)
+            var img = photo.first
+            if (rozmazat) {
+                // out of focus and dark: the page shrunk to a thumbnail and blown up again, then most of the light gone
+                val maly = zmensi(img, 90)
+                val velky = BufferedImage(img.width, img.height, BufferedImage.TYPE_INT_RGB)
+                velky.createGraphics().apply { setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR); drawImage(maly, 0, 0, img.width, img.height, null); dispose() }
+                img = java.awt.image.RescaleOp(0.35f, 8f, null).filter(velky, null)
+            }
+            val q = r.nextDouble(0.62, 0.9).toFloat()
+            Fotka(jpeg(zmensi(img, 2048), q), emptyList(), 0, styl)
+        }
+    }
+
+    /** One written line: plain characters, "^…" raised and "_…" lowered, smaller. */
+    private fun riadokTextu(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, p: Pero, r: Random) {
+        var x = x0
+        var i = 0
+        val drift = r.nextDouble(-2.0, 2.0)
+        fun skupina(): String {
+            if (i < s.length && s[i] == '(') { var d = 0; val st = i; while (i < s.length) { if (s[i] == '(') d++; if (s[i] == ')') { d--; if (d == 0) { i++; break } }; i++ }; return s.substring(st + 1, i - 1) }
+            if (i < s.length && s[i] == '{') { val e = s.indexOf('}', i).takeIf { it > 0 } ?: s.length; val v = s.substring(i + 1, e); i = e + 1; return v }
+            val st = i; while (i < s.length && (s[i].isLetterOrDigit())) i++; return s.substring(st, i)
+        }
+        while (i < s.length) {
+            val ch = s[i]
+            when {
+                (ch == '^' || ch == '_') && i + 1 < s.length -> {
+                    i++
+                    val grp = skupina()
+                    val dy = if (ch == '^') -p.velkost * 0.42 else p.velkost * 0.22
+                    for (c2 in grp) { if (c2 == ' ') { x += p.velkost * 0.2; continue }; x += znak(g, c2.toString(), x, y0 + dy, p, r, false, 0.62) }
+                }
+                ch == ' ' -> { x += p.velkost * 0.35; i++ }
+                else -> { x += znak(g, ch.toString().replace("−", "-"), x, y0 + drift * (i % 7) * 0.2, p, r, false, 1.0); i++ }
+            }
+        }
+    }
+
     private fun text(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, p: Pero, r: Random, scale: Double, glyfyOk: Boolean = false) {
         var x = x0
         val drift = r.nextDouble(-3.0, 3.0)
