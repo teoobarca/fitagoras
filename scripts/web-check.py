@@ -8,8 +8,8 @@
 #   - the address keeps the warm-up, a reload comes back into it, and the browser's back leaves it for the home; a link
 #     to a problem of the test opens it, back leaves it and stays home;
 #   - the progress survives the reload (localStorage);
-#   - a problem offers the photo of the whole solution first; with Pytagoras's offline stand-in (?tutor=ukazka) the photo
-#     gets a verdict with points, and "Zadať výsledky" opens the first part with its keypad;
+#   - a problem offers the photo of the whole solution first (DML and, since 1. 12., LA1); with Pytagoras's offline
+#     stand-in (?tutor=ukazka) the photo gets a verdict with points, and "Zadať výsledky" opens the first part with its keypad;
 #   - a photo taken during the timed test is kept in IndexedDB: a reload brings the run back with it, after the hand-in it
 #     waits for its grading, a reload during the grading opens it again and grades it, leaving leaves nothing behind;
 #   - offline, a second visit opens from the service worker;
@@ -340,6 +340,18 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
         await page.wait_for_timeout(1500)
         state = await page.evaluate("localStorage.getItem('fitest.state') || ''")
         check('"k":"gen:dml-tc-combo"' in state and '"g":0.9' in state, "odfotené riešenie dostane body a „Ďalší príklad“ ich zapíše (9 z 10 b)")
+        # LA1 since 1. 12.: a type with its rubric opens with the photo too, and the photo's points are recorded
+        await page.goto("about:blank")
+        await page.goto(url + "?tutor=ukazka#gen:la1-k3-rank", wait_until="commit")
+        await ready(page)
+        check(await has(page, "Odfotiť riešenie", 8000) and await has(page, "Zadať výsledky"), "príklad LA1 ponúkne najprv fotku celého riešenia")
+        await tap(page, "Odfotiť riešenie", 2500)
+        await page.wait_for_timeout(6000)
+        await shot(page, f"{engine}-cele-la1-verdikt")
+        await page.mouse.click(vw * 0.75, vh - 48)
+        await page.wait_for_timeout(1500)
+        state = await page.evaluate("localStorage.getItem('fitest.state') || ''")
+        check('"k":"gen:la1-k3-rank"' in state and '"g":0.83' in state, "odfotené riešenie LA1 dostane body a zapíšu sa (5 z 6 b)")
         await page.goto("about:blank")
         await page.goto(url + "?tutor=ukazka#gen:dml-tc-combo", wait_until="commit")
         await ready(page)

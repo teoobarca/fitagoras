@@ -9,6 +9,7 @@ import dev.hamper.tabula.data.Rubriky
 import dev.hamper.tabula.data.Strh
 import dev.hamper.tabula.data.TypRubriky
 import dev.hamper.tabula.la.Frac
+import kotlinx.coroutines.async
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -32,19 +33,29 @@ data class RiadokBodov(val text: String, val body: Int, val vysledok: Boolean = 
 
 /**
  * A value the app computed and looks for on the paper: [otazka] what it is ("Všetky riešenia $x\equiv x_0\pmod{M}$"),
- * [popisy] the names of its numbers, or [moznosti] for a yes/no kind of conclusion. [spravne] how the right one is
- * written; [konecny]: a result the task asks for (else a step on the way). [over] says whether the student's value is
- * right, null when it cannot be read as one.
+ * [popisy] the names of its numbers, or [moznosti] for a conclusion (one option, or with [vyber] every option the
+ * result contains: the elements of a set, the vectors of a basis), or [vektory] for the student's own vectors (a basis,
+ * the rows of a system; judged by their property, never by one sample). [spravne] how the right one is written;
+ * [konecny]: a result the task asks for (else a step on the way). [over] says whether the student's value is right,
+ * null when it cannot be read as one.
  */
 class Hladane(
     val otazka: String, val popisy: List<String>, val moznosti: List<String>?, val spravne: String, val konecny: Boolean,
     /** The app's own value, as the student would write it (tests, the harness). */
     val vzor: HodnotaStudenta,
+    val vyber: Boolean = false,
+    val vektory: VektoryHladane? = null,
     val over: (HodnotaStudenta) -> Boolean?,
 )
 
-/** What the student wrote for one [Hladane]: the numbers as written ([hodnoty], one per name), or the option picked. */
-data class HodnotaStudenta(val hodnoty: List<String?>, val volba: Int?, val riadok: Int?)
+/** The student's own vectors: the names of one vector's components, how many make one entry, how many entries. */
+data class VektoryHladane(val zlozky: List<String>, val skupina: Int, val pocet: IntRange, val p: Int?)
+
+/**
+ * What the student wrote for one [Hladane]: the numbers as written ([hodnoty], one per name), the option picked
+ * ([volba]), the options the result contains ([vyber]), or the vectors written, each as its components ([vektory]).
+ */
+data class HodnotaStudenta(val hodnoty: List<String?>, val volba: Int?, val riadok: Int?, val vyber: List<Int>? = null, val vektory: List<List<String?>>? = null)
 
 /** A whole problem to grade. [vzor] the model solution (only for the judge), [typ] the rubric's problem type. */
 data class UlohaCela(
@@ -60,6 +71,11 @@ data class UlohaCela(
     val odhad: Boolean = true,
     val uzna: List<String> = emptyList(),
     val pravidla: List<String> = emptyList(),
+    /** The GEMs the problem asks for on paper (tutor/Ulohy.kt) and what their reader needs: the app recomputes each step. */
+    val gemy: List<GemUloha> = emptyList(),
+    val kontextGem: Kontext? = null,
+    /** Some parts are not looked for (TypRubriky.bez): their results are the judge's to weigh, never covered by the app's. */
+    val neoverene: Boolean = false,
 ) {
     val body: Int get() = riadky.sumOf { it.body }
 }
@@ -103,19 +119,49 @@ internal fun jeZaver(options: List<String>): Boolean = options.size in 2..4 && o
     '$' !in bez && bez.length <= 32 && bez.split(Regex("\\s+")).size <= 5
 }
 
-private fun hladaneZ(q: String, a: Answer, konecny: Boolean): Hladane? = when (a) {
+/** A component of the student's vector: a number, in ℤₚ its class in {0, …, p−1}. */
+private fun zlozka(s: String?, p: Int?): Frac? {
+    val x = cislo(s) ?: return null
+    if (p == null) return x
+    if (!x.isInt) return null
+    return Frac.of(mod(x.num, p.toLong()))
+}
+
+private fun hladaneZ(q: String, a: Answer, konecny: Boolean, zaver: Boolean = false): Hladane? = when (a) {
     is Answer.Numbers -> Hladane(t(q), a.labels.map(::t), null, t(a.shown), konecny, HodnotaStudenta(a.expected.map { it.toString() }, null, null)) { h ->
         val v = h.hodnoty.map(::cislo)
         if (v.size != a.expected.size || v.any { it == null }) null else rovnake(a, q, v.map { it!! })
     }
     // a conclusion the paper states (yes or no, holds or not), never a question about the method ("ako začneš?"):
     // only options of a few plain words count; a formula or a sentence among them could be matched wrongly
-    is Answer.Choice -> if (!jeZaver(a.options)) null else Hladane(t(q), emptyList(), a.options.map(::t), t(a.options[a.correct]), konecny, HodnotaStudenta(emptyList(), a.correct, null)) { h -> h.volba?.let { it == a.correct } }
+    // a conclusion with a formula among its options only where the type's rubric names it a result (TypRubriky.zavery)
+    is Answer.Choice -> if (!zaver && !jeZaver(a.options)) null else Hladane(t(q), emptyList(), a.options.map(::t), t(a.options[a.correct]), konecny, HodnotaStudenta(emptyList(), a.correct, null)) { h -> h.volba?.let { it == a.correct } }
+    // a set as its elements, a basis picked from given vectors: judged by the part's own rule (several can be right)
+    is Answer.Pick -> {
+        val vzor = (0 until (1 shl a.options.size)).map { m -> (0 until a.options.size).filter { m shr it and 1 == 1 }.toSet() }.firstOrNull { it.size in a.count && a.ok(it) }
+        vzor?.let { v -> Hladane(t(q), emptyList(), a.options.map(::t), v.sorted().joinToString(", ") { t(a.options[it]) }.ifEmpty { "žiadna" }, true, HodnotaStudenta(emptyList(), null, null, v.sorted()), vyber = true) { h ->
+            // nothing picked where the result cannot be empty: the reader found no set there, not a wrong one
+            h.vyber?.toSet()?.takeIf { it.isNotEmpty() || 0 in a.count }?.let { s -> s.all { it in a.options.indices } && s.size in a.count && a.ok(s) }
+        } }
+    }
+    // the student's own vectors, read component by component, judged by the part's check (a basis, rows solving it)
+    is Answer.Vectors -> {
+        val vh = VektoryHladane(a.cells.map(::t), a.group, a.count, a.p)
+        val vzor = a.example.flatten().map { v -> v.map { it.toString() } }
+        Hladane(t(q), emptyList(), null, a.example.joinToString("; ") { e -> e.joinToString(", ") { v -> "(" + v.joinToString(",") + ")" } }, true,
+            HodnotaStudenta(emptyList(), null, null, vektory = vzor), vektory = vh) { h ->
+            val vs = h.vektory ?: return@Hladane null
+            if (vs.isEmpty() || vs.size % a.group != 0) return@Hladane null
+            val vecs = vs.map { v -> if (v.size != a.cells.size) return@Hladane null; v.map { zlozka(it, a.p) ?: return@Hladane null } }
+            val entries = vecs.chunked(a.group)
+            entries.size in a.count && runCatching { a.check(entries).ok }.getOrDefault(false)
+        }
+    }
     else -> null
 }
 
-/** The right answers part by part, as the typed way would take them; and the values the app can check. */
-private fun cestaCez(ex: Exercise): Pair<List<Any>, List<Hladane>> {
+/** The right answers part by part, as the typed way would take them; and the values the app can check ([zavery], [bez]: TypRubriky). */
+private fun cestaCez(ex: Exercise, zavery: Boolean = false, bez: List<String> = emptyList(), cisla: Boolean = false): Pair<List<Any>, List<Hladane>> {
     val answers = ArrayList<Any>()
     val parts = ArrayList<Pair<String, Answer>>()
     for (build in ex.parts) {
@@ -132,8 +178,14 @@ private fun cestaCez(ex: Exercise): Pair<List<Any>, List<Hladane>> {
     // a result: a stated conclusion (yes/no), or the last number the problem asks when no proof on paper follows it
     // (in an induction exercise the numbers are steps on the way to the proof)
     val poslednePapier = parts.indexOfLast { it.second is Answer.Paper }
-    val poslednyNum = parts.indexOfLast { it.second is Answer.Numbers }
-    return answers to parts.mapIndexedNotNull { i, (q, a) -> hladaneZ(q, a, a is Answer.Choice || (i == poslednyNum && i > poslednePapier)) }
+    val vynechane = parts.indices.filter { i -> bez.any { w -> w in t(parts[i].first) } }.toSet()
+    val poslednyNum = parts.indices.lastOrNull { parts[it].second is Answer.Numbers && it !in vynechane } ?: -1
+    return answers to parts.mapIndexedNotNull { i, (q, a) -> if (i in vynechane) null else hladaneZ(q, a, a is Answer.Choice || (a is Answer.Numbers && cisla) || (i == poslednyNum && i > poslednePapier), zavery) }
+}
+
+/** The questions of the parts (a type that asks some things only there, TypRubriky.otazky), in order, in the app's markup. */
+fun otazkyCasti(ex: Exercise, answers: List<Any>): List<String> = ex.parts.indices.mapNotNull { i ->
+    runCatching { ex.parts[i](answers.take(i)) }.getOrNull()?.takeIf { it.answer !is Answer.Paper }?.q
 }
 
 /** The course's rules that hold for every problem ("Zhrnutie" of the course pack), for the judge. */
@@ -146,16 +198,20 @@ private fun pravidlaKurzu(kurz: String) = runCatching { KurzKontext.zhrnutie(kur
 fun ulohaCela(ex: Exercise, kurz: String): UlohaCela {
     val r = Rubriky.kurzu(kurz)
     val typ: TypRubriky? = r?.typ(ex.template)
-    val (answers, hladane) = cestaCez(ex)
+    val (answers, hladane) = cestaCez(ex, typ?.zavery == true, typ?.bez.orEmpty(), typ?.cisla == true)
     val papier = ex.parts.indices.firstNotNullOfOrNull { i -> runCatching { ex.parts[i](answers.take(i)).answer as? Answer.Paper }.getOrNull()?.takeIf { it.pts.isNotEmpty() } }
     val riadky = typ?.riadky?.map { RiadokBodov(it.text, it.body, it.vysledok) }
         ?: papier?.let { p -> p.look.mapIndexed { i, l -> RiadokBodov(t(l), p.pts[i]) } }
         ?: ex.postup.aims.mapIndexed { i, a -> RiadokBodov(t(a.title), 2, i == ex.postup.size - 1) }
     val vzor = runCatching { riesenie(ex.solution(answers)) }.getOrDefault("")
+    // a determinant may use column operations (the course allows them): the row-space check would call them wrong
+    val gemy = if (typ?.gem == false) emptyList() else runCatching { gemUlohy(ex, answers) }.getOrDefault(emptyList())
     return UlohaCela(
-        t(ex.label), kurz, t(ex.prompt) + (ex.visual?.let { "\n$$ ${t(it)} $$" } ?: ""), riadky, hladane,
+        t(ex.label), kurz, t(ex.prompt) + (ex.visual?.let { "\n$$ ${t(it)} $$" } ?: "") + (if (typ?.otazky == true) "\n" + otazkyCasti(ex, answers).joinToString("\n") { "- ${t(it)}" } else ""), riadky, hladane,
         r?.strhyPre(ex.template).orEmpty(), vzor, typ?.typ ?: ex.template,
         odhad = true, uzna = typ?.uzna?.map { it.first }.orEmpty(), pravidla = pravidlaKurzu(kurz),
+        gemy = gemy, kontextGem = if (gemy.isEmpty()) null else runCatching { kontext(ex, answers, null, null) }.getOrNull(),
+        neoverene = typ?.bez?.isNotEmpty() == true,
     )
 }
 
@@ -166,12 +222,16 @@ fun ulohaCela(ex: Exercise, kurz: String): UlohaCela {
 fun ulohaCela(nazov: String, p: PaperProblem, kurz: String): UlohaCela {
     val r = Rubriky.kurzu(kurz)
     val typ = p.drill
-    val hladane = p.ex?.let { cestaCez(it).second }.orEmpty()
+    val cesta = p.ex?.let { e -> r?.typ(e.template).let { ty -> cestaCez(e, ty?.zavery == true, ty?.bez.orEmpty(), ty?.cisla == true) } }
+    val hladane = cesta?.second.orEmpty()
+    val gemy = p.ex?.let { e -> runCatching { gemUlohy(e, cesta!!.first) }.getOrNull() }.orEmpty()
     val riadky = p.units.flatMap { u -> u.checklist.mapIndexed { i, rb -> RiadokBodov(t((if (u.label.isNotEmpty() && i == 0 && !rb.text.startsWith(u.label)) "${u.label} " else "") + rb.text), rb.pts, i == u.checklist.lastIndex) } }
     val vzor = p.solution?.let { riesenie(it) } ?: t(p.answer)
     return UlohaCela(
         nazov, kurz, t(p.text) + (p.note?.let { "\n(${t(it)})" } ?: ""), riadky, hladane, r?.strhyPre(typ).orEmpty(), vzor, typ,
         odhad = true, uzna = typ?.let { r?.typ(it) }?.uzna?.map { it.first }.orEmpty(), pravidla = pravidlaKurzu(kurz),
+        gemy = gemy, kontextGem = if (gemy.isEmpty()) null else runCatching { kontext(p.ex!!, cesta!!.first, null, null) }.getOrNull(),
+        neoverene = p.ex?.let { e -> r?.typ(e.template)?.bez?.isNotEmpty() } == true,
     )
 }
 
@@ -306,8 +366,8 @@ Rules:
 - Crossed out: leave it out. Unreadable: "[?]" in its place. A symbol readable two ways that change the meaning: write the likely one and add a short note to "nejasne" ("riadok 3: = alebo ≡").
 - Pages: one entry per photo, as before ("otocenie", "citatelnost", "problem").
 - "ine_zadanie": true when the photos show no solution of THIS problem (another task, an empty page, something else); false otherwise, also for a partial or wrong solution of this problem.
-- "hodnoty": for each item of LOOK FOR that the paper states explicitly as the student's result, what the student wrote, number by number in the order of its names ("hodnoty", plain integers or a/b as written, "-" for minus; null for a name the paper does not give), or for an item with options the option (0-based) that the student's written conclusion says ("volba"). "riadok": the line (1-based, in your "riadky") where it is. Leave an item out when the paper does not state it; never compute it yourself. A class written "x = 7 + 15k" with k running over all integers counts as the representative 7 and modulus 15.
-- "vypocty": every line of plain integer arithmetic the student wrote (a division with remainder, a row of Euclid's algorithm, a power reduced modulo m, gcd/lcm/φ of numbers, a product modulo m, a check by substitution), rewritten exactly as written into the strict form: integers, + - * ^ ( ), gcd(a,b), lcm(a,b), phi(n), "a mod m" for a remainder, one relation "=" or "≡" (chains "a = b = c" allowed), a congruence ending with "(mod m)". Copy the student's numbers even when they are wrong. Skip lines with letters (x, k, n), fractions or words. "riadok" as above.
+- "hodnoty": for each item of LOOK FOR that the paper states explicitly as the student's result, what the student wrote: for an item with names, number by number in the order of its names ("hodnoty", plain integers or a/b as written, "-" for minus; null for a name the paper does not give); for an item with options, the one option (0-based) that the student's written conclusion says ("volba"), only when the paper says exactly that (another notation of the same thing is fine), otherwise leave the item out; for an item with "pick all", every option (0-based) the student's result contains ("vyber"); for an item with vectors, every vector the student gives as the result, in the order written, each as its components in the order of the names ("vektory", numbers as written). "riadok": the line (1-based, in your "riadky") where it is. Fields that do not apply: null or []. Leave an item out when the paper does not state it; never compute it yourself. A class written "x = 7 + 15k" with k running over all integers counts as the representative 7 and modulus 15.
+- "vypocty": every line of plain integer arithmetic the student wrote (a division with remainder, a row of Euclid's algorithm, a power reduced modulo m, gcd/lcm/φ of numbers, a product modulo m, a check by substitution), rewritten exactly as written into the strict form: integers, + - * ^ ( ), gcd(a,b), lcm(a,b), phi(n), "a mod m" for a remainder, one relation "=" or "≡" (chains "a = b = c" allowed), a congruence ending with "(mod m)". Copy the student's numbers even when they are wrong. Arithmetic in ℤ_p (the problem works over ℤ_p, or the line says "v ℤ_p" / "in Z_p") is a congruence: write it with "≡" and "(mod p)" whatever sign the student used. Skip lines with letters (x, k, n), fractions or words. "riadok" as above.
 """
 
 private fun obj(vararg props: Pair<String, JSONObject>) = JSONObject().put("type", "object").put("additionalProperties", false)
@@ -325,7 +385,8 @@ fun schemaCitaniaCeleho(): JSONObject {
         "otocenie" to JSONObject().put("type", "integer").put("enum", JSONArray().put(0).put(90).put(180).put(270)),
         "problem" to nullable("string"),
     )
-    val hodnota = obj("polozka" to typ("integer"), "hodnoty" to arr(nullable("string")), "volba" to nullable("integer"), "riadok" to nullable("integer"))
+    val hodnota = obj("polozka" to typ("integer"), "hodnoty" to arr(nullable("string")), "volba" to nullable("integer"), "vyber" to arr(typ("integer")),
+        "vektory" to arr(arr(nullable("string"))), "riadok" to nullable("integer"))
     val vypocet = obj("riadok" to nullable("integer"), "zapis" to typ("string"))
     return obj("strany" to arr(strana), "riadky" to arr(typ("string")), "nejasne" to arr(typ("string")), "ine_zadanie" to typ("boolean"),
         "hodnoty" to arr(hodnota), "vypocty" to arr(vypocet))
@@ -340,8 +401,11 @@ fun vstupCitaniaCeleho(u: UlohaCela, pocetFotiek: Int): String = buildString {
     if (u.hladane.isEmpty()) appendLine("  (nothing)")
     u.hladane.forEachIndexed { i, h ->
         append("  $i: ${h.otazka}")
-        if (h.moznosti != null) append("  options: " + h.moznosti.mapIndexed { k, o -> "$k = $o" }.joinToString("; "))
-        else append("  names: " + h.popisy.joinToString(", "))
+        when {
+            h.vektory != null -> append("  vectors, each with components: " + h.vektory.zlozky.joinToString(", ") + (if (h.vektory.p != null) " (in Z_${h.vektory.p})" else ""))
+            h.moznosti != null -> append((if (h.vyber) "  pick all: " else "  options: ") + h.moznosti.mapIndexed { k, o -> "$k = $o" }.joinToString("; "))
+            else -> append("  names: " + h.popisy.joinToString(", "))
+        }
         appendLine()
     }
     appendLine()
@@ -372,7 +436,10 @@ fun prepisCelyZJson(text: String, u: UlohaCela): PrepisCely? {
             val k = h.intOrNull("polozka") ?: continue
             if (k !in u.hladane.indices) continue
             val hv = h.optJSONArray("hodnoty")?.let { x -> (0 until x.length()).map { x.opt(it) as? String } }.orEmpty()
-            hodnoty[k] = HodnotaStudenta(hv, h.intOrNull("volba"), h.intOrNull("riadok"))
+            val vyber = h.optJSONArray("vyber")?.let { x -> (0 until x.length()).mapNotNull { (x.opt(it) as? Number)?.toInt() } }?.takeIf { u.hladane[k].vyber }
+            val vektory = h.optJSONArray("vektory")?.let { x -> (0 until x.length()).mapNotNull { x.optJSONArray(it) }.map { v -> (0 until v.length()).map { j -> v.opt(j)?.let { c -> (c as? String) ?: (c as? Number)?.toString() } } } }
+                ?.takeIf { u.hladane[k].vektory != null && it.isNotEmpty() }
+            hodnoty[k] = HodnotaStudenta(hv, h.intOrNull("volba"), h.intOrNull("riadok"), vyber, vektory)
         }
     }
     val vypocty = j.optJSONArray("vypocty")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { it.intOrNull("riadok") to it.optString("zapis") }.filter { it.second.isNotBlank() } }.orEmpty()
@@ -405,19 +472,53 @@ data class KontrolaHodnoty(val h: Int, val ok: Boolean?, val riadok: Int?, val n
 /** A line of arithmetic the app recomputed. */
 data class KontrolaPoctu(val riadok: Int?, val zapis: String, val ok: Boolean)
 
-data class KontrolaAppky(val hodnoty: List<KontrolaHodnoty>, val pocty: List<KontrolaPoctu>) {
+/**
+ * A GEM on the paper recomputed step by step by the app's engine (tutor/OverPostup.kt, the same check as a photographed
+ * GEM after a wrong answer): [ok] every step right (also a chain not finished yet), false a step wrong, [veta] what the
+ * engine found in one sentence.
+ */
+data class KontrolaGem(val ok: Boolean, val veta: String)
+
+data class KontrolaAppky(
+    val hodnoty: List<KontrolaHodnoty>, val pocty: List<KontrolaPoctu>, val gem: List<KontrolaGem> = emptyList(),
+    /** Every GEM the problem asks for was read and each chain checked for sure (none unread, none in doubt). */
+    val gemCele: Boolean = false,
+) {
     val zleHodnoty get() = hodnoty.filter { it.ok == false }
     val zlePocty get() = pocty.filter { !it.ok }
+    val zlaGem get() = gem.filter { !it.ok }
 }
 
-fun over(u: UlohaCela, p: PrepisCely): KontrolaAppky {
+/** What the engine's verdicts say about the arithmetic of the GEMs: only a step it is sure of; a chain it cannot read says nothing. */
+fun kontrolaGem(vys: Vysledok?): List<KontrolaGem> = vys?.verdikty.orEmpty().mapNotNull { v ->
+    when (v.stav) {
+        Verdikt.Stav.BEZ_CHYBY -> if (v.matice.size > 1) KontrolaGem(true, "Každá úprava GEM na papieri sedí.") else null
+        Verdikt.Stav.NEDOKONCENE -> KontrolaGem(true, "Úpravy GEM, ktoré sú na papieri, sedia; posledná matica ešte nie je v cieľovom tvare.")
+        // a mistake in the last matrix (no later step confirms it) or in a cell the engine is not sure of may be our misreading
+        // a mistake the engine cannot pin to a cell, in the last matrix (no later step confirms it) or in a cell it is
+        // not sure of may be our misreading: nothing is claimed
+        Verdikt.Stav.CHYBA -> if (v.bunky.isEmpty() || v.overitCitanie || v.bunky.any { !it.iste }) null else KontrolaGem(false, nadpis(v, vys))
+        else -> null
+    }
+}
+
+fun over(u: UlohaCela, p: PrepisCely, gem: Vysledok? = null): KontrolaAppky {
     val hodnoty = u.hladane.indices.map { i ->
         val s = p.hodnoty[i]
-        val napisane = s?.let { h -> h.volba?.let { v -> u.hladane[i].moznosti?.getOrNull(v) } ?: h.hodnoty.filterNotNull().takeIf { it.isNotEmpty() }?.joinToString(", ") }
+        val q = u.hladane[i]
+        val napisane = s?.let { h ->
+            when {
+                q.vektory != null -> h.vektory?.joinToString(", ") { v -> "(" + v.joinToString(",") { it ?: "?" } + ")" }
+                q.vyber -> h.vyber?.takeIf { it.isNotEmpty() || q.over(h) != null }?.let { v -> v.sorted().joinToString(", ") { q.moznosti?.getOrNull(it) ?: "?" }.ifEmpty { "žiadna" } }
+                else -> h.volba?.let { v -> q.moznosti?.getOrNull(v) } ?: h.hodnoty.filterNotNull().takeIf { it.isNotEmpty() }?.joinToString(", ")
+            }
+        }
         KontrolaHodnoty(i, if (napisane == null) null else u.hladane[i].over(s!!), s?.riadok, napisane)
     }
     val pocty = p.vypocty.mapNotNull { (r, z) -> Pocty.over(z)?.let { KontrolaPoctu(r, z, it) } }
-    return KontrolaAppky(hodnoty, pocty)
+    val kg = kontrolaGem(gem)
+    val cele = gem != null && gem.verdikty.isNotEmpty() && kg.size == gem.verdikty.size && gem.verdikty.size >= u.gemy.size
+    return KontrolaAppky(hodnoty, pocty, kg, cele)
 }
 
 /* ---- 3. the judge ------------------------------------------------------------------------------------------- */
@@ -430,7 +531,9 @@ Hodnoť ako cvičiaci tohto kurzu:
 - Body sú za napísaný postup, nie za výsledok („neopomeňte žádný logický krok“): riadok BODOVANIA, ktorého obsah zvolený správny postup potrebuje a na papieri chýba (napr. podmienka riešiteľnosti, základný krok), stratí body aj pri správnom výsledku. Čo zadanie výslovne žiada uviesť (kde sa využíva indukčný predpoklad, definíciu skúmanej vlastnosti), musí byť na papieri.
 - „chyba“ len vtedy, keď na papieri nie je nič z toho, čo riadok BODOVANIA chce. Keď to tam je, ale nesprávne alebo neúplne (napr. indukčný krok bez napísaného predpokladu, krok, ktorý z predošlého neplynie), použi kód, ktorý chybu presne pomenúva.
 - Pri každom riadku BODOVANIA vypíš strhnutia (môže ich byť 0). Každé má „kod“ z KATALÓGU, „kde“ = čísla riadkov papiera, kde to je (prázdne, ak niečo chýba), a „preco“: jedna krátka veta po slovensky (do 20 slov), čo presne je na papieri zle alebo čo chýba, s krátkym citátom z prepisu v „…“, ak niečo napísal. Matematika v $…$, každé tvrdenie pravdivé.
-- Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. Vynechaný „(mod m)“ v riadku výpočtu, kde je modul jasný z predošlého riadku a v príklade sa nemení, nie je chyba; chyba je „=“ medzi číslami, ktoré sa rovnajú len modulo, alebo vynechaný modul tam, kde sa v príklade mení. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
+- Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. V teórii čísel: vynechaný „(mod m)“ v riadku výpočtu, kde je modul jasný z predošlého riadku a v príklade sa nemení, nie je chyba; chyba je „=“ medzi číslami, ktoré sa rovnajú len modulo, alebo vynechaný modul tam, kde sa v príklade mení. V lineárnej algebre nad $\mathbb{Z}_p$ sa počíta v telese: „$2\cdot 3=6=1$ v $\mathbb{Z}_5$“ je správny zápis, nie chyba. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
+- Nepravdivé matematické tvrdenie, na ktorom stojí ďalší postup alebo záver, je chyba aj vtedy, keď výsledok sedí (napr. „iné celočíselné riešenie nemá“ pri rovnici s nekonečne veľa riešeniami): „krok“ pri riadku, kde je, ak katalóg nemá presnejší kód. Nepresná formulácia, z ktorej je jasné, čo študent myslí (napr. „všetky stĺpce sú hlavné“ o ľavej strane rozšírenej matice), chybou nie je.
+- Výsledok, ktorý zadanie pýta, musí byť na papieri vyslovený ako odpoveď (napr. „q = −49, r = 8“, „Odpoveď: …“, podčiarknutý); keď je len vnútri medzivýpočtu a nikde nie je povedané, čo je výsledok, strhni „zaver“. Nič, čo na papieri nie je, nepíš do „dobre“ ani „preco“ ako napísané.
 - „dobre“: pri riadku, ktorý je celý v poriadku alebo z časti, jedna krátka veta, čo je správne (do 12 slov), inak prázdny reťazec.
 - „najprv“: jedna veta, čo má študent opraviť ako prvé (prázdny reťazec, ak nie je čo).
 - „citatelne“: „nie“, ak prepis nedovoľuje hodnotiť (nečitateľné, iný príklad, prázdne); „ciastocne“, ak časť nejde prečítať; inak „ano“.
@@ -469,6 +572,7 @@ fun vstupHodnoteniaCeleho(u: UlohaCela, p: PrepisCely, k: KontrolaAppky): String
         }
     }
     for (c in k.pocty) { appendLine("  výpočet" + (c.riadok?.let { " na riadku $it" } ?: "") + " „${c.zapis}“: " + if (c.ok) "sedí" else "NESEDÍ"); nic = false }
+    for (g in k.gem) { appendLine("  GEM prepočítaná krok po kroku: " + (if (g.ok) "SEDÍ. " else "NESEDÍ. ") + g.veta); nic = false }
     if (nic) appendLine("  (appka tu nič neprepočítala)")
     appendLine()
     appendLine("PREPIS PAPIERA:")
@@ -548,7 +652,7 @@ data class HodnotenieCele(
     val max: Int get() = uloha.body
     val plne: Boolean get() = !necitatelne && body == max
     /** How many results and lines of arithmetic the app recomputed itself. */
-    val prepocitane: Int get() = kontrola.hodnoty.count { it.ok != null } + kontrola.pocty.size
+    val prepocitane: Int get() = kontrola.hodnoty.count { it.ok != null } + kontrola.pocty.size + kontrola.gem.size
 }
 
 /**
@@ -567,10 +671,21 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
     // every result the task asks for is on the paper and the app confirmed it: no deduction may call a result wrong
     val konecne = k.hodnoty.filter { u.hladane[it.h].konecny }
     val vysledkyDobre = konecne.isNotEmpty() && konecne.all { it.ok == true } && k.hodnoty.none { it.ok == false }
+    // the app recomputed every GEM step and every line of arithmetic it found: it is the judge of the arithmetic, a "slip"
+    // the judge names there is not one (Teo, 1. 12.: the app's recomputation of the paper stays the judge)
+    val pocetSedi = k.gemCele && k.gem.all { it.ok } && k.zlePocty.isEmpty()
+    // only on lines of matrices: a slip in back substitution or elsewhere is still the judge's to name
+    val maticove = maticoveRiadky(p)
+    // the result lines the app confirmed: with results it does not check (TypRubriky.bez), only these are safe
+    val vysledkove = u.riadky.indices.filter { u.riadky[it].vysledok }.ifEmpty { listOf(u.riadky.lastIndex) }
+    val poradieKonecnych = u.hladane.indices.filter { u.hladane[it].konecny }
+    val potvrdene = konecne.filter { it.ok == true }.map { h -> val odKonca = poradieKonecnych.size - 1 - poradieKonecnych.indexOf(h.h); vysledkove[(vysledkove.size - 1 - odKonca).coerceIn(0, vysledkove.lastIndex)] }.toSet()
     val strhy = u.riadky.indices.map { i ->
         s!!.riadky[i]?.first.orEmpty().mapNotNull { (kod, kde, preco) ->
             val st = katalog[kod] ?: return@mapNotNull null
-            if (st.druh == "vysledok" && vysledkyDobre) return@mapNotNull null
+            // with results the app does not check (TypRubriky.bez), the judge keeps its word on result lines it did not confirm
+            if (st.druh == "vysledok" && vysledkyDobre && (!u.neoverene || i in potvrdene || !u.riadky[i].vysledok)) return@mapNotNull null
+            if (st.druh == "vypocet" && pocetSedi && kde.isNotEmpty() && kde.all { it in maticove }) return@mapNotNull null
             StrhNaPapieri(st, kde.filter { it in 1..p.riadky.size }, preco.trim(), if (st.cela) u.riadky[i].body else st.body)
         }.distinctBy { it.strh.id to it.kde }.toMutableList()
     }
@@ -593,6 +708,13 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
             strhy[i] += StrhNaPapieri(appkaVysledok, listOfNotNull(h.riadok), "Appka vypočítala ${q.spravne}, na papieri je „${h.napisane}“.", appkaVysledok.body, appka = true)
             opravene += i
         }
+    }
+    // a GEM step the engine found wrong and no deduction calls a slip or a wrong step: the app names it, on the first line
+    // about GEM (else the first line)
+    if (k.zlaGem.isNotEmpty() && strhy.flatten().none { it.strh.druh in setOf("vypocet", "krok", "chyba") }) {
+        val i = u.riadky.indexOfFirst { r -> Regex("GEM|HST|úprav|stupňovit", RegexOption.IGNORE_CASE).containsMatchIn(r.text) }.takeIf { it >= 0 } ?: 0
+        strhy[i] += StrhNaPapieri(appkaVypocet, emptyList(), k.zlaGem.first().veta, appkaVypocet.body, appka = true)
+        opravene += i
     }
     // arithmetic that does not hold and that no deduction points at
     for (c in k.zlePocty) {
@@ -630,12 +752,27 @@ suspend fun <T> sOpakovanim(f: suspend () -> T): T = try { f() } catch (e: Tutor
 }
 
 /** The whole way: read, check, judge, the app's rules. [onStav] says what happens now ("Čítam papier · 7 riadkov"). */
-suspend fun ohodnotCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, fotky: List<ByteArray>, onStav: (String) -> Unit = {}): HodnotenieCele {
+suspend fun ohodnotCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, fotky: List<ByteArray>, onStav: (String) -> Unit = {}): HodnotenieCele = kotlinx.coroutines.coroutineScope {
     onStav("Čítam papier")
+    // a GEM is read a second time, matrix by matrix, in parallel: the engine recomputes it (a failure only loses that check)
+    val gem = async { citajGemCele(klient, n, u, fotky) }
     val (p, _) = sOpakovanim { citajCele(klient, n, u, fotky) { c -> onStav("Čítam papier · " + pocet(c, "riadok", "riadky", "riadkov")) } }
-    val k = over(u, p)
-    if (p.ineZadanie || p.necitatelne || p.riadky.isEmpty()) return vyhodnot(u, p, k, null)
+    val k = over(u, p, gem.await())
+    if (p.ineZadanie || p.necitatelne || p.riadky.isEmpty()) return@coroutineScope vyhodnot(u, p, k, null)
     onStav("Hodnotím ako opravujúci")
     val (s, _) = sOpakovanim { hodnotCele(klient, n, u, p, k) }
-    return vyhodnot(u, p, k, s)
+    vyhodnot(u, p, k, s)
+}
+
+/** Lines of the transcript that hold a matrix (a GEM step): only there the engine's recomputation is the last word. */
+internal fun maticoveRiadky(p: PrepisCely): Set<Int> = p.riadky.withIndex().filter { (_, r) ->
+    // a step of a chain ("∼" between matrices, in TeX or as written), never a result written as a column vector ("x = …")
+    Regex("\\\\sim(?![a-zA-Z])|∼").containsMatchIn(r) || (Regex("\\\\begin\\{([pbv]?matrix|array)").containsMatchIn(r) && '=' !in r)
+}.map { it.index + 1 }.toSet()
+
+/** The GEMs of the paper as the GEM reader reads them, checked by the engine; null when the problem has none or the read failed. */
+suspend fun citajGemCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, fotky: List<ByteArray>): Vysledok? {
+    val kg = u.kontextGem ?: return null
+    if (u.gemy.isEmpty()) return null
+    return try { vyhodnot(u.gemy, sOpakovanim { citaj(klient, n, kg, fotky) }.first) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
 }

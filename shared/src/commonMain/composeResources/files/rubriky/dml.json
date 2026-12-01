@@ -87,6 +87,38 @@
     "dml-2025-k": {
       "nazov": "písomka K, 5. 12. 2025",
       "pisomka": "dml-2025-k"
+    },
+    "spevak-07-10": {
+      "nazov": "Spěvák, prednáška 7. 10. 2026",
+      "rec": "3675538838@sirius.fit.cvut.cz"
+    },
+    "legersky-15-10": {
+      "nazov": "Legerský, prednáška 15. 10. 2026",
+      "rec": "3675538851@sirius.fit.cvut.cz"
+    },
+    "spevak-21-10": {
+      "nazov": "Spěvák, prednáška 21. 10. 2026",
+      "rec": "3675538840@sirius.fit.cvut.cz"
+    },
+    "spevak-25-11": {
+      "nazov": "Spěvák, prednáška 25. 11. 2026",
+      "rec": "3675538844@sirius.fit.cvut.cz"
+    },
+    "legersky-26-11": {
+      "nazov": "Legerský, prednáška 26. 11. 2026",
+      "rec": "3675538857@sirius.fit.cvut.cz"
+    },
+    "dombek-30-11": {
+      "nazov": "Dombek, prednáška 30. 11. 2026",
+      "rec": "3674210641@sirius.fit.cvut.cz"
+    },
+    "prosem-2122-6": {
+      "nazov": "Proseminář k 6. cvičení (21/22)",
+      "rec": "youtube-J9wlP18xv40"
+    },
+    "prosem-2526-06": {
+      "nazov": "Proseminář 06 (25/26): teorie čísel I",
+      "rec": "youtube-eMg1HCiRpyc"
     }
   },
   "strhy": {
@@ -225,6 +257,11 @@
         {
           "z": "skripta",
           "veta": "dml-tc-ev"
+        },
+        {
+          "z": "legersky-26-11",
+          "t": "0:37:59",
+          "citat": "kdybyste chtěli napsat jednoduše, jak vypadá inverze k a, tak musíte říct, když to a nesodně na sm, tak inverzní prvek vypadá jako a na fm minus jedna."
         }
       ]
     },
@@ -237,6 +274,11 @@
           "z": "spevak-18-11",
           "t": "1:27:12",
           "citat": "Takže jenom pozor na to používání multiplicativity. Tohle funguje jenom, když to M a N jsou nesoudělný čísla."
+        },
+        {
+          "z": "legersky-26-11",
+          "t": "0:26:05",
+          "citat": "Když vezmu Eulerovu funkci nějakého součinu a vím, že ten součin je tvořený dvěma nesoudělnými čísly, jinak to nefunguje, musí být nesoudělná,"
         }
       ]
     },
@@ -553,6 +595,148 @@
         {
           "z": "dml-2025-k",
           "citat": "Zkoumanou vlastnost vždy definujte."
+        }
+      ]
+    },
+    "mi.strukturalna": {
+      "co": "Štrukturálnou indukciou dokázané len $S\\subseteq M$; že $S$ obsahuje každý prvok $M$, chýba",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "prosem-2526-04",
+          "t": "0:42:53",
+          "citat": "Neříkám, že všecky, ale obsahuje pouze sudá čísla. A teďka bychom si udělali ještě druhou část, která už není řešená ani v rámci těchto řešených příkladů."
+        }
+      ]
+    },
+    "mz.smer": {
+      "co": "Ekvivalencia dokázaná len v jednom smere",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "spevak-14-10",
+          "t": "0:24:08",
+          "citat": "Takže je potřeba, když takovýmhle způsobem dokazujete, tak se musíte si uvědomit, jestli tady dokazujete jen implikace, anebo jestli tady dokazujete ekvivalence."
+        }
+      ]
+    },
+    "mz.inkluzie": {
+      "co": "Rovnosť množín nie je dokázaná: ani dvoma inklúziami, ani reťazcom ekvivalencií pre ľubovoľné $x$, ani zdôvodnenými množinovými zákonmi",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "dombek-26-10",
+          "t": "0:51:17",
+          "citat": "Většinou se tedy z definice rozjepíšete, co to znamená rovnost množin. Uvědomit si, že pro libovolné x univerzáři šíjte, zda platí nějaká ekvivalence jeho ležení někde a ležení někde jinde."
+        }
+      ]
+    },
+    "mz.poradie": {
+      "co": "Zloženie v opačnom poradí: v $f\\circ g$ sa najprv použije $g$",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "dombek-30-11",
+          "t": "0:35:26",
+          "citat": "pozor na to, u těch zobrazení se dá naviknout, že to člověk takhle těma závorkama píše zleva do prava a reálně to znamená, že ty zobrazení se používají zprava do leva."
+        }
+      ]
+    },
+    "mz.n0": {
+      "co": "Nula zaradená do $\\mathbb{N}$, alebo $\\mathbb{N}$ zamenené s $\\mathbb{N}_0$",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "spevak-07-10",
+          "t": "1:18:00",
+          "citat": "Tak tam prostě může být otázka na přirozené čísla, když tam dáte nulu mezi ně, tak odpovíte prostě špatně a ten počítač vám to neuzná. Tak jenom prostě bydml nula není přirozené číslo."
+        },
+        {
+          "z": "legersky-15-10",
+          "t": "1:13:06",
+          "citat": "My teda používáme to, že N nemá nulu, N0 má nulu v sobě. Jsou různé varianty. Když napíšete, nebo když uvidíte někde takhle Z, plus, tak co budete očekávat? Kladné celé, taky přirozené, tak to bude to naše N třeba. Nebo někde potkáte Z ostře větší než 0, taky se používá, že tak to je to naše N. Nebo někdo napíše takhle, včetně nuly, tak to je naše N 0. Tohle je vlastně docela jasné, co to znamená. Tohle si myslím, že v jiném významu jsem zase neviděl, než to naše N. Tohle je taky docela jasné, to nejhorší písmenko je to N. Tam prostě, jestli tam ta 0 patří nebo nepatří, to si musíte vždycky v té publikaci najít. Takže když vám to vyplivne nějaké LLM, tak se ho musíte zeptat a on si samozřejmě něco vymyslí, těžko říct, jestli to bude mít zjištěné správně nebo ne. Mně to záleží prostě, budete se muset doptat, jestli to tvrzení, co vás zajímá, jestli platí pro 0 nebo neplatí pro 0. že je číslo přirozené, že tak leží v množině přirozených čísel. Tak my se dostaneme k množinám, tak tohle budeme používat jako symbol, protože nějaký prvek leží v nějakém množině, tak tady to může být čistě formálně. Tady vlastně zapisují nějaký predikát. Místo, abych používal pro X je přirozené. Mohl bych to zapisat třeba takhle. NX. Ale to není to ústávné značení. Matematice, že tak já to nebudu psát takhle, budu to psát X leží v množině přirozených čísel. Stejně tak pro ty jiné množiny. Tak to není žádné překvapení. To prostě, tohle značení už jste všichni viděli. To hlavní sdělení tady té mojí poznámky je, pořád to je jenom nějaký predikát, že říkám něco o tom X, leží v nějakém množině. Takže se mnou může objevovat v těch predikátových formulích. Tak to je jedno značení. Další značení, které jste taky potkali. Mám takovou sumu, že to je velká řecká sigma, co je teda S v řecké ABCD."
+        }
+      ]
+    },
+    "mz.inverzia": {
+      "co": "Inverzia bez zdôvodnenia, že zobrazenie je bijekcia (alebo bez overenia oboch zložení s identitou)",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "skripta",
+          "veta": "dml-mz-t-invbij"
+        },
+        {
+          "z": "skripta",
+          "veta": "dml-mz-inverze"
+        }
+      ]
+    },
+    "tc.delitel": {
+      "co": "Z deliteľnosti súdeliteľnými činiteľmi vyvodená deliteľnosť ich súčinom (napr. $2\\mid x$, $6\\mid x$, teda $12\\mid x$)",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "prosem-2122-6",
+          "t": "0:20:56",
+          "citat": "Pozor, nestačilo by napsat, že je dělatelná 2ma a 6ti, že jo? No, si se dvakrát česky taky 12, ale teď to nefunguje, protože prostě ta 6 má v sobě tu dvojku, tak je obceženou v tom svým prvočíselným rozkladu, takže tohle by mi nestačilo, protože třeba příklad 6 je dělatelná dvěma i šesti, ale 12 není."
+        }
+      ]
+    },
+    "tc.pripady": {
+      "co": "Rozbor podľa zvyškov vynechá niektorý zvyšok $n$",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "prosem-2122-6",
+          "t": "0:30:43",
+          "citat": "Já teďka zase si rozložím to N, si rozeberu pět případů, prostě podle toho, jaký dává zbytek N podělení pěti. To je jako univerzální postup, který se můžete vyzkoušet."
+        }
+      ]
+    },
+    "tc.jednoznacnost": {
+      "co": "Chýba zdôvodnenie, prečo sú riešenia práve jedna trieda modulo $\\operatorname{lcm}$ modulov",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "legersky-26-11",
+          "t": "1:14:17",
+          "citat": "Dokonce teda vím, že pokud to řešení existuje, tak je určeno jednoznačně modulo nejmenší společný násobek tady všech těch modulů."
+        },
+        {
+          "z": "skripta",
+          "veta": "dml-tc-zcvoz"
+        }
+      ]
+    },
+    "tc.definicia": {
+      "co": "Deliteľnosť nie je rozpísaná podľa definície (celé $k$ s $b=k\\cdot a$)",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "skripta",
+          "veta": "dml-tc-delitelnost"
+        }
+      ]
+    },
+    "tc.zvysok": {
+      "co": "Zvyšok nie je v $\\{0,\\dots,d-1\\}$",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "skripta",
+          "veta": "dml-tc-deleni"
         }
       ]
     }
@@ -1002,6 +1186,582 @@
       "strhy": [
         "mz.overenie",
         "mz.jeden-pripad"
+      ]
+    },
+    "dml-mi-chyba": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Základný krok: platí, alebo chýba",
+          "body": 1
+        },
+        {
+          "text": "Indukčný krok: pre ktoré $n$ a prečo zlyhá, alebo že platí",
+          "body": 3
+        },
+        {
+          "text": "Záver: či úvaha platí; ak nie, kde zlyhá, a pri nepravdivom tvrdení protipríklad (alebo oprava dôkazu, ak sa dá)",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mi.silna-zk",
+        "mi.vsetky-n",
+        "mi.zk",
+        "mz.overenie"
+      ],
+      "zavery": true
+    },
+    "dml-mi-krok": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Kam krok dosiahne: z každého základného kroku len o $k$ hore",
+          "body": 2
+        },
+        {
+          "text": "Či každé $n$ dosiahne niektorý základný krok",
+          "body": 2
+        },
+        {
+          "text": "Záver: plynie, alebo neplynie; ak nie, konkrétne $n$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mi.zaver"
+      ]
+    },
+    "dml-mi-induktivna": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Odhad množiny $M$",
+          "body": 1
+        },
+        {
+          "text": "$S\\subseteq M$ štrukturálnou indukciou: počiatočné prvky aj každé pravidlo",
+          "body": 3
+        },
+        {
+          "text": "$M\\subseteq S$: každý prvok $M$ sa dá vyrobiť pravidlami",
+          "body": 3
+        },
+        {
+          "text": "Záver $S=M$",
+          "body": 1,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mi.strukturalna",
+        "mi.zk",
+        "mz.jeden-pripad",
+        "mi.zaver"
+      ]
+    },
+    "dml-mz-inkluzia": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozhodnutie, či tvrdenie platí",
+          "body": 1,
+          "vysledok": true
+        },
+        {
+          "text": "Prvý smer, alebo protipríklad",
+          "body": 3
+        },
+        {
+          "text": "Druhý smer, alebo overenie protipríkladu",
+          "body": 3
+        },
+        {
+          "text": "Záver",
+          "body": 1
+        }
+      ],
+      "strhy": [
+        "mz.smer",
+        "mz.inkluzie",
+        "mz.venn",
+        "mz.syntax",
+        "mz.jeden-pripad",
+        "mz.overenie"
+      ]
+    },
+    "dml-mz-mnoziny": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Postup: príslušnosť rozpísaná podľa definícií operácií a prvky posúdené, alebo zdôvodnený výpočet množinovými zákonmi",
+          "body": 3
+        },
+        {
+          "text": "Výsledná množina",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mz.syntax"
+      ]
+    },
+    "dml-mz-obory": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Definičný obor $D_f$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Obor hodnôt $H_f$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mz.n0"
+      ],
+      "zavery": true
+    },
+    "dml-mz-sipky": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Injektivita s dvojicou prvkov alebo zdôvodnením",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Surjektivita s prvkom bez vzoru alebo zdôvodnením",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Obraz množiny",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Vzor množiny",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mz.overenie",
+        "mz.vzor",
+        "mz.syntax"
+      ],
+      "otazky": true
+    },
+    "dml-mz-zlozenie": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Hodnoty zloženia $f\\circ g$, ktoré zadanie pýta: najprv $g$, potom $f$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Prostosť zloženia",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Inverzia, ak ju zadanie pýta: šípky obrátené",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "mz.poradie",
+        "mz.inverzia"
+      ],
+      "otazky": true,
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Inverzia overená tým, že obe zloženia dajú identitu",
+          "zdroje": [
+            {
+              "z": "skripta",
+              "veta": "dml-mz-inverze"
+            }
+          ]
+        }
+      ]
+    },
+    "dml-tc-binary": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Zvyšok základu a $\\gcd(a,m)$: či sa dá použiť Eulerova veta",
+          "body": 2
+        },
+        {
+          "text": "Exponent ako súčet mocnín dvojky",
+          "body": 2
+        },
+        {
+          "text": "Zvyšky $a^{2^j}$ umocňovaním na druhú",
+          "body": 2
+        },
+        {
+          "text": "Výsledok ako súčin zvyškov",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.nesudel",
+        "tc.exponent",
+        "tc.rovnost"
+      ]
+    },
+    "dml-tc-pow-binary": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Základ nahradený zvyškom",
+          "body": 1
+        },
+        {
+          "text": "Exponent zmenšený Eulerovou vetou: $\\gcd(a,m)=1$ a $\\varphi(m)$",
+          "body": 3
+        },
+        {
+          "text": "Zvyšná mocnina a výsledok",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.exponent",
+        "tc.nesudel",
+        "tc.phi"
+      ]
+    },
+    "dml-tc-pow-crt": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozklad modulu na nesúdeliteľné činitele",
+          "body": 2
+        },
+        {
+          "text": "Zvyšok modulo každý činiteľ: Eulerova veta s podmienkou, alebo deliteľnosť",
+          "body": 2
+        },
+        {
+          "text": "Sústava kongruencií zo zvyškov",
+          "body": 2
+        },
+        {
+          "text": "Spojenie sústavy a výsledok",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.nesudel",
+        "tc.exponent",
+        "tc.phi",
+        "tc.rovnost",
+        "tc.modul"
+      ]
+    },
+    "dml-tc-inv-euler": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Podmienka $\\gcd(a,m)=1$: inverzia existuje, alebo nie",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "$\\varphi(m)$ z rozkladu, ak inverzia existuje",
+          "body": 2
+        },
+        {
+          "text": "Inverzia ako $a^{\\varphi(m)-1}$, ak existuje",
+          "body": 2
+        },
+        {
+          "text": "Výsledok v $\\{0,\\dots,m-1\\}$, alebo záver, že inverzia neexistuje",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.nesudel",
+        "tc.phi",
+        "tc.rozsah",
+        "tc.rovnost"
+      ]
+    },
+    "dml-tc-deleni": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Delenie so zvyškom, alebo priame overenie $a=qd+r$",
+          "body": 2
+        },
+        {
+          "text": "Podiel a zvyšok s $0\\leq r<d$",
+          "body": 4,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.zvysok",
+        "tc.rovnost"
+      ]
+    },
+    "dml-tc-delitelnost": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozhodnutie, či tvrdenie platí",
+          "body": 1,
+          "vysledok": true
+        },
+        {
+          "text": "Dôkaz z definície deliteľnosti (celé $k$), alebo overený protipríklad",
+          "body": 6
+        },
+        {
+          "text": "Záver",
+          "body": 1
+        }
+      ],
+      "strhy": [
+        "tc.definicia",
+        "mz.jeden-pripad",
+        "mz.overenie"
+      ]
+    },
+    "dml-tc-vsetky-n": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozbor zvyškov $n$ modulo deliteľ alebo modulo jeho nesúdeliteľné činitele (alebo iný platný dôkaz)",
+          "body": 3
+        },
+        {
+          "text": "Každý prípad dopočítaný",
+          "body": 2
+        },
+        {
+          "text": "Záver pre každé $n$",
+          "body": 1,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.delitel",
+        "tc.pripady",
+        "mz.jeden-pripad",
+        "tc.rovnost"
+      ]
+    },
+    "dml-tc-interval": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Každá kongruencia na tvar $x\\equiv r\\pmod{n}$, alebo zistenie, že niektorá riešenie nemá",
+          "body": 2
+        },
+        {
+          "text": "Riešiteľnosť sústavy",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Všetky riešenia modulo $\\operatorname{lcm}$ modulov, alebo záver, že sústava riešenie nemá",
+          "body": 2
+        },
+        {
+          "text": "Riešenia v intervale a či je práve jedno",
+          "body": 2
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.kratenie",
+        "tc.podmienka",
+        "tc.tvar",
+        "tc.modul"
+      ]
+    },
+    "dml-tc-jedine": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Každá kongruencia ekvivalentnými úpravami na tvar $x\\equiv r\\pmod{n}$",
+          "body": 2
+        },
+        {
+          "text": "Riešenie $x\\equiv x_0\\pmod{M}$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Prečo iné riešenia nie sú",
+          "body": 2
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.jednoznacnost",
+        "tc.kratenie",
+        "tc.podmienka",
+        "tc.modul"
+      ]
+    },
+    "dml-tc-redukcia": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Čísla nahradené zvyškami",
+          "body": 2
+        },
+        {
+          "text": "Výsledok a opačný prvok v $\\{0,\\dots,m-1\\}$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost"
+      ]
+    },
+    "dml-tc-rozklad": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozklad $|a|$ a $|b|$ na prvočísla",
+          "body": 2
+        },
+        {
+          "text": "$\\gcd$ z menších exponentov",
+          "body": 3
+        },
+        {
+          "text": "$\\operatorname{lcm}$ z väčších exponentov",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": []
+    },
+    "dml-tc-slovna": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava kongruencií z textu",
+          "body": 2
+        },
+        {
+          "text": "Riešiteľnosť sústavy",
+          "body": 2
+        },
+        {
+          "text": "Riešenie sústavy modulo $\\operatorname{lcm}$ modulov, alebo úplné prehľadanie rozsahu, ktorý text pripúšťa",
+          "body": 2
+        },
+        {
+          "text": "Odpoveď na otázku z textu",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.rovnost",
+        "tc.zlomok",
+        "tc.podmienka",
+        "tc.tvar",
+        "tc.modul"
+      ]
+    },
+    "dml-tc-slovna-ldr": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rovnica z textu",
+          "body": 2
+        },
+        {
+          "text": "Riešiteľnosť a všetky riešenia, alebo dôkaz, že riešenie nie je",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Riešenia, ktoré text pripúšťa (hranice, počet možností), a najlepšie z nich",
+          "body": 2
+        },
+        {
+          "text": "Odpoveď na otázku z textu",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.podmienka",
+        "tc.ldr-kratenie",
+        "tc.ldr-bez-postupu"
+      ],
+      "bez": [
+        "Koľko minút"
+      ],
+      "uzna": [
+        {
+          "co": "Uhádnuté partikulárne riešenie namiesto rozšíreného Euklidovho algoritmu",
+          "zdroje": [
+            {
+              "z": "prosem-2526-06",
+              "t": "0:33:54",
+              "citat": "Zná, když ho rovnou vidím nějaký jiný řešení, tak ho můžu použít jako to partikulární. A teďka druhá část počívá v tom, že vyřešíme tu takzvanou homogenní rovnici. Je to vlastn stejn princip jako z lin ale te m jedno s tou nenolovou pravou stranou No te najdu v s tou A ty vypadaj n v tomto p Kdy tady vid hled se t rovnice bled modr tentokr 2 kr x plus 3 kr y rovn se 0 A tam ten postup je takovej kdy ta dvojka s tolikou jsou nesoud tak je to hrozn jednoduch Minus 3y. Nechci si pomatovat ten vzoreček, tak to jako odvozuju, jak to musí dopadnout. A když 2x rovná se minus 3y, tak já vím, že protože ta dvojka a trojka jsou nesoudělný,"
+            }
+          ]
+        },
+        {
+          "co": "Všetky spôsoby opísané všeobecným riešením rovnice s celočíselným parametrom; každý spôsob sa zvlášť nerozpisuje",
+          "zdroje": [
+            {
+              "z": "skripta",
+              "veta": "dml-tc-ldr-vsetky"
+            }
+          ]
+        }
       ]
     }
   },

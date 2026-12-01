@@ -23,8 +23,9 @@ class TerminologyTest {
                 f.name == "sources.json" && f.parentFile.name == "coverage" -> emptyList()
                 // the skill register: only what people read (titles, notes, the words a link asks), never ids or refs
                 f.name == "skills.json" && f.parentFile.name == "coverage" -> Regex("\"(title|note|asks|reason)\":\"((?:[^\"\\\\]|\\\\.)*)\"").findAll(src).map { it.groupValues[2].replace("\\\\", "\\") }.toList()
-                // the test page's analysis (files/test): its string values, not the kind ids ("param-span") between them
-                f.extension == "json" && f.parentFile.name == "test" -> Regex("\"((?:[^\"\\\\]|\\\\.)*)\"").findAll(src).map { it.groupValues[1].replace("\\\\", "\\") }.toList()
+                // the test page's analysis (files/test) and the rubrics (files/rubriky): their string values, not the kind
+                // ids ("param-span") between them
+                f.extension == "json" && (f.parentFile.name == "test" || f.parentFile.name == "rubriky") -> Regex("\"((?:[^\"\\\\]|\\\\.)*)\"").findAll(src).map { it.groupValues[1].replace("\\\\", "\\") }.toList()
                 f.extension == "json" -> listOf(src.replace("\\\\", "\\"))
                 else -> KotlinStrings(src).all()
             }

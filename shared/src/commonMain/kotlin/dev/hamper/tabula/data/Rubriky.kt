@@ -13,10 +13,10 @@ import dev.hamper.tabula.platform.Assets
 /** A source of a deduction: a recording ([rec]), a past paper ([pisomka]) or the textbook, by its name. */
 data class RubrikaZdroj(val id: String, val nazov: String, val rec: String? = null, val pisomka: String? = null)
 
-/** One citation: the source, the time in a recording, the exact words; or a theorem of the textbook ([veta], an app id). */
+/** One citation: the source, the time in a recording, the exact words; or a theorem or definition of the textbook ([veta], an app id). */
 data class Citacia(val zdroj: RubrikaZdroj, val t: String? = null, val citat: String? = null, val veta: String? = null) {
     /** "Dombek, prednáška 23. 11. 2026, 1:07:29" */
-    val kde: String get() = listOfNotNull(zdroj.nazov, t, veta?.let { TheoremById[it]?.src?.removePrefix("Skriptá, ") }).joinToString(", ")
+    val kde: String get() = listOfNotNull(zdroj.nazov, t, veta?.let { (TheoremById[it]?.src ?: ConceptById[it]?.src)?.removePrefix("Skriptá, ") }).joinToString(", ")
 }
 
 /**
@@ -37,15 +37,32 @@ data class RiadokRubriky(val text: String, val body: Int, val vysledok: Boolean 
 data class TypRubriky(
     val typ: String, val body: Int, val odhad: Boolean, val bodyZ: List<String>, val riadky: List<RiadokRubriky>?,
     val strhy: List<Strh>, val uzna: List<Pair<String, List<Citacia>>>,
+    /** Every choice part of the type is a result the app checks on the paper, also one among formulas ("$h=2$ pre $a=1$"). */
+    val zavery: Boolean = false,
+    /**
+     * Parts the app does not look for on the paper, by words of their question (every variant of the generator): their
+     * right value depends on the student's own choice (coordinates in the basis the student found, a particular
+     * solution with other free unknowns), so one sample would call a right paper wrong.
+     */
+    val bez: List<String> = emptyList(),
+    /** The task asks some things only in its parts (the sets $M$, $N$ of an image): the photo flow shows their questions. */
+    val otazky: Boolean = false,
+    /** False: no step-by-step GEM check (a determinant may use column operations). */
+    val gem: Boolean = true,
+    /** Every number the type asks is a result (the inversions, the inverse permutation), not only the last one. */
+    val cisla: Boolean = false,
 )
 
 class Rubriky(val kurz: String, val zdroje: Map<String, RubrikaZdroj>, val strhy: Map<String, Strh>, val typy: Map<String, TypRubriky>, val temy: Map<String, List<Strh>>) {
     /** The rubric of a generator or template id (a variant id falls back to its template). */
     fun typ(id: String): TypRubriky? = typy[id] ?: TemplateOf[id]?.let { typy[it] }
 
-    /** The deductions for a type: its own list, else its topic's (the id's first two parts), always with the general ones. */
+    /**
+     * The deductions for a type: its own list, else its topic's (the id's first two parts), always with the general ones.
+     * A paper's problem without a type (a definition, a proof) takes the topic "papier" when the course has one.
+     */
     fun strhyPre(id: String?): List<Strh> {
-        val vlastne = id?.let { typ(it)?.strhy } ?: id?.let { i -> temy.entries.firstOrNull { i.startsWith(it.key + "-") || i == it.key }?.value }.orEmpty()
+        val vlastne = id?.let { typ(it)?.strhy } ?: id?.let { i -> temy.entries.firstOrNull { i.startsWith(it.key + "-") || i == it.key }?.value } ?: temy["papier"].orEmpty()
         return Vseobecne.mapNotNull { strhy[it] } + vlastne.filter { it.id !in Vseobecne }
     }
 
@@ -75,6 +92,11 @@ class Rubriky(val kurz: String, val zdroje: Map<String, RubrikaZdroj>, val strhy
                     t.optJSONArray("riadky")?.let { a -> (0 until a.length()).map { i -> a.getJSONObject(i).let { r -> RiadokRubriky(r.getString("text"), r.getInt("body"), r.optBoolean("vysledok", false)) } } },
                     zoznam(t.optJSONArray("strhy")).map { strhy[it] ?: error("$k: unknown deduction $it") },
                     t.optJSONArray("uzna")?.let { a -> (0 until a.length()).map { i -> a.getJSONObject(i).let { u -> u.getString("co") to citacie(u.optJSONArray("zdroje")) } } }.orEmpty(),
+                    t.optBoolean("zavery", false),
+                    zoznam(t.optJSONArray("bez")),
+                    t.optBoolean("otazky", false),
+                    t.optBoolean("gem", true),
+                    t.optBoolean("cisla", false),
                 )
             } }
             val tm = o.optJSONObject("temy")

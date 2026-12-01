@@ -179,7 +179,12 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
         val tone = listOf(Color(248, 246, 238), Color(244, 243, 240), Color(250, 249, 244), Color(240, 236, 224)).random(r)
         val krok = pero.velkost * r.nextDouble(1.55, 1.8)
         val naStranu = ((H - 200) / krok).toInt()
-        return riadky.chunked(naStranu).map { strana ->
+        // a line of matrices is as tall as its rows (and wraps once when long): pages hold lines by their height
+        fun vaha(l: String) = if (l.startsWith("M:") || l.startsWith("D:")) (l.substringBefore("∼").substringBefore("=").count { it == ';' } + 2) * (1 + l.length / 90) else 1
+        val strany = ArrayList<MutableList<String>>()
+        var nh = 0
+        for (l in riadky) { if (strany.isEmpty() || nh + vaha(l) > naStranu) { strany += ArrayList<String>(); nh = 0 }; strany.last() += l; nh += vaha(l) }
+        return strany.map { strana ->
             val page = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
             val g = page.createGraphics()
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
@@ -194,6 +199,7 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
             }
             var y = r.nextDouble(110.0, 160.0)
             for (line in strana) {
+                if (line.startsWith("M:") || line.startsWith("D:")) { y = maticovyRiadok(g, line.substring(2), r.nextDouble(70.0, 110.0), y, W, pero, r, determinant = line.startsWith("D:")) + krok * 0.4; continue }
                 riadokTextu(g, line, r.nextDouble(70.0, 110.0), y, pero, r)
                 y += krok * r.nextDouble(0.95, 1.08)
             }
@@ -210,6 +216,66 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
             val q = r.nextDouble(0.62, 0.9).toFloat()
             Fotka(jpeg(zmensi(img, 2048), q), emptyList(), 0, styl)
         }
+    }
+
+    /**
+     * A line of matrices, as a GEM chain is written: "M: 2 3 | 0 ; 1 1 | 2 ∼{ř2 − ř1} 2 3 | 0 ; 0 −2 | 2". Rows split by ";",
+     * cells by spaces, "|" the bar; between matrices "∼" or "=" (as the student wrote it), a note in {…} above it. The
+     * matrices sit in tall parentheses side by side and wrap; returns the y under them. [y0] is the top of the first row.
+     */
+    private fun maticovyRiadok(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, W: Int, p: Pero, r: Random, determinant: Boolean = false): Double {
+        // a determinant between two straight bars, a matrix in parentheses
+        fun zatvorka(x: Double, y: Double, h: Double, left: Boolean) = if (!determinant) paren(g, x, y, h, p, r, left) else {
+            g.color = p.farba; g.stroke = BasicStroke(p.hrubka, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+            val bx = x + (if (left) p.velkost * 0.25 else 0.0)
+            g.drawLine(bx.roundToInt(), (y + 4).roundToInt(), (bx + r.nextDouble(-4.0, 4.0)).roundToInt(), (y + h - 4).roundToInt())
+        }
+        val casti = Regex("(∼|=)").split(s)
+        val znaky = Regex("(∼|=)").findAll(s).map { it.value }.toList()
+        var x = x0; var y = y0; var lineH = 0.0
+        for ((k, cast) in casti.withIndex()) {
+            var text = cast.trim()
+            val note = Regex("^\\{([^}]*)\\}").find(text)?.let { m -> text = text.substring(m.range.last + 1).trim(); m.groupValues[1] }
+            val rows = text.split(";").map { row -> row.trim().split(Regex("\\s+")).filter { it.isNotEmpty() } }.filter { it.isNotEmpty() }
+            if (rows.isEmpty()) continue
+            val bar = rows.first().indexOf("|").takeIf { it >= 0 }
+            val cells = rows.map { row -> row.filter { it != "|" } }
+            val cols = cells.maxOf { it.size }
+            val cw = p.velkost * 1.0
+            val colW = (0 until cols).map { j -> max(cw, cells.maxOf { it.getOrNull(j)?.length ?: 1 } * p.velkost * 0.55 + cw * 0.35) }
+            val rowH = p.velkost * 1.25
+            val mh = cells.size * rowH + p.velkost * 0.3
+            val mw = colW.sum() + p.velkost * 1.2 + (if (bar != null) p.velkost * 0.6 else 0.0)
+            val sepW = if (k > 0) max(p.velkost * 1.4, (note?.length ?: 0) * p.velkost * 0.26) else 0.0
+            if (k > 0 && x + sepW + mw > W - 50) { x = x0 + r.nextDouble(-10.0, 10.0); y += lineH + p.velkost * 0.9; lineH = 0.0 }
+            if (k > 0) {
+                val tx = x + sepW / 2 - p.velkost * 0.3
+                val ty = y + mh / 2
+                val sep = znaky.getOrNull(k - 1) ?: "∼"
+                if (sep == "=") znak(g, "=", tx, ty + p.velkost * 0.25, p, r, false, 0.9) else znak(g, "\\sim", tx, ty + p.velkost * 0.25, p, r, false, 0.9)
+                note?.let { text(g, it, x, ty - p.velkost * 0.6, p, r, 0.42) }
+                x += sepW + p.velkost * 0.3
+            }
+            zatvorka(x, y, mh, true)
+            var cx = x + p.velkost * 0.6
+            for (j in 0 until cols) {
+                if (bar == j) {
+                    g.color = p.farba; g.stroke = BasicStroke(p.hrubka * 0.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+                    g.drawLine(cx.roundToInt(), (y + 6).roundToInt(), (cx + r.nextDouble(-5.0, 5.0)).roundToInt(), (y + mh - 6).roundToInt())
+                    cx += p.velkost * 0.6
+                }
+                for (i in cells.indices) {
+                    val v = cells[i].getOrNull(j) ?: continue
+                    val est = v.length * p.velkost * 0.5
+                    text(g, v.replace("−", "-"), cx + colW[j] - est - p.velkost * 0.2 + r.nextDouble(-4.0, 4.0), y + (i + 0.82) * rowH + r.nextDouble(-3.0, 3.0), p, r, 1.0)
+                }
+                cx += colW[j]
+            }
+            zatvorka(cx + p.velkost * 0.1, y, mh, false)
+            x = cx + p.velkost * 1.0
+            lineH = max(lineH, mh)
+        }
+        return y + lineH + p.velkost * 0.5
     }
 
     /** One written line: plain characters, "^…" raised and "_…" lowered, smaller. */

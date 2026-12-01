@@ -22,9 +22,9 @@ class RubrikyTest {
         "dml-mi-matica", "dml-mi-rek", "dml-mi-postupnost", "dml-mz-injsurj", "dml-mz-rovnost", "dml-mz-velkosti",
     )
 
-    @Test fun everyDeductionStandsOnItsSource() {
-        val r = Rubriky.kurzu("dml")!!
-        val course = Courses.first { it.id == "dml" }
+    @Test fun everyDeductionStandsOnItsSource() = listOf("dml", "la1").forEach { kurz ->
+        val r = Rubriky.kurzu(kurz) ?: return@forEach
+        val course = Courses.first { it.id == kurz }
         val words = (course.papers.flatMap { p -> p.problems.map { plain(it.text) } } + plain(course.paperHeader)).joinToString("\n")
         val bad = ArrayList<String>()
         for (s in r.strhy.values) {
@@ -32,20 +32,23 @@ class RubrikyTest {
             if (!s.cela && s.body < 1) bad += "${s.id}: no points"
             for (c in s.zdroje) when {
                 c.zdroj.rec != null -> if (c.t == null || !Regex("""\d:\d\d:\d\d""").matches(c.t!!) || c.citat.isNullOrBlank()) bad += "${s.id}: a recording needs its time and the exact words"
-                c.veta != null -> if (TheoremById[c.veta!!] == null) bad += "${s.id}: no theorem ${c.veta}"
+                c.veta != null -> if (TheoremById[c.veta!!] == null && ConceptById[c.veta!!] == null) bad += "${s.id}: no theorem or definition ${c.veta}"
                 c.citat != null -> if (plain(c.citat!!) !in words) bad += "${s.id}: „${c.citat}“ is in no paper of the course nor its header"
                 else -> bad += "${s.id}: a source without words"
             }
         }
         for (t in r.typy.values) for ((co, z) in t.uzna) if (z.isEmpty() || z.any { it.zdroj.rec != null && (it.t == null || it.citat == null) }) bad += "${t.typ}: „$co“ without its source"
-        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+        for ((tema, strhy) in r.temy) if (strhy.isEmpty()) bad += "$kurz: topic $tema without deductions"
+        assertTrue("$kurz:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
     @Test fun everyTypeOfTheTestHasARubricThatAddsUp() {
-        val r = Rubriky.kurzu("dml")!!
         val bad = ArrayList<String>()
-        for (id in dmlTest2) if (r.typ(id) == null) bad += "$id: no rubric"
-        for (t in r.typy.values) {
+        val dml = Rubriky.kurzu("dml")!!
+        for (id in dmlTest2) if (dml.typ(id) == null) bad += "$id: no rubric"
+        // every DML problem type the app generates is graded by its own rubric, not the general deductions alone
+        for (id in DmlGenerators.keys) if (dml.typ(id) == null) bad += "$id: a DML type without its rubric"
+        for (r in listOfNotNull(dml, Rubriky.kurzu("la1"))) for (t in r.typy.values) {
             if (t.typ !in Generators) { bad += "${t.typ}: no such generator"; continue }
             if (t.bodyZ.isEmpty() && !t.odhad) bad += "${t.typ}: points need a paper or the estimate flag"
             val lines = t.riadky?.map { it.body } ?: (0 until 20).firstNotNullOfOrNull { seed ->
@@ -58,6 +61,11 @@ class RubrikyTest {
             if (lines.sum() != t.body) bad += "${t.typ}: lines add up to ${lines.sum()}, not ${t.body}"
             if (lines.any { it < 1 }) bad += "${t.typ}: a line worth nothing"
             if (t.riadky != null && t.riadky!!.none { it.vysledok }) bad += "${t.typ}: no line holds the result"
+            // words that leave a part out match a part in some variant
+            for (w in t.bez) if ((0 until 20).none { seed -> val ex = Generators[t.typ]!!(Random(seed)); val ans = ArrayList<Any>()
+                    ex.parts.any { b -> val p = runCatching { b(ans) }.getOrNull() ?: return@any false; ans.add(when (val a = p.answer) { is Answer.Numbers -> a.expected; is Answer.Choice -> a.correct; is Answer.Vectors -> a.example
+                        is Answer.Pick -> (0 until (1 shl a.options.size)).map { m -> (0 until a.options.size).filter { m shr it and 1 == 1 }.toSet() }.first { it.size in a.count && a.ok(it) }; else -> 1 }); w in p.q.replace('§', '$') } })
+                bad += "${t.typ}: no part asks „$w“"
         }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }

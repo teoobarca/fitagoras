@@ -31,8 +31,10 @@ import kotlin.random.Random
  * as phone photos of handwriting, through the same code as the phone (reading, the app's checks, the judge, the app's
  * rules), against what a grader would do.
  *
- *   cele export --out F.json [--seed N]          every DML problem type of the 2nd test: task, values, rubric, model solution
+ *   cele export --out F.json [--seed N] [--typy id,id | --kurz dml|la1]   problem types (default: the 2nd DML test's):
+ *                                                task, values, rubric, model solution
  *   cele hodnot --sada F.jsonl --out DIR [--paralelne 4] [--len id,id]
+ *   cele kresli --sada F.jsonl --out DIR [--len id,id]   only the photos, as a grading run draws them
  *
  * A case: {"id", "ciel": "gen:<id>:<seed>" | "paper:<paper>:<n>", "druh": "spravne" | "forma" | "postup" | "vypocet" |
  * "zdovodnenie" | "necitatelne", "riadky": [...], "rozmazat": bool, "ocakavane": {"kody": [...]}, "poznamka"}.
@@ -49,7 +51,7 @@ object Cele {
     fun uloha(ciel: String): UlohaCela? {
         val p = ciel.split(':')
         return when (p[0]) {
-            "gen" -> Generators[p[1]]?.invoke(Random(p.getOrNull(2)?.toIntOrNull() ?: 0))?.let { ulohaCela(it, if (p[1].startsWith("dml")) "dml" else "la1") }
+            "gen" -> Generators[p[1]]?.invoke(Random(p.getOrNull(2)?.toIntOrNull() ?: 0))?.let { ulohaCela(it, kurz(p[1])) }
             "paper" -> Courses.firstNotNullOfOrNull { c -> c.papers.firstOrNull { it.id == p[1] }?.let { c to it } }?.let { (c, paper) ->
                 paper.problems.firstOrNull { it.n == p[2].toInt() }?.let { ulohaCela("${paper.name}, príklad ${it.n}", it, c.id) }
             }
@@ -57,28 +59,62 @@ object Cele {
         }
     }
 
+    private fun kurz(gen: String) = dev.hamper.tabula.data.courseOfRoute("gen:$gen")?.id ?: if (gen.startsWith("dml")) "dml" else "la1"
+
     fun main(args: List<String>): Int {
         dev.hamper.tabula.platform.installJvmAssets()
         fun opt(k: String) = args.getOrNull(args.indexOf(k) + 1)?.takeIf { k in args }
         return when (args.firstOrNull()) {
-            "export" -> export(File(opt("--out") ?: error("--out")), opt("--seed")?.toInt() ?: 1)
+            "export" -> export(File(opt("--out") ?: error("--out")), opt("--seed")?.toInt() ?: 1,
+                opt("--typy")?.split(',') ?: opt("--kurz")?.let { k -> Generators.keys.filter { kurz(it) == k }.sorted() } ?: Typy)
+            "kresli" -> kresli(File(opt("--sada") ?: error("--sada")), File(opt("--out") ?: "/tmp/cele-fotky"), opt("--len")?.split(',')?.toSet())
             "hodnot" -> runBlocking { hodnot(File(opt("--sada") ?: error("--sada")), File(opt("--out") ?: "/tmp/cele"), opt("--paralelne")?.toInt() ?: 4, opt("--len")?.split(',')?.toSet()) }
             else -> { System.err.println("cele export|hodnot"); 2 }
         }
     }
 
-    private fun export(out: File, seed: Int): Int {
+    private fun export(out: File, seed: Int, typy: List<String>): Int {
         val a = JSONArray()
-        for (t in if ("--vsetky" in System.getProperty("cele.args", "")) Generators.keys.filter { it.startsWith("dml-") }.sorted() else Typy) {
+        for (t in typy) {
             val ciel = "gen:$t:$seed"
             val u = uloha(ciel) ?: continue
             a.put(JSONObject().put("typ", t).put("ciel", ciel).put("nazov", u.nazov).put("zadanie", u.zadanie).put("body", u.body)
+                .put("vlastna_rubrika", dev.hamper.tabula.data.Rubriky.kurzu(kurz(t))?.typ(t) != null)
+                .put("casti", JSONArray().apply { Generators[t]?.invoke(Random(seed))?.let { ex -> casti(ex).forEach { put(it) } } })
                 .put("riadky_rubriky", JSONArray().apply { u.riadky.forEach { put("${it.text} (${it.body} b)") } })
                 .put("hladane", JSONArray().apply { u.hladane.forEach { put("${it.otazka}" + (it.moznosti?.let { m -> " [možnosti: ${m.joinToString(" | ")}]" } ?: "") + " → správne: ${it.spravne}" + if (it.konecny) " (výsledok)" else "") } })
                 .put("katalog", JSONArray().apply { u.strhy.forEach { put("${it.id}: ${it.co}") } })
                 .put("vzor", u.vzor))
         }
         out.writeText(a.toString()); println("${a.length()} typov → $out"); return 0
+    }
+
+    /** Each part of an exercise: its kind and question, along the right answers (what the reader could look for). */
+    private fun casti(ex: dev.hamper.tabula.data.Exercise): List<String> {
+        val ans = ArrayList<Any>(); val out = ArrayList<String>()
+        for (b in ex.parts) {
+            val p = runCatching { b(ans) }.getOrNull() ?: break
+            out += when (val a = p.answer) {
+                is dev.hamper.tabula.data.Answer.Numbers -> { ans.add(a.expected); "Numbers ${a.labels} = ${a.shown}" }
+                is dev.hamper.tabula.data.Answer.Choice -> { ans.add(a.correct); "Choice ${a.options} → ${a.correct}" }
+                is dev.hamper.tabula.data.Answer.Pick -> { val r = (0 until (1 shl a.options.size)).map { m -> (0 until a.options.size).filter { m shr it and 1 == 1 }.toSet() }.firstOrNull { it.size in a.count && a.ok(it) } ?: emptySet(); ans.add(r); "Pick ${a.options} ${a.count} → $r" }
+                is dev.hamper.tabula.data.Answer.Vectors -> { ans.add(a.example); "Vectors ${a.cells} p=${a.p} count=${a.count} group=${a.group} → ${a.example}" }
+                is dev.hamper.tabula.data.Answer.Paper -> { ans.add(1); "Paper ${a.look} ${a.pts}" }
+            } + " | " + p.q.take(160)
+        }
+        return out
+    }
+
+    /** Only the photos of the cases, as the grading run draws them (to look at the sample papers). */
+    private fun kresli(sada: File, dir: File, len: Set<String>?): Int {
+        dir.mkdirs()
+        val rk = Rukopis(File(tutorData, "fonts").listFiles { f -> f.extension == "ttf" }?.sortedBy { it.name }.orEmpty(), null)
+        for (c in sada.readLines().filter { it.isNotBlank() }.map { JSONObject(it) }.filter { len == null || it.getString("id") in len }) {
+            val id = c.getString("id")
+            val riadky = c.getJSONArray("riadky").let { a -> (0 until a.length()).map { a.getString(it) } }
+            rk.nakresliText(riadky, Random(id.hashCode()), c.optBoolean("rozmazat")).forEachIndexed { i, f -> File(dir, "$id-${i + 1}.jpg").writeBytes(f.jpeg) }
+        }
+        println("→ $dir"); return 0
     }
 
     private val Mena = mapOf("spravne" to "správne", "forma" to "forma", "postup" to "zlý postup", "vypocet" to "chyba vo výpočte", "zdovodnenie" to "chýba zdôvodnenie", "necitatelne" to "nečitateľné")
@@ -90,9 +126,13 @@ object Cele {
         val rk = Rukopis(fonts, null)
         val k = HttpResponses(harnessSiwc(), logCli)
         val n = Nastavenie.z(k.modely()) ?: error("no model")
-        // the rubric is part of the judge's input: a changed rubric is a new configuration, never a stale cache
-        val cfg = "${n.modelCitania}-${n.modelVysvetlenia}-" + (PokynCitaniaCeleho + PokynHodnoteniaCeleho + dev.hamper.tabula.platform.Assets.read("rubriky/dml.json")).hashCode().toUInt().toString(16)
-        val cache = File(dir, "beh-$cfg").apply { mkdirs() }
+        // what the models said is cached by exactly what they were given: the reading by its prompt, the task as the reader
+        // sees it and the photos; the judge by its whole input. A changed rubric asks the judge again only where its input
+        // changed, and the app's rules run on every report.
+        val rubriky = listOf("dml", "la1").joinToString("") { runCatching { dev.hamper.tabula.platform.Assets.read("rubriky/$it.json") }.getOrDefault("") }
+        val cfg = "${n.modelCitania}-${n.modelVysvetlenia}-" + (PokynCitaniaCeleho + PokynHodnoteniaCeleho + rubriky).hashCode().toUInt().toString(16)
+        val cache = File(dir, "cache").apply { mkdirs() }
+        fun h(vararg x: String) = java.security.MessageDigest.getInstance("SHA-256").digest(x.joinToString("\u0000").toByteArray()).joinToString("") { "%02x".format(it) }.take(24)
         val pripady = sada.readLines().filter { it.isNotBlank() }.map { JSONObject(it) }.filter { len == null || it.getString("id") in len }
         val sem = Semaphore(paralelne)
         val vysledky = pripady.map { c ->
@@ -103,30 +143,43 @@ object Cele {
                     val riadky = c.getJSONArray("riadky").let { a -> (0 until a.length()).map { a.getString(it) } }
                     val r = Random(id.hashCode())
                     val fotky = rk.nakresliText(riadky, r, c.optBoolean("rozmazat")).mapIndexed { i, f -> File(fotkyDir, "$id-${i + 1}.jpg").also { it.writeBytes(f.jpeg) }.readBytes() }
-                    val kluc = (riadky.joinToString("\n") + c.getString("ciel") + (if (c.optBoolean("rozmazat")) "rozmazat-2" else "")).hashCode().toUInt().toString(16)
-                    val f = File(cache, "$id-$kluc.json")
-                    // the cache keeps what the models said (the paper read, the judge's answer); the app's rules run
-                    // on it every time, so a report always shows the rules of the code as it is
-                    val surove = if (f.exists()) JSONObject(f.readText()) else {
+                    val foto = h(riadky.joinToString("\n"), if (c.optBoolean("rozmazat")) "rozmazat-2" else "")
+                    val gemKontext = u.kontextGem?.takeIf { u.gemy.isNotEmpty() }
+                    // a task with a set or vectors to read: "v2", the transcript keeps them (v1 dropped them)
+                    val verzia = if (u.hladane.any { it.vyber || it.vektory != null }) listOf("v2") else emptyList()
+                    val fc = File(cache, "citanie-" + h(*(verzia + listOf(n.modelCitania, PokynCitaniaCeleho, dev.hamper.tabula.tutor.vstupCitaniaCeleho(u, fotky.size), foto, gemKontext?.zadanie ?: "-")).toTypedArray()) + ".json")
+                    val surove = JSONObject().put("id", id)
+                    try {
                         val t0 = System.currentTimeMillis()
-                        val o = JSONObject().put("id", id)
-                        try {
+                        val citanie = if (fc.exists()) JSONObject(fc.readText()) else {
+                            // the GEM reader in parallel, as on the phone (tutor/CeleRiesenie.kt, ohodnotCele); its raw text is cached
+                            val gemText = kotlinx.coroutines.coroutineScope { async { gemKontext?.let { kg -> runCatching { dev.hamper.tabula.tutor.sOpakovanim { dev.hamper.tabula.tutor.citaj(k, n, kg, fotky) }.second.text }.getOrNull() } } }
                             val (prep, _) = dev.hamper.tabula.tutor.sOpakovanim { citajCele(k, n, u, fotky) }
-                            val t1 = System.currentTimeMillis()
-                            val kk = over(u, prep)
-                            val s = if (prep.ineZadanie || prep.necitatelne || prep.riadky.isEmpty()) null else dev.hamper.tabula.tutor.sOpakovanim { hodnotCele(k, n, u, prep, kk) }.first
-                            o.put("ms_citanie", t1 - t0).put("ms", System.currentTimeMillis() - t0).put("prepis", prepisJson(prep)).put("sudca", s?.let(::sudcaJson) ?: JSONObject.NULL)
-                        } catch (e: TutorChyba) {
-                            if (e.druh == TutorChyba.Druh.LIMIT) System.err.println("LIMIT: ${e.popis()}")
-                            o.put("chyba", e.popis())
+                            JSONObject().put("prepis", prepisJson(prep)).put("gem", gemText.await() ?: JSONObject.NULL).put("ms_citanie", System.currentTimeMillis() - t0)
+                                .also { fc.writeText(it.toString()) }
                         }
-                        if (!o.has("chyba")) f.writeText(o.toString())
-                        o
+                        val prep = prepisZJson(citanie.getJSONObject("prepis"), u)
+                        val gt = citanie.opt("gem") as? String
+                        val kk = over(u, prep, gemVysledok(u, gt))
+                        var sudca: JSONObject? = null
+                        if (!(prep.ineZadanie || prep.necitatelne || prep.riadky.isEmpty())) {
+                            val fs = File(cache, "sudca-" + h(n.modelVysvetlenia, PokynHodnoteniaCeleho, vstupHodnoteniaCeleho(u, prep, kk)) + ".json")
+                            sudca = if (fs.exists()) JSONObject(fs.readText()) else {
+                                val t1 = System.currentTimeMillis()
+                                val s = dev.hamper.tabula.tutor.sOpakovanim { hodnotCele(k, n, u, prep, kk) }.first
+                                sudcaJson(s).put("ms_sudca", System.currentTimeMillis() - t1).also { fs.writeText(it.toString()) }
+                            }
+                        }
+                        surove.put("prepis", citanie.getJSONObject("prepis")).put("gem", citanie.opt("gem") ?: JSONObject.NULL).put("sudca", sudca ?: JSONObject.NULL)
+                            .put("ms_citanie", citanie.optLong("ms_citanie")).put("ms", citanie.optLong("ms_citanie") + (sudca?.optLong("ms_sudca") ?: 0L))
+                    } catch (e: TutorChyba) {
+                        if (e.druh == TutorChyba.Druh.LIMIT) System.err.println("LIMIT: ${e.popis()}")
+                        surove.put("chyba", e.popis())
                     }
                     val o = JSONObject(surove.toString())
                     if (!o.has("chyba")) {
                         val prep = prepisZJson(o.getJSONObject("prepis"), u)
-                        val kk = over(u, prep)
+                        val kk = over(u, prep, gemVysledok(u, o.opt("gem") as? String))
                         val s = o.optJSONObject("sudca")?.let { sudcaZ(it, u) }
                         val v = vyhodnot(u, prep, kk, s)
                         o.put("vystup", zapis(v)).put("vstup_sudcu", if (s != null) vstupHodnoteniaCeleho(u, prep, kk) else "")
@@ -166,17 +219,22 @@ object Cele {
         md.append("\nSpolu: zhoda ${ok.count { it.getBoolean("zhoda") }}/${ok.size}, správne so stratou ${ok.count { it.getBoolean("spravne_stratilo") }}, zlý výsledok s plnými bodmi ${ok.count { it.getBoolean("zly_vysledok_plne") }}, zlyhania ${rows.size - ok.size}, medián času ${ok.map { it.getLong("ms") }.sorted().getOrElse(ok.size / 2) { 0 } / 1000} s\n\n")
         for (r in ok.filter { !it.getBoolean("zhoda") }) md.append("- ✗ ${r.getString("id")} (${Mena[r.getString("druh")]}): ${r.getInt("body")}/${r.getInt("max")}, kódy ${r.getJSONArray("kody")}, čakané ${r.getJSONArray("ocakavane")}\n")
         for (r in rows.filter { it.has("zlyhanie") }) md.append("- ! ${r.getString("id")}: ${r.getString("zlyhanie")}\n")
-        File(dir, "report-$cfg.md").writeText(md.toString())
-        File(dir, "report-$cfg.json").writeText(JSONArray().apply { rows.forEach { put(it) } }.toString())
-        File(dir, "vystupy-$cfg.jsonl").writeText(vysledky.joinToString("\n") { (c, o) -> JSONObject().put("id", c.getString("id")).put("druh", c.getString("druh")).put("riadky", c.getJSONArray("riadky")).put("o", o).toString() })
+        File(dir, "report-${sada.nameWithoutExtension}-$cfg.md").writeText(md.toString())
+        File(dir, "report-${sada.nameWithoutExtension}-$cfg.json").writeText(JSONArray().apply { rows.forEach { put(it) } }.toString())
+        File(dir, "vystupy-${sada.nameWithoutExtension}-$cfg.jsonl").writeText(vysledky.joinToString("\n") { (c, o) -> JSONObject().put("id", c.getString("id")).put("druh", c.getString("druh")).put("riadky", c.getJSONArray("riadky")).put("o", o).toString() })
         println(md)
         0
     }
 
+    /** The engine's check of the GEMs from the GEM reader's raw answer (null: no GEM in the problem, or no answer). */
+    private fun gemVysledok(u: UlohaCela, text: String?) = text?.let { dev.hamper.tabula.tutor.prepisZJson(it) }?.let { dev.hamper.tabula.tutor.vyhodnot(u.gemy, it) }
+
     private fun prepisJson(p: dev.hamper.tabula.tutor.PrepisCely) = JSONObject()
         .put("strany", JSONArray().apply { p.strany.forEach { put(JSONObject().put("strana", it.strana).put("citatelnost", it.citatelnost.name.lowercase()).put("otocenie", it.otocenie).put("problem", it.problem ?: JSONObject.NULL)) } })
         .put("riadky", JSONArray(p.riadky)).put("nejasne", JSONArray(p.nejasne)).put("ine_zadanie", p.ineZadanie)
-        .put("hodnoty", JSONArray().apply { p.hodnoty.forEach { (i, h) -> put(JSONObject().put("polozka", i).put("hodnoty", JSONArray().apply { h.hodnoty.forEach { put(it ?: JSONObject.NULL) } }).put("volba", h.volba ?: JSONObject.NULL).put("riadok", h.riadok ?: JSONObject.NULL)) } })
+        .put("hodnoty", JSONArray().apply { p.hodnoty.forEach { (i, h) -> put(JSONObject().put("polozka", i).put("hodnoty", JSONArray().apply { h.hodnoty.forEach { put(it ?: JSONObject.NULL) } }).put("volba", h.volba ?: JSONObject.NULL).put("riadok", h.riadok ?: JSONObject.NULL)
+            .put("vyber", JSONArray().apply { h.vyber.orEmpty().forEach { put(it) } })
+            .put("vektory", JSONArray().apply { h.vektory.orEmpty().forEach { v -> put(JSONArray().apply { v.forEach { put(it ?: JSONObject.NULL) } }) } })) } })
         .put("vypocty", JSONArray().apply { p.vypocty.forEach { (r, z) -> put(JSONObject().put("riadok", r ?: JSONObject.NULL).put("zapis", z)) } })
     private fun prepisZJson(o: JSONObject, u: UlohaCela) = dev.hamper.tabula.tutor.prepisCelyZJson(o.toString(), u)!!
     private fun sudcaJson(s: dev.hamper.tabula.tutor.SudcaCely) = JSONObject().put("citatelne", s.citatelne).put("najprv", s.najprv)
@@ -192,6 +250,7 @@ object Cele {
         .put("prepis", JSONArray(v.prepis.riadky))
         .put("hodnoty", JSONArray().apply { v.kontrola.hodnoty.forEach { put(JSONObject().put("co", v.uloha.hladane[it.h].otazka).put("napisane", it.napisane ?: JSONObject.NULL).put("ok", it.ok ?: JSONObject.NULL)) } })
         .put("pocty", JSONArray().apply { v.kontrola.pocty.forEach { put("${it.zapis}: ${it.ok}") } })
+        .put("gem", JSONArray().apply { v.kontrola.gem.forEach { put("${it.ok}: ${it.veta}") } })
         .put("riadky", JSONArray().apply { v.riadky.forEach { r -> put(JSONObject().put("riadok", r.riadok.text).put("ziskane", r.ziskane).put("z", r.riadok.body).put("dobre", r.dobre)
             .put("strhy", JSONArray().apply { r.strhy.forEach { s -> put("${s.strh.id} −${s.body} ${s.kde} ${s.preco}" + if (s.appka) " [appka]" else "") } })) } })
         .put("najprv", v.najprv)

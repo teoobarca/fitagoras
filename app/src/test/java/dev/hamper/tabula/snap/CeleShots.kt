@@ -64,6 +64,16 @@ class CeleShots : Shots() {
         CompositionLocalProvider(LocalTutor provides tutor()) { ExerciseView(ex, solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> } }
     }
 
+    /** LA1 since 1. 12.: a type with its rubric opens with the photo too. */
+    @Test fun la1Ponuka() = shoot("cele-la1-ponuka") {
+        CompositionLocalProvider(LocalTutor provides tutor()) { ExerciseView(Generators.getValue("la1-k4-solve")(Random(1)), solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> } }
+    }
+
+    /** A type that asks some things only in its parts (the sets of an image): its questions stand under the task. */
+    @Test fun sipkyPonuka() = shoot("cele-sipky-ponuka") {
+        CompositionLocalProvider(LocalTutor provides tutor()) { ExerciseView(Generators.getValue("dml-mz-sipky")(Random(1)), solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> } }
+    }
+
     /** The photographed paper graded: the paper with its marked line, the points, the deduction and why, what the app recomputed. */
     @Test fun verdikt() = shoot("cele-verdikt") {
         CompositionLocalProvider(LocalTutor provides tutor(), LocalStore provides store()) {

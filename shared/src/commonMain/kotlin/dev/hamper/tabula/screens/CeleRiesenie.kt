@@ -182,7 +182,7 @@ fun HodnotenieView(h: HodnotenieCele, fotky: List<ByteArray>, opakovane: Map<Str
     }
     // what the app checked itself: each value found on the paper against its own, and the arithmetic it recomputed
     val najdene = h.kontrola.hodnoty.filter { it.ok != null }
-    if (najdene.isNotEmpty() || h.kontrola.pocty.isNotEmpty()) {
+    if (najdene.isNotEmpty() || h.kontrola.pocty.isNotEmpty() || h.kontrola.gem.isNotEmpty()) {
         Spacer(Modifier.height(18.dp))
         Column(Modifier.fillMaxWidth().panel(16.dp).padding(14.dp)) {
             Label("Overila appka")
@@ -204,6 +204,15 @@ fun HodnotenieView(h: HodnotenieCele, fotky: List<ByteArray>, opakovane: Map<Str
                 Text(pocet(h.kontrola.pocty.size, "výpočet", "výpočty", "výpočtov") + " z papiera: " + if (zle.isEmpty()) "všetky sedia." else "${zle.size} nesedí.",
                     style = MaterialTheme.typography.bodyMedium, color = if (zle.isEmpty()) c.ink2 else c.badInk)
                 for (z in zle) Text("riadok ${z.riadok ?: "?"}: ${z.zapis}", style = MaterialTheme.typography.bodySmall, color = c.badInk)
+            }
+            // each GEM recomputed step by step: what the engine found, in its own sentence
+            for (g in h.kontrola.gem) {
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon24(if (g.ok) Res.drawable.ic_check else Res.drawable.ic_x, tint = if (g.ok) c.good else c.badInk, modifier = Modifier.size(20.dp).padding(top = 2.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Rich(vysaditelne(g.veta), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = if (g.ok) c.ink2 else c.badInk)
+                }
             }
         }
     }
@@ -341,6 +350,9 @@ fun CelyPriklad(
                 Spacer(Modifier.height(6.dp))
                 SourceCard(ex.src) {
                     KeepWhole { m -> Rich(ex.prompt, m, style = MaterialTheme.typography.bodyLarge, color = c.ink) }
+                    // a type that asks some things only in its parts (the sets of an image): they belong to the paper too
+                    val otazky = remember(ex) { if (dev.hamper.tabula.data.Rubriky.kurzu(kurz)?.typ(ex.template)?.otazky == true) otazkyCasti(ex, cestaPrikladu(ex)) else emptyList() }
+                    for (q in otazky) { Spacer(Modifier.height(6.dp)); Rich("• $q", style = MaterialTheme.typography.bodyLarge, color = c.ink) }
                 }
                 Spacer(Modifier.height(14.dp))
                 if (h == null && !k.bezi && k.chyba == null) {
@@ -376,8 +388,30 @@ internal fun cestaPrikladu(ex: Exercise): List<Any> {
     return answers
 }
 
-/** The photo of a whole solution is offered where the course has its rubric (data/Rubriky.kt); elsewhere the parts are typed. */
-fun celeRiesenieV(kurz: String): Boolean = dev.hamper.tabula.data.Rubriky.kurzu(kurz) != null
+/**
+ * The photo of a whole solution is offered for a problem type with its own rubric (data/Rubriky.kt); elsewhere the
+ * parts are typed: without one a photo could keep full points with a wrong result the app cannot check.
+ */
+fun celeRiesenieV(kurz: String, typ: String): Boolean = dev.hamper.tabula.data.Rubriky.kurzu(kurz)?.typ(typ) != null
+
+/**
+ * A problem of a paper is graded by its own lines; its photo is offered where the course has rubrics and the problem's
+ * type has one, or the problem has no result the app computes (a definition, a proof: the judge weighs them line by line).
+ */
+fun celeRiesenieV(kurz: String, p: dev.hamper.tabula.data.PaperProblem): Boolean {
+    val r = dev.hamper.tabula.data.Rubriky.kurzu(kurz) ?: return false
+    if (p.ex != null) return r.typ(p.ex.template) != null
+    // without its generator the app checks no value: offered only where the problem has no result to compute (a proof,
+    // a definition), never where a wrong result would keep full points
+    val drill = p.drill ?: return true
+    if (r.typ(drill) == null) return false
+    return bezVysledku.getOrPut(drill) {
+        val g = dev.hamper.tabula.data.genOf(drill)?.let { dev.hamper.tabula.data.Generators[it] } ?: return@getOrPut false
+        runCatching { ulohaCela(g(kotlin.random.Random(0)), kurz).hladane.none { it.konecny } }.getOrDefault(false)
+    }
+}
+
+private val bezVysledku = HashMap<String, Boolean>()
 
 /**
  * Photos taken during a timed practice test, per paper and problem; graded after it is handed in. They are kept with
@@ -558,7 +592,7 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
 @Composable
 fun FotkaNaCas(paper: String, k: Int) {
     LocalTutor.current ?: return
-    if (!celeRiesenieV(paperCourse(paper).id)) return
+    if (!celeRiesenieV(paperCourse(paper).id, paperById(paper).problems[k])) return
     val c = T.c
     val kluc = FotkyNacviku.kluc(paper, k)
     val f = FotkyNacviku.fotky[kluc]

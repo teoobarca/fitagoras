@@ -417,7 +417,7 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
         StepFrame(phase + 1, 3, onClose, closeLabel = "Zavrieť príklad", trailing = { ReportButton { onReport("paper:${paper.id}:${p.n}") } }, footer = {
             when (phase) {
                 0 -> Cta("Spustiť ${p.minutes} ${slovakPlural(p.minutes, "minútu", "minúty", "minút")}", { phase = 1 }, icon = Res.drawable.ic_timer)
-                else -> if (dev.hamper.tabula.tutor.LocalTutor.current != null && celeRiesenieV(paperCourse(paper.id).id)) ButtonRow {
+                else -> if (dev.hamper.tabula.tutor.LocalTutor.current != null && celeRiesenieV(paperCourse(paper.id).id, p)) ButtonRow {
                     Second("Skontrolovať sám", { phase = 2 })
                     Cta("Odfotiť riešenie", { phase = 3 }, icon = Res.drawable.ic_camera)
                 } else Cta("Mám to na papieri", { phase = 2 }, icon = Res.drawable.ic_write)

@@ -13,20 +13,22 @@ import kotlin.random.Random
 /**
  * The whole-solution check keeps its numbers honest whatever the model says (tutor/CeleRiesenie.kt, vyhodnot): over
  * every DML problem type and paper, a result the app computed differently never keeps full points, a result it
- * confirmed never loses points for being "wrong", and the arithmetic it recomputes is recomputed right.
+ * confirmed never loses points for being "wrong", and the arithmetic it recomputes is recomputed right. LA1 too, and
+ * every kind of value the app reads off a paper: numbers, a conclusion, a set, the student's own vectors.
  */
 class CeleRiesenieTest {
     companion object { @BeforeClass @JvmStatic fun setup() = installJvmAssets() }
 
     private val strana = listOf(Strana(1, Strana.Citatelnost.OK, 0, null))
 
-    /** Every task the student can photograph in DML: each generator over seeds, each paper problem. */
+    /** Every task the student can photograph: each generator of both courses over seeds, each paper problem. */
     private fun ulohy(): List<UlohaCela> {
-        // every generator of both courses (LA1 has no rubric yet: the app's own check must hold without a catalogue)
+        // every generator of both courses (a type without a rubric too: the app's own check must hold without a catalogue)
         val gens = Generators.keys.flatMap { g -> (0 until 6).mapNotNull { s -> runCatching { ulohaCela(Generators[g]!!(Random(s)), if (g.startsWith("dml")) "dml" else "la1") }.getOrNull() } }
-        val course = Courses.first { it.id == "dml" }
-        val papers = course.papers.flatMap { p -> p.problems.map { ulohaCela("${p.name}, ${it.n}", it, "dml") } } +
-            (0 until 6).flatMap { s -> course.generatedPaper(s).problems.map { ulohaCela("gen $s, ${it.n}", it, "dml") } }
+        val papers = Courses.flatMap { course ->
+            course.papers.flatMap { p -> p.problems.map { ulohaCela("${p.name}, ${it.n}", it, course.id) } } +
+                (0 until 6).flatMap { s -> course.generatedPaper(s).problems.map { ulohaCela("gen $s, ${it.n}", it, course.id) } }
+        }
         return gens + papers
     }
 
@@ -47,8 +49,17 @@ class CeleRiesenieTest {
             for ((i, h) in u.hladane.withIndex()) {
                 if (!h.konecny) continue
                 // a wrong value: a choice not the right one, or numbers off by one
-                val zla = if (h.moznosti != null) (0 until h.moznosti!!.size).map { HodnotaStudenta(emptyList(), it, 1) }.firstOrNull { h.over(it) == false }
-                    else HodnotaStudenta(h.popisy.map { "987654" }, null, 1).takeIf { h.over(it) == false }
+                // a wrong value: a choice not the right one, a set without one of its elements or with one more, a vector
+                // off by one in a component, or numbers far off
+                val zla = when {
+                    h.vektory != null -> h.vzor.vektory!!.indices.asSequence().flatMap { i -> h.vzor.vektory!![i].indices.map { j -> i to j } }
+                        .map { (i, j) -> HodnotaStudenta(emptyList(), null, 1, vektory = h.vzor.vektory!!.mapIndexed { a, v -> if (a != i) v else v.mapIndexed { b, c -> if (b != j) c else ((cislo(c)!! + dev.hamper.tabula.la.Frac.of(1)).toString()) } }) }
+                        .firstOrNull { h.over(it) == false }
+                    h.vyber -> h.moznosti!!.indices.asSequence().map { k -> h.vzor.vyber!!.toSet().let { v -> if (k in v) v - k else v + k } }
+                        .map { HodnotaStudenta(emptyList(), null, 1, vyber = it.sorted()) }.firstOrNull { h.over(it) == false }
+                    h.moznosti != null -> (0 until h.moznosti!!.size).map { HodnotaStudenta(emptyList(), it, 1) }.firstOrNull { h.over(it) == false }
+                    else -> HodnotaStudenta(h.popisy.map { "987654" }, null, 1).takeIf { h.over(it) == false }
+                }
                 zla ?: continue
                 val p = prepis(u, mapOf(i to zla))
                 val k = over(u, p)
