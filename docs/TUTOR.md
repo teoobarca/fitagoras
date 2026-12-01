@@ -97,7 +97,16 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   `scripts/web-check.py`), `CeleFlowUiTest`, `CeleShots`.
 - **Harness**: `scripts/tutor.sh cele export --out F.json` (typy 2. písomky s úlohou, rubrikou a vzorom),
   `cele hodnot --sada F.jsonl --out DIR` (vzorky ako fotky rukopisu `Rukopis.nakresliText`, tou istou cestou ako
-  telefón; správa po typoch: zhoda, správne bez straty, zlý výsledok s plnými bodmi).
+  telefón; správa po typoch: zhoda, správne bez straty, zlý výsledok s plnými bodmi). Cache drží, čo povedali modely,
+  pravidlá appky sa prerátajú pri každej správe.
+- **Merané 1. 12.** (terra low číta, sol medium hodnotí, cez ChatGPT prihlásenie): 15 typov 2. písomky DML × 6 papierov
+  ako fotky rukopisu (správne; forma; zlý postup so správnym výsledkom; chyba vo výpočte; chýba zdôvodnenie;
+  nečitateľné alebo iný príklad), 90 spolu. Zhoda pomenovaných strhnutí 85/90, každý typ aspoň 5/6; správny papier
+  so stratou bodov 0/15; papier so zlým výsledkom s plnými bodmi 0 (aj `CeleRiesenieTest` na každom type a písomke);
+  medián 20 s. Nezhody: sudca miernejší než autor vzorky (inverzia „$\gcd>1$, teda neexistuje“, čo Legerský
+  výslovne uznáva; dosadenie bez úpravy prvej kongruencie, ktoré je matematicky správne) alebo iný kód pre tú istú
+  chybu. Cestou opravené: vynechaný modul len tam, kde sa mení (inak 4 správne papiere stratili bod), „chýba“ len pri
+  úplne chýbajúcom riadku, nesúdeliteľné moduly podľa ČVOZ, text modelu, ktorý sa zacyklil, sa nezobrazí.
 
 ## Kde je čo
 
