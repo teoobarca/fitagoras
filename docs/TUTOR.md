@@ -77,8 +77,9 @@ Teo: „tútora chcem fakt veľmi poriadne zakomponovať“, „streaming a nat�
 ## Celé riešenie (1. 12.)
 
 Teo: „nechcem, aby to bolo navádzané… tlačidlo, kde odfotím riešenie celého príkladu a FITagoras ho ohodnotí“, ako
-opravujúci písomky. Každý príklad (okrem rozcvičky, tá je rýchly odhad) sa najprv ponúkne celý na papier a jedna fotka
-(„Odfotiť riešenie“); písanie častí („Zadať výsledky“) je druhá cesta. To isté v príklade na čas (po napísaní) a v celej
+opravujúci písomky. Každý príklad typu s vlastnou rubrikou (okrem rozcvičky, tá je rýchly odhad) sa najprv ponúkne celý
+na papier a jedna fotka („Odfotiť riešenie“); písanie častí („Zadať výsledky“) je druhá cesta. Typ bez rubriky sa píše
+po častiach (docs/RUBRIKY.md). To isté v príklade na čas (po napísaní) a v celej
 písomke na čas: pod každým príkladom fotka, hodnotí sa až po odovzdaní, všetky naraz; príklad bez fotky (alebo s
 fotkou, ktorá sa nedala ohodnotiť) ide do sebakontroly ako predtým. Body idú tam, kam body z písania: `onScore`
 podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po riadkoch jej rubriky.
@@ -104,10 +105,11 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   potvrdenie odovzdania) prestane dopĺňať až do obnovenia stránky; v appke sa to bez náhrady každého dialógu opraviť nedá.
 - **Bez siete**: `UkazkovyTutor` odpovedá na obe volania (`UkazkaCele`), web s `?tutor=ukazka` (kontrola
   `scripts/web-check.py`), `CeleFlowUiTest`, `CeleShots`.
-- **Harness**: `scripts/tutor.sh cele export --out F.json` (typy 2. písomky s úlohou, rubrikou a vzorom),
-  `cele hodnot --sada F.jsonl --out DIR` (vzorky ako fotky rukopisu `Rukopis.nakresliText`, tou istou cestou ako
-  telefón; správa po typoch: zhoda, správne bez straty, zlý výsledok s plnými bodmi). Cache drží, čo povedali modely,
-  pravidlá appky sa prerátajú pri každej správe.
+- **Harness**: `scripts/tutor.sh cele export --out F.json [--typy a,b | --kurz la1]` (typy s úlohou, rubrikou, vzorom
+  a časťami), `cele hodnot --sada F.jsonl --out DIR` (vzorky ako fotky rukopisu `Rukopis.nakresliText`, tou istou
+  cestou ako telefón; správa po typoch: zhoda, správne bez straty, zlý výsledok s plnými bodmi), `cele kresli` (len
+  fotky). Cache drží, čo povedali modely, zvlášť čítanie a sudcu podľa ich vstupu; pravidlá appky sa prerátajú pri
+  každej správe.
 - **Merané 1. 12.** (terra low číta, sol medium hodnotí, cez ChatGPT prihlásenie): 15 typov 2. písomky DML × 6 papierov
   ako fotky rukopisu (správne; forma; zlý postup so správnym výsledkom; chyba vo výpočte; chýba zdôvodnenie;
   nečitateľné alebo iný príklad), 90 spolu. Zhoda pomenovaných strhnutí 85/90, každý typ aspoň 5/6; správny papier
@@ -116,6 +118,20 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   výslovne uznáva; dosadenie bez úpravy prvej kongruencie, ktoré je matematicky správne) alebo iný kód pre tú istú
   chybu. Cestou opravené: vynechaný modul len tam, kde sa mení (inak 4 správne papiere stratili bod), „chýba“ len pri
   úplne chýbajúcom riadku, nesúdeliteľné moduly podľa ČVOZ, text modelu, ktorý sa zacyklil, sa nezobrazí.
+- **Všetky typy DML a LA1 (1. 12., druhé kolo).** Každý typ, ktorý DML generuje, má vlastnú rubriku (21 nových: zvyšok
+  indukcie, množín a teórie čísel; relácie a logiku appka negeneruje); LA1 má rubriku pre 27 typov písomky a skúšky
+  (GEM a množina riešení, hodnosť, inverzia, podpriestory, bázy a súradnice, parametre, Frobeniova veta, variety,
+  determinanty) a fotka je pri nich prvá. Appka okrem čísel a záverov kontroluje aj množiny (`Answer.Pick`) a vlastné
+  vektory študenta (`Answer.Vectors`, podľa vlastnosti); GEM na papieri súbežne prečíta čítač GEM a prepočíta engine
+  (`OverPostup`), ten je sudcom aritmetiky (pri determinantoch nie: smú stĺpcové úpravy). Harness: 6 papierov na typ
+  (správne; forma; zlý postup so správnym výsledkom; chyba vo výpočte; chýba zdôvodnenie alebo záver; nečitateľné
+  alebo iný príklad), matice ako skutočný reťazec GEM (riadok `M:`, determinant `D:`), cache zvlášť pre čítanie
+  a sudcu. Merané 1. 12.: DML 126 papierov, zhoda 121/126, každý typ aspoň 5/6; LA1 162 papierov, zhoda 153/162,
+  každý typ aspoň 5/6; správny papier so stratou 0, zlý výsledok s plnými bodmi 0; medián 18 s (DML), 23 s (LA1).
+  Nezhody: sudca miernejší pri chýbajúcom zdôvodnení alebo označení odpovede, alebo iný kód tej istej chyby.
+  Cestou opravené: čítač písal počty v $\mathbb{Z}_p$ ako celočíselné rovnosti (appka hlásila nepravdivú chybu),
+  sudca pri LA1 bral „=“ v $\mathbb{Z}_p$ ako chybu kongruencie, riadky rubriky zviazané s jednou variantou
+  generátora, nepravdivé tvrdenie na papieri sudca prehliadol.
 
 ## Kde je čo
 
@@ -134,7 +150,8 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
 | harness | `jvmMain/.../tutor/harness/`, spúšťa `scripts/tutor.sh` (`tutor --miesto <route> [--otazka …] [FOTKA…]`, `papier posud`) |
 | všeobecná slučka, nástroje, značky | `commonMain/.../tutor/Agent.kt`; miesto `Miesto.kt`; papier `Posudok.kt`, `NaPapier.kt` |
 | panel a vstup | `commonMain/.../screens/TutorPanel.kt`, prvé prihlásenie a bloky `screens/NaPapier.kt` |
-| celé riešenie z fotky (čítanie, kontroly appky, sudca, pravidlá; obrazovky) | `commonMain/.../tutor/CeleRiesenie.kt`, `screens/CeleRiesenie.kt`, rubriky `data/Rubriky.kt` |
+| celé riešenie z fotky (čítanie, kontroly appky, sudca, pravidlá; obrazovky) | `commonMain/.../tutor/CeleRiesenie.kt`, `screens/CeleRiesenie.kt`, rubriky `data/Rubriky.kt` a `files/rubriky/{dml,la1}.json` |
+| fotky testu na čas mimo procesu | `commonMain/.../state/Odkladisko.kt`, `jvmCommonMain/.../state/SuboroveOdkladisko.kt`, `wasmJsMain/.../web/WebOdkladisko.kt` |
 
 ## Web (18. 11.)
 

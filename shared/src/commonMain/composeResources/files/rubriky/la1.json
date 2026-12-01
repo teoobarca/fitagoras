@@ -1,0 +1,2024 @@
+{
+  "kurz": "la1",
+  "o_com": "Za čo opravujúci písomiek BI-LA1 strhávajú body, podľa typu príkladu. Formát a ako ho rozšíriť: docs/RUBRIKY.md. Body za riadky sú odhad appky; typy bez vlastnej rubriky sa píšu po častiach.",
+  "zdroje": {
+    "kleprlik-03-11": {
+      "nazov": "Kleprlík, prednáška 3. 11. 2026",
+      "rec": "3675636163@sirius.fit.cvut.cz"
+    },
+    "kleprlik-06-10": {
+      "nazov": "Kleprlík, prednáška 6. 10. 2026",
+      "rec": "3675636159@sirius.fit.cvut.cz"
+    },
+    "kleprlik-13-10": {
+      "nazov": "Kleprlík, prednáška 13. 10. 2026",
+      "rec": "3675636160@sirius.fit.cvut.cz"
+    },
+    "kleprlik-20-10": {
+      "nazov": "Kleprlík, prednáška 20. 10. 2026",
+      "rec": "3675636161@sirius.fit.cvut.cz"
+    },
+    "kleprlik-24-11": {
+      "nazov": "Kleprlík, prednáška 24. 11. 2026",
+      "rec": "3675636165@sirius.fit.cvut.cz"
+    },
+    "kleprlik-27-10": {
+      "nazov": "Kleprlík, prednáška 27. 10. 2026",
+      "rec": "3675636162@sirius.fit.cvut.cz"
+    },
+    "kleprlik-29-09": {
+      "nazov": "Kleprlík, prednáška 29. 9. 2026",
+      "rec": "3675636158@sirius.fit.cvut.cz"
+    },
+    "klouda-11-11": {
+      "nazov": "Klouda, prednáška 11. 11. 2026",
+      "rec": "3675636331@sirius.fit.cvut.cz"
+    },
+    "klouda-14-10": {
+      "nazov": "Klouda, prednáška 14. 10. 2026",
+      "rec": "3675636328@sirius.fit.cvut.cz"
+    },
+    "klouda-18-11": {
+      "nazov": "Klouda, prednáška 18. 11. 2026",
+      "rec": "3675636332@sirius.fit.cvut.cz"
+    },
+    "klouda-21-10": {
+      "nazov": "Klouda, prednáška 21. 10. 2026",
+      "rec": "3675636329@sirius.fit.cvut.cz"
+    },
+    "klouda-25-11": {
+      "nazov": "Klouda, prednáška 25. 11. 2026",
+      "rec": "3675636333@sirius.fit.cvut.cz"
+    },
+    "krasensky-16-10": {
+      "nazov": "Krásenský, prednáška 16. 10. 2026",
+      "rec": "3675636461@sirius.fit.cvut.cz"
+    },
+    "krasensky-20-11": {
+      "nazov": "Krásenský, prednáška 20. 11. 2026",
+      "rec": "3675636466@sirius.fit.cvut.cz"
+    },
+    "krasensky-23-10": {
+      "nazov": "Krásenský, prednáška 23. 10. 2026",
+      "rec": "3675636462@sirius.fit.cvut.cz"
+    },
+    "krasensky-27-11": {
+      "nazov": "Krásenský, prednáška 27. 11. 2026",
+      "rec": "3675636467@sirius.fit.cvut.cz"
+    },
+    "prosem-2122-1": {
+      "nazov": "Proseminář 1 (21/22)",
+      "rec": "youtube-quA56qwOdQk"
+    },
+    "prosem-2122-2": {
+      "nazov": "Proseminář 2 (21/22)",
+      "rec": "youtube-AuL9bk5mOFA"
+    },
+    "prosem-2122-3": {
+      "nazov": "Proseminář 3 (21/22)",
+      "rec": "youtube-bcFzhk0Vfbc"
+    },
+    "prosem-2122-4": {
+      "nazov": "Proseminář 4 (21/22)",
+      "rec": "youtube-mGSrI3QKV6Q"
+    },
+    "prosem-2223-1": {
+      "nazov": "Proseminář 1 (22/23): matice, soustavy rovnic, konečná tělesa",
+      "rec": "youtube-jV9MIEnWAM0"
+    },
+    "prosem-2223-2": {
+      "nazov": "Proseminář 2 (22/23): vektorové prostory, LN/LZ, obal, báze, dimenze, souřadnice",
+      "rec": "youtube-sLZQteej65M"
+    },
+    "prosem-2223-4": {
+      "nazov": "Proseminář 4 (22/23): Frobeniova věta, variety, determinant",
+      "rec": "youtube-nhpO0gDcN1Q"
+    },
+    "hlavicka": {
+      "nazov": "hlavička zadania písomky"
+    },
+    "skripta": {
+      "nazov": "skriptá BI-LA1"
+    }
+  },
+  "strhy": {
+    "vysledok": {
+      "co": "Výsledok nesedí",
+      "body": 1,
+      "druh": "vysledok",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        }
+      ]
+    },
+    "vypocet": {
+      "co": "Chyba vo výpočte, ďalej sa počíta s ňou",
+      "body": 1,
+      "druh": "vypocet",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        }
+      ]
+    },
+    "krok": {
+      "co": "Krok, ktorý z predošlého neplynie",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        }
+      ]
+    },
+    "zdovodnenie": {
+      "co": "Chýba zdôvodnenie kroku",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        }
+      ]
+    },
+    "zaver": {
+      "co": "Chýba záver alebo označená odpoveď",
+      "body": 1,
+      "druh": "zaver",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        }
+      ]
+    },
+    "chyba": {
+      "co": "Táto časť na papieri nie je",
+      "cela": true,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        }
+      ]
+    },
+    "la.vlnka": {
+      "co": "„$=$“ medzi maticami v reťazci GEM namiesto „$\\sim$“",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "prosem-2223-1",
+          "t": "0:57:19",
+          "citat": "tak tam budeme psát vlnku místo rovná se. Nepište tam rovná se, protože matice se rovnají, jenom když jsou stejný."
+        }
+      ]
+    },
+    "la.bez-postupu": {
+      "co": "Zlý výsledok GEM bez úprav, z ktorých by bolo vidno, ako vznikol",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "prosem-2223-1",
+          "t": "0:58:49",
+          "citat": "tak my si řekneme, když se nám zalo tahle matice, asi neví, jak se dělá gem. A to je špatné, velký hřích. V písemce, pokud nás nepřesvědčíte o tom, že víte, jak se gem dělá. A my nebudeme vědět, co jste dělali za krok,"
+        }
+      ]
+    },
+    "la.prepojenie": {
+      "co": "Matica a GEM bez prepojenia s definíciou: odkiaľ je sústava a ako z jej riešení plynie záver",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "krasensky-23-10",
+          "t": "0:28:30",
+          "citat": "To, že vezmu vektory, napíšu je do sloupců matice a gemuju, tak to není vůbec dostatečné zdůvodnění."
+        },
+        {
+          "z": "klouda-14-10",
+          "t": "1:16:55",
+          "citat": "To bude platit obecně, že řešení typu, máte tam zadání, napíšete matici, uděláte gem a na závěr napíšete jo nebo ne, tak to se nám nelíbí. My chceme, abyste to propojení mezi definicí a řešením té soustavy"
+        },
+        {
+          "z": "hlavicka",
+          "citat": "napište, co jsou proměnné a odkud se vzaly koeficienty."
+        }
+      ]
+    },
+    "la.mnozina": {
+      "co": "Množina riešení zapísaná ako vektor ($S=\\mathbf{x}$) namiesto množiny ($S=\\{\\mathbf{x}\\}$)",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "prosem-2223-1",
+          "t": "1:06:44",
+          "citat": "takže kdybych napsal, jako budete psát mnozí z vás, že S se rovná tohle, tak je to špatně. Tady mám nalevo množina a to napravo je vektor z R3, nebo prvek R3."
+        },
+        {
+          "z": "prosem-2223-1",
+          "t": "1:07:11",
+          "citat": "my chceme říct, že S, množina řešení té soustavy, obsahuje jediný prvek a to zapíšeme takhle. Je to množina, která obsahuje jeden prvek. Na tohle my budeme přísný, protože to vás taky chceme naučit, abyste nebyli matematičtí bordeláři."
+        }
+      ]
+    },
+    "la.hst": {
+      "co": "Počet riešení bez zdôvodnenia (tvar HST, hodnosti alebo iný platný dôvod)",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "kleprlik-06-10",
+          "t": "1:08:47",
+          "citat": "Takže vy se odvoláte na to, že platí jedna z těchto tří věcí, a řeknete, platí jedna z těchto tří věcí, prostě mám tam vedlejší sloupec poslední a ještě další, tak ta soustava má nekonečně mnoho řešení."
+        },
+        {
+          "z": "skripta",
+          "veta": "t1-53"
+        }
+      ]
+    },
+    "la.s0-prava": {
+      "co": "Báza $S_0$ počítaná s pravou stranou namiesto núl",
+      "body": 1,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "krasensky-20-11",
+          "t": "0:21:21",
+          "citat": "Ale stejně prostě vám to ujede a v jednu chvíli tady využijete nějaké z těchto čísel místo toho, abyste tam měli nuly."
+        }
+      ]
+    },
+    "la.regularita": {
+      "co": "Úprava s inverziou bez overenia, že matica je regulárna",
+      "body": 1,
+      "druh": "zdovodnenie",
+      "zdroje": [
+        {
+          "z": "prosem-2122-3",
+          "t": "1:09:52",
+          "citat": "Dalším krokem by měl být ověřit, jestli matice B je regulární."
+        }
+      ]
+    },
+    "la.zp-zlomok": {
+      "co": "Zlomok v $\\mathbb{Z}_p$ namiesto inverzného prvku",
+      "body": 1,
+      "druh": "nezmysel",
+      "zdroje": [
+        {
+          "z": "prosem-2122-1",
+          "t": "0:06:45",
+          "citat": "Jenom ta imerze je. Ta se musí spočítat přímo. Nepište mi tam 1 obj. 4. V Z5 nemůžeme."
+        }
+      ]
+    },
+    "la.dim-soubor": {
+      "co": "„Súbor dimenzie $k$“ namiesto súboru s $k$ vektormi",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "krasensky-16-10",
+          "t": "1:08:38",
+          "citat": "Ale prosím, neříkejte soubor dimenze 3. Je nám to líto, ale dimenze prostě znamená něco úplně jiného a když to napíšete, tak vám za to budeme strhávat body."
+        }
+      ]
+    },
+    "la.soubor-prvok": {
+      "co": "Súbor vektorov zapísaný ako prvok alebo podmnožina $T^n$",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "krasensky-16-10",
+          "t": "1:10:17",
+          "citat": "Ještě prosím, soubor opravdu, tak za prvý, soubor není vektor, takže nepište tady, že tohleto je prvek R2. To je nesmysl."
+        },
+        {
+          "z": "krasensky-16-10",
+          "t": "1:10:38",
+          "citat": "Nepište ani, že to je podmnožina R2. Množina je neuspořádaná a nesmí se v ní opakovat prvky."
+        }
+      ]
+    },
+    "la.schody": {
+      "co": "„Schody“ namiesto hlavných stĺpcov alebo HST",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "prosem-2223-2",
+          "t": "0:25:28",
+          "citat": "Tohle je způsob, jak si to počítá, jak se to pak pozná. A vůbec slovo schody nepíšte do písemky prakticky nikdy."
+        }
+      ]
+    },
+    "la.priklad": {
+      "co": "Všeobecné tvrdenie ukázané len na príklade",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "kleprlik-20-10",
+          "t": "0:50:52",
+          "citat": "Ale to rozhodně mi nepíšte do písemky. Důkaz s příkladem není dobrý, ale pro vás, pro vysvětlení to může být OK."
+        },
+        {
+          "z": "kleprlik-13-10",
+          "t": "0:22:02",
+          "citat": "Tohle se samozřejmě pro příklad, tohle byste neměli dělat, jakože si takhle dokazujete, ale pro tu vizualizaci dobrý."
+        }
+      ]
+    },
+    "la.det-uprava": {
+      "co": "Zmena determinantu pri výmene riadkov alebo násobení riadku nezapočítaná",
+      "body": 1,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "krasensky-27-11",
+          "t": "1:26:52",
+          "citat": "Když prohodíte řádky, tak nesmíte zapomenout před ten determinant napsat minus. Ve chvíli, kdy řádek přenásobíte nějakým číslem, tak nesmíte zapomenout ten determinant vynásobit naopak jako jedna lomeno tohleto číslo, aby se to nezměnilo."
+        },
+        {
+          "z": "klouda-25-11",
+          "t": "1:32:57",
+          "citat": "Je to ale trošku zkomplikovanější tady tím, že si musím hlídat ty dvě operace. Tak když prohazuji řádky 2, měním znamínko, když násobím číslem, musím to s ním vydělit."
+        }
+      ]
+    },
+    "la.det-rovnost": {
+      "co": "„$=$“ medzi determinantmi po úprave, ktorá ho zmenila, bez opravy; alebo „$\\sim$“ medzi determinantmi",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "prosem-2223-4",
+          "t": "1:34:22",
+          "citat": "Rovná se to teď? Nerovná, protože tahle matice vznikla z tohohle prohození dvou řádků."
+        },
+        {
+          "z": "prosem-2122-4",
+          "t": "1:18:28",
+          "citat": "A determinant, já teď píšu tady rovná se, protože to už se mě týká matic, ale to je to determinant, je to číslo, to se rovná."
+        }
+      ]
+    },
+    "la.sarrus": {
+      "co": "Sarrusovo pravidlo pre maticu $4\\times 4$ alebo väčšiu",
+      "cela": true,
+      "druh": "nezmysel",
+      "zdroje": [
+        {
+          "z": "krasensky-27-11",
+          "t": "0:59:18",
+          "citat": "Ale velké varování, a tohle je něco, za co dáváme tři nejmenší mnulu, za příklad s determinantem a někdy dokonce záporné body, protože nás to opravdu štve. My to na těch přednáškách zdůraznujeme, cvičící to většinou zdůraznují na cvičeních."
+        },
+        {
+          "z": "klouda-25-11",
+          "t": "0:56:15",
+          "citat": "Tak a teď důležité upozornění, který je překvapivě aktuální každý ročník a taky každý ročník částečně marný. Sarusovo pravidlo funguje jen pro matice 3 x 3, nikoli pro matice 4 x 4 nebo větší."
+        }
+      ]
+    },
+    "la.det-sucet": {
+      "co": "Všeobecne neplatné $\\det(\\mathbf{A}+\\mathbf{B})=\\det\\mathbf{A}+\\det\\mathbf{B}$ alebo $\\det(\\alpha\\mathbf{A})=\\alpha\\det\\mathbf{A}$ použité ako pravidlo",
+      "cela": true,
+      "druh": "krok",
+      "zdroje": [
+        {
+          "z": "krasensky-27-11",
+          "t": "1:03:03",
+          "citat": "Neexistuje vzoreček. Jo, rozhodně to není tak, že determinant součtu by byl součet determinantů."
+        },
+        {
+          "z": "krasensky-27-11",
+          "t": "1:03:22",
+          "citat": "Když budu chtít spočítat determinant násobku matice, tak vzoreček existuje. A kdy bude dávat pozor tady na přednášce, tak přijde na to, jaký ten vzoreček je. Ale není to alfa krát determinant té matice A."
+        }
+      ]
+    },
+    "la.def-ekvivalent": {
+      "co": "Namiesto definície ekvivalentná vlastnosť (hodnosť, determinant, schody po GEM)",
+      "cela": true,
+      "druh": "nezmysel",
+      "zdroje": [
+        {
+          "z": "klouda-11-11",
+          "t": "0:49:09",
+          "citat": "A když po vás budeme chtít definici, tak bychom chtěli, abyste to napsali. Ne, že je něco ekvivalentní."
+        },
+        {
+          "z": "klouda-11-11",
+          "t": "0:48:26",
+          "citat": "A když mi tam napíšete, regulární matice je matice, již hodnost je N, která má nenulový determinant. No, to se tam vyskytuje nejčastěji. Tak to prostě není definice."
+        },
+        {
+          "z": "prosem-2223-2",
+          "t": "0:24:58",
+          "citat": "Tohle není definice. Nepište nám, že linární soubor je, teda, že soubor, ve kterém je linárně nezávislý, pokud po gemu schody vedou až dolů nebo něco takového. Ne."
+        }
+      ]
+    },
+    "la.def-deklaracia": {
+      "co": "Chýba deklarácia: teleso, rozmery, odkiaľ sú vektory",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "kleprlik-29-09",
+          "t": "0:51:52",
+          "citat": "Je to jenom za dva body, aby jsme se rozsvědčili, abyste se naučili psát text. Takže jenom tak zase, jak má vypadat ta definice. Nejdřív deklarujete prostě nějaké prostředí."
+        },
+        {
+          "z": "kleprlik-20-10",
+          "t": "1:15:51",
+          "citat": "Poznámka, a když to budete psát potom do té definice, v té zkoušku, za počtovým testu, tak nezapomeňte na takový maličkosti, že tohle je LN soubor vektorů z toho Pčka."
+        }
+      ]
+    },
+    "la.def-nula": {
+      "co": "Do definície podpriestoru pridané „obsahuje nulový vektor“",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "krasensky-16-10",
+          "t": "0:46:18",
+          "citat": "tak první, na co se podívám, je rovnou, jestli je tam obsažený nulový vektor. To není součástí definice. Do definice podprostoru to prosím nepište."
+        }
+      ]
+    },
+    "la.def-determinant": {
+      "co": "Definícia determinantu bez $S_n$, permutácie alebo znamienka permutácie",
+      "body": 1,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "kleprlik-24-11",
+          "t": "1:33:29",
+          "citat": "tak máte definovat i zároveň, co je to SN, že to je množina těch permutací, co jsou vůbec ty permutace, co je to znamínko permutace a tím vlastně budete hotovi."
+        },
+        {
+          "z": "krasensky-27-11",
+          "t": "0:42:11",
+          "citat": "Pak musíte napsat, co je to permutace. A pak musíte definovat znamenko, což jsme ještě pořád neudělali. Ale k tomu bychom definovali znamenko, potřebujeme definovat inverzi. Takže za tuhle definici je hodně bodů."
+        }
+      ]
+    }
+  },
+  "typy": {
+    "ln": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava z definície LN, alebo priamo napísaná netriviálna kombinácia pri LZ",
+          "body": 2
+        },
+        {
+          "text": "GEM do HST, ak ho postup potrebuje",
+          "body": 2
+        },
+        {
+          "text": "Netriviálne riešenie (vedľajší stĺpec alebo kombinácia), alebo že je len triviálne",
+          "body": 2
+        },
+        {
+          "text": "Záver LN, alebo LZ",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "LZ ukázaná napísanou netriviálnou kombináciou bez výpočtu GEM",
+          "zdroje": [
+            {
+              "z": "klouda-21-10",
+              "t": "0:53:52",
+              "citat": "dokázat, že nějaký soubor je lineárně závislý, tak když si všimnete, že jeden z vektorů se dá nakombinovat s těch ostatních, nemusíte nic počítat, napíšete jenom, hele, tady ten vektor je tenhle plus třikrát tenhle, takže je to lineárně závislý."
+            }
+          ]
+        }
+      ]
+    },
+    "member": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava pre koeficienty kombinácie, alebo priamo napísaná kombinácia",
+          "body": 2
+        },
+        {
+          "text": "GEM do HST, ak ho postup potrebuje",
+          "body": 2
+        },
+        {
+          "text": "Riešiteľnosť: pravá strana nie je hlavný stĺpec (alebo kombinácia vyšla), alebo je",
+          "body": 2
+        },
+        {
+          "text": "Záver",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok",
+        "la.hst"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "subspace": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Zdôvodnenie: uzavretosť na súčet aj násobok neprázdnej množiny, veta o obale, alebo protipríklad (aj $\\theta\\notin M$)",
+          "body": 6
+        },
+        {
+          "text": "Záver",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.priklad",
+        "la.soubor-prvok"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Pri dôkaze, že množina je podpriestor, netreba dokazovať, že obsahuje nulový vektor; ak ho neobsahuje, podpriestor to nie je",
+          "zdroje": [
+            {
+              "z": "klouda-14-10",
+              "t": "0:43:29",
+              "citat": "A když jste přesvědčeni, že to podprostor je, tak nám nemusíte tam jako dokazovat, že tam nula patří. Potřebujete dokázat tyhle dvě vlastnosti. Z nich už to plyne."
+            },
+            {
+              "z": "klouda-14-10",
+              "t": "0:42:59",
+              "citat": "Takže to nám tam nepište. Dá se to použít, třeba dostanete příklad, ověřte, že tato množina je podprostor. A vy ukážete, že do té množiny nepatří nulový vektor. Tak je jasný, že to podprostor není."
+            }
+          ]
+        }
+      ]
+    },
+    "baza-overit": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "GEM (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením)",
+          "body": 2
+        },
+        {
+          "text": "LN",
+          "body": 2
+        },
+        {
+          "text": "Generovanie (pri $n$ vektoroch v priestore dimenzie $n$ stačí jedna vlastnosť)",
+          "body": 2
+        },
+        {
+          "text": "Záver",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Pri $n$ vektoroch v priestore dimenzie $n$ stačí overiť jednu vlastnosť bázy (LN alebo generovanie)",
+          "zdroje": [
+            {
+              "z": "prosem-2122-2",
+              "t": "0:59:43",
+              "citat": "Písemce ale nám nebude vadit, když řeknete, stačí ověřit i ty lineárně nezávislý, protože je to tříčlený soubor, třidimenzionální prostor. A tím pádem to pak už nutně generuje."
+            },
+            {
+              "z": "kleprlik-27-10",
+              "t": "0:27:25",
+              "citat": "Dobrá, takže už máme tu nejzákladnější větičku, co se nám může hodit do těch písemek. Tak opravdu ověříme jednu vlastnost, takže jsme v R3, máme 3 vektory, ověříme, jestli je LN a nemusíme se štvát s nějakým generováním."
+            }
+          ]
+        }
+      ]
+    },
+    "dim": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "GEM vektorov obalu",
+          "body": 2
+        },
+        {
+          "text": "Báza obalu: pôvodné vektory na pozíciách hlavných stĺpcov, alebo nenulové riadky HST pri vektoroch v riadkoch",
+          "body": 2
+        },
+        {
+          "text": "Dimenzia = počet vektorov bázy",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "span-basis": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Dimenzia $M$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Báza $M$ z daných vektorov",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Ostatné časti, ktoré zadanie pýta (len tie): napr. súradnice $\\mathbf{x}$ v nájdenej báze, nad $\\mathbb{Z}_p$ aj počet prvkov $M$ a či $\\mathbf{x}\\in M$",
+          "body": 2
+        },
+        {
+          "text": "Iná báza a prečo je to báza",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok"
+      ],
+      "bez": [
+        "Súradnice",
+        "Aké sú súradnice"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Pri $n$ vektoroch v priestore dimenzie $n$ stačí overiť jednu vlastnosť bázy (LN alebo generovanie)",
+          "zdroje": [
+            {
+              "z": "prosem-2122-2",
+              "t": "0:59:43",
+              "citat": "Písemce ale nám nebude vadit, když řeknete, stačí ověřit i ty lineárně nezávislý, protože je to tříčlený soubor, třidimenzionální prostor. A tím pádem to pak už nutně generuje."
+            },
+            {
+              "z": "kleprlik-27-10",
+              "t": "0:27:25",
+              "citat": "Dobrá, takže už máme tu nejzákladnější větičku, co se nám může hodit do těch písemek. Tak opravdu ověříme jednu vlastnost, takže jsme v R3, máme 3 vektory, ověříme, jestli je LN a nemusíme se štvát s nějakým generováním."
+            }
+          ]
+        },
+        {
+          "co": "Iná báza alebo iné partikulárne riešenie než vo vzore",
+          "zdroje": [
+            {
+              "z": "klouda-18-11",
+              "t": "0:27:59",
+              "citat": "Takže kdyby se vám stalo naprostým nějakým omylem, třeba při písemce, že zahlídnete řešení někoho vedle a on je jiný, tak to nutně neznamená, že to máte špatně."
+            }
+          ]
+        }
+      ]
+    },
+    "complete": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Doplnenie na bázu (každé platné)",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Ostatné časti, ktoré zadanie pýta (len tie): napr. súradnice v novej báze; nad $\\mathbb{Z}_p$ vektor so zadanými súradnicami, zmysluplná rovnosť alebo nenulové $\\mathbf{y}$ a ich počet",
+          "body": 2
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok"
+      ],
+      "bez": [
+        "Súradnice",
+        "A súradnice",
+        "má súradnice $"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Pri $n$ vektoroch v priestore dimenzie $n$ stačí overiť jednu vlastnosť bázy (LN alebo generovanie)",
+          "zdroje": [
+            {
+              "z": "prosem-2122-2",
+              "t": "0:59:43",
+              "citat": "Písemce ale nám nebude vadit, když řeknete, stačí ověřit i ty lineárně nezávislý, protože je to tříčlený soubor, třidimenzionální prostor. A tím pádem to pak už nutně generuje."
+            },
+            {
+              "z": "kleprlik-27-10",
+              "t": "0:27:25",
+              "citat": "Dobrá, takže už máme tu nejzákladnější větičku, co se nám může hodit do těch písemek. Tak opravdu ověříme jednu vlastnost, takže jsme v R3, máme 3 vektory, ověříme, jestli je LN a nemusíme se štvát s nějakým generováním."
+            }
+          ]
+        },
+        {
+          "co": "Iná báza alebo iné partikulárne riešenie než vo vzore",
+          "zdroje": [
+            {
+              "z": "klouda-18-11",
+              "t": "0:27:59",
+              "citat": "Takže kdyby se vám stalo naprostým nějakým omylem, třeba při písemce, že zahlídnete řešení někoho vedle a on je jiný, tak to nutně neznamená, že to máte špatně."
+            }
+          ]
+        }
+      ]
+    },
+    "coords": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Vektor zo súradníc: lineárna kombinácia vektorov bázy",
+          "body": 3
+        },
+        {
+          "text": "Súradnice vektora: sústava a GEM",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.prepojenie"
+      ],
+      "cisla": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "param": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava alebo matica z definície (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením)",
+          "body": 2
+        },
+        {
+          "text": "GEM, delenie len nenulovým číslom",
+          "body": 2
+        },
+        {
+          "text": "Hodnoty $a$, pri ktorých je rozhodujúci prvok nula",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Záver pre všetky $a$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok",
+        "la.hst"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "param-ln": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava alebo matica z definície (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením)",
+          "body": 2
+        },
+        {
+          "text": "GEM, delenie len nenulovým číslom",
+          "body": 2
+        },
+        {
+          "text": "Hodnoty $a$, pri ktorých je rozhodujúci prvok nula",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Záver pre všetky $a$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok",
+        "la.hst"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "param-basis": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava alebo matica z definície (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením)",
+          "body": 2
+        },
+        {
+          "text": "GEM, delenie len nenulovým číslom",
+          "body": 2
+        },
+        {
+          "text": "Hodnoty $a$, pri ktorých je rozhodujúci prvok nula",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Záver pre všetky $a$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok",
+        "la.hst"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Pri $n$ vektoroch v priestore dimenzie $n$ stačí overiť jednu vlastnosť bázy (LN alebo generovanie)",
+          "zdroje": [
+            {
+              "z": "prosem-2122-2",
+              "t": "0:59:43",
+              "citat": "Písemce ale nám nebude vadit, když řeknete, stačí ověřit i ty lineárně nezávislý, protože je to tříčlený soubor, třidimenzionální prostor. A tím pádem to pak už nutně generuje."
+            },
+            {
+              "z": "kleprlik-27-10",
+              "t": "0:27:25",
+              "citat": "Dobrá, takže už máme tu nejzákladnější větičku, co se nám může hodit do těch písemek. Tak opravdu ověříme jednu vlastnost, takže jsme v R3, máme 3 vektory, ověříme, jestli je LN a nemusíme se štvát s nějakým generováním."
+            }
+          ]
+        }
+      ]
+    },
+    "param-gen": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava alebo matica z definície (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením)",
+          "body": 2
+        },
+        {
+          "text": "GEM, delenie len nenulovým číslom",
+          "body": 2
+        },
+        {
+          "text": "Hodnoty $a$, pri ktorých je rozhodujúci prvok nula",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Záver pre všetky $a$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok",
+        "la.hst"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "param-span": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Sústava alebo matica z definície (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením)",
+          "body": 2
+        },
+        {
+          "text": "GEM, delenie len nenulovým číslom",
+          "body": 2
+        },
+        {
+          "text": "Hodnoty $a$, pri ktorých je rozhodujúci prvok nula",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Záver pre všetky $a$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok",
+        "la.hst"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "param-zp": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Matica z definície",
+          "body": 2
+        },
+        {
+          "text": "Čo rozhoduje",
+          "body": 2
+        },
+        {
+          "text": "Každá hodnota $a\\in\\mathbb{Z}_p$ (aj spolu, ak sa dá zdôvodniť naraz)",
+          "body": 2
+        },
+        {
+          "text": "Záver",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.prepojenie",
+        "la.dim-soubor",
+        "la.soubor-prvok",
+        "la.hst",
+        "la.zp-zlomok"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-rank": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "GEM do HST",
+          "body": 3
+        },
+        {
+          "text": "Hodnosť = počet nenulových riadkov HST",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody"
+      ],
+      "bez": [
+        "Je súbor riadkov"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-rank-param": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "A) GEM, delenie len nenulovým číslom",
+          "body": 2
+        },
+        {
+          "text": "A) Hodnosť pre každú hodnotu $a$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "B) Regularita",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "C) Inverzia pre dané $a$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Inverzia mechanicky úpravou $(\\mathbf{A}\\mid\\mathbf{E})$ bez ďalšieho komentára",
+          "zdroje": [
+            {
+              "z": "kleprlik-03-11",
+              "t": "1:27:55",
+              "citat": "A to je ten mechanický trik, který bez jakéhokoli komentáře v těch zkouškových písemkách či na cvičení můžete dělat. Chcete inverzi k matici?"
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-span-rank": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Dimenzia obalu",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Pridanie $\\mathbf{y}$: hodnosť sa (ne)zmení, alebo sústava",
+          "body": 2
+        },
+        {
+          "text": "Záver",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.prepojenie"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-inverse": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "$(\\mathbf{A}\\mid\\mathbf{E})$ do HST",
+          "body": 2
+        },
+        {
+          "text": "Regularita",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Dopočítaj $(\\mathbf{E}\\mid\\mathbf{A}^{-1})$, ak je $\\mathbf{A}$ regulárna",
+          "body": 2
+        },
+        {
+          "text": "Inverzná matica, alebo záver, že neexistuje",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.regularita"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Inverzia mechanicky úpravou $(\\mathbf{A}\\mid\\mathbf{E})$ bez ďalšieho komentára",
+          "zdroje": [
+            {
+              "z": "kleprlik-03-11",
+              "t": "1:27:55",
+              "citat": "A to je ten mechanický trik, který bez jakéhokoli komentáře v těch zkouškových písemkách či na cvičení můžete dělat. Chcete inverzi k matici?"
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-algebra": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Pravidlá pre inverziu súčinu, transpozície a násobku",
+          "body": 3
+        },
+        {
+          "text": "Upravený výraz",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k4-solve": {
+      "body": 10,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozšírená matica v HST",
+          "body": 2
+        },
+        {
+          "text": "Riešiteľnosť: porovnanie hodností (Frobeniova veta)",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Partikulárne riešenie, ak je sústava riešiteľná",
+          "body": 2
+        },
+        {
+          "text": "Báza $S_0$ a $\\dim S_0=n-h(\\mathbf{A})$, ak je sústava riešiteľná",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "$S=\\tilde{\\mathbf{x}}+\\langle\\dots\\rangle$, alebo $S=\\emptyset$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.mnozina",
+        "la.hst",
+        "la.s0-prava"
+      ],
+      "zavery": true,
+      "bez": [
+        "Partikulárne riešenie s voľnými",
+        "Vektor bázy $S_0$"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Iná báza alebo iné partikulárne riešenie než vo vzore",
+          "zdroje": [
+            {
+              "z": "klouda-18-11",
+              "t": "0:27:59",
+              "citat": "Takže kdyby se vám stalo naprostým nějakým omylem, třeba při písemce, že zahlídnete řešení někoho vedle a on je jiný, tak to nutně neznamená, že to máte špatně."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k4-param": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Riešenie sústavy GEM",
+          "body": 2
+        },
+        {
+          "text": "Parametrický tvar a dimenzia",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Obsahuje vektor? (dosadenie alebo sústava)",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok",
+        "la.mnozina",
+        "la.s0-prava"
+      ],
+      "bez": [
+        "s voľnými premennými"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Iná báza alebo iné partikulárne riešenie než vo vzore",
+          "zdroje": [
+            {
+              "z": "klouda-18-11",
+              "t": "0:27:59",
+              "citat": "Takže kdyby se vám stalo naprostým nějakým omylem, třeba při písemce, že zahlídnete řešení někoho vedle a on je jiný, tak to nutně neznamená, že to máte špatně."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k4-sustava": {
+      "body": 10,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Báza zamerania (podpriestoru) do riadkov, homogénna sústava",
+          "body": 3
+        },
+        {
+          "text": "Báza riešení do riadkov $\\mathbf{A}$",
+          "body": 4,
+          "vysledok": true
+        },
+        {
+          "text": "Pravá strana $\\mathbf{b}=\\mathbf{A}\\mathbf{a}$, ak je zadaná varieta",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody",
+        "la.zp-zlomok"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Neparametrické rovnice postupom z cvičenia (báza do riadkov, riešenie sústavy) bez dôkazu, prečo funguje, ani prečo sú takto získané riadky LN",
+          "zdroje": [
+            {
+              "z": "kleprlik-24-11",
+              "t": "0:59:29",
+              "citat": "To je algoritmický postup, že to tak udělat můžete. Nemusíte to nějak ospravedlňovat jako ty druhé zápočtové pízence, protože ten postup jsme tam neměli."
+            }
+          ]
+        },
+        {
+          "co": "Iná báza alebo iné partikulárne riešenie než vo vzore",
+          "zdroje": [
+            {
+              "z": "klouda-18-11",
+              "t": "0:27:59",
+              "citat": "Takže kdyby se vám stalo naprostým nějakým omylem, třeba při písemce, že zahlídnete řešení někoho vedle a on je jiný, tak to nutně neznamená, že to máte špatně."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k4-equations": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Bod posunutia a smerové vektory",
+          "body": 2
+        },
+        {
+          "text": "Homogénna sústava pre riadky $\\mathbf{A}$",
+          "body": 2
+        },
+        {
+          "text": "Riadky $\\mathbf{A}$ a pravá strana $\\mathbf{b}=\\mathbf{A}\\mathbf{a}$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Rovnice a skúška, alebo zdôvodnenie z konštrukcie",
+          "body": 2
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.schody"
+      ],
+      "zavery": true,
+      "bez": [
+        "Smerové vektory",
+        "dopočítaj pravú stranu"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Zápis úprav pri GEM nie je povinný",
+          "zdroje": [
+            {
+              "z": "prosem-2122-1",
+              "t": "0:52:51",
+              "citat": "Tohle tady psát můžete, nemusíte. Výhoda je pro vás i pro případného opravujícího, když budeme mluvit o písemce, A to je vlastně ten způsob, že tuší, co jste chtěli udělat."
+            }
+          ]
+        },
+        {
+          "co": "Neparametrické rovnice postupom z cvičenia (báza do riadkov, riešenie sústavy) bez dôkazu, prečo funguje, ani prečo sú takto získané riadky LN",
+          "zdroje": [
+            {
+              "z": "kleprlik-24-11",
+              "t": "0:59:29",
+              "citat": "To je algoritmický postup, že to tak udělat můžete. Nemusíte to nějak ospravedlňovat jako ty druhé zápočtové pízence, protože ten postup jsme tam neměli."
+            }
+          ]
+        },
+        {
+          "co": "Iná báza alebo iné partikulárne riešenie než vo vzore",
+          "zdroje": [
+            {
+              "z": "klouda-18-11",
+              "t": "0:27:59",
+              "citat": "Takže kdyby se vám stalo naprostým nějakým omylem, třeba při písemce, že zahlídnete řešení někoho vedle a on je jiný, tak to nutně neznamená, že to máte špatně."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k5-det": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Výpočet (GEM, rozvoj alebo stĺpcové úpravy) so zaznamenanými zmenami determinantu",
+          "body": 4
+        },
+        {
+          "text": "Determinant",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Regularita",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.det-uprava",
+        "la.det-rovnost",
+        "la.sarrus",
+        "la.bez-postupu"
+      ],
+      "gem": false,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k5-parameter": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Determinant (Sarrusovo pravidlo pri $3\\times 3$, rozvoj alebo GEM)",
+          "body": 2
+        },
+        {
+          "text": "Determinant ako výraz v $a$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Regularita pre $a$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.det-uprava",
+        "la.det-rovnost"
+      ],
+      "gem": false,
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k5-pravidla": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Použité pravidlá pre determinant súčinu, inverzie, transpozície a násobku",
+          "body": 3
+        },
+        {
+          "text": "Výsledok v telese",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.det-sucet",
+        "la.zp-zlomok"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k5-znamienko": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Počet inverzií",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Znamienko",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Inverzná permutácia",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Zloženie $\\pi\\circ\\rho$ (najprv $\\rho$)",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [],
+      "cisla": true,
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Počet inverzií zapísaný slovami alebo vlastným označením",
+          "zdroje": [
+            {
+              "z": "kleprlik-24-11",
+              "t": "1:27:31",
+              "citat": "Klidně mi to napíše takhle slovy. Stejně potom, když to budete psát do toho zápoštovky nebo do té zkoušky, tak tady je nějaký IP, kde to vlastně znamená to samý. Takže mi to napíše takhle rovnou, klidně to neřešte."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "temy": {
+    "papier": {
+      "strhy": [
+        "la.def-ekvivalent",
+        "la.def-deklaracia",
+        "la.def-nula",
+        "la.def-determinant",
+        "la.priklad",
+        "la.schody",
+        "la.soubor-prvok",
+        "la.dim-soubor"
+      ]
+    }
+  }
+}
