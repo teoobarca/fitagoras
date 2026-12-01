@@ -185,7 +185,7 @@ fun HodnotenieView(h: HodnotenieCele, fotky: List<ByteArray>, opakovane: Map<Str
     if (najdene.isNotEmpty() || h.kontrola.pocty.isNotEmpty()) {
         Spacer(Modifier.height(18.dp))
         Column(Modifier.fillMaxWidth().panel(16.dp).padding(14.dp)) {
-            Label("Prepočítala appka")
+            Label("Overila appka")
             Spacer(Modifier.height(4.dp))
             for (k in najdene) {
                 val q = h.uloha.hladane[k.h]
@@ -209,12 +209,12 @@ fun HodnotenieView(h: HodnotenieCele, fotky: List<ByteArray>, opakovane: Map<Str
     }
     if (h.najprv.isNotBlank() && !h.plne) {
         Spacer(Modifier.height(14.dp))
-        Label("Najprv oprav")
+        Label("Čo opraviť ako prvé")
         Spacer(Modifier.height(2.dp))
         Rich(vysaditelne(h.najprv), style = MaterialTheme.typography.bodyLarge, color = c.ink)
     }
     Spacer(Modifier.height(10.dp))
-    Text("Body za riadky sú odhad appky podľa rubriky; písomka dáva body za celý príklad. Hodnotí AI cez tvoj ChatGPT a môže sa pomýliť.",
+    Text("Body odhadol Pytagoras podľa rubriky cez tvoj ChatGPT a môže sa mýliť. Písomka dáva jedno číslo za celý príklad.",
         style = MaterialTheme.typography.bodySmall, color = c.ink3)
     opytaj?.let { s -> TutorPanelDialog({ miestoStrhu(h, s) }, onZavri = { opytaj = null }) }
 }
@@ -246,12 +246,12 @@ private fun StrhRiadok(s: StrhNaPapieri, kolkyKrat: Int, onOpytaj: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Rich(s.strh.co + (if (s.kde.isNotEmpty()) " · riadok ${s.kde.joinToString(", ")}" else ""), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.ink)
             if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
-            if (kolkyKrat >= 2) Text(opakovaneSlovom(kolkyKrat) + " to isté.", style = MaterialTheme.typography.labelLarge, color = c.badInk)
+            if (kolkyKrat >= 2) Text(opakovaneSlovom(kolkyKrat) + " to isté.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val z = s.strh.zdroje.firstOrNull { it.citat != null && it.zdroj.rec != null } ?: s.strh.zdroje.firstOrNull()
-                if (z != null && !s.appka) Text(if (zdroj) "Skryť zdroj" else "Zdroj", Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { zdroj = !zdroj }.wrapContentHeight(Alignment.CenterVertically).padding(end = 14.dp),
+                if (z != null && !s.appka) Text(if (zdroj) "Skryť" else "Odkiaľ je pravidlo", Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { zdroj = !zdroj }.wrapContentHeight(Alignment.CenterVertically).padding(end = 14.dp),
                     style = MaterialTheme.typography.labelMedium, color = c.lesson.text)
-                if (LocalTutor.current != null) Text("Opýtať sa", Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onOpytaj).wrapContentHeight(Alignment.CenterVertically),
+                if (LocalTutor.current != null) Text("Spýtať sa Pytagora", Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onOpytaj).wrapContentHeight(Alignment.CenterVertically),
                     style = MaterialTheme.typography.labelMedium, color = c.lesson.text)
             }
             if (zdroj) for (z in s.strh.zdroje.take(2)) {

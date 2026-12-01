@@ -49,7 +49,7 @@ class CeleShots : Shots() {
             {"riadok":11,"zapis":"35*60 = 2100"},{"riadok":11,"zapis":"2100 ≡ 25 (mod 83)"},{"riadok":12,"zapis":"18*25 = 450"},{"riadok":13,"zapis":"450 - 1494 = -1044"}]}"""
 
     private val hodnotenie = """{"citatelne":"ano","riadky":[
-        {"riadok":1,"strhy":[{"kod":"tc.rovnost","kde":[3],"preco":"Na riadku 3 je „${'$'}x=0\\pmod{18}${'$'}“: medzi triedami patrí ${'$'}\\equiv${'$'}."}],"dobre":"Krátenie aj s modulom a podmienka ${'$'}3\\mid 0${'$'} sú správne."},
+        {"riadok":1,"strhy":[{"kod":"tc.rovnost","kde":[3],"preco":"Má byť ${'$'}x\\equiv 0\\pmod{18}${'$'}, nie „${'$'}x=0${'$'}“."}],"dobre":"Krátenie aj s modulom a podmienka ${'$'}3\\mid 0${'$'} sú správne."},
         {"riadok":2,"strhy":[],"dobre":"Inverzia z REA a výsledok ${'$'}x\\equiv 35\\pmod{83}${'$'}."},
         {"riadok":3,"strhy":[],"dobre":"Podmienka ${'$'}\\gcd(18,83)=1${'$'} a modul ${'$'}1494${'$'}."},
         {"riadok":4,"strhy":[],"dobre":"Všetky riešenia aj najväčšie záporné sedia."}],

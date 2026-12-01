@@ -575,7 +575,7 @@ private val paper2025k = PaperProblem(1, 10, "Postupnosť a nerovnosť", pPostup
         Rubric("ZK pre §n=4§ a §n=5§", 2, "proof:dml-mi-p-postupnost"),
         Rubric("IK silnej indukcie, IP pre §k\\in\\{4,\\dots,n\\}§", 2, "proof:dml-mi-p-postupnost"),
         Rubric("Odhad §x_{n+1}<\\sqrt{13}<4§ s vyznačeným IP a rastúcou odmocninou", 3, "proof:dml-mi-p-postupnost"),
-        Rubric("Záver aj pre §n=1,2,3§", 1, "proof:dml-mi-p-postupnost"),
+        Rubric("Záver: platí práve pre §n\\geq 4§, pre §n=1,2,3§ nie", 1, "proof:dml-mi-p-postupnost"),
     ).map { it.copy(text = m(it.text)) },
     m("""§x_n<4§ práve pre §n\geq 4§ (§x_1=x_2=5§, §x_3=4§)."""), null, proofSolution(pPostupnost))
 
@@ -705,7 +705,7 @@ private val paper2026r = PaperProblem(1, 10, "Rekurencia a nerovnosť",
         Rubric("ZK pre §n=2§ a §n=3§", 2, "proof:dml-mi-p-rek"),
         Rubric("IK silnej indukcie, IP pre §k\\in\\{2,\\dots,n\\}§, §n\\geq 3§", 2, "proof:dml-mi-p-rek"),
         Rubric("Odhad §r_{n+1}>2^{n+1}+6\\cdot 2^n=2^{n+3}>2^{n+2}§ s vyznačeným IP", 3, "dml-mi-rek"),
-        Rubric("Záver aj pre §n=0,1§", 1, "proof:dml-mi-p-rek"),
+        Rubric("Záver: platí práve pre §n\\geq 2§, pre §n=0,1§ nie", 1, "proof:dml-mi-p-rek"),
     ).map { it.copy(text = m(it.text)) },
     m("""§r_n>2^{n+1}§ práve pre §n\geq 2§ (§r_0=2§, §r_1=1§, §r_2=${rekR[2]}§)."""), "dml-mi-rek",
     MiStrongPostup.let { pp ->

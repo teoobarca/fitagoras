@@ -92,7 +92,7 @@ private val system2024f = problem(11, "Sústava kongruencií",
 private val system2026r = problem(10, "Sústava kongruencií",
     "Nalezněte všechna řešení následující soustavy kongruencí. Každý svůj krok pečlivě vysvětlujte. Kongruence neřešte hrubou silou. §26^{488}x\\equiv 4\\pmod{21}§, §18x\\equiv 108\\pmod{60}§.",
     tcCombo(TcComboTask(18, 108, 60, 4, 4, 21, base = 26, exp = 488, powerFirst = true, negative = false)), listOf(
-        rb("Prvá: §26\\equiv 5§, §\\gcd(5,21)=1§, Euler s §\\varphi(21)=12§, §488\\equiv 8\\pmod{12}§, §5^8\\equiv 4§", 3, "dml-tc-pow"),
+        rb("Prvá: §26\\equiv 5\\pmod{21}§, §\\gcd(5,21)=1§, Euler s §\\varphi(21)=12§: §488\\equiv 8\\pmod{12}§, teda §5^8\\equiv 4\\pmod{21}§", 3, "dml-tc-pow"),
         rb("Prvá: §4x\\equiv 4\\pmod{21}§, inverzia, §x\\equiv 1\\pmod{21}§", 1, "dml-tc-inv"),
         rb("Druhá: §\\gcd(18,60)=6§ delí §108§, krátenie s modulom §10§, §x\\equiv 6\\pmod{10}§", 3, "dml-tc-lkon"),
         rb("Moduly §21§ a §10§ nesúdeliteľné, dosadenie a §x\\equiv 106\\pmod{210}§ (všetky riešenia)", 3, "dml-tc-crt"),
