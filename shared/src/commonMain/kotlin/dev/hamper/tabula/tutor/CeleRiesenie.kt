@@ -428,6 +428,7 @@ Hodnoť ako cvičiaci tohto kurzu:
 - Správne riešenie inými slovami, iným správnym postupom alebo v inom poradí je správne. Nevyžaduj formulácie zo vzoru ani veci, ktoré kurz nežiada; „UZNÁ SA“ sú veci, ktoré opravujúci výslovne uznávajú.
 - KONTROLA APPKY je záväzná: hodnota, ktorú appka označila za správnu, je správna; hodnota označená za zlú je zlá; výpočet, ktorý appka prepočítala ako nesprávny, je nesprávny. Nikdy jej neprotireč a nič nové nepočítaj. Appka porovnáva len hodnotu v tvare, ako ju našla; medzivýsledok, ktorý zadanie nežiada a iný správny postup nepotrebuje, nevyžaduj.
 - Body sú za napísaný postup, nie za výsledok („neopomeňte žádný logický krok“): riadok BODOVANIA, ktorého obsah zvolený správny postup potrebuje a na papieri chýba (napr. podmienka riešiteľnosti, základný krok), stratí body aj pri správnom výsledku. Čo zadanie výslovne žiada uviesť (kde sa využíva indukčný predpoklad, definíciu skúmanej vlastnosti), musí byť na papieri.
+- „chyba“ len vtedy, keď na papieri nie je nič z toho, čo riadok BODOVANIA chce. Keď to tam je, ale nesprávne alebo neúplne (napr. indukčný krok bez napísaného predpokladu, krok, ktorý z predošlého neplynie), použi kód, ktorý chybu presne pomenúva.
 - Pri každom riadku BODOVANIA vypíš strhnutia (môže ich byť 0). Každé má „kod“ z KATALÓGU, „kde“ = čísla riadkov papiera, kde to je (prázdne, ak niečo chýba), a „preco“: jedna krátka veta po slovensky (do 20 slov), čo presne je na papieri zle alebo čo chýba, s krátkym citátom z prepisu v „…“, ak niečo napísal. Matematika v $…$, každé tvrdenie pravdivé.
 - Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. Vynechaný „(mod m)“ v riadku výpočtu, kde je modul jasný z predošlého riadku a v príklade sa nemení, nie je chyba; chyba je „=“ medzi číslami, ktoré sa rovnajú len modulo, alebo vynechaný modul tam, kde sa v príklade mení. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
 - „dobre“: pri riadku, ktorý je celý v poriadku alebo z časti, jedna krátka veta, čo je správne (do 12 slov), inak prázdny reťazec.
@@ -492,6 +493,19 @@ internal fun opravTex(s: String): String = Regex("[\u0008\u0009\u000B\u000C\u000
     when (m.value[0]) { '\u0008' -> "\\b"; '\u0009' -> "\\t"; '\u000B' -> "\\v"; '\u000C' -> "\\f"; else -> "\\r" }
 }.let { t -> Regex("\\$[^$]*\\$").replace(t) { m -> m.value.replace(Regex("\n(?=[a-z])"), "\\\\n") } }
 
+/**
+ * A model's sentence as the screen may show it: at most [max] characters, cut after a whole sentence; a text that
+ * ran away (1. 12.: one "dobre" of thousands of lines "ot") is dropped. The verdict's points never depend on it.
+ */
+internal fun kratko(s: String, max: Int): String {
+    val t = opravTex(s).trim()
+    if (t.count { it == '\n' } > 3) return ""
+    if (t.length <= max) return t
+    val rez = t.substring(0, max)
+    val koniec = Regex("""[.!?](?=\s|$)""").findAll(rez).lastOrNull()?.range?.last
+    return if (koniec != null) rez.substring(0, koniec + 1) else ""
+}
+
 /** The judge's answer as given (before the app's rules). */
 data class SudcaCely(val citatelne: String, val riadky: Map<Int, Pair<List<Triple<String, List<Int>, String>>, String>>, val najprv: String)
 
@@ -505,12 +519,12 @@ fun sudcaZJson(text: String, u: UlohaCela): SudcaCely? {
         val idx = (r.intOrNull("riadok") ?: continue) - 1
         if (idx !in u.riadky.indices) continue
         val strhy = r.optJSONArray("strhy")?.let { s -> (0 until s.length()).mapNotNull { s.optJSONObject(it) }.map { x ->
-            Triple(x.optString("kod"), x.optJSONArray("kde")?.let { k -> (0 until k.length()).mapNotNull { (k.opt(it) as? Number)?.toInt() } }.orEmpty(), opravTex(x.optString("preco")))
+            Triple(x.optString("kod"), x.optJSONArray("kde")?.let { k -> (0 until k.length()).mapNotNull { (k.opt(it) as? Number)?.toInt() } }.orEmpty(), kratko(x.optString("preco"), 280))
         } }.orEmpty()
         val pred = riadky[idx]
-        riadky[idx] = ((pred?.first.orEmpty()) + strhy) to (opravTex(r.optString("dobre")).ifBlank { pred?.second.orEmpty() })
+        riadky[idx] = ((pred?.first.orEmpty()) + strhy) to (kratko(r.optString("dobre"), 200).ifBlank { pred?.second.orEmpty() })
     }
-    return SudcaCely(c, riadky, opravTex(j.optString("najprv")))
+    return SudcaCely(c, riadky, kratko(j.optString("najprv"), 240))
 }
 
 /* ---- the verdict ------------------------------------------------------------------------------------------ */

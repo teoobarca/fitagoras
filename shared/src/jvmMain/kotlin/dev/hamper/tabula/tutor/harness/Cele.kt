@@ -90,7 +90,8 @@ object Cele {
         val rk = Rukopis(fonts, null)
         val k = HttpResponses(harnessSiwc(), logCli)
         val n = Nastavenie.z(k.modely()) ?: error("no model")
-        val cfg = "${n.modelCitania}-${n.modelVysvetlenia}-" + (PokynCitaniaCeleho + PokynHodnoteniaCeleho).hashCode().toUInt().toString(16)
+        // the rubric is part of the judge's input: a changed rubric is a new configuration, never a stale cache
+        val cfg = "${n.modelCitania}-${n.modelVysvetlenia}-" + (PokynCitaniaCeleho + PokynHodnoteniaCeleho + dev.hamper.tabula.platform.Assets.read("rubriky/dml.json")).hashCode().toUInt().toString(16)
         val cache = File(dir, "beh-$cfg").apply { mkdirs() }
         val pripady = sada.readLines().filter { it.isNotBlank() }.map { JSONObject(it) }.filter { len == null || it.getString("id") in len }
         val sem = Semaphore(paralelne)

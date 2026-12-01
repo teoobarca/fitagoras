@@ -105,6 +105,13 @@ class CeleRiesenieTest {
         assertTrue(vyhodnot(u, ine, over(u, ine), sudca(u)).necitatelne)
     }
 
+    /** A model's text that ran away (1. 12.: a line of thousands of "ot") never reaches the screen; a long one ends on a sentence. */
+    @Test fun aRunawayTextIsDropped() {
+        assertEquals("", kratko("Správne." + "\not".repeat(3000), 200))
+        assertEquals("Prvá veta je tu.", kratko("Prvá veta je tu. " + "slovo ".repeat(100), 120))
+        assertEquals("Krátke.", kratko("Krátke.", 200))
+    }
+
     @Test fun cisloReadsWhatStudentsWrite() {
         assertEquals(Frac.of(-4), cislo("−4")); assertEquals(Frac.of(12), cislo(" 12 ")); assertEquals(Frac.of(4, 3), cislo("4/3")); assertEquals(null, cislo("x"))
     }

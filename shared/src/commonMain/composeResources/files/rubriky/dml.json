@@ -593,6 +593,17 @@
         "tc.tvar",
         "tc.modul",
         "tc.hruba"
+      ],
+      "uzna": [
+        {
+          "co": "Pri nesúdeliteľných moduloch stačí napísať, že ich $\\gcd$ je $1$: sústava má podľa čínskej vety o zvyškoch riešenie",
+          "zdroje": [
+            {
+              "z": "skripta",
+              "veta": "dml-tc-cvoz"
+            }
+          ]
+        }
       ]
     },
     "dml-tc-crt": {
@@ -619,6 +630,17 @@
         "tc.podmienka",
         "tc.modul",
         "tc.hruba"
+      ],
+      "uzna": [
+        {
+          "co": "Pri nesúdeliteľných moduloch stačí napísať, že ich $\\gcd$ je $1$: sústava má podľa čínskej vety o zvyškoch riešenie",
+          "zdroje": [
+            {
+              "z": "skripta",
+              "veta": "dml-tc-cvoz"
+            }
+          ]
+        }
       ]
     },
     "dml-tc-tower": {
