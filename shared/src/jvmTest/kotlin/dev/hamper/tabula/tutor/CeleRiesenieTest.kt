@@ -162,10 +162,17 @@ class CeleRiesenieTest {
         fun dov(vararg riadky: String) = prepisCelyZJson("""{"strany":[],"riadky":[${riadky.joinToString(",")}],"nejasne":[],"ine_zadanie":false,"hodnoty":[],"vypocty":[]}""", u)!!.let { doveryhodneOblasti(it, 2) }.keys
         val poradie = (0 until 8).map { r("l$it", 0.1 + it * 0.05) }
         assertEquals((1..8).toSet(), dov(*poradie.toTypedArray()))
-        // one line out of order (it sits where line 1 is): that line only
-        assertEquals((1..8).toSet() - 6, dov(*poradie.toMutableList().also { it[5] = r("l5", 0.1) }.toTypedArray()))
-        // outside the photo, or on a photo that was not sent
-        assertEquals((1..8).toSet() - 3 - 4, dov(*poradie.toMutableList().also { it[2] = r("l2", 1.2); it[3] = r("l3", 0.25, s = 3) }.toTypedArray()))
+        // one line out of order (it sits where line 1 is): that line, and the line before it that it crosses
+        assertEquals((1..8).toSet() - 6 - 5, dov(*poradie.toMutableList().also { it[5] = r("l5", 0.1) }.toTypedArray()))
+        // two neighbours' regions swapped: which is which is unknown, neither is marked
+        assertEquals((1..8).toSet() - 3 - 4, dov(*poradie.toMutableList().also { it[2] = r("l2", 0.25); it[3] = r("l3", 0.2) }.toTypedArray()))
+        // outside the photo: that line
+        assertEquals((1..8).toSet() - 3, dov(*poradie.toMutableList().also { it[2] = r("l2", 1.2) }.toTypedArray()))
+        // on a photo that was not sent, or photos counted from 0: the reader's photo numbers are off, nothing is marked
+        assertTrue(dov(*poradie.toMutableList().also { it[3] = r("l3", 0.25, s = 3) }.toTypedArray()).isEmpty())
+        assertTrue(dov(*poradie.mapIndexed { k, l -> if (k < 4) l.replace("\"strana\":1", "\"strana\":0") else l.replace("\"strana\":1", "\"strana\":2") }.toTypedArray()).isEmpty())
+        // regions for a few lines only: nothing to check them against
+        assertTrue(dov(*poradie.mapIndexed { k, l -> if (k in 2..3) l else """{"text":"l$k","strana":1,"oblast":null}""" }.toTypedArray()).isEmpty())
         // the order broken as a whole: nothing on that photo
         assertTrue(dov(*poradie.reversed().toTypedArray()).isEmpty())
     }

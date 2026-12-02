@@ -80,6 +80,7 @@ internal fun znackyHodnotenia(h: HodnotenieCele, pocetFotiek: Int): Pair<List<Zn
  */
 private fun polohyPinov(znacky: List<Znacka>, strana: Int, w: Float, h: Float, pin: Float, okraj: Float): List<Pair<Znacka, Offset>> {
     val out = ArrayList<Pair<Znacka, Offset>>()
+    if (w < pin + 8f || h < pin + 8f) return out // not measured yet
     for (z in znacky.mapNotNull { z -> z.oblasti.filter { it.strana == strana }.minByOrNull { it.y0 }?.let { z to it } }.sortedBy { it.second.stred }) {
         val (zn, o) = z
         val vpravo = o.x1.toFloat() * w + pin / 2 + okraj
@@ -146,11 +147,18 @@ private fun ZnackyNaFotke(strana: Int, w: Dp, h: Dp, znacky: List<Znacka>, fajky
 @Composable
 internal fun FotkaSoZnackami(jpg: ByteArray, strana: Int, pocet: Int, znacky: List<Znacka>, fajky: List<Fajka>, onZnacka: (Znacka) -> Unit) {
     val c = T.c
-    // a copy for the column (a phone's 2048 px page would hold ~16 MB per photo); the whole page only while zoomed
-    val img = remember(jpg) { runCatching { zmensi(jpg.decodeToImageBitmap(), 1400) }.getOrNull() }
+    // a copy for the column (a phone's 2048 px page would hold ~16 MB per photo; a timed test shows every problem's
+    // photos at once), decoded off the main thread; the whole page only while zoomed
+    var nacitana by remember(jpg) { mutableStateOf(false) }
+    val nahlad by produceState<ImageBitmap?>(null, jpg) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { zmensi(jpg.decodeToImageBitmap(), 1100) }.getOrNull() }
+        nacitana = true
+    }
     var zvacsena by remember { mutableStateOf(false) }
     val popis = if (pocet > 1) "Tvoj papier, strana ${strana + 1} z $pocet" else "Tvoj papier"
+    val img = nahlad
     if (img == null) {
+        if (!nacitana) { Box(Modifier.fillMaxWidth().aspectRatio(3f / 4).clip(RoundedCornerShape(14.dp)).background(c.sand)); return }
         Box(Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(14.dp)).background(c.sand), contentAlignment = Alignment.Center) {
             Text("Fotku sa nedá zobraziť.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
         }

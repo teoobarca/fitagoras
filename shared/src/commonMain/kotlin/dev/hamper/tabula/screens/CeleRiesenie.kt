@@ -157,7 +157,8 @@ fun CeleStav(k: CeleKontrola, otvorFotak: (() -> Unit)? = null, znova: () -> Uni
             for ((i, f) in k.fotky.withIndex()) { Spacer(Modifier.height(10.dp)); FotkaSoZnackami(f, i, k.fotky.size, emptyList(), emptyList()) {} }
         }
         // one place from the first state to the verdict: the photos stay, the marks and the points come onto them
-        k.bezi || h != null -> VerdiktNaPapieri(if (k.bezi) k.priebezne else h, k.fotky, k.stav.takeIf { k.bezi }, k.opakovane, otvorFotak)
+        // no retake while a check runs: it would start a second one over the first
+        k.bezi || h != null -> VerdiktNaPapieri(if (k.bezi) k.priebezne else h, k.fotky, k.stav.takeIf { k.bezi }, k.opakovane, otvorFotak.takeIf { !k.bezi })
     }
 }
 

@@ -87,6 +87,8 @@ class CeleFlowUiTest {
         assertEquals(1L, (store.strhy["zdovodnenie"] ?: 0).toLong())
         // the mark on the photo opens its deduction: why, where the rule comes from, a question to Pytagoras
         val znacka = SemanticsMatcher("mark 1") { n -> n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("Strhnutie 1:") } }
+        // the photo is decoded off the main thread: its marks come with it
+        waitUntil(5_000) { onAllNodes(znacka, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(znacka, useUnmergedTree = true).onFirst().performClick(); waitForIdle()
         assertTrue("the mark opens its deduction", shows("Odkiaľ je pravidlo") && shows("Spýtať sa Pytagora") && shows("Pytagoras tam prečítal"))
     }

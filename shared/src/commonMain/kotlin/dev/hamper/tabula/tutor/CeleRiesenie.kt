@@ -372,20 +372,26 @@ data class PrepisCely(
  * The regions the screen may mark (docs/TUTOR.md, "Značky na fotke"): a wrong mark is worse than none, so a line's
  * region counts only when it is plausible on its own (inside the photo, the size of a written line) and agrees with the
  * reading order on its photo (lines read one after another lie one under another). A photo where the order breaks for
- * more than a few lines has no trusted region at all: the reader's coordinates are off there as a whole.
+ * more than a few lines, or with too few regions to check one against another, has no trusted region at all: the
+ * reader's coordinates are off there as a whole. A region on a photo that was not sent (photos counted from 0, say)
+ * makes the whole reading's regions untrusted.
  */
 fun doveryhodneOblasti(p: PrepisCely, pocetFotiek: Int): Map<Int, Oblast> {
+    if (p.oblasti.values.any { it.strana !in 0 until pocetFotiek }) return emptyMap()
+    // most lines placed: a reader that gave a region for a few lines only has nothing to check them against
+    if (p.oblasti.size * 2 < p.riadky.size) return emptyMap()
     val out = HashMap<Int, Oblast>()
-    for ((strana, riadky) in p.oblasti.entries.filter { it.value.strana in 0 until pocetFotiek }.groupBy { it.value.strana }) {
+    for ((_, riadky) in p.oblasti.entries.groupBy { it.value.strana }) {
         val zoradene = riadky.sortedBy { it.key }
         val rozumne = zoradene.filter { (_, o) -> rozumna(o) }
+        if (rozumne.size < minOf(3, p.riadky.size)) continue
         // the reading order on the photo: the longest run of lines that go down the page (a line may sit up to half a
         // line above the one before: a wrapped chain, an exponent); a line outside it is out of order
         val n = rozumne.size
+        fun poradie(a: Oblast, b: Oblast) = a.stred <= b.stred + TOLERANCIA * maxOf(a.vyska, b.vyska) / 2
         val dlzka = IntArray(n) { 1 }; val pred = IntArray(n) { -1 }
         for (i in 0 until n) for (j in 0 until i) {
-            val a = rozumne[j].value; val b = rozumne[i].value
-            if (a.stred <= b.stred + TOLERANCIA * maxOf(a.vyska, b.vyska) / 2 && dlzka[j] + 1 > dlzka[i]) { dlzka[i] = dlzka[j] + 1; pred[i] = j }
+            if (poradie(rozumne[j].value, rozumne[i].value) && dlzka[j] + 1 > dlzka[i]) { dlzka[i] = dlzka[j] + 1; pred[i] = j }
         }
         val vPoradi = HashSet<Int>()
         var i = (0 until n).maxByOrNull { dlzka[it] } ?: -1
@@ -394,7 +400,13 @@ fun doveryhodneOblasti(p: PrepisCely, pocetFotiek: Int): Map<Int, Oblast> {
         // two lines in the same place: the reader gave one region twice
         for (k in 1 until n) if (prekryv(rozumne[k].value, rozumne[k - 1].value) > 0.8) { zle += rozumne[k].key; zle += rozumne[k - 1].key }
         val pokazene = (zoradene.size - rozumne.size) + zle.size
-        if (zoradene.isEmpty() || pokazene > maxOf(1, zoradene.size / 5)) continue
+        if (pokazene > maxOf(1, zoradene.size / 5)) continue
+        // a line out of order that crosses its neighbour (two regions swapped): which of the two is right is unknown
+        for (k in 0 until n) if (rozumne[k].key !in vPoradi) {
+            val u = rozumne[k].value
+            if (k > 0 && !poradie(rozumne[k - 1].value, u)) zle += rozumne[k - 1].key
+            if (k < n - 1 && !poradie(u, rozumne[k + 1].value)) zle += rozumne[k + 1].key
+        }
         for ((k, o) in rozumne) if (k !in zle) out[k] = o
     }
     return out
@@ -714,7 +726,7 @@ private fun sudcaZ(j: JSONObject, u: UlohaCela, zhrnutie: String, hotovo: Boolea
         val r = a.optJSONObject(i) ?: continue
         val idx = (r.intOrNull("riadok") ?: continue) - 1
         if (idx !in u.riadky.indices) continue
-        val strhy = r.optJSONArray("strhy")?.let { s -> (0 until s.length()).mapNotNull { s.optJSONObject(it) }.filter { it.has("preco") }.map { x ->
+        val strhy = r.optJSONArray("strhy")?.let { s -> (0 until s.length()).mapNotNull { s.optJSONObject(it) }.filter { hotovo || it.has("preco") }.map { x ->
             StrhSudcu(x.optString("kod"), x.optJSONArray("kde")?.let { k -> (0 until k.length()).mapNotNull { (k.opt(it) as? Number)?.toInt() } }.orEmpty(), kratko(x.optString("preco"), 280))
         } }.orEmpty()
         riadky[idx] = riadky[idx].orEmpty() + strhy
@@ -900,6 +912,8 @@ suspend fun hodnotCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, p: 
     repeat(2) {
         val sb = StringBuilder()
         var posledny: SudcaCely? = null
+        // each attempt starts from nothing on the screen: what a failed one showed is not its verdict
+        onCast(SudcaCely("ano", emptyMap(), "", hotovo = false, riadkyHotove = false))
         val o = klient.odpoved(teloHodnoteniaCeleho(n, u, p, k, usilie)) { d ->
             sb.append(d)
             // a new deduction closed, the scoring lines done, or more of the summary: the screen gets what is there
