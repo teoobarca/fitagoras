@@ -67,7 +67,9 @@ internal fun znackyHodnotenia(h: HodnotenieCele, pocetFotiek: Int): Pair<List<Zn
         val o = s.kde.mapNotNull { dov[it] }
         if (o.isEmpty()) null else Znacka(if (cisluj) ++n else null, s, o)
     }
-    val oznacene = h.strhy.flatMap { it.kde }.toSet()
+    // no tick on a line with a deduction, or with a value or computation the app found wrong (it may have no deduction
+    // of its own: the judge's covers it elsewhere)
+    val oznacene = h.strhy.flatMap { it.kde }.toSet() + h.kontrola.zleHodnoty.mapNotNull { it.riadok } + h.kontrola.zlePocty.mapNotNull { it.riadok }
     // a tick says "this result is right": only a value the app computed, not a chosen answer or form ("Áno", "Ako
     // zapíšeš množinu riešení?"), which would tick a line whose numbers may be wrong
     val fajky = h.kontrola.hodnoty.filter { it.ok == true && it.riadok != null && it.riadok !in oznacene }
@@ -152,9 +154,11 @@ internal fun FotkaSoZnackami(jpg: ByteArray, strana: Int, pocet: Int, znacky: Li
     val c = T.c
     // a copy for the column (a phone's 2048 px page would hold ~16 MB per photo; a timed test shows every problem's
     // photos at once), decoded off the main thread; the whole page only while zoomed
+    // keyed by the photo: a retake never shows the previous paper while the new one decodes
     var nacitana by remember(jpg) { mutableStateOf(false) }
-    val nahlad by produceState<ImageBitmap?>(null, jpg) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { zmensi(jpg.decodeToImageBitmap(), 1100) }.getOrNull() }
+    var nahlad by remember(jpg) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(jpg) {
+        nahlad = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { zmensi(jpg.decodeToImageBitmap(), 1100) }.getOrNull() }
         nacitana = true
     }
     var zvacsena by remember { mutableStateOf(false) }

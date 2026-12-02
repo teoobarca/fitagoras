@@ -926,8 +926,9 @@ suspend fun hodnotCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, p: 
 }
 
 /** A busy server ("overloaded", 1. 12.: 8 of 36 papers in one run) is asked once more after a short pause. */
-suspend fun <T> sOpakovanim(f: suspend () -> T): T = try { f() } catch (e: TutorChyba) {
+suspend fun <T> sOpakovanim(predOpakovanim: () -> Unit = {}, f: suspend () -> T): T = try { f() } catch (e: TutorChyba) {
     if (e.druh != TutorChyba.Druh.NEDOSTUPNE) throw e
+    predOpakovanim()
     kotlinx.coroutines.delay(3000)
     f()
 }
@@ -948,8 +949,10 @@ suspend fun ohodnotCele(
     val k = over(u, p, gem.await())
     if (p.ineZadanie || p.necitatelne || p.riadky.isEmpty()) return@coroutineScope vyhodnot(u, p, k, null)
     onStav("Hodnotím ako opravujúci")
-    onPriebeh(vyhodnot(u, p, k, SudcaCely("ano", emptyMap(), "", hotovo = false, riadkyHotove = false)))
-    val (s, _) = sOpakovanim { hodnotCele(klient, n, u, p, k) { c -> if (c.citatelne != "nie") onPriebeh(vyhodnot(u, p, k, c)) } }
+    val prazdny = vyhodnot(u, p, k, SudcaCely("ano", emptyMap(), "", hotovo = false, riadkyHotove = false))
+    onPriebeh(prazdny)
+    // a failed attempt's deductions and points leave the screen at once, not after the pause before the next one
+    val (s, _) = sOpakovanim({ onPriebeh(prazdny) }) { hodnotCele(klient, n, u, p, k) { c -> if (c.citatelne != "nie") onPriebeh(vyhodnot(u, p, k, c)) } }
     vyhodnot(u, p, k, s)
 }
 
