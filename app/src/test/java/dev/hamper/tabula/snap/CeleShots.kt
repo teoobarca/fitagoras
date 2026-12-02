@@ -13,6 +13,7 @@ import dev.hamper.tabula.state.LocalStore
 import dev.hamper.tabula.state.MemoryStateFile
 import dev.hamper.tabula.state.Store
 import dev.hamper.tabula.tutor.LocalTutor
+import dev.hamper.tabula.tutor.UkazkaCele
 import dev.hamper.tabula.tutor.UkazkovyTutor
 import org.junit.Test
 import kotlin.random.Random
@@ -49,11 +50,9 @@ class CeleShots : Shots() {
             {"riadok":11,"zapis":"35*60 = 2100"},{"riadok":11,"zapis":"2100 ≡ 25 (mod 83)"},{"riadok":12,"zapis":"18*25 = 450"},{"riadok":13,"zapis":"450 - 1494 = -1044"}]}"""
 
     private val hodnotenie = """{"citatelne":"ano","riadky":[
-        {"riadok":1,"strhy":[{"kod":"tc.rovnost","kde":[3],"preco":"Má byť ${'$'}x\\equiv 0\\pmod{18}${'$'}, nie „${'$'}x=0${'$'}“."}],"dobre":"Krátenie aj s modulom a podmienka ${'$'}3\\mid 0${'$'} sú správne."},
-        {"riadok":2,"strhy":[],"dobre":"Inverzia z REA a výsledok ${'$'}x\\equiv 35\\pmod{83}${'$'}."},
-        {"riadok":3,"strhy":[],"dobre":"Podmienka ${'$'}\\gcd(18,83)=1${'$'} a modul ${'$'}1494${'$'}."},
-        {"riadok":4,"strhy":[],"dobre":"Všetky riešenia aj najväčšie záporné sedia."}],
-        "najprv":"Kongruenciu píš vždy so symbolom ${'$'}\\equiv${'$'} a s modulom v zátvorke."}"""
+        {"riadok":1,"strhy":[{"kod":"tc.rovnost","kde":[3],"preco":"Má byť ${'$'}x\\equiv 0\\pmod{18}${'$'}, nie „${'$'}x=0${'$'}“."}]},
+        {"riadok":2,"strhy":[]},{"riadok":3,"strhy":[]},{"riadok":4,"strhy":[]}],
+        "zhrnutie":"Bod ťa stálo „${'$'}x=0\\pmod{18}${'$'}“: kongruenciu píš vždy so symbolom ${'$'}\\equiv${'$'}."}"""
 
     private fun tutor() = UkazkovyTutor("", vyvojar = false, prepisCely = prepis, hodnotenieCele = hodnotenie)
     private fun store() = Store(MemoryStateFile()).also { it.strhy["tc.rovnost"] = 2 }
@@ -74,9 +73,27 @@ class CeleShots : Shots() {
         CompositionLocalProvider(LocalTutor provides tutor()) { ExerciseView(Generators.getValue("dml-mz-sipky")(Random(1)), solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> } }
     }
 
-    /** The photographed paper graded: the paper with its marked line, the points, the deduction and why, what the app recomputed. */
+    /**
+     * The photographed paper graded, read without regions (an older model): the points and the summary, the photo
+     * without a mark, the deduction in the list under it, what the app recomputed.
+     */
     @Test fun verdikt() = shoot("cele-verdikt") {
         CompositionLocalProvider(LocalTutor provides tutor(), LocalStore provides store()) {
+            CelyPriklad(ex, false, frame, "Hotovo", { _, _ -> }, null, {}, {}, otvorFotak = true) { _, _ -> }
+        }
+    }
+
+    /** The stand-in page with its regions: the deduction marked on the photo, a pin that opens it. */
+    @Test fun verdiktZnacka() = shoot("cele-verdikt-znacka") {
+        CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false), LocalStore provides store()) {
+            CelyPriklad(ex, false, frame, "Hotovo", { _, _ -> }, null, {}, {}, otvorFotak = true) { _, _ -> }
+        }
+    }
+
+    /** A photo nobody can read: nothing counted, the photo shown, a retake offered. */
+    @Test fun necitatelne() = shoot("cele-necitatelne") {
+        val p = UkazkaCele.prepis.replace("\"citatelnost\":\"ok\"", "\"citatelnost\":\"necitatelne\"")
+        CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false, prepisCely = p), LocalStore provides store()) {
             CelyPriklad(ex, false, frame, "Hotovo", { _, _ -> }, null, {}, {}, otvorFotak = true) { _, _ -> }
         }
     }

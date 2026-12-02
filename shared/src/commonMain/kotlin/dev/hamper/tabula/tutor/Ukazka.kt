@@ -24,6 +24,8 @@ class UkazkovyTutor(
     /** The whole solution (tutor/CeleRiesenie.kt): the paper as read and the grader's answer. */
     private val prepisCely: String = UkazkaCele.prepis,
     private val hodnotenieCele: String = UkazkaCele.hodnotenie,
+    /** The photos of a whole solution its camera hands over; none given: the stand-in's handwritten page ([UkazkaCele]). */
+    private val fotkyCele: List<ByteArray>? = null,
 ) : TutorSluzba {
     private val stav = MutableStateFlow(pripojenie)
     override val pripojenie: StateFlow<Pripojenie> = stav
@@ -49,11 +51,15 @@ class UkazkovyTutor(
                     listOf(JSONObject().put("type", "function_call").put("call_id", "c1").put("name", nastroj).put("arguments", "{}")))
             }
             val t = when (schema) { "prepis" -> prepis; "prepis_textu" -> prepisTextu; "posudok" -> posudok; "prepis_celeho" -> prepisCely; "hodnotenie" -> hodnotenieCele; else -> vysvetlenie }
-            if (schema == null) t.split(' ').forEach { onText("$it ") }
+            // a JSON answer streams too, in pieces, as the service sends it (the screens show what has arrived)
+            if (schema == null) t.split(' ').forEach { onText("$it ") } else t.chunked(48).forEach { onText(it) }
             return Odpoved(t, "gpt-6.2-sol", Spotreba(4000, 0, 400), 100, 200, null)
         }
         override suspend fun modely() = listOf("gpt-6.2-sol")
     }
+
+    /** The photos of a whole solution, at once and without a camera window (screens/CeleRiesenie.kt, OdfotCele). */
+    suspend fun fotkyCele(): List<ByteArray> = fotkyCele ?: listOf(runCatching { dev.hamper.tabula.res.Res.readBytes(UkazkaCele.fotka) }.getOrDefault(ByteArray(0)))
 
     @Composable
     override fun Fotak(maxStran: Int, onHotovo: (List<ByteArray>) -> Unit, onZavri: () -> Unit) {
@@ -62,10 +68,15 @@ class UkazkovyTutor(
 }
 
 /**
- * A whole-solution answer that fits any problem (the web check's stand-in, `?tutor=ukazka`): a paper of three lines
- * with nothing the app checks, and a grader who takes one point on line 1 for a missing reason.
+ * A whole-solution answer that fits any problem (the web check's stand-in, `?tutor=ukazka`): a handwritten page of three
+ * lines ([fotka], drawn by the harness, the regions where it drew them) with nothing the app checks, and a grader who
+ * takes one point on the first scoring line for a missing reason on the second line of the paper.
  */
 object UkazkaCele {
-    const val prepis = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":["Riešenie celého príkladu","výpočet a postup","výsledok je podčiarknutý"],"nejasne":[],"ine_zadanie":false,"hodnoty":[],"vypocty":[]}"""
-    const val hodnotenie = """{"citatelne":"ano","riadky":[{"riadok":1,"strhy":[{"kod":"zdovodnenie","kde":[2],"preco":"Krok na riadku 2 nemá napísané, prečo platí."}],"dobre":""}],"najprv":"Ku každému kroku napíš, prečo platí."}"""
+    const val fotka = "files/tutor/ukazka-papier.jpg"
+    const val prepis = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":[
+        {"text":"Riešenie celého príkladu","strana":1,"oblast":[0.046,0.103,0.438,0.136]},
+        {"text":"výpočet a postup","strana":1,"oblast":[0.068,0.145,0.337,0.177]},
+        {"text":"výsledok je podčiarknutý","strana":1,"oblast":[0.060,0.187,0.468,0.219]}],"nejasne":[],"ine_zadanie":false,"hodnoty":[],"vypocty":[]}"""
+    const val hodnotenie = """{"citatelne":"ano","riadky":[{"riadok":1,"strhy":[{"kod":"zdovodnenie","kde":[2],"preco":"Pri „výpočet a postup“ nie je napísané, prečo krok platí."}]}],"zhrnutie":"Body ťa stálo chýbajúce zdôvodnenie: ku každému kroku napíš, prečo platí."}"""
 }

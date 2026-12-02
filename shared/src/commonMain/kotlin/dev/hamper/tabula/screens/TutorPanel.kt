@@ -820,7 +820,7 @@ private fun Nabeh(ano: Boolean = true, content: @Composable () -> Unit) {
 
 
 /** [b] scaled so its longer side is [px]. */
-private fun zmensi(b: androidx.compose.ui.graphics.ImageBitmap, px: Int): androidx.compose.ui.graphics.ImageBitmap {
+internal fun zmensi(b: androidx.compose.ui.graphics.ImageBitmap, px: Int): androidx.compose.ui.graphics.ImageBitmap {
     val s = px.toFloat() / maxOf(b.width, b.height)
     if (s >= 1f) return b
     val w = maxOf(1, (b.width * s).toInt()); val h = maxOf(1, (b.height * s).toInt())

@@ -1,6 +1,9 @@
 package dev.hamper.tabula.screens
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -10,6 +13,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -28,9 +33,11 @@ import kotlinx.coroutines.launch
 /*
  * The whole solution on paper, photographed once and graded like a marked test (tutor/CeleRiesenie.kt; Teo, 1. 12.:
  * "nechcem, aby to bolo navádzané … tlačidlo, kde odfotím riešenie celého príkladu"). The first way on every problem;
- * typing the parts one by one stays as the second. The verdict reads like a marked paper: the paper first, its lines
- * marked where points went, then the points line by line with each deduction, its place and why it costs points on the
- * test (the lecturer's words a tap away), the right results as the app computed them, one thing to fix first.
+ * typing the parts one by one stays as the second. The verdict is the student's own photo, marked (2. 12.: "viac
+ * AI-native"; screens/VerdiktNaFotke.kt): the points and Pytagoras's sentence on this paper, the photos with a pin where
+ * points went (a tap opens that deduction: why, the rule's source, a question to Pytagoras), the points line by line
+ * with a sentence only where points went, what the app recomputed; what Pytagoras read stays folded. While grading,
+ * the photo is on screen and the deductions land on it as the grader writes them.
  */
 
 /** One whole-solution check: the photos, what it is doing, its verdict or error; kept by the screen that shows it. */
@@ -38,6 +45,8 @@ class CeleKontrola {
     var fotky by mutableStateOf<List<ByteArray>>(emptyList())
     var stav by mutableStateOf<String?>(null)
     var hodnotenie by mutableStateOf<HodnotenieCele?>(null)
+    /** The verdict as it is found, while the check runs (the deductions so far, then the points, the summary coming). */
+    var priebezne by mutableStateOf<HodnotenieCele?>(null)
     var chyba by mutableStateOf<TutorChyba?>(null)
     /** Per deduction of the verdict: how many papers had it, this one included. */
     var opakovane by mutableStateOf<Map<String, Int>>(emptyMap())
@@ -49,11 +58,11 @@ class CeleKontrola {
     private var job: Job? = null
     val bezi: Boolean get() = stav != null
 
-    /** [pisomka]: graded after a timed test is handed in (the strongest setting, [Nastavenie.pisomka]). */
+    /** [pisomka]: graded after a timed test is handed in (its own setting, [Nastavenie.pisomka]). */
     fun spusti(sluzba: TutorSluzba, scope: CoroutineScope, uloha: () -> UlohaCela, f: List<ByteArray>, store: dev.hamper.tabula.state.Store?, pisomka: Boolean = false, onHotovo: (HodnotenieCele) -> Unit = {}) {
         job?.cancel()
         if (hodnotenie?.necitatelne == false) opakovanie = true
-        fotky = f; hodnotenie = null; chyba = null; stav = "Čítam papier"; poPrihlaseni = false
+        fotky = f; hodnotenie = null; priebezne = null; chyba = null; stav = "Čítam papier"; poPrihlaseni = false
         job = scope.launch {
             try {
                 val k = sluzba.klient() ?: throw TutorChyba(TutorChyba.Druh.ODPOJENE, "not_signed_in", "Nie si pripojený k ChatGPT")
@@ -61,7 +70,7 @@ class CeleKontrola {
                 val u = uloha()
                 sluzba.drz("Pytagoras hodnotí papier…")
                 try {
-                    val h = ohodnotCele(k, n, if (pisomka) n.pisomka else n.cele, u, f) { stav = it }
+                    val h = ohodnotCele(k, n, if (pisomka) n.pisomka else n.cele, u, f, onStav = { stav = it }, onPriebeh = { priebezne = it })
                     // a repeated deduction is named as such: counted once per paper, the result's own kinds not
                     // counted once per problem, from its first graded paper (a retake of the same paper is no habit)
                     if (!h.necitatelne && !spocitane) { spocitane = true; opakovane = store?.zapisStrhy(h.riadky.flatMap { r -> r.strhy.map { it.strh.id } }.filter { it !in Neopakuj }.distinct()).orEmpty() }
@@ -75,7 +84,7 @@ class CeleKontrola {
                 if (e.druh == TutorChyba.Druh.ODPOJENE || e.druh == TutorChyba.Druh.NEPOVOLENE) poPrihlaseni = true
             } catch (e: Throwable) {
                 chyba = TutorChyba(TutorChyba.Druh.INE, "internal", e::class.simpleName ?: "chyba")
-            } finally { stav = null }
+            } finally { stav = null; priebezne = null }
         }
     }
 
@@ -92,6 +101,15 @@ class CeleKontrola {
 @Composable
 fun OdfotCele(onFotky: (List<ByteArray>) -> Unit, hned: Boolean = false, content: @Composable (otvor: () -> Unit) -> Unit) {
     val sluzba = LocalTutor.current ?: run { content {}; return }
+    // the offline stand-in has no camera to show: its page comes at once, without a window (on the web a window would
+    // also stop the page's accessibility tree, which the browser check reads)
+    if (sluzba is UkazkovyTutor) {
+        val scope = rememberCoroutineScope()
+        val daj = { scope.launch { onFotky(sluzba.fotkyCele()) }; Unit }
+        LaunchedEffect(Unit) { if (hned) daj() }
+        content(daj)
+        return
+    }
     var fotit by remember { mutableStateOf(hned) }
     content { fotit = true }
     if (fotit) androidx.compose.ui.window.Dialog({ fotit = false }, TutorOkno) {
@@ -106,11 +124,12 @@ fun OdfotCele(onFotky: (List<ByteArray>) -> Unit, hned: Boolean = false, content
 }
 
 /**
- * The check in a screen: waiting, the verdict, or an error with its way on; a sign-in that ran out comes back to the
- * same photos. [znova] runs the check again with the same photos.
+ * The check in a screen: the photo at once, the verdict on it as it is found, or an error with its way on; a sign-in
+ * that ran out comes back to the same photos. [znova] runs the check again with the same photos; [otvorFotak] takes
+ * another photo (null where the screen has no camera, the timed test's grading).
  */
 @Composable
-fun CeleStav(k: CeleKontrola, znova: () -> Unit) {
+fun CeleStav(k: CeleKontrola, otvorFotak: (() -> Unit)? = null, znova: () -> Unit) {
     val sluzba = LocalTutor.current
     val c = T.c
     val h = k.hodnotenie
@@ -131,142 +150,232 @@ fun CeleStav(k: CeleKontrola, znova: () -> Unit) {
         }
     }
     when {
-        k.bezi -> Column(Modifier.fillMaxWidth().panel(16.dp).padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { Cakanie(k.stav ?: "Čítam papier") }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { k.fotky.take(3).forEachIndexed { i, f -> Nahlad(f, i, 40) } }
+        e != null && sluzba != null && !k.bezi -> ChybaRiadok(e, znova, { suhlas -> k.poPrihlaseni = true; sluzba.pripoj(suhlas); prihlasit = true }, sluzba)
+        h != null && h.necitatelne && !k.bezi -> Column {
+            Column(Modifier.fillMaxWidth().panel(16.dp).padding(14.dp)) {
+                Text(if (h.prepis.ineZadanie) "Na fotke nevidím riešenie tohto príkladu." else "Fotku sa nedá prečítať.", style = MaterialTheme.typography.titleMedium, color = c.ink)
+                Spacer(Modifier.height(4.dp))
+                Text("Nič sa nezapočítalo. Odfoť celý papier ostro, zhora.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
             }
+            for ((i, f) in k.fotky.withIndex()) { Spacer(Modifier.height(10.dp)); FotkaSoZnackami(f, i, k.fotky.size, emptyList(), emptyList()) {} }
         }
-        e != null && sluzba != null -> ChybaRiadok(e, znova, { suhlas -> k.poPrihlaseni = true; sluzba.pripoj(suhlas); prihlasit = true }, sluzba)
-        h != null && h.necitatelne -> Column(Modifier.fillMaxWidth().panel(16.dp).padding(14.dp)) {
-            Text(if (h.prepis.ineZadanie) "Na fotke nevidím riešenie tohto príkladu." else "Fotku sa nedá prečítať.", style = MaterialTheme.typography.titleMedium, color = c.ink)
-            Spacer(Modifier.height(4.dp))
-            Text("Nič sa nezapočítalo. Odfoť celý papier ostro, zhora.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
-        }
-        h != null -> HodnotenieView(h, k.fotky, k.opakovane)
+        // one place from the first state to the verdict: the photos stay, the marks and the points come onto them
+        // no retake while a check runs: it would start a second one over the first
+        k.bezi || h != null -> VerdiktNaPapieri(if (k.bezi) k.priebezne else h, k.fotky, k.stav.takeIf { k.bezi }, k.opakovane, otvorFotak.takeIf { !k.bezi })
     }
 }
 
-/** "−2 b" */
+/** "−2" */
 private fun minus(b: Int) = "−$b"
 
 /**
- * The marked paper: the paper as read with its marked lines, the points, then line by line what was taken and why.
+ * The paper marked: the points and Pytagoras's sentence about this paper, the photos with a mark where points went, the
+ * points of each scoring line with what was taken (a tap opens it: why, the rule's source, a question to Pytagoras), what
+ * the app recomputed, and on demand what Pytagoras read. [h] null or still being found while [stav] says what runs.
  */
 @Composable
-fun HodnotenieView(h: HodnotenieCele, fotky: List<ByteArray>, opakovane: Map<String, Int>) {
+fun VerdiktNaPapieri(h: HodnotenieCele?, fotky: List<ByteArray>, stav: String?, opakovane: Map<String, Int>, otvorFotak: (() -> Unit)? = null) {
     val c = T.c
-    // paper lines with a deduction, numbered as the deductions say them
-    val oznacene = remember(h) { h.riadky.flatMap { r -> r.strhy.flatMap { it.kde } }.toSet() }
+    val still = calm()
+    var otvorena by remember { mutableStateOf<StrhNaPapieri?>(null) }
     var opytaj by remember { mutableStateOf<StrhNaPapieri?>(null) }
-    PapierSOznacenim(h.prepis.riadky, oznacene, fotky)
-    Spacer(Modifier.height(18.dp))
-    Label("Odhad bodov")
-    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics(mergeDescendants = true) { heading() }) {
-        Text("${h.body}", style = MaterialTheme.typography.displaySmall, color = if (h.plne) c.lesson.text else c.ink)
-        Spacer(Modifier.width(8.dp))
-        Text("z ${h.max} b", style = MaterialTheme.typography.titleLarge, color = c.ink2, modifier = Modifier.padding(bottom = 6.dp))
-    }
-    if (h.ciastocne) Text("Časť papiera sa nedala prečítať; hodnotí sa, čo prečítať šlo.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
-    Spacer(Modifier.height(10.dp))
-    h.riadky.forEachIndexed { i, r ->
-        if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 10.dp).height(1.dp).background(c.line))
-        Row(verticalAlignment = Alignment.Top) {
-            Rich(r.riadok.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-            Spacer(Modifier.width(10.dp))
-            Text("${r.ziskane}/${r.riadok.body}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = if (r.ziskane == r.riadok.body) c.lesson.text else c.badInk, softWrap = false)
+    val (znacky, fajky) = remember(h, fotky.size) { h?.let { znackyHodnotenia(it, fotky.size) } ?: (emptyList<Znacka>() to emptyList()) }
+    val cislo: (StrhNaPapieri) -> Int? = { s -> znacky.firstOrNull { it.strh == s }?.cislo }
+    val body = h != null && h.faza != Faza.STRHY
+    // the summary is written word by word when it streams in now; a verdict opened later is all there
+    val zivo = remember { h == null || h.faza != Faza.HOTOVO }
+    Column(Modifier.fillMaxWidth().then(if (still) Modifier else Modifier.animateContentSize(androidx.compose.animation.core.tween(220)))) {
+        if (!body) Cakanie(stav ?: "Hodnotím ako opravujúci", Modifier.padding(bottom = 10.dp))
+        else {
+            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics(mergeDescendants = true) { heading() }) {
+                Text("${h!!.body}", style = MaterialTheme.typography.displaySmall, color = if (h.plne) c.lesson.text else c.ink)
+                Spacer(Modifier.width(8.dp))
+                Text("z ${h.max} b", style = MaterialTheme.typography.titleLarge, color = c.ink2, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            val zobraz = plynulo(h!!.zhrnutie, zivo, h.faza == Faza.HOTOVO)
+            if (zobraz.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                CompositionLocalProvider(LocalNabehSlov provides (zivo && !still)) { Rich(vysaditelne(zobraz), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
+            }
+            if (h.ciastocne) Text("Časť papiera sa nedala prečítať; hodnotí sa, čo prečítať šlo.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
+            Spacer(Modifier.height(14.dp))
         }
-        if (r.strhy.isEmpty() && r.dobre.isNotBlank()) { Spacer(Modifier.height(2.dp)); Rich(vysaditelne(r.dobre), style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
-        for (s in r.strhy) { Spacer(Modifier.height(8.dp)); StrhRiadok(s, opakovane[s.strh.id] ?: 0) { opytaj = s } }
-        if (r.strhy.isNotEmpty() && r.dobre.isNotBlank()) { Spacer(Modifier.height(6.dp)); Rich(vysaditelne(r.dobre), style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
-    }
-    // what the app checked itself: each value found on the paper against its own, and the arithmetic it recomputed
-    val najdene = h.kontrola.hodnoty.filter { it.ok != null }
-    if (najdene.isNotEmpty() || h.kontrola.pocty.isNotEmpty() || h.kontrola.gem.isNotEmpty()) {
-        Spacer(Modifier.height(18.dp))
-        Column(Modifier.fillMaxWidth().panel(16.dp).padding(14.dp)) {
-            Label("Overila appka")
-            Spacer(Modifier.height(4.dp))
-            for (k in najdene) {
-                val q = h.uloha.hladane[k.h]
-                Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 3.dp)) {
-                    Icon24(if (k.ok == true) Res.drawable.ic_check else Res.drawable.ic_x, tint = if (k.ok == true) c.good else c.badInk, modifier = Modifier.size(20.dp).padding(top = 2.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.weight(1f)) {
-                        Rich(q.otazka.removeSuffix(":"), style = MaterialTheme.typography.bodySmall, color = c.ink2)
-                        Rich(if (k.ok == true) q.spravne else "${q.spravne}; na papieri „${k.napisane}“", style = MaterialTheme.typography.bodyLarge, color = c.ink)
-                    }
-                }
-            }
-            val zle = h.kontrola.zlePocty
-            if (h.kontrola.pocty.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text(pocet(h.kontrola.pocty.size, "výpočet", "výpočty", "výpočtov") + " z papiera: " + if (zle.isEmpty()) "všetky sedia." else "${zle.size} nesedí.",
-                    style = MaterialTheme.typography.bodyMedium, color = if (zle.isEmpty()) c.ink2 else c.badInk)
-                for (z in zle) Text("riadok ${z.riadok ?: "?"}: ${z.zapis}", style = MaterialTheme.typography.bodySmall, color = c.badInk)
-            }
-            // each GEM recomputed step by step: what the engine found, in its own sentence
-            for (g in h.kontrola.gem) {
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon24(if (g.ok) Res.drawable.ic_check else Res.drawable.ic_x, tint = if (g.ok) c.good else c.badInk, modifier = Modifier.size(20.dp).padding(top = 2.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Rich(vysaditelne(g.veta), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = if (g.ok) c.ink2 else c.badInk)
-                }
-            }
+        for ((i, f) in fotky.withIndex()) {
+            if (i > 0) Spacer(Modifier.height(10.dp))
+            FotkaSoZnackami(f, i, fotky.size, znacky, fajky) { otvorena = it.strh }
+        }
+        // a deduction without a number in the list: said once why it has no place on the photo
+        if (body && fotky.isNotEmpty() && h!!.strhy.any { cislo(it) == null }) {
+            Spacer(Modifier.height(6.dp))
+            Text("Strhnutie bez čísla nie je na fotke: niečo chýba, alebo nie je isté, kde presne je.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
+        }
+        if (body) {
+            Spacer(Modifier.height(16.dp))
+            BodyPoRiadkoch(h!!, cislo, opakovane) { otvorena = it }
+            AppkaPrepocitala(h)
+            Spacer(Modifier.height(12.dp))
+            CoPrecital(h, cislo, otvorFotak)
+            Spacer(Modifier.height(10.dp))
+            Text("Body odhadol Pytagoras podľa rubriky cez tvoj ChatGPT a môže sa mýliť. Písomka dáva jedno číslo za celý príklad.",
+                style = MaterialTheme.typography.bodySmall, color = c.ink3)
         }
     }
-    if (h.najprv.isNotBlank() && !h.plne) {
-        Spacer(Modifier.height(14.dp))
-        Label("Čo opraviť ako prvé")
-        Spacer(Modifier.height(2.dp))
-        Rich(vysaditelne(h.najprv), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-    }
-    Spacer(Modifier.height(10.dp))
-    Text("Body odhadol Pytagoras podľa rubriky cez tvoj ChatGPT a môže sa mýliť. Písomka dáva jedno číslo za celý príklad.",
-        style = MaterialTheme.typography.bodySmall, color = c.ink3)
-    opytaj?.let { s -> TutorPanelDialog({ miestoStrhu(h, s) }, onZavri = { opytaj = null }) }
+    otvorena?.let { s -> if (h != null) StrhDetail(h, s, cislo(s), opakovane[s.strh.id] ?: 0, onOpytaj = { otvorena = null; opytaj = s }) { otvorena = null } }
+    opytaj?.let { s -> if (h != null) TutorPanelDialog({ miestoStrhu(h, s) }, onZavri = { opytaj = null }) }
 }
 
-/** What Pytagoras knows when asked about one deduction: the task, the paper, the whole verdict, this deduction. */
-fun miestoStrhu(h: HodnotenieCele, s: StrhNaPapieri): MiestoAppky = MiestoAppky(
-    h.uloha.nazov, h.uloha.kurz,
-    buildString {
-        appendLine("Celé riešenie príkladu na papieri, odfotené a ohodnotené ako na písomke.")
-        appendLine("Zadanie: ${h.uloha.zadanie}")
-        appendLine("Papier študenta (prepis, riadky od 1):"); h.prepis.riadky.forEachIndexed { i, r -> appendLine("  ${i + 1}: $r") }
-        appendLine("Hodnotenie (${h.body} z ${h.max} b):")
-        h.riadky.forEach { r -> appendLine("- ${r.riadok.text}: ${r.ziskane}/${r.riadok.body} b" + r.strhy.joinToString("") { x -> "; strhnuté ${x.body} b: ${x.strh.co}" + (if (x.kde.isNotEmpty()) " (riadok ${x.kde.joinToString(", ")})" else "") + ". ${x.preco}" }) }
-        appendLine("Prečo sa za to strháva (zdroje): " + s.strh.zdroje.joinToString("; ") { z -> z.kde + (z.citat?.let { " „$it“" } ?: "") })
-        appendLine("VZOROVÉ RIEŠENIE (neprezrádzaj ho celé, kým oň študent nepožiada):"); append(h.uloha.vzor)
-    },
-    odpoved = "Pytagoras strhol ${s.body} b: ${s.strh.co}" + (if (s.kde.isNotEmpty()) " (riadok ${s.kde.joinToString(", ")})" else "") + ". ${s.preco}",
-    route = "cele",
-)
-
-/** One deduction: its points, what, where, why; a repeated one says so; its source and "Opýtať sa" a tap away. */
+/** The points of each scoring line in one list; under a line that lost points, each deduction (a tap opens it). */
 @Composable
-private fun StrhRiadok(s: StrhNaPapieri, kolkyKrat: Int, onOpytaj: () -> Unit) {
+private fun BodyPoRiadkoch(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, opakovane: Map<String, Int>, onStrh: (StrhNaPapieri) -> Unit) {
+    val c = T.c
+    h.riadky.forEachIndexed { i, r ->
+        if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(c.line))
+        Row(verticalAlignment = Alignment.Top) {
+            Rich(r.riadok.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+            Spacer(Modifier.width(10.dp))
+            Text("${r.ziskane}/${r.riadok.body}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = if (r.ziskane == r.riadok.body) c.lesson.text else c.badInk, softWrap = false)
+        }
+        for (s in r.strhy) {
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onStrh(s) }.padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+                CisloZnacky(cislo(s), Modifier.padding(top = 1.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(minus(s.body), style = MaterialTheme.typography.titleSmall, color = c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 24.dp))
+                Spacer(Modifier.width(4.dp))
+                Column(Modifier.weight(1f)) {
+                    Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = c.ink)
+                    if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                    opravaAppky(h, s)?.let { Rich(it, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
+                    val n = opakovane[s.strh.id] ?: 0
+                    if (n >= 2) Text(opakovaneSlovom(n) + " to isté.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                }
+                Icon24(Res.drawable.ic_chevron, tint = c.ink3, modifier = Modifier.padding(top = 2.dp).size(18.dp))
+            }
+        }
+    }
+}
+
+/** A deduction on a line where the app found a wrong value: the value it computed (unless the deduction says it already). */
+private fun opravaAppky(h: HodnotenieCele, s: StrhNaPapieri): String? {
+    if (s.appka) return null
+    val zle = h.kontrola.hodnoty.filter { it.ok == false && it.riadok != null && it.riadok in s.kde }
+    if (zle.isEmpty()) return null
+    return "Appka vypočítala " + zle.joinToString(", ") { h.uloha.hladane[it.h].spravne } + "."
+}
+
+/** What the app recomputed itself, in a line or two: each result it found (right, or what it should be), the arithmetic, a GEM. */
+@Composable
+private fun AppkaPrepocitala(h: HodnotenieCele) {
+    val c = T.c
+    val najdene = h.kontrola.hodnoty.filter { it.ok != null }
+    if (najdene.isEmpty() && h.kontrola.pocty.isEmpty() && h.kontrola.gem.isEmpty()) return
+    Spacer(Modifier.height(18.dp))
+    Label("Appka prepočítala")
+    Spacer(Modifier.height(4.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (k in najdene) {
+            val q = h.uloha.hladane[k.h]
+            // a conclusion ("Áno") says what it answers; a value carries its own name
+            val co = if (q.moznosti != null && !q.vyber) "${q.otazka.removeSuffix(":")} ${q.spravne}" else q.spravne
+            Row(verticalAlignment = Alignment.Top) {
+                Icon24(if (k.ok == true) Res.drawable.ic_check else Res.drawable.ic_x, tint = if (k.ok == true) c.good else c.badInk, modifier = Modifier.size(18.dp).padding(top = 2.dp))
+                Spacer(Modifier.width(4.dp))
+                Rich(if (k.ok == true) co else "$co, na papieri „${k.napisane}“", style = MaterialTheme.typography.bodyMedium, color = if (k.ok == true) c.ink else c.badInk)
+            }
+        }
+    }
+    val zle = h.kontrola.zlePocty
+    if (h.kontrola.pocty.isNotEmpty()) {
+        Spacer(Modifier.height(4.dp))
+        // an error carried on makes the next lines wrong too: the first ones say it, the rest on a tap
+        var vsetky by remember { mutableStateOf(false) }
+        val ukaz = if (vsetky || zle.size <= 4) zle else zle.take(3)
+        Text(pocet(h.kontrola.pocty.size, "výpočet", "výpočty", "výpočtov") + " z papiera: " + if (zle.isEmpty()) "všetky sedia." else "${zle.size} nesedí: " + ukaz.joinToString("; ") { it.zapis } + if (ukaz.size < zle.size) ";" else "",
+            style = MaterialTheme.typography.bodyMedium, color = if (zle.isEmpty()) c.ink2 else c.badInk)
+        if (ukaz.size < zle.size) Quiet("a ďalšie ${zle.size - ukaz.size}", { vsetky = true })
+    }
+    for (g in h.kontrola.gem) {
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            Icon24(if (g.ok) Res.drawable.ic_check else Res.drawable.ic_x, tint = if (g.ok) c.good else c.badInk, modifier = Modifier.size(18.dp).padding(top = 2.dp))
+            Spacer(Modifier.width(4.dp))
+            Rich(vysaditelne(g.veta), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = if (g.ok) c.ink2 else c.badInk)
+        }
+    }
+}
+
+/**
+ * What Pytagoras read, on demand: where a misreading shows (the app's recomputation stands on it) and where a retake
+ * belongs. A line with a mark carries the mark's number.
+ */
+@Composable
+private fun CoPrecital(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, otvorFotak: (() -> Unit)?) {
+    val c = T.c
+    var otvorene by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { otvorene = !otvorene }
+        .semantics { stateDescription = if (otvorene) "rozbalené" else "zbalené" }, verticalAlignment = Alignment.CenterVertically) {
+        Text("Čo Pytagoras prečítal", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = c.lesson.text)
+        Icon24(Res.drawable.ic_chevron, tint = c.lesson.text, modifier = Modifier.size(18.dp).rotate(if (otvorene) -90f else 90f))
+    }
+    if (!otvorene) return
+    val podla = h.strhy.flatMap { s -> s.kde.map { it to s } }.groupBy({ it.first }, { it.second })
+    Column(Modifier.fillMaxWidth().panel(radius = 14.dp, fill = c.card).padding(12.dp)) {
+        for ((i, r) in h.prepis.riadky.withIndex()) {
+            val cisla = podla[i + 1].orEmpty().mapNotNull(cislo).distinct()
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
+                Box(Modifier.width(26.dp)) { cisla.firstOrNull()?.let { CisloZnacky(it) } }
+                Rich(vysaditelne(r), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+            }
+        }
+        if (h.prepis.nejasne.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Text("Neisté: " + h.prepis.nejasne.joinToString("; "), style = MaterialTheme.typography.bodySmall, color = c.ink2)
+        }
+        if (otvorFotak != null) {
+            Spacer(Modifier.height(4.dp))
+            Quiet("Prečítal niečo zle? Odfotiť znova", otvorFotak, color = c.lesson.text, icon = Res.drawable.ic_camera)
+        }
+    }
+}
+
+/** One deduction, opened from its mark or its line: points, what, why, what was read there, the rule's source, a question. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKrat: Int, onOpytaj: () -> Unit, onZavri: () -> Unit) {
     val c = T.c
     var zdroj by remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.Top) {
-        Text(minus(s.body), style = MaterialTheme.typography.titleSmall, color = c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 30.dp))
-        Spacer(Modifier.width(6.dp))
-        Column(Modifier.weight(1f)) {
-            Rich(s.strh.co + (if (s.kde.isNotEmpty()) " · riadok ${s.kde.joinToString(", ")}" else ""), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = c.ink)
-            if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+    androidx.compose.material3.ModalBottomSheet(onZavri, sheetState = androidx.compose.material3.rememberModalBottomSheetState(true), containerColor = c.card, contentColor = c.ink, sheetMaxWidth = AppWidth) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+            Row(verticalAlignment = Alignment.Top) {
+                if (cislo != null) { CisloZnacky(cislo, Modifier.padding(top = 3.dp)); Spacer(Modifier.width(8.dp)) }
+                Rich(s.strh.co, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = c.ink)
+                Spacer(Modifier.width(10.dp))
+                Text("${minus(s.body)} b", style = MaterialTheme.typography.titleMedium, color = c.badInk, softWrap = false)
+            }
+            if (s.preco.isNotBlank()) { Spacer(Modifier.height(6.dp)); Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
+            opravaAppky(h, s)?.let { Spacer(Modifier.height(4.dp)); Rich(it, style = MaterialTheme.typography.bodyLarge, color = c.ink) }
             if (kolkyKrat >= 2) Text(opakovaneSlovom(kolkyKrat) + " to isté.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+            // what was read at that place: the student sees whether Pytagoras read it right (and where a mark could not be drawn)
+            val citane = s.kde.mapNotNull { h.prepis.riadky.getOrNull(it - 1) }
+            if (citane.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.sand).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Label(if (cislo == null) "Na papieri, Pytagoras prečítal" else "Pytagoras tam prečítal")
+                    for (r in citane) Rich(vysaditelne(r), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val z = s.strh.zdroje.firstOrNull { it.citat != null && it.zdroj.rec != null } ?: s.strh.zdroje.firstOrNull()
-                if (z != null && !s.appka) Text(if (zdroj) "Skryť" else "Odkiaľ je pravidlo", Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { zdroj = !zdroj }.wrapContentHeight(Alignment.CenterVertically).padding(end = 14.dp),
-                    style = MaterialTheme.typography.labelMedium, color = c.lesson.text)
-                if (LocalTutor.current != null) Text("Spýtať sa Pytagora", Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onOpytaj).wrapContentHeight(Alignment.CenterVertically),
-                    style = MaterialTheme.typography.labelMedium, color = c.lesson.text)
+                if (z != null && !s.appka) Text(if (zdroj) "Skryť pravidlo" else "Odkiaľ je pravidlo", Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { zdroj = !zdroj }.wrapContentHeight(Alignment.CenterVertically).padding(end = 16.dp),
+                    style = MaterialTheme.typography.labelLarge, color = c.lesson.text)
+                if (LocalTutor.current != null) Text("Spýtať sa Pytagora", Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onOpytaj).wrapContentHeight(Alignment.CenterVertically),
+                    style = MaterialTheme.typography.labelLarge, color = c.lesson.text)
             }
             if (zdroj) for (z in s.strh.zdroje.take(2)) {
                 Column(Modifier.padding(bottom = 6.dp)) {
-                    z.citat?.let { Text("„$it“", style = MaterialTheme.typography.bodySmall, color = c.ink) }
+                    z.citat?.let { Text("„$it“", style = MaterialTheme.typography.bodyMedium, color = c.ink) }
                     Text(z.kde, style = MaterialTheme.typography.labelSmall, color = c.ink2)
                 }
             }
@@ -274,35 +383,24 @@ private fun StrhRiadok(s: StrhNaPapieri, kolkyKrat: Int, onOpytaj: () -> Unit) {
     }
 }
 
+/** What Pytagoras knows when asked about one deduction: the task, the paper, the whole verdict, this deduction. */
+fun miestoStrhu(h: HodnotenieCele, s: StrhNaPapieri): MiestoAppky = MiestoAppky(
+    h.uloha.nazov, h.uloha.kurz,
+    buildString {
+        appendLine("Celé riešenie príkladu na papieri, odfotené a ohodnotené ako na písomke. Študent vidí svoju fotku so značkami, nie čísla riadkov: miesto na papieri pomenuj citátom z neho.")
+        appendLine("Zadanie: ${h.uloha.zadanie}")
+        appendLine("Papier študenta (prepis, riadky od 1):"); h.prepis.riadky.forEachIndexed { i, r -> appendLine("  ${i + 1}: $r") }
+        appendLine("Hodnotenie (${h.body} z ${h.max} b):")
+        h.riadky.forEach { r -> appendLine("- ${r.riadok.text}: ${r.ziskane}/${r.riadok.body} b" + r.strhy.joinToString("") { x -> "; strhnuté ${x.body} b: ${x.strh.co}" + (if (x.kde.isNotEmpty()) " (riadok ${x.kde.joinToString(", ")})" else "") + ". ${x.preco}" }) }
+        appendLine("Prečo sa za to strháva (zdroje): " + s.strh.zdroje.joinToString("; ") { z -> z.kde + (z.citat?.let { " „$it“" } ?: "") })
+        appendLine("VZOROVÉ RIEŠENIE (neprezrádzaj ho celé, kým oň študent nepožiada):"); append(h.uloha.vzor)
+    },
+    odpoved = "Pytagoras strhol ${s.body} b: ${s.strh.co}" + (s.kde.firstOrNull()?.let { h.prepis.riadky.getOrNull(it - 1) }?.let { " (pri „$it“)" } ?: "") + ". ${s.preco}",
+    route = "cele",
+)
+
 /** "Druhýkrát", "Tretíkrát", "Už 5-krát" */
 private fun opakovaneSlovom(n: Int) = when (n) { 2 -> "Druhýkrát"; 3 -> "Tretíkrát"; 4 -> "Štvrtýkrát"; else -> "Už $n-krát" }
-
-/** The paper as Pytagoras read it, its lines numbered; lines with a deduction marked in the margin. */
-@Composable
-private fun PapierSOznacenim(riadky: List<String>, oznacene: Set<Int>, fotky: List<ByteArray>) {
-    val c = T.c
-    Column(Modifier.fillMaxWidth().panel(radius = 16.dp, fill = c.card).padding(horizontal = 12.dp, vertical = 12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Label("Tvoj papier", Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { fotky.take(3).forEachIndexed { i, f -> Nahlad(f, i, 40) } }
-        }
-        Spacer(Modifier.height(6.dp))
-        var cele by remember(riadky) { mutableStateOf(riadky.size <= 12) }
-        val vidno = if (cele) riadky.indices.toList() else (riadky.indices.take(8) + oznacene.map { it - 1 }.filter { it >= 8 && it in riadky.indices }).distinct().sorted()
-        var pred = -1
-        for (i in vidno) {
-            if (i > pred + 1) Text("…", style = MaterialTheme.typography.bodySmall, color = c.ink3, modifier = Modifier.padding(start = 30.dp))
-            pred = i
-            val zle = (i + 1) in oznacene
-            Row(Modifier.fillMaxWidth().then(if (zle) Modifier.clip(RoundedCornerShape(6.dp)).background(c.badTint) else Modifier).padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
-                Text("${i + 1}", style = MaterialTheme.typography.labelSmall, color = if (zle) c.badInk else c.ink3, modifier = Modifier.width(26.dp).padding(start = 4.dp, top = 3.dp))
-                Rich(vysaditelne(riadky[i]), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = c.ink)
-            }
-        }
-        if (!cele) Text("Zobraziť celý papier", Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { cele = true }.wrapContentHeight(Alignment.CenterVertically),
-            style = MaterialTheme.typography.labelLarge, color = c.lesson.text)
-    }
-}
 
 /**
  * A generated problem, whole on paper: the task, then "Odfotiť riešenie"; "Zadať výsledky" goes to the parts one by
@@ -360,7 +458,7 @@ fun CelyPriklad(
                     Text("Vyrieš celý príklad na papier ako na písomke, potom ho odfoť.", style = MaterialTheme.typography.titleMedium, color = c.ink)
                     Spacer(Modifier.height(4.dp))
                     Text("Pytagoras odhadne body podľa rubriky a pri každom strhnutí povie prečo. Výsledky prepočíta appka.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
-                } else CeleStav(k) { spusti(k.fotky) }
+                } else CeleStav(k, otvor) { spusti(k.fotky) }
                 if (hotovo) {
                     Spacer(Modifier.height(18.dp))
                     Text("Riešenie, ako na papier", style = MaterialTheme.typography.titleMedium, color = c.ink)
@@ -576,7 +674,7 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
                 SourceCard(null) { Rich(p.text.replace("¦", ""), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
                 Spacer(Modifier.height(14.dp))
                 if (h == null && !k.bezi && k.chyba == null) Text("Odfoť celý papier s týmto príkladom.", style = MaterialTheme.typography.titleMedium, color = c.ink)
-                else CeleStav(k) { spusti(k.fotky) }
+                else CeleStav(k, otvor) { spusti(k.fotky) }
                 if (hotovo) p.solution?.let { sol ->
                     Spacer(Modifier.height(18.dp))
                     Text("Vzorové riešenie", style = MaterialTheme.typography.titleMedium, color = c.ink)

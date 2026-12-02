@@ -90,10 +90,24 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   appky (`vyhodnot`): zlý výsledok podľa appky nikdy nemá plné body, potvrdený výsledok nikto nenazve zlým,
   nečitateľné alebo iný príklad sa neboduje. Body počíta appka z rubriky. Úloha s viac správnymi výsledkami
   (Bézoutova dvojica, partikulárne riešenie LDR) má `Answer.Numbers.ok`, trieda `x ≡ x₀ (mod M)` sa porovnáva ako trieda.
-- **Obrazovka** (`screens/CeleRiesenie.kt`): ako opravená písomka. Papier s očíslovanými riadkami a vyznačenými
-  riadkami, kde sa strhávalo; body; po riadkoch bodovania čo sa strhlo, kde a prečo, pri opakovanom strhnutí
-  „Tretíkrát to isté“ (`Store.strhy`), „Prečo strhávajú“ (citát vyučujúceho s časom) a „Opýtať sa“ (panel s týmto
-  strhnutím v kontexte); čo appka sama prepočítala; „Najprv oprav“; riešenie.
+- **Obrazovka** (`screens/CeleRiesenie.kt`, `screens/VerdiktNaFotke.kt`, od 2. 12.): verdikt je študentova vlastná
+  fotka, označená ako opravená písomka. Teo: „nechcem, aby to bolo statické… nech ti tam LLM-ko načíta riadky“, „viac
+  AI-native“. Body a jedna-dve vety Pytagora o tomto papieri (`zhrnutie`, sudca ho píše posledné; keď appka sudcovi
+  strhnutie zobrala alebo pridala, veta sa nezobrazí, lebo by mohla body popierať); fotky so značkami (pero
+  opravujúceho: podfarbenie a podčiarknutie riadku, číslo strhnutia; potvrdená hodnota tichá fajka), ťuk na fotku ju
+  zväčší (1–5×, posun, dvojťuk), ťuk na značku otvorí to strhnutie (body, prečo, oprava appky, „Pytagoras tam
+  prečítal“, „Odkiaľ je pravidlo“, „Spýtať sa Pytagora“; pri opakovanom „Tretíkrát to isté“, `Store.strhy`); body
+  po riadkoch rubriky, veta len pri strate; čo appka prepočítala; „Čo Pytagoras prečítal“ zbalené, s „Odfotiť
+  znova“; riešenie. Strhnutie bez miesta (niečo chýba) alebo na riadku bez dôveryhodnej oblasti je len v zozname,
+  bez značky. Kým sa hodnotí, fotka je hore a strhnutia na nej pribúdajú, ako ich sudca píše (fázy `STRHY` → `BODY`
+  → `HOTOVO`); body sa ukážu, až keď sú konečné.
+- **Značky na fotke**: čítač dá pri každom riadku fotku a obdĺžnik v zlomkoch fotky, ako bola poslaná (`Oblast`);
+  starší model bez oblastí dá plný verdikt bez značiek. Značka sa kreslí len na dôveryhodnú oblasť
+  (`doveryhodneOblasti`): v rámci fotky a veľká ako riadok, v najdlhšom rade riadkov, ktoré idú po strane dole
+  (s toleranciou pol riadku), dva riadky s tou istou oblasťou ani jeden, a strana s viac ako pätinou pokazených
+  riadkov žiadnu. Zlá červená značka je horšia než žiadna. Harness meria (`Lokalizacia`, riadky prečítané priradí
+  k napísaným podľa textu, oblasť k riadku, ktorý najviac prekrýva) a `CeleRiesenieTest` drží, že strhnutie
+  ukázané počas hodnotenia vo verdikte zostane.
 - **Fotky v teste na čas prežijú proces** (`FotkyNacviku`, `state/Odkladisko.kt`): s bežiacim testom sú mimo pamäte,
   na Androide súbory v `noBackupFilesDir`, na webe IndexedDB stránky (localStorage drží len pár MB textu). Záznam behu
   (koniec na hodinách steny, odovzdaný) je pri nich, takže Android po zabití procesu vráti test aj s oznámením a web po
@@ -132,6 +146,16 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   Cestou opravené: čítač písal počty v $\mathbb{Z}_p$ ako celočíselné rovnosti (appka hlásila nepravdivú chybu),
   sudca pri LA1 bral „=“ v $\mathbb{Z}_p$ ako chybu kongruencie, riadky rubriky zviazané s jednou variantou
   generátora, nepravdivé tvrdenie na papieri sudca prehliadol.
+- **Značky merané 2. 12.** (tie isté sady, terra low číta aj oblasti, sol medium hodnotí): oblasť na riadku, ktorý
+  čítač prečítal, DML 1327 z 1340 (99,0 %), LA1 2000 z 2053 (97,4 %); dôveryhodných 1332 a 2021. Strhnutí s miestom
+  86 a 93, značka nakreslená pri všetkých, zadržaná 0, na inom riadku 0; nezávislá kontrola (model, ktorý značky
+  nekreslil) našla 178 zo 179 značiek na riadku, o ktorom strhnutie hovorí, 1 čiastočne (zachytila aj susedný
+  riadok), 0 inde. Zostáva: na 1 papieri z 288 čítač stlačil oblasti celej strany o 1–3 riadky vyššie, v poradí a
+  veľké ako riadok; pravidlo to nespozná (12 dôveryhodných oblastí na inom riadku, žiadne strhnutie tam nepadlo).
+  Zhoda strhnutí DML 119/126 (predtým 121), LA1 151/162 (153); správny papier so stratou 0, zlý výsledok s plnými
+  bodmi 0; papiere, ktoré sa zmenili, sú pri opakovaní šum (3× starý aj nový pokyn sudcu na tom istom čítaní).
+  Cestou opravené: harness priraďoval krátky riadok dlhšiemu susedovi a „−727 = (−47)·15 − 7“ riadku „727 = 47·15 + 7“
+  (zlé značky, ktoré zlé neboli); body sa ukazovali skôr, keď v odpovedi prišlo zhrnutie pred strhnutiami.
 
 ## Kde je čo
 
@@ -150,7 +174,7 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
 | harness | `jvmMain/.../tutor/harness/`, spúšťa `scripts/tutor.sh` (`tutor --miesto <route> [--otazka …] [FOTKA…]`, `papier posud`) |
 | všeobecná slučka, nástroje, značky | `commonMain/.../tutor/Agent.kt`; miesto `Miesto.kt`; papier `Posudok.kt`, `NaPapier.kt` |
 | panel a vstup | `commonMain/.../screens/TutorPanel.kt`, prvé prihlásenie a bloky `screens/NaPapier.kt` |
-| celé riešenie z fotky (čítanie, kontroly appky, sudca, pravidlá; obrazovky) | `commonMain/.../tutor/CeleRiesenie.kt`, `screens/CeleRiesenie.kt`, rubriky `data/Rubriky.kt` a `files/rubriky/{dml,la1}.json` |
+| celé riešenie z fotky (čítanie s oblasťami, kontroly appky, sudca, pravidlá; obrazovky, značky na fotke; meranie značiek) | `commonMain/.../tutor/CeleRiesenie.kt`, `screens/CeleRiesenie.kt`, `screens/VerdiktNaFotke.kt`, `jvmMain/.../tutor/harness/Lokalizacia.kt`, rubriky `data/Rubriky.kt` a `files/rubriky/{dml,la1}.json` |
 | fotky testu na čas mimo procesu | `commonMain/.../state/Odkladisko.kt`, `jvmCommonMain/.../state/SuboroveOdkladisko.kt`, `wasmJsMain/.../web/WebOdkladisko.kt` |
 
 ## Web (18. 11.)

@@ -35,13 +35,18 @@ class CeleRiesenieTest {
     /** A paper with [hodnoty] for what the app looks for, all on line 1. */
     private fun prepis(u: UlohaCela, hodnoty: Map<Int, HodnotaStudenta>) = PrepisCely(strana, listOf("riešenie"), emptyList(), false, hodnoty, emptyList())
 
-    private fun sudca(u: UlohaCela, kod: String? = null) = SudcaCely("ano", u.riadky.indices.associateWith { i -> (if (kod != null && i == 0) listOf(Triple(kod, listOf(1), "")) else emptyList()) to "" }, "")
+    private fun sudca(u: UlohaCela, kod: String? = null) = SudcaCely("ano", u.riadky.indices.associateWith { i -> if (kod != null && i == 0) listOf(StrhSudcu(kod, listOf(1), "")) else emptyList() }, "")
 
     /** The app's own right value of a [Hladane], as the student would write it. */
     private fun spravna(u: UlohaCela, i: Int): HodnotaStudenta? = u.hladane[i].vzor.copy(riadok = 1).takeIf { u.hladane[i].over(it) == true }
 
-    /** A model that refuses (or is over its limit) never leaves a paper ungraded while another choice answers. */
+    /**
+     * A model that refuses (or is over its limit) never leaves a paper ungraded while another choice answers; a reader
+     * further down the order that gives no regions on the photo still gets the whole verdict, only without marks.
+     */
     @Test fun aRefusedModelHandsThePaperOn() {
+        // the paper as a reader without regions gives it: lines as plain text
+        val bezOblasti = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":["Riešenie celého príkladu","výpočet a postup","výsledok je podčiarknutý"],"nejasne":[],"ine_zadanie":false,"hodnoty":[],"vypocty":[]}"""
         val u = ulohaCela(Generators["dml-tc-crt"]!!(Random(1)), "dml")
         val znami = listOf("gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol")
         var graded = 0
@@ -55,7 +60,11 @@ class CeleRiesenieTest {
                         override suspend fun odpoved(telo: dev.hamper.tabula.compat.json.JSONObject, onText: (String) -> Unit): Odpoved {
                             val m = telo.getString("model")
                             if (m in odmieta) throw TutorChyba(TutorChyba.Druh.LIMIT, "usage_limit_reached", "limit")
-                            val t = when (telo.optJSONObject("text")?.optJSONObject("format")?.optString("name")) { "prepis_celeho" -> UkazkaCele.prepis; "hodnotenie" -> UkazkaCele.hodnotenie; else -> "{}" }
+                            val t = when (telo.optJSONObject("text")?.optJSONObject("format")?.optString("name")) {
+                                "prepis_celeho" -> if (m == c.citanie.first().model) UkazkaCele.prepis else bezOblasti
+                                "hodnotenie" -> UkazkaCele.hodnotenie
+                                else -> "{}"
+                            }
                             return Odpoved(t, m, Spotreba(), 1, 1, null)
                         }
                         override suspend fun modely() = ucet
@@ -63,7 +72,9 @@ class CeleRiesenieTest {
                     val moze = c.citanie.any { it.model !in odmieta } && c.sudca.any { it.model !in odmieta }
                     val h = runCatching { kotlinx.coroutines.runBlocking { ohodnotCele(k, n, c, u, listOf(ByteArray(0))) } }
                     if (moze) {
-                        assertTrue("$ucet refusing $odmieta: ${h.exceptionOrNull()}", h.getOrNull()?.necitatelne == false)
+                        val v = h.getOrNull()
+                        assertTrue("$ucet refusing $odmieta: ${h.exceptionOrNull()}", v?.necitatelne == false && v.riadky.any { it.strhy.isNotEmpty() } && v.body < v.max)
+                        if (c.citanie.first().model in odmieta) assertTrue("$ucet refusing $odmieta: regions from a reader that gave none", v!!.prepis.oblasti.isEmpty())
                         graded++
                     } else assertTrue("$ucet refusing $odmieta", h.exceptionOrNull() is TutorChyba)
                 }
@@ -156,6 +167,67 @@ class CeleRiesenieTest {
         assertTrue(v.necitatelne); assertEquals(0, v.body)
         val ine = PrepisCely(strana, listOf("nákupný zoznam"), emptyList(), true, emptyMap(), emptyList())
         assertTrue(vyhodnot(u, ine, over(u, ine), sudca(u)).necitatelne)
+    }
+
+    /**
+     * The verdict while the judge still writes (the marks come onto the photo as they arrive): every deduction shown
+     * from a cut-off answer is in the final verdict, the same, so no mark appears and goes again; over every task, with
+     * each of its catalogue's codes named on a line and the app's own checks in force (a right result, a wrong one).
+     */
+    @Test fun aMarkShownWhileGradingStays() {
+        var checked = 0
+        for (u in ulohy().filter { it.strhy.isNotEmpty() }.take(400)) {
+            val spravne = u.hladane.indices.associateWith { spravna(u, it) }.filterValues { it != null }.mapValues { it.value!! }
+            for (hodnoty in listOf(spravne, emptyMap())) {
+                val p = PrepisCely(strana, listOf("a", "b", "c"), emptyList(), false, hodnoty, emptyList())
+                val k = over(u, p)
+                val riadky = u.riadky.indices.joinToString(",") { i ->
+                    val kody = u.strhy.filterIndexed { j, _ -> j % u.riadky.size == i }.take(3)
+                    "{\"riadok\":${i + 1},\"strhy\":[" + kody.joinToString(",") { "{\"kod\":\"${it.id}\",\"kde\":[${1 + i % 3}],\"preco\":\"Lebo „x“.\"}" } + "]}"
+                }
+                val zhrnutie = "\"zhrnutie\":\"Oprav $\\\\equiv$ v riadku.\""
+                // the schema's order, and the summary first (an answer stored and written again, a model that reorders)
+                for (text in listOf("{\"citatelne\":\"ano\",\"riadky\":[$riadky],$zhrnutie}", "{\"citatelne\":\"ano\",$zhrnutie,\"riadky\":[$riadky]}")) {
+                    val konecne = vyhodnot(u, p, k, sudcaZJson(text, u)).strhy.toSet()
+                    for (n in 1..text.length) {
+                        val c = sudcaCiastocny(text.substring(0, n), u) ?: continue
+                        val v = vyhodnot(u, p, k, c)
+                        for (x in v.strhy) assertTrue("${u.nazov}: ${x.strh.id} shown at $n is not in the verdict", x.copy(body = 0) in konecne.map { it.copy(body = 0) })
+                        if (v.faza != Faza.STRHY) assertEquals("${u.nazov}: points shown at $n are not the verdict's", konecne.sumOf { it.body }, v.strhy.sumOf { it.body })
+                    }
+                }
+                checked++
+            }
+        }
+        assertTrue("too few checks: $checked", checked > 100)
+    }
+
+    /**
+     * Where the screen may mark the paper: a reading without regions (an older model) gives every line and no region; a
+     * region outside the photo or against the reading order is never trusted, and a photo whose order is broken as a
+     * whole has no trusted region.
+     */
+    @Test fun onlyPlausibleRegionsAreMarked() {
+        val u = ulohaCela(Generators["dml-tc-crt"]!!(Random(1)), "dml")
+        val bez = prepisCelyZJson("""{"strany":[],"riadky":["a","b"],"nejasne":[],"ine_zadanie":false,"hodnoty":[],"vypocty":[]}""", u)!!
+        assertEquals(listOf("a", "b"), bez.riadky); assertTrue(bez.oblasti.isEmpty())
+        fun r(t: String, y: Double, s: Int = 1) = """{"text":"$t","strana":$s,"oblast":[0.1,$y,0.6,${y + 0.03}]}"""
+        fun dov(vararg riadky: String) = prepisCelyZJson("""{"strany":[],"riadky":[${riadky.joinToString(",")}],"nejasne":[],"ine_zadanie":false,"hodnoty":[],"vypocty":[]}""", u)!!.let { doveryhodneOblasti(it, 2) }.keys
+        val poradie = (0 until 8).map { r("l$it", 0.1 + it * 0.05) }
+        assertEquals((1..8).toSet(), dov(*poradie.toTypedArray()))
+        // one line out of order (it sits where line 1 is): that line, and the line before it that it crosses
+        assertEquals((1..8).toSet() - 6 - 5, dov(*poradie.toMutableList().also { it[5] = r("l5", 0.1) }.toTypedArray()))
+        // two neighbours' regions swapped: which is which is unknown, neither is marked
+        assertEquals((1..8).toSet() - 3 - 4, dov(*poradie.toMutableList().also { it[2] = r("l2", 0.25); it[3] = r("l3", 0.2) }.toTypedArray()))
+        // outside the photo: that line
+        assertEquals((1..8).toSet() - 3, dov(*poradie.toMutableList().also { it[2] = r("l2", 1.2) }.toTypedArray()))
+        // on a photo that was not sent, or photos counted from 0: the reader's photo numbers are off, nothing is marked
+        assertTrue(dov(*poradie.toMutableList().also { it[3] = r("l3", 0.25, s = 3) }.toTypedArray()).isEmpty())
+        assertTrue(dov(*poradie.mapIndexed { k, l -> if (k < 4) l.replace("\"strana\":1", "\"strana\":0") else l.replace("\"strana\":1", "\"strana\":2") }.toTypedArray()).isEmpty())
+        // regions for a few lines only: nothing to check them against
+        assertTrue(dov(*poradie.mapIndexed { k, l -> if (k in 2..3) l else """{"text":"l$k","strana":1,"oblast":null}""" }.toTypedArray()).isEmpty())
+        // the order broken as a whole: nothing on that photo
+        assertTrue(dov(*poradie.reversed().toTypedArray()).isEmpty())
     }
 
     /** A model's text that ran away (1. 12.: a line of thousands of "ot") never reaches the screen; a long one ends on a sentence. */

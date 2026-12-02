@@ -58,8 +58,11 @@ class Glyfy(val tahy: Map<String, List<List<List<Point2D.Double>>>>) {
     }
 }
 
-/** One rendered photo: the JPEG, and where each matrix of the chain is on it (0–1 of width and height, as sent). */
-data class Fotka(val jpeg: ByteArray, val oblasti: List<List<Double>>, val otocenie: Int, val styl: Map<String, String>)
+/**
+ * One rendered photo: the JPEG, and where each matrix of the chain is on it (0–1 of width and height, as sent); for a
+ * page of written lines, where each line is ([riadky]: which lines of the paper, from 0, in the order of [oblasti]).
+ */
+data class Fotka(val jpeg: ByteArray, val oblasti: List<List<Double>>, val otocenie: Int, val styl: Map<String, String>, val riadky: List<Int> = emptyList())
 
 class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
 
@@ -184,7 +187,9 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
         val strany = ArrayList<MutableList<String>>()
         var nh = 0
         for (l in riadky) { if (strany.isEmpty() || nh + vaha(l) > naStranu) { strany += ArrayList<String>(); nh = 0 }; strany.last() += l; nh += vaha(l) }
+        var prvy = 0
         return strany.map { strana ->
+            val cisla = (prvy until prvy + strana.size).toList(); prvy += strana.size
             val page = BufferedImage(W, H, BufferedImage.TYPE_INT_RGB)
             val g = page.createGraphics()
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
@@ -198,9 +203,18 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
                 if (papier == "stvorcekovy") { var xx = r.nextInt(step); while (xx < W) { g.drawLine(xx, 0, xx, H); xx += step } }
             }
             var y = r.nextDouble(110.0, 160.0)
+            // where each line was drawn on the page (its ink, roughly: from above an exponent to below an index)
+            val boxy = ArrayList<List<Double>>()
             for (line in strana) {
-                if (line.startsWith("M:") || line.startsWith("D:")) { y = maticovyRiadok(g, line.substring(2), r.nextDouble(70.0, 110.0), y, W, pero, r, determinant = line.startsWith("D:")) + krok * 0.4; continue }
-                riadokTextu(g, line, r.nextDouble(70.0, 110.0), y, pero, r)
+                if (line.startsWith("M:") || line.startsWith("D:")) {
+                    val x0 = r.nextDouble(70.0, 110.0)
+                    val (yk, xk) = maticovyRiadok(g, line.substring(2), x0, y, W, pero, r, determinant = line.startsWith("D:"))
+                    boxy += listOf(x0 / W, y / H, xk / W, (yk - pero.velkost * 0.5) / H)
+                    y = yk + krok * 0.4; continue
+                }
+                val x0 = r.nextDouble(70.0, 110.0)
+                val xk = riadokTextu(g, line, x0, y, pero, r)
+                boxy += listOf(x0 / W, (y - pero.velkost * 0.95) / H, xk / W, (y + pero.velkost * 0.35) / H)
                 y += krok * r.nextDouble(0.95, 1.08)
             }
             g.dispose()
@@ -214,7 +228,7 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
                 img = java.awt.image.RescaleOp(0.35f, 8f, null).filter(velky, null)
             }
             val q = r.nextDouble(0.62, 0.9).toFloat()
-            Fotka(jpeg(zmensi(img, 2048), q), emptyList(), 0, styl)
+            Fotka(jpeg(zmensi(img, 2048), q), photo.second(boxy), 0, styl, cisla)
         }
     }
 
@@ -223,7 +237,7 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
      * cells by spaces, "|" the bar; between matrices "∼" or "=" (as the student wrote it), a note in {…} above it. The
      * matrices sit in tall parentheses side by side and wrap; returns the y under them. [y0] is the top of the first row.
      */
-    private fun maticovyRiadok(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, W: Int, p: Pero, r: Random, determinant: Boolean = false): Double {
+    private fun maticovyRiadok(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, W: Int, p: Pero, r: Random, determinant: Boolean = false): Pair<Double, Double> {
         // a determinant between two straight bars, a matrix in parentheses
         fun zatvorka(x: Double, y: Double, h: Double, left: Boolean) = if (!determinant) paren(g, x, y, h, p, r, left) else {
             g.color = p.farba; g.stroke = BasicStroke(p.hrubka, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
@@ -232,7 +246,7 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
         }
         val casti = Regex("(∼|=)").split(s)
         val znaky = Regex("(∼|=)").findAll(s).map { it.value }.toList()
-        var x = x0; var y = y0; var lineH = 0.0
+        var x = x0; var y = y0; var lineH = 0.0; var xMax = x0
         for ((k, cast) in casti.withIndex()) {
             var text = cast.trim()
             val note = Regex("^\\{([^}]*)\\}").find(text)?.let { m -> text = text.substring(m.range.last + 1).trim(); m.groupValues[1] }
@@ -273,13 +287,14 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
             }
             zatvorka(cx + p.velkost * 0.1, y, mh, false)
             x = cx + p.velkost * 1.0
+            xMax = max(xMax, cx + p.velkost * 0.6)
             lineH = max(lineH, mh)
         }
-        return y + lineH + p.velkost * 0.5
+        return (y + lineH + p.velkost * 0.5) to xMax
     }
 
-    /** One written line: plain characters, "^…" raised and "_…" lowered, smaller. */
-    private fun riadokTextu(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, p: Pero, r: Random) {
+    /** One written line: plain characters, "^…" raised and "_…" lowered, smaller. Returns where its ink ends. */
+    private fun riadokTextu(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, p: Pero, r: Random): Double {
         var x = x0
         var i = 0
         val drift = r.nextDouble(-2.0, 2.0)
@@ -301,6 +316,7 @@ class Rukopis(private val fonty: List<File>, private val glyfy: Glyfy?) {
                 else -> { x += znak(g, ch.toString().replace("−", "-"), x, y0 + drift * (i % 7) * 0.2, p, r, false, 1.0); i++ }
             }
         }
+        return x
     }
 
     private fun text(g: java.awt.Graphics2D, s: String, x0: Double, y0: Double, p: Pero, r: Random, scale: Double, glyfyOk: Boolean = false) {

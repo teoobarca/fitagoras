@@ -117,7 +117,10 @@ object Cele {
         for (c in sada.readLines().filter { it.isNotBlank() }.map { JSONObject(it) }.filter { len == null || it.getString("id") in len }) {
             val id = c.getString("id")
             val riadky = c.getJSONArray("riadky").let { a -> (0 until a.length()).map { a.getString(it) } }
-            rk.nakresliText(riadky, Random(id.hashCode()), c.optBoolean("rozmazat")).forEachIndexed { i, f -> File(dir, "$id-${i + 1}.jpg").writeBytes(f.jpeg) }
+            val kresby = rk.nakresliText(riadky, Random(id.hashCode()), c.optBoolean("rozmazat"))
+            kresby.forEachIndexed { i, f -> File(dir, "$id-${i + 1}.jpg").writeBytes(f.jpeg) }
+            // where each line was drawn: [line from 0, photo from 0, x0, y0, x1, y1] as fractions of the photo
+            File(dir, "$id-oblasti.json").writeText(JSONArray().apply { kresby.forEachIndexed { s, f -> f.oblasti.forEachIndexed { k, b -> put(JSONArray().put(f.riadky[k]).put(s).put(b[0]).put(b[1]).put(b[2]).put(b[3])) } } }.toString())
         }
         println("→ $dir"); return 0
     }
@@ -177,7 +180,8 @@ object Cele {
                     val u = uloha(c.getString("ciel")) ?: return@withPermit null
                     val riadky = c.getJSONArray("riadky").let { a -> (0 until a.length()).map { a.getString(it) } }
                     val r = Random(id.hashCode())
-                    val fotky = rk.nakresliText(riadky, r, c.optBoolean("rozmazat")).mapIndexed { i, f -> File(fotkyDir, "$id-${i + 1}.jpg").also { it.writeBytes(f.jpeg) }.readBytes() }
+                    val kresby = rk.nakresliText(riadky, r, c.optBoolean("rozmazat"))
+                    val fotky = kresby.mapIndexed { i, f -> File(fotkyDir, "$id-${i + 1}.jpg").also { it.writeBytes(f.jpeg) }.readBytes() }
                     val foto = h(riadky.joinToString("\n"), if (c.optBoolean("rozmazat")) "rozmazat-2" else "")
                     val gemKontext = u.kontextGem?.takeIf { u.gemy.isNotEmpty() }
                     // a task with a set or vectors to read: "v2", the transcript keeps them (v1 dropped them)
@@ -190,7 +194,7 @@ object Cele {
                             // the GEM reader in parallel, as on the phone (tutor/CeleRiesenie.kt, ohodnotCele); its raw text is cached
                             val gemText = kotlinx.coroutines.coroutineScope { async { gemKontext?.let { kg -> runCatching { dev.hamper.tabula.tutor.sOpakovanim { dev.hamper.tabula.tutor.citaj(k, n, kg, fotky) }.second.text }.getOrNull() } } }
                             val (prep, _) = dev.hamper.tabula.tutor.sOpakovanim { citajCele(k, n, u, fotky) }
-                            JSONObject().put("prepis", prepisJson(prep)).put("gem", gemText.await() ?: JSONObject.NULL).put("ms_citanie", System.currentTimeMillis() - t0)
+                            JSONObject().put("prepis", dev.hamper.tabula.tutor.prepisCelyJson(prep)).put("gem", gemText.await() ?: JSONObject.NULL).put("ms_citanie", System.currentTimeMillis() - t0)
                                 .also { fc.writeText(it.toString()) }
                         }
                         val prep = prepisZJson(citanie.getJSONObject("prepis"), u)
@@ -221,6 +225,7 @@ object Cele {
                             .put("zle_cisla", rozdiel(cisla(riadky), cisla(prep.riadky)))
                             .put("app_zle_hodnoty", kk.hodnoty.count { it.ok == false && u.hladane[it.h].konecny }).put("app_dobre_hodnoty", kk.hodnoty.count { it.ok == true && u.hladane[it.h].konecny })
                             .put("app_zle_pocty", kk.zlePocty.size).put("app_zla_gem", kk.zlaGem.size)
+                            .put("lokalizacia", Lokalizacia.merania(v, riadky, kresby))
                     }
                     System.err.println("  $id: " + (o.optString("chyba").ifEmpty { o.getJSONObject("vystup").let { "${it.getInt("body")}/${it.getInt("max")} " + it.getJSONArray("kody") } }))
                     c to o
@@ -259,6 +264,7 @@ object Cele {
                 .put("falosny_pocet", bezPoctovejChyby && (o.optInt("app_zle_pocty") > 0 || o.optInt("app_zla_gem") > 0))
                 .put("appka_dorovnala", appka > 0)
                 .put("ms", o.optLong("ms")).put("ms_citanie", o.optLong("ms_citanie")).put("ms_sudca", o.optLong("ms_sudca")).put("strany", o.optInt("strany"))
+                .put("lok", o.optJSONObject("lokalizacia") ?: JSONObject.NULL)
         }
         val ok = rows.filter { !it.has("zlyhanie") }
         val md = StringBuilder("# Celé riešenie: $cfg\n\n| typ | zhoda | správne bez straty | zlý výsledok s plnými bodmi |\n|---|---|---|---|\n")
@@ -273,6 +279,7 @@ object Cele {
         md.append("Čítanie: papiere so zle prečítaným číslom ${ok.count { it.getInt("zle_cisla") > 0 }} (čísel spolu ${ok.sumOf { it.getInt("zle_cisla") }}), správny výsledok prečítaný ako zlý ${ok.count { it.getBoolean("zle_precitany_vysledok") }}, nepravdivá chyba výpočtu alebo GEM pri papieri bez nej ${ok.count { it.getBoolean("falosny_pocet") }}\n")
         md.append("Strhnutie doplnila appka (sudca chybu nepomenoval) ${ok.count { it.getBoolean("appka_dorovnala") }}\n")
         md.append("Čas: čítanie medián ${percentil(ok.map { it.getLong("ms_citanie") }, 0.5) / 1000} s, p90 ${percentil(ok.map { it.getLong("ms_citanie") }, 0.9) / 1000} s; sudca medián ${percentil(ok.filter { it.getLong("ms_sudca") > 0 }.map { it.getLong("ms_sudca") }, 0.5) / 1000} s, p90 ${percentil(ok.filter { it.getLong("ms_sudca") > 0 }.map { it.getLong("ms_sudca") }, 0.9) / 1000} s; spolu medián ${percentil(ms, 0.5) / 1000} s, p90 ${percentil(ms, 0.9) / 1000} s, max ${(ms.maxOrNull() ?: 0) / 1000} s\n")
+        md.append(Lokalizacia.suhrn(ok)).append("\n")
         md.append("Volania v tomto behu: " + pk.volania.entries.joinToString(", ") { "${it.key} ${it.value}" }.ifEmpty { "žiadne (všetko z cache)" } + "\n")
         md.append("Odmietnuté alebo obmedzené volania v tomto behu: " + pk.chyby.entries.joinToString(", ") { "${it.key} ${it.value}" }.ifEmpty { "žiadne" } + "\n\n")
         for (r in ok.filter { !it.getBoolean("zhoda") }) md.append("- ✗ ${r.getString("id")} (${Mena[r.getString("druh")]}): ${r.getInt("body")}/${r.getInt("max")}, kódy ${r.getJSONArray("kody")}, čakané ${r.getJSONArray("ocakavane")}\n")
@@ -287,17 +294,10 @@ object Cele {
     /** The engine's check of the GEMs from the GEM reader's raw answer (null: no GEM in the problem, or no answer). */
     private fun gemVysledok(u: UlohaCela, text: String?) = text?.let { dev.hamper.tabula.tutor.prepisZJson(it) }?.let { dev.hamper.tabula.tutor.vyhodnot(u.gemy, it) }
 
-    private fun prepisJson(p: dev.hamper.tabula.tutor.PrepisCely) = JSONObject()
-        .put("strany", JSONArray().apply { p.strany.forEach { put(JSONObject().put("strana", it.strana).put("citatelnost", it.citatelnost.name.lowercase()).put("otocenie", it.otocenie).put("problem", it.problem ?: JSONObject.NULL)) } })
-        .put("riadky", JSONArray(p.riadky)).put("nejasne", JSONArray(p.nejasne)).put("ine_zadanie", p.ineZadanie)
-        .put("hodnoty", JSONArray().apply { p.hodnoty.forEach { (i, h) -> put(JSONObject().put("polozka", i).put("hodnoty", JSONArray().apply { h.hodnoty.forEach { put(it ?: JSONObject.NULL) } }).put("volba", h.volba ?: JSONObject.NULL).put("riadok", h.riadok ?: JSONObject.NULL)
-            .put("vyber", JSONArray().apply { h.vyber.orEmpty().forEach { put(it) } })
-            .put("vektory", JSONArray().apply { h.vektory.orEmpty().forEach { v -> put(JSONArray().apply { v.forEach { put(it ?: JSONObject.NULL) } }) } })) } })
-        .put("vypocty", JSONArray().apply { p.vypocty.forEach { (r, z) -> put(JSONObject().put("riadok", r ?: JSONObject.NULL).put("zapis", z)) } })
     private fun prepisZJson(o: JSONObject, u: UlohaCela) = dev.hamper.tabula.tutor.prepisCelyZJson(o.toString(), u)!!
-    private fun sudcaJson(s: dev.hamper.tabula.tutor.SudcaCely) = JSONObject().put("citatelne", s.citatelne).put("najprv", s.najprv)
-        .put("riadky", JSONArray().apply { s.riadky.forEach { (i, r) -> put(JSONObject().put("riadok", i + 1).put("dobre", r.second)
-            .put("strhy", JSONArray().apply { r.first.forEach { (kod, kde, preco) -> put(JSONObject().put("kod", kod).put("kde", JSONArray(kde)).put("preco", preco)) } })) } })
+    private fun sudcaJson(s: dev.hamper.tabula.tutor.SudcaCely) = JSONObject().put("citatelne", s.citatelne).put("zhrnutie", s.zhrnutie)
+        .put("riadky", JSONArray().apply { s.riadky.forEach { (i, r) -> put(JSONObject().put("riadok", i + 1)
+            .put("strhy", JSONArray().apply { r.forEach { (kod, kde, preco) -> put(JSONObject().put("kod", kod).put("kde", JSONArray(kde)).put("preco", preco)) } })) } })
     private fun sudcaZ(o: JSONObject, u: UlohaCela) = dev.hamper.tabula.tutor.sudcaZJson(o.toString(), u)
 
     /** What a verdict says, for the report and for blind judges. */
@@ -309,7 +309,7 @@ object Cele {
         .put("hodnoty", JSONArray().apply { v.kontrola.hodnoty.forEach { put(JSONObject().put("co", v.uloha.hladane[it.h].otazka).put("napisane", it.napisane ?: JSONObject.NULL).put("ok", it.ok ?: JSONObject.NULL)) } })
         .put("pocty", JSONArray().apply { v.kontrola.pocty.forEach { put("${it.zapis}: ${it.ok}") } })
         .put("gem", JSONArray().apply { v.kontrola.gem.forEach { put("${it.ok}: ${it.veta}") } })
-        .put("riadky", JSONArray().apply { v.riadky.forEach { r -> put(JSONObject().put("riadok", r.riadok.text).put("ziskane", r.ziskane).put("z", r.riadok.body).put("dobre", r.dobre)
+        .put("riadky", JSONArray().apply { v.riadky.forEach { r -> put(JSONObject().put("riadok", r.riadok.text).put("ziskane", r.ziskane).put("z", r.riadok.body)
             .put("strhy", JSONArray().apply { r.strhy.forEach { s -> put("${s.strh.id} −${s.body} ${s.kde} ${s.preco}" + if (s.appka) " [appka]" else "") } })) } })
-        .put("najprv", v.najprv)
+        .put("zhrnutie", v.zhrnutie)
 }
