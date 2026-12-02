@@ -105,7 +105,7 @@ fun AppAt(store: Store, route: String, course: String?) {
     App(app, store, clips, {}, {})
 }
 
-private val Plain = setOf("home", "dnes", "seria", "rozcvicka", "gem", "counter", "library", "papers", "cvicenia", "settings", "profile", "result")
+private val Plain = setOf("home", "dnes", "seria", "rozcvicka", "gem", "counter", "library", "papers", "cvicenia", "temy", "teoria", "karticky", "settings", "profile", "result")
 
 private fun navOf(r: String, a: AppState, store: Store): Nav? {
     val p = r.split(':')

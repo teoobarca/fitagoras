@@ -251,7 +251,7 @@ fun AppAt(route: String, course: String? = null) {
     App(app, store, clips, {}, {})
 }
 
-private val Plain = setOf("home", "dnes", "seria", "rozcvicka", "gem", "counter", "library", "papers", "cvicenia", "temy", "settings", "profile", "result")
+private val Plain = setOf("home", "dnes", "seria", "rozcvicka", "gem", "counter", "library", "papers", "cvicenia", "temy", "teoria", "karticky", "settings", "profile", "result")
 
 /**
  * The screen [r] names (null: the app's router opened it), or an error: the app quietly falls back (an unknown concept closes, a missing paper problem

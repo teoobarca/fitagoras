@@ -60,7 +60,8 @@ sealed interface Nav {
     data object Home : Nav
     /** "Počítať príklad N" (screens/Uvod.kt): problem after problem where points are lost; [warm] the warm-up before the first estimate. */
     data class Series(val warm: Boolean) : Nav
-    data class Item(val route: String) : Nav
+    /** A definition, theorem, proof, clip or type; [write]: a definition or proof opens on writing it on paper. */
+    data class Item(val route: String, val write: Boolean = false) : Nav
     data class Template(val gen: String) : Nav
     data object Gem : Nav
     data object Counter : Nav
@@ -78,6 +79,8 @@ sealed interface Nav {
     data class CardsEnd(val n: Int, val scope: String, val round: Int) : Nav
     /** One problem of the test with its problem types (screens/Test.kt), a tap on its row on the home. */
     data class TestProblem(val n: Int) : Nav
+    /** The definitions, theorems or proofs one kind of task of problem [n] asks (screens/TestItems.kt). */
+    data class TestItems(val n: Int, val kind: String) : Nav
     /** Every problem type of the course, a quiet line under a problem's types. */
     data object Practice : Nav
     /** The page about the course's test, when its exam has one (screens/TestTopics.kt). */
@@ -150,7 +153,10 @@ class AppState {
                 if (Courses.any { c -> c.templates.any { it.gen == g } && !c.shown().shows("gen:$g") }) return
                 push(Nav.Template(if (g in Generators) g else "param"))
             }
-            "concept", "theorem", "proof", "clip" -> if (Courses.all { c -> courseOfRoute(route) != c || c.shown().offersKey(route) }) push(Nav.Item(route))
+            // "concept:<id>:papier", "proof:<id>:papier": straight to writing it on paper (a problem's list of definitions)
+            "concept", "theorem", "proof", "clip" -> "${parts[0]}:${parts.getOrNull(1).orEmpty()}".let { r ->
+                if (Courses.all { c -> courseOfRoute(r) != c || c.shown().offersKey(r) }) push(Nav.Item(r, write = parts.getOrNull(2) == "papier" && parts[0] != "theorem" && parts[0] != "clip"))
+            }
             "gem" -> push(Nav.Gem)
             "counter" -> push(Nav.Counter)
             "library" -> push(Nav.Library(parts.getOrNull(1) ?: "defs"))
@@ -172,6 +178,7 @@ class AppState {
             // "karticky": the start; "karticky:test", "karticky:dnes", "karticky:S3": that round at once
             "karticky" -> push(parts.drop(1).joinToString(":").takeIf { it.isNotEmpty() }?.let { Nav.Cards(it) } ?: Nav.CardsStart)
             "priklad" -> parts.getOrNull(1)?.toIntOrNull()?.let { push(Nav.TestProblem(it)) }
+            "teoria" -> parts.getOrNull(1)?.toIntOrNull()?.let { n -> parts.getOrNull(2)?.let { push(Nav.TestItems(n, it)) } }
             "cvicenia" -> push(Nav.Practice)
             "temy", "vediet" -> push(Nav.Topics)
             "tex" -> if (Env.DEBUG) push(Nav.Tex)
@@ -193,7 +200,7 @@ fun App(app: AppState, store: Store, clips: ClipHost, onMockStart: () -> Unit, o
     SideEffect { if (CourseAccentNow != accent) { if (AccentT >= 1f) AccentFrom = accent; CourseAccentNow = accent } }
     CompositionLocalProvider(
         LocalHapticsOn provides { store.haptics }, LocalRefs provides RefIndexes[store.course.id], dev.hamper.tabula.state.LocalStore provides store,
-        LocalFullCard provides { r: String, close: () -> Unit -> RouteItem(r, store, clips, Frame(0, 0, close, { app.report = it }, "Zavrieť"), close) },
+        LocalFullCard provides { r: String, close: () -> Unit -> RouteItem(r, store, clips, Frame(0, 0, close, { app.report = it }, "Zavrieť"), onDone = close) },
     ) {
         Box(Modifier.fillMaxSize()) {
             // every screen in a column a phone wide, in the middle of a wider window (ui/AppColumn.kt)
@@ -261,7 +268,7 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, onMoc
             is Nav.Series -> SeriesScreen(store, key.warm, report) { app.pop() }
             // the place is described only when the tutor opens (a failure there stays in the tutor's panel)
             is Nav.Item -> CompositionLocalProvider(dev.hamper.tabula.screens.LocalTutorMiesto provides remember(key.route) { { dev.hamper.tabula.tutor.miestoZRouty(key.route) ?: dev.hamper.tabula.tutor.MiestoAppky(key.route, dev.hamper.tabula.data.courseOfRoute(key.route)?.id ?: if ("dml" in key.route) "dml" else "la1", "Miesto v appke: ${key.route}.") } }) {
-                RouteItem(key.route, store, clips, Frame(0, 0, { app.pop() }, report, "Zavrieť")) { app.pop() }
+                RouteItem(key.route, store, clips, Frame(0, 0, { app.pop() }, report, "Zavrieť"), write = key.write) { app.pop() }
             }
             is Nav.Template -> {
                 var seed by remember(key) { mutableIntStateOf(Random.nextInt()) }
@@ -296,6 +303,7 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, onMoc
                     when {
                         key.n == 0 -> "Teraz nečaká žiadna kartička."
                         key.scope == "test" -> "Kartičky na ${store.course.test.acc} máš."
+                        key.scope.startsWith("priklad:") -> "Kartičky k príkladu ${key.scope.split(':')[1]} máš."
                         !daily -> "Celú tému máš prejdenú."
                         key.round == 0 && key.scope == "dnes" -> "Kartičky na dnes máš."
                         else -> "Ďalšie kartičky máš."
@@ -305,6 +313,7 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, onMoc
                 )
             }
             is Nav.TestProblem -> TestProblemScreen(store, key.n, { app.pop() }, route)
+            is Nav.TestItems -> TestItemsScreen(store, key.n, key.kind, { app.pop() }, route)
             Nav.Practice -> PracticeScreen(store, { app.pop() }, route)
             Nav.Topics -> TestTopicsScreen(store, { app.pop() }, route)
             Nav.Tex -> StepFrame(0, 0, { app.pop() }) {

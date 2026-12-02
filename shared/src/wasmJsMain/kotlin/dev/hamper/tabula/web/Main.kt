@@ -164,10 +164,11 @@ private fun restoreMock(app: AppState): Boolean {
 private fun routeOf(top: Nav?): String = when (top) {
     // the series picks its problem again: a reload does not bring back the same numbers
     is Nav.Series -> if (top.warm) "rozcvicka" else "seria"
-    is Nav.Item -> top.route
+    is Nav.Item -> top.route + if (top.write) ":papier" else ""
     is Nav.Template -> "gen:${top.gen}"
     is Nav.Paper -> "paper:${top.paper}:${top.n}"
     is Nav.TestProblem -> "priklad:${top.n}"
+    is Nav.TestItems -> "teoria:${top.n}:${top.kind}"
     is Nav.Library -> "library:${top.section}"
     Nav.CardsStart -> "karticky"
     is Nav.Cards -> "karticky:${top.scope}"

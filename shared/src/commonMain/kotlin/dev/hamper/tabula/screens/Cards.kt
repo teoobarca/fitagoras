@@ -23,6 +23,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -57,13 +58,20 @@ private const val AgainAfter = 3
 /** The test is this close (days): the start offers its cards. */
 const val CardsTestNear = 7
 
-/** What a round of [dev.hamper.tabula.Nav.Cards] goes through: "dnes" (due and new), "viac" (the next new ones), "test", "karta:<id>" one card, else a lecture's topic code. */
+/**
+ * What a round of [dev.hamper.tabula.Nav.Cards] goes through: "dnes" (due and new), "viac" (the next new ones), "test",
+ * "priklad:<n>[:<kind>]" the items problem n of the test asks (data/TestItems.kt), "karta:<id>" one card, else a
+ * lecture's topic code.
+ */
 fun cardRound(course: Course, scope: String, states: Map<String, CardState>, today: LocalDate): List<StudyCard> {
     val offered = offeredCards(course)
     return when {
         scope == "dnes" -> cardsToday(offered, states, today).let { it.due + it.fresh }
         scope == "viac" -> moreCards(offered, states)
         scope == "test" -> cardsForTest(course, states, today)
+        scope.startsWith("priklad:") -> scope.split(':').let { s ->
+            testShape(course.test.id)?.firstOrNull { it.n == s.getOrNull(1)?.toIntOrNull() }?.let { problemCards(it, course, states, today, s.getOrNull(2)) }.orEmpty()
+        }
         scope.startsWith("karta:") -> CardDeck.all.filter { it.id == scope.removePrefix("karta:") && it.course == course.id }
         else -> cardsOfTopic(course, scope, states, today)
     }
@@ -118,10 +126,21 @@ fun CardsStartScreen(store: Store, onClose: () -> Unit, onStart: (String) -> Uni
             SeenBar("Ostatné", offered.count { !it.core && it.id in store.cards }, offered.size - core)
         }
         Spacer(Modifier.height(18.dp))
-        if (forTest.isNotEmpty()) {
-            // the same facts as a topic's row: all, back by today, never seen
-            CardsRow("Na ${course.test.acc}", cardsFact(forTest.size, forTest.count { c0 -> store.cards[c0.id]?.let { it.due <= today } == true }, forTest.count { it.id !in store.cards })) { onStart("test") }
+        // the test by its problems (Teo, 2. 12.: "tie kartičky viac previazané s písomkou"): the cards of exactly the
+        // definitions, theorems and proofs each problem asks, those asked as the papers ask them first; every card of the
+        // test's chapters stays a quiet row under them while the test is near
+        val byProblem = remember(course.id, v) {
+            if (store.testOver(course)) emptyList()
+            else testShape(course.test.id).orEmpty().map { p -> p to problemCards(p, course, store.cards, today) }.filter { it.second.isNotEmpty() }
         }
+        if (byProblem.isNotEmpty() || forTest.isNotEmpty()) {
+            Text("Na ${course.test.acc}", Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = c.ink)
+        }
+        // the same facts as a topic's row: all, back by today, never seen
+        fun fact(cs: List<StudyCard>) = cardsFact(cs.size, cs.count { c0 -> store.cards[c0.id]?.let { it.due <= today } == true }, cs.count { it.id !in store.cards })
+        for ((p, cs) in byProblem) CardsRow("${p.n}. príklad: ${p.title ?: ""}".trimEnd(' ', ':'), fact(cs)) { onStart("priklad:${p.n}") }
+        if (forTest.isNotEmpty()) Quiet("Všetky kartičky kapitol na ${course.test.acc} · ${forTest.size}", { onStart("test") }, color = c.lesson.text)
+        if (byProblem.isNotEmpty() || forTest.isNotEmpty()) Spacer(Modifier.height(14.dp))
         for (tp in topics) CardsRow(tp.name, cardsFact(tp.all, tp.due, tp.fresh)) { onStart(tp.code) }
     }
 }

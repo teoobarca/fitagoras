@@ -442,7 +442,7 @@ private fun LibRow(title: String, sub: String, done: Boolean, onClick: () -> Uni
 
 /** One item by its route: a problem type, a definition, a theorem, a proof, a clip. */
 @Composable
-fun RouteItem(route: String, store: Store, clips: ClipHost, frame: Frame, onDone: () -> Unit) {
+fun RouteItem(route: String, store: Store, clips: ClipHost, frame: Frame, write: Boolean = false, onDone: () -> Unit) {
     val (kind, id) = route.substringBefore(':') to route.substringAfter(':')
     when (kind) {
         "gen" -> {
@@ -452,8 +452,8 @@ fun RouteItem(route: String, store: Store, clips: ClipHost, frame: Frame, onDone
             var got by remember(ex) { mutableStateOf<Double?>(null) }
             ExerciseView(ex, solo = true, frame = frame, onScore = { got = it }) { ok, aided -> recordExercise(store, ex, ok, aided, got); onDone() }
         }
-        "concept" -> ConceptById[id]?.let { ConceptFlow(it, store, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
-        "proof" -> ProofById[id]?.let { ProofFlow(it, store, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
+        "concept" -> ConceptById[id]?.let { ConceptFlow(it, store, frame, onDone, write = write) } ?: LaunchedEffect(Unit) { onDone() }
+        "proof" -> ProofById[id]?.let { ProofFlow(it, store, frame, onDone, write = write) } ?: LaunchedEffect(Unit) { onDone() }
         "theorem" -> TheoremById[id]?.let { TheoremFlow(it, store, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
         "clip" -> ClipLibrary.all.firstOrNull { it.id == id }?.let { ClipFlow(it, store, clips, frame, onDone) } ?: LaunchedEffect(Unit) { onDone() }
         else -> LaunchedEffect(Unit) { onDone() }

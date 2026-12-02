@@ -62,8 +62,9 @@ fun <T> kept(key: String, init: T, enc: (T) -> String?, dec: (String) -> T?, var
  * this flow owns within its step (a proof inside a theorem starts after the theorem's own screen).
  */
 @Composable
-fun keptSub(base: Int = 0): MutableState<Int> {
-    val nav = LocalStepNav.current ?: return rememberSaveable { mutableStateOf(0) }
+fun keptSub(base: Int = 0, start: Int = 0): MutableState<Int> {
+    // [start]: the screen an item opened on its own begins with (a definition straight on paper)
+    val nav = LocalStepNav.current ?: return rememberSaveable { mutableStateOf(start) }
     return remember(nav, base) {
         object : MutableState<Int> {
             override var value: Int

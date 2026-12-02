@@ -35,8 +35,15 @@ import kotlin.math.sqrt
 /** One kind of task of a test problem: [pts] the points it was worth on average per paper, [count] of [of] papers had it. */
 class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>)
 
-/** One problem of a test as the past papers had it: [points] as the exam gives them now, its kinds by points. */
-class ProblemShape(val n: Int, val points: Int, val title: String?, val kinds: List<TaskKind>)
+/**
+ * One problem of a test as the past papers had it: [points] as the exam gives them now, its kinds by points.
+ * [asked]: each place in the app its parts link to (a definition, a theorem, a proof, a type) and on how many of the
+ * [seen] papers this problem had it; [paperPoints]: what the problem was worth on each paper that printed it.
+ */
+class ProblemShape(
+    val n: Int, val points: Int, val title: String?, val kinds: List<TaskKind>,
+    val asked: Map<String, Int> = emptyMap(), val seen: Int = 0, val paperPoints: List<Int> = emptyList(),
+)
 
 private fun JSONArray?.objects() = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
 private fun JSONArray?.strings() = if (this == null) emptyList() else (0 until length()).map { getString(it) }
@@ -62,8 +69,10 @@ fun parseTestShape(json: String): List<ProblemShape> {
         val pts = LinkedHashMap<String, Double>()
         val count = LinkedHashMap<String, Int>()
         val routes = LinkedHashMap<String, LinkedHashSet<String>>()
+        val asked = LinkedHashMap<String, Int>()
         for (p in seen) {
             val parts = p.optJSONArray("parts").objects()
+            parts.flatMap { it.optJSONArray("app").strings() + it.optJSONArray("definition").strings() }.distinct().forEach { r -> asked[r] = (asked[r] ?: 0) + 1 }
             if (parts.isEmpty()) continue
             val each = (p.optInt("points", 0).takeIf { it > 0 } ?: points).toDouble() / parts.size
             for (part in parts) {
@@ -77,7 +86,7 @@ fun parseTestShape(json: String): List<ProblemShape> {
         val kinds = pts.keys.map { k ->
             TaskKind(k, texFix(names.optString(k, k)), pts.getValue(k) / of, count[k] ?: 0, seen.size, routes[k].orEmpty().toList())
         }.sortedByDescending { it.pts }
-        ProblemShape(n, points, pos.optString("title").ifBlank { null }?.let(::texFix), kinds)
+        ProblemShape(n, points, pos.optString("title").ifBlank { null }?.let(::texFix), kinds, asked, seen.size, seen.mapNotNull { p -> p.optInt("points", 0).takeIf { it > 0 } })
     }
 }
 

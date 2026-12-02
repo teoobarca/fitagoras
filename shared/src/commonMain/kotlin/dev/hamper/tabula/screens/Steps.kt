@@ -51,13 +51,14 @@ fun recordExercise(store: Store, ex: Exercise, ok: Boolean, aided: Boolean, got:
 /* ---- Definition in three layers, then from memory ------------------------------------------------------------- */
 
 @Composable
-fun ConceptFlow(k: Concept, store: Store, frame: Frame, onDone: () -> Unit) {
+fun ConceptFlow(k: Concept, store: Store, frame: Frame, onDone: () -> Unit, write: Boolean = false) {
     CompositionLocalProvider(LocalHue provides T.c.mem, LocalGlossary provides glossaryFor(k.id), LocalRefs provides refsFor(k.id), LocalReadingSelf provides setOf(k.id)) {
         val c = T.c
         val hx = rememberHaptics()
         // each screen is one in the lesson's history: phase × 100 + the example on screen
         // (phases: 0 text, 1 why, 2 examples, 3 trap, 4 write, 5 compare)
-        var screen by keptSub()
+        // [write]: opened to write it on paper (a problem's list of definitions), the text comes after
+        var screen by keptSub(start = if (write) 400 else 0)
         fun go(p: Int, example: Int = 0) { screen = p * 100 + example }
         var trapPick by keptPick("trap", k.id).fit(null) { it == null || it in 0..1 }
         // the paper's one value (Hodnotenie): kept, so a step left and resumed records what was said
@@ -277,7 +278,7 @@ fun TheoremFlow(t: Theorem, store: Store, frame: Frame, onDone: () -> Unit, also
  * the done ones checked with the line that settled them. Then on paper, against the same goals.
  */
 @Composable
-fun ProofFlow(pr: Proof, store: Store, frame: Frame, onDone: () -> Unit, theorem: Theorem? = null, base: Int = 0) {
+fun ProofFlow(pr: Proof, store: Store, frame: Frame, onDone: () -> Unit, theorem: Theorem? = null, base: Int = 0, write: Boolean = false) {
     CompositionLocalProvider(
         LocalHue provides T.c.mem, LocalGlossary provides (LocalGlossary.current ?: glossaryFor(pr.id)), LocalRefs provides refsFor(pr.id),
         LocalReadingSelf provides setOfNotNull(pr.id, theorem?.id, theoremOf(pr)?.id),
@@ -289,7 +290,8 @@ fun ProofFlow(pr: Proof, store: Store, frame: Frame, onDone: () -> Unit, theorem
         var round by keptInt("proof.round", 0, pr.id).fit(0) { it in 0..pr.rounds.size }
         var wrong by keptPick("proof.wrong", pr.id).fit(null) { w -> w == null || (round < pr.rounds.size && w in pr.rounds[round].options.indices) }
         var anyWrong by keptBool("proof.anyWrong", false, pr.id)
-        var paper by keptSub(base) // 0 the proof, 1 write it on paper, 2 compare; screens of the lesson's history
+        // 0 the proof, 1 write it on paper, 2 compare; screens of the lesson's history; [write]: opened on paper
+        var paper by keptSub(base, start = if (write) 1 else 0)
         var papier by keptInts("proof.papier", pr.id).fit(emptyList()) { it.size <= 1 }
         var recorded by keptBool("proof.recorded", false, pr.id)
         val inLesson = LocalStepNav.current != null
@@ -306,7 +308,8 @@ fun ProofFlow(pr: Proof, store: Store, frame: Frame, onDone: () -> Unit, theorem
         // a proof of one part (Frobenius: the necessary condition) has the theorem's wording but not its parts' rounds
         // a test's proof of one point says what it proves itself (p-nula under Pozorování 2.25)
         val what = pr.wording ?: th?.wording?.let { w -> if (th.proof?.id == pr.id) w else w.copy(parts = emptyList()) }
-        BackHandler(!inLesson && paper > 0) { paper-- }
+        // opened on paper: back from it leaves, it does not show the proof's lines
+        BackHandler(!inLesson && paper > (if (write) 1 else 0)) { paper-- }
         @Composable
         fun pinned() {
             // the part being proved names the bar while the rounds run; on paper it is the whole claim again
