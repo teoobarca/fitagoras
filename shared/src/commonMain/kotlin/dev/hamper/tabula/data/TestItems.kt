@@ -27,17 +27,25 @@ fun kindItems(k: TaskKind, course: Course): List<String> {
 }
 
 /**
- * A kind the student writes rather than computes: the papers' definitions and proofs, and any kind with no problem type
- * whose parts link to a definition, theorem or proof (a statement of a theorem, a small proof).
+ * A kind the student writes rather than computes: the papers' definitions and proofs, a theorem's statement, and a
+ * kind without a problem type whose parts link to a definition or a proof (a small proof). A computation that only
+ * leans on a theorem (Frobenius for "pre ktoré a") is computed.
  */
-fun KindEstimate.writes(course: Course): Boolean = kind.kind == "definition" || kind.kind == "proof" || (gen == null && kindItems(kind, course).isNotEmpty())
+fun TaskKind.writes(course: Course): Boolean = kind == "definition" || kind == "proof" || kind.endsWith("statement") ||
+    (routes.none { it.startsWith("gen:") } && kindItems(this, course).any { it.startsWith("concept:") || it.startsWith("proof:") })
 
-/** Every item of a problem of the test, the most often asked first (then in the papers' order). */
+fun KindEstimate.writes(course: Course): Boolean = kind.writes(course)
+
+/** The items of one kind of a problem, the most often asked in this kind first. */
+fun kindItemsByAsked(p: ProblemShape, k: TaskKind, course: Course): List<String> = kindItems(k, course).sortedByDescending { k.asked[it] ?: 0 }
+
+/**
+ * Every item a problem of the test asks from memory (its kinds that are written, not computed), the most often asked
+ * first: a theorem a computation leans on is not one of them.
+ */
 fun problemItems(p: ProblemShape, course: Course): List<String> =
-    p.kinds.flatMap { kindItems(it, course) }.distinct().sortedByDescending { p.asked[it] ?: 0 }
-
-/** The items of one kind of a problem, the most often asked first. */
-fun kindItemsByAsked(p: ProblemShape, k: TaskKind, course: Course): List<String> = kindItems(k, course).sortedByDescending { p.asked[it] ?: 0 }
+    p.kinds.filter { it.writes(course) }.flatMap { k -> kindItems(k, course).map { it to (k.asked[it] ?: 0) } }
+        .groupBy({ it.first }, { it.second }).entries.sortedByDescending { e -> e.value.max() }.map { it.key }
 
 /** The item a card about [route] names: a proof's cards are its theorem's (a proof of a test's task has none). */
 private fun cardTarget(route: String): String =

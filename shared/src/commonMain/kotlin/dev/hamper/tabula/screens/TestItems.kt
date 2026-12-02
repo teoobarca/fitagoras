@@ -69,15 +69,21 @@ fun TestItemsScreen(store: Store, n: Int, kind: String, onClose: () -> Unit, onR
         val title = when (kind) { "definition" -> "Definície"; "proof" -> "Dôkaz"; else -> k.label }
         H1(title)
         // what the papers ask of them, in the page's words ("Dve až štyri definície doslova")
-        (when (kind) { "definition" -> pos?.definitions?.row; "proof" -> pos?.proofs?.row; else -> null })?.takeIf { it != title }?.let { Spacer(Modifier.height(4.dp)); Rich(it, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
+        (when (kind) { "definition" -> pos?.definitions?.row; "proof" -> pos?.proofs?.row; else -> null })?.takeIf { !it.startsWith(title) }?.let { Spacer(Modifier.height(4.dp)); Rich(it, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
         Spacer(Modifier.height(14.dp))
         // from 150 % the count of each item goes under its name, so the name keeps the width
         val big = LocalDensity.current.fontScale >= 1.5f
-        Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.Bottom) {
+        // over the column of counts: the pencil's width left free at the end
+        Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 48.dp), verticalAlignment = Alignment.Bottom) {
             Text(itemsCount(items), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = c.ink2)
             if (!big) Text("na ${wordLocPl(course.test.word)}", style = MaterialTheme.typography.labelMedium, color = c.ink3)
         }
-        for (r in items) ItemRow(r, shape.asked[r] ?: 0, shape.seen, cards[r].orEmpty(), store, big, onRoute)
+        for (r in items) ItemRow(r, k.asked[r] ?: 0, shape.seen, cards[r].orEmpty(), store, big, onRoute)
+        // a part that is also a problem type (LA1's proof that a variety has a system): computed, one tap on
+        k.routes.firstOrNull { it.startsWith("gen:") && course.shown().offersKey(it) && it.removePrefix("gen:") in Generators }?.let { g ->
+            val name = course.templates.firstOrNull { typeKey(it.gen) == typeKey(g) }?.title
+            if (name != null) { Spacer(Modifier.height(6.dp)); Quiet("Počítať: $name", { onRoute("template:" + g.removePrefix("gen:")) }, color = c.lesson.text) }
+        }
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -88,13 +94,13 @@ private fun ItemRow(route: String, asked: Int, of: Int, cards: List<StudyCard>, 
     val c = T.c
     val w = written(route, store)
     val known = cardsKnown(cards, store.cards)
+    // the mark says what the words next to it say: how it went on paper; a theorem, read and not written, by its cards
     val tone = when (w) {
         Written.Mastered -> Tone.Good
         Written.Wrong -> Tone.Weak
         Written.Partly -> Tone.Partly
-        // a theorem is not written: its cards say how it goes
+        Written.Never -> Tone.Open
         null -> if (cards.isEmpty() || known == 0) Tone.Open else if (known == cards.size) Tone.Good else Tone.Partly
-        Written.Never -> if (known > 0) Tone.Partly else Tone.Open
     }
     val state = when (w) { Written.Mastered -> "Ide ti"; Written.Wrong -> "Nejde ti"; Written.Partly -> "Čiastočne"; Written.Never -> "Ešte si nepísal"; null -> null }
     Row(

@@ -263,9 +263,9 @@ private fun navOf(r: String, a: AppState, store: Store): Nav? {
     fun need(ok: Boolean, what: String) { if (!ok) throw IllegalArgumentException("snap route '$r': $what") }
     return when (p[0]) {
         "gen", "template" -> { need(id in Generators, "no generator '$id'"); Nav.Template(id) }
-        "concept" -> { need(id in ConceptById, "no concept '$id'"); Nav.Item(r) }
+        "concept" -> { need(id in ConceptById, "no concept '$id'"); Nav.Item("concept:$id", write = p.getOrNull(2) == "papier") }
         "theorem" -> { need(id in TheoremById, "no theorem '$id'"); Nav.Item(r) }
-        "proof" -> { need(id in ProofById, "no proof '$id'"); Nav.Item(r) }
+        "proof" -> { need(id in ProofById, "no proof '$id'"); Nav.Item("proof:$id", write = p.getOrNull(2) == "papier") }
         "clip" -> { need(ClipLibrary.all.any { it.id == id }, "no clip '$id'"); Nav.Item(r) }
         "priklad" -> { need(id.toIntOrNull() != null, "priklad:<n>, a problem of the test"); Nav.TestProblem(id.toInt()) }
         "paper" -> {

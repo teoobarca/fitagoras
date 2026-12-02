@@ -32,8 +32,11 @@ import kotlin.math.sqrt
  *    (LA1's eigenvalues before their lecture) is left out of the total and said so.
  */
 
-/** One kind of task of a test problem: [pts] the points it was worth on average per paper, [count] of [of] papers had it. */
-class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>)
+/**
+ * One kind of task of a test problem: [pts] the points it was worth on average per paper, [count] of [of] papers had it;
+ * [asked]: each place in the app a part of this kind linked to, and on how many papers.
+ */
+class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>, val asked: Map<String, Int> = emptyMap())
 
 /**
  * One problem of a test as the past papers had it: [points] as the exam gives them now, its kinds by points.
@@ -70,9 +73,12 @@ fun parseTestShape(json: String): List<ProblemShape> {
         val count = LinkedHashMap<String, Int>()
         val routes = LinkedHashMap<String, LinkedHashSet<String>>()
         val asked = LinkedHashMap<String, Int>()
+        val kindAsked = LinkedHashMap<String, LinkedHashMap<String, Int>>()
         for (p in seen) {
             val parts = p.optJSONArray("parts").objects()
-            parts.flatMap { it.optJSONArray("app").strings() + it.optJSONArray("definition").strings() }.distinct().forEach { r -> asked[r] = (asked[r] ?: 0) + 1 }
+            fun links(part: JSONObject) = part.optJSONArray("app").strings() + part.optJSONArray("definition").strings()
+            parts.flatMap(::links).distinct().forEach { r -> asked[r] = (asked[r] ?: 0) + 1 }
+            parts.groupBy { it.optString("kind") }.forEach { (k, ps) -> ps.flatMap(::links).distinct().forEach { r -> kindAsked.getOrPut(k) { LinkedHashMap() }.let { m -> m[r] = (m[r] ?: 0) + 1 } } }
             if (parts.isEmpty()) continue
             val each = (p.optInt("points", 0).takeIf { it > 0 } ?: points).toDouble() / parts.size
             for (part in parts) {
@@ -84,7 +90,7 @@ fun parseTestShape(json: String): List<ProblemShape> {
         }
         val of = seen.size.coerceAtLeast(1)
         val kinds = pts.keys.map { k ->
-            TaskKind(k, texFix(names.optString(k, k)), pts.getValue(k) / of, count[k] ?: 0, seen.size, routes[k].orEmpty().toList())
+            TaskKind(k, texFix(names.optString(k, k)), pts.getValue(k) / of, count[k] ?: 0, seen.size, routes[k].orEmpty().toList(), kindAsked[k].orEmpty())
         }.sortedByDescending { it.pts }
         ProblemShape(n, points, pos.optString("title").ifBlank { null }?.let(::texFix), kinds, asked, seen.size, seen.mapNotNull { p -> p.optInt("points", 0).takeIf { it > 0 } })
     }

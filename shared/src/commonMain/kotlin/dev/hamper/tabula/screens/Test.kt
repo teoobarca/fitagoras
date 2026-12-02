@@ -302,7 +302,8 @@ private fun PartRowView(r: PartRow, onRoute: (String) -> Unit) {
         Box(Modifier.height(line).width(22.dp), contentAlignment = Alignment.CenterStart) { ToneMark(r.tone) }
         Column(Modifier.weight(1f)) {
             Rich(r.title, style = MaterialTheme.typography.bodyLarge, color = if (on) c.ink else c.ink2)
-            val what = if (r.items.isEmpty()) null else if (r.items.size <= 3 && r.k.kind.kind != "definition") r.items.joinToString(" · ", transform = ::itemName) else itemsCount(r.items)
+            // the items by name when two fit, else counted (a definitions row always counts: there are many)
+            val what = if (r.items.isEmpty()) null else if (r.items.size <= 2 && r.k.kind.kind != "definition" && density.fontScale < 1.5f) r.items.joinToString(" · ", transform = ::itemName) else itemsCount(r.items)
             // the state in its colour, then what it asks, one line that wraps as words; item names with math go under it
             // (the typesetter draws them, a coloured span cannot hold them)
             val ink = toneInk(r.tone)

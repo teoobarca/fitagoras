@@ -60,6 +60,8 @@ fun ConceptFlow(k: Concept, store: Store, frame: Frame, onDone: () -> Unit, writ
         // [write]: opened to write it on paper (a problem's list of definitions), the text comes after
         var screen by keptSub(start = if (write) 400 else 0)
         fun go(p: Int, example: Int = 0) { screen = p * 100 + example }
+        // opened on paper: back from comparing goes to writing again, the grade said there kept, not lost with the screen
+        BackHandler(write && LocalStepNav.current == null && screen >= 500) { go(4) }
         var trapPick by keptPick("trap", k.id).fit(null) { it == null || it in 0..1 }
         // the paper's one value (Hodnotenie): kept, so a step left and resumed records what was said
         var papier by keptInts("concept.papier", k.id).fit(emptyList()) { it.size <= 1 }
