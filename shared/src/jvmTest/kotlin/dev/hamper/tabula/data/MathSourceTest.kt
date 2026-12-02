@@ -126,7 +126,7 @@ class MathSourceTest {
             for ((_, cards) in cardFiles()) for (k in cards) {
                 c.t(k.id, k.front); c.t(k.id, k.back)
                 // a fill-in card's statement as it is drawn, blank and filled in; a typed value's labels and the value as shown
-                k.target?.takeIf { k.kind == CardKind.Fill }?.let { t -> for (shown in listOf(false, true)) fillLines(dev.hamper.tabula.screens.cardLines(t), k.blanks, shown).forEach { c.line(k.id, it) } }
+                dev.hamper.tabula.screens.cardText(k)?.takeIf { k.kind == CardKind.Fill }?.let { t -> for (shown in listOf(false, true)) fillLines(t, k.blanks, shown).forEach { c.line(k.id, it) } }
                 k.answer?.let { a -> a.labels.forEach { l -> c.t(k.id, "$$l$") }; c.t(k.id, a.shown) }
             }
             for ((course, names) in RefNames) for (n in names) n.lines.forEach { c.line("$course ${n.kind} ${n.number}", it) }
