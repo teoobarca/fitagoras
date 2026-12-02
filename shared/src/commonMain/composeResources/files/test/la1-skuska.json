@@ -1145,7 +1145,8 @@
       {
        "kind": "definition",
        "text": "Napište definici vlastního čísla matice a definici diagonalizovatelnosti matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "from-images",
@@ -1155,7 +1156,8 @@
       {
        "kind": "eigen",
        "text": "Rozhodněte, jaká jsou vlastní čísla matice $A$ a jaké vlastní vektory k nim přísluší.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "rank-of",
@@ -1191,23 +1193,30 @@
        "kind": "definition",
        "text": "Napište definici inverzní matice a definici determinantu.",
        "app": [
-        "concept:la1-k3-inverzna"
+        "concept:la1-k3-inverzna",
+        "concept:la1-k5-determinant"
        ]
       },
       {
        "kind": "det-sign",
        "text": "Napište nějakou permutaci z $S_6$ a určete její znaménko.",
-       "app": []
+       "app": [
+        "gen:la1-k5-znamienko"
+       ]
       },
       {
        "kind": "proof",
        "text": "Jaká vlastnost matice plyne z toho, že její determinant je nulový? Dokažte své tvrzení.",
-       "app": []
+       "app": [
+        "proof:la1-k5-p-regularita"
+       ]
       },
       {
        "kind": "det-rules",
        "text": "Mějme $A\\in\\mathbb Z_7^{2,2}$ splňující $\\det A=3$. Spočtěte $\\det(5A^{-1})$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       },
       {
        "kind": "rank-statement",
@@ -1225,12 +1234,14 @@
       {
        "kind": "definition",
        "text": "Napište definici spektra matice a definici charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "Formulujte korektně tvrzení o vztahu spektra a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -1240,7 +1251,8 @@
       {
        "kind": "is-eigenvalue",
        "text": "Rozhodněte, zda jsou daná čísla vlastními čísly matice $B\\in\\mathbb C^{4,4}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "count-bonus",
@@ -1267,12 +1279,14 @@
       {
        "kind": "eigen",
        "text": "Spočítejte vlastní čísla a báze vlastních podprostorů matice $B\\in\\mathbb C^{3,3}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Rozhodněte, zda je matice diagonalizovatelná; pokud ano, jaké diagonální matici je podobná a jaký vztah podobnosti platí.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -1343,12 +1357,14 @@
       {
        "kind": "definition",
        "text": "Napište definici vlastního čísla a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "Formulujte korektně tvrzení o vztahu spektra a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -1358,7 +1374,8 @@
       {
        "kind": "is-eigenvalue",
        "text": "Rozhodněte, zda jsou $\\alpha=2$ a $\\beta=3$ vlastními čísly matice $B\\in\\mathbb C^{4,4}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -1388,12 +1405,14 @@
       {
        "kind": "eigen",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 1 & 0 & 1 \\\\ 1 & -2 & 1 \\\\ 0 & 0 & -1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zda je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{P} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{P}$ regulární, takové, že $\\mathbf{PD} = \\mathbf{BP}$. *Pozor na pořadí. Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 1 & 0 & 1 \\\\ 1 & -2 & 1 \\\\ 0 & 0 & -1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zda je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{P} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{P}$ regulární, takové, že $\\mathbf{PD} = \\mathbf{BP}$. *Pozor na pořadí. Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -1474,22 +1493,26 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici spektra matice a podobnosti matic.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) (4 body) Formulujte korektně tvrzení o vztahu spektra a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "is-eigenvector",
        "text": "C) (4 body) Rozhodněte pro vektory $\\mathbf{x} = (1, 0, -1, 0)$ a $\\mathbf{y} = (0, 2, 0, 1)$, zda jsou vlastními vektory příslušnými nějakým vlastním číslům následující matice $\\mathbf{B}$. Případně určete, kterému vlastnímu číslu vektor přísluší. $\\mathbf{B} = \\begin{pmatrix} 2 & 0 & 1 & 0 \\\\ 0 & 3 & -1 & 0 \\\\ -1 & 0 & 1 & 0 \\\\ 0 & 1 & 0 & 1 \\end{pmatrix} \\in \\mathbb{C}^{4,4}.$",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "D) (7 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejné spektrum. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -1519,27 +1542,32 @@
       {
        "kind": "eigen",
        "text": "Uvažujme matice z $\\mathbb{C}^{2,2}$ $\\mathbf{M} = \\begin{pmatrix} -2 & 0 \\\\ 2 & 1 \\end{pmatrix} \\quad \\text{a} \\quad \\mathbf{N} = \\begin{pmatrix} 3 & -1 \\\\ 4 & -2 \\end{pmatrix}.$ A) Spočítejte vlastní čísla a příslušné vlastní vektory daných matic a rozhodněte, jestli jsou tyto matice diagonalizovatelné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Uvažujme matice z $\\mathbb{C}^{2,2}$ $\\mathbf{M} = \\begin{pmatrix} -2 & 0 \\\\ 2 & 1 \\end{pmatrix} \\quad \\text{a} \\quad \\mathbf{N} = \\begin{pmatrix} 3 & -1 \\\\ 4 & -2 \\end{pmatrix}.$ A) Spočítejte vlastní čísla a příslušné vlastní vektory daných matic a rozhodněte, jestli jsou tyto matice diagonalizovatelné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "similar-pair",
        "text": "B) Dále rozhodněte, jestli jsou $\\mathbf{M}$ a $\\mathbf{N}$ podobné. Jsou-li podobné, napište příslušný „vztah podobnosti“, který mezi nimi platí. Případné součiny a inverze matic nemusíte vyčíslovat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "power",
        "text": "C) Napište vzorec pro spočtení mocniny $\\mathbf{N}^k$ pro $k \\in \\mathbb{N}$, který využívá diagonalizaci matice $\\mathbf{N}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "power",
        "text": "D) Spočtěte (vyčíslete) matici $\\mathbf{N}^k$ pro $k \\in \\mathbb{N}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -1626,7 +1654,8 @@
       {
        "kind": "eigen-bonus",
        "text": "F) (*4 bonusové body*) Uvažujme $\\mathbf{A} \\in \\mathbb{C}^{n,n}$. Rozhodněte, zda musí existovat nějaké $\\alpha \\in \\mathbb{C}$ a nenulový vektor $\\mathbf{x}$ tak, že $(\\mathbf{A}^2 - \\mathbf{A} + \\mathbf{E})\\mathbf{x} = \\alpha\\mathbf{x}$. Zdůvodněte svou odpověď.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -1638,27 +1667,34 @@
       {
        "kind": "definition",
        "text": "A) (2 bodů) Definujte determinant matice. *Použité pojmy vysvětlovat NEMUSÍTE.*",
-       "app": []
+       "app": [
+        "concept:la1-k5-determinant"
+       ]
       },
       {
        "kind": "det-compute",
        "text": "B) (3 body) Spočtěte z definice determinant následující matice: $\\mathbf{B} = \\begin{pmatrix} 0 & 0 & 0 & 1 & 0 \\\\ 0 & 2 & 0 & 0 & 0 \\\\ 0 & 0 & 3 & 0 & 0 \\\\ 2 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 1 \\end{pmatrix} \\in \\mathbb{Z}_7^{5,5}.$",
-       "app": []
+       "app": [
+        "gen:la1-k5-scitanec"
+       ]
       },
       {
        "kind": "definition",
        "text": "C) (4 body) Definujte podobnost matic a charakteristický polynom matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "D) (5 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejný determinant. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "E) (5 bodů) Mějme matice $\\mathbf{A}$, $\\mathbf{B}$ a $\\mathbf{H}$ z $\\mathbb{C}^{n,n}$. Dokažte přímo z definice, že pokud $\\mathbf{A}$ i $\\mathbf{B}$ jsou podobné $\\mathbf{H}$, pak $\\mathbf{A}$ je podobná $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -1681,12 +1717,14 @@
       {
        "kind": "eigen",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 1 & -2 & -4 & 6 \\\\ -2 & 1 & -4 & 6 \\\\ -2 & -2 & -1 & 6 \\\\ -2 & -2 & -4 & 9 \\end{pmatrix} \\in \\mathbb{C}^{4,4},$ o které víme, že $\\sigma(\\mathbf{B}) \\subseteq \\{1, 2, 3\\}$. Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice. Pokud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ pro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 1 & -2 & -4 & 6 \\\\ -2 & 1 & -4 & 6 \\\\ -2 & -2 & -1 & 6 \\\\ -2 & -2 & -4 & 9 \\end{pmatrix} \\in \\mathbb{C}^{4,4},$ o které víme, že $\\sigma(\\mathbf{B}) \\subseteq \\{1, 2, 3\\}$. Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice. Pokud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ pro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -1781,27 +1819,38 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Definujte determinant matice a vysvětlete všechny pojmy v definici použité.",
-       "app": []
+       "app": [
+        "concept:la1-k5-determinant",
+        "concept:la1-k5-permutacia",
+        "concept:la1-k5-znamienko"
+       ]
       },
       {
        "kind": "det-sign",
        "text": "B) (4 body) Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} a & b & c & d \\\\ e & f & g & h \\\\ i & j & k & l \\\\ m & n & o & p \\end{pmatrix} \\in \\mathbb{R}^{4,4}.$ Která permutace odpovídá součinu $d \\cdot g \\cdot m \\cdot j$? Jaké má znaménko? Napište ještě nějaký jeden sčítanec, který má opačné znaménko. Které permutaci odpovídá?",
-       "app": []
+       "app": [
+        "gen:la1-k5-scitanec"
+       ]
       },
       {
        "kind": "det-rules",
        "text": "C) (3 body) Mějme $\\mathbf{A} \\in \\mathbb{Z}_7^{4,4}$ splňující $\\det \\mathbf{A} = 5$. Spočítejte, čemu je rovno $\\det(2\\mathbf{A}^T\\mathbf{A})$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       },
       {
        "kind": "proof",
        "text": "D) (6 bodů) Mějme regulární matici $\\mathbf{A} \\in \\mathbb{R}^{n,n}$. V jakém vztahu jsou determinanty matic $\\mathbf{A}$ a $\\mathbf{A}^{-1}$? Tvrzení korektně formulujte a dokažte jej.",
-       "app": []
+       "app": [
+        "proof:la1-k5-p-inverzia"
+       ]
       },
       {
        "kind": "eigen-similar",
        "text": "E) (*7 bonusových bodů*) Mějme matice $\\mathbf{A}, \\mathbf{B}, \\mathbf{P}$ z $\\mathbb{C}^{n,n}$, kde $\\mathbf{P}$ je regulární matice a platí $\\mathbf{PA} = \\mathbf{BP}$. Nechť dále má $\\mathbf{A}$ vlastní vektor $\\mathbf{x}$ k vlastnímu číslu $\\lambda$. Nalezněte nějaký vlastní vektor matice $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -1824,12 +1873,14 @@
       {
        "kind": "eigen",
        "text": "Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 5 & -2 & 1 & 2 \\\\ -1 & 3 & 0 & -1 \\\\ -2 & 2 & 2 & -2 \\\\ -3 & 2 & -1 & 0 \\end{pmatrix} \\in \\mathbb{C}^{4,4},$ o které víme, že $\\sigma(\\mathbf{A}) \\subseteq \\{1, 2, 3\\}$. Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice. Pokud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ pro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 5 & -2 & 1 & 2 \\\\ -1 & 3 & 0 & -1 \\\\ -2 & 2 & 2 & -2 \\\\ -3 & 2 & -1 & 0 \\end{pmatrix} \\in \\mathbb{C}^{4,4},$ o které víme, že $\\sigma(\\mathbf{A}) \\subseteq \\{1, 2, 3\\}$. Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice. Pokud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ pro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -1909,32 +1960,43 @@
       {
        "kind": "definition",
        "text": "A) (2 bodů) Definujte determinant matice. *Použité pojmy vysvětlovat NEMUSÍTE.*",
-       "app": []
+       "app": [
+        "concept:la1-k5-determinant"
+       ]
       },
       {
        "kind": "det-sign",
        "text": "B) (4 body) Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} 11 & 0 & \\sqrt{5} & \\sqrt{7} \\\\ 13 & \\sqrt{2} & 0 & 17 \\\\ \\sqrt{3} & \\sqrt{11} & 0 & \\sqrt{7} \\\\ 7 & 2 & 0 & 1 \\end{pmatrix} \\in \\mathbb{R}^{4,4}.$ Napište nějaký sčítanec z definice determinantu, který je nenulový a má záporné znaménko. Jaké permutaci odpovídá?",
-       "app": []
+       "app": [
+        "gen:la1-k5-scitanec"
+       ]
       },
       {
        "kind": "proof",
        "text": "C) (7 bodů) Čemu se rovná determinant singulární matice? Dokažte své tvrzení.",
-       "app": []
+       "app": [
+        "proof:la1-k5-p-regularita"
+       ]
       },
       {
        "kind": "det-rules",
        "text": "D) (3 body) Mějme $\\mathbf{A} \\in \\mathbb{Z}_5^{2,2}$ splňující $\\det \\mathbf{A} = 3$. Spočítejte, čemu je rovno $\\det(3\\mathbf{A}^T\\mathbf{A})$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       },
       {
        "kind": "proof",
        "text": "E) (6 bodů) Mějme regulární matici $\\mathbf{A} \\in \\mathbb{R}^{n,n}$. V jakém vztahu jsou determinanty matic $\\mathbf{A}$ a $\\mathbf{A}^{-1}$? Tvrzení korektně formulujte a dokažte jej.",
-       "app": []
+       "app": [
+        "proof:la1-k5-p-inverzia"
+       ]
       },
       {
        "kind": "eigen-similar",
        "text": "F) (*7 bonusových bodů*) Mějme matice $\\mathbf{A}, \\mathbf{B}, \\mathbf{P}$ z $\\mathbb{C}^{n,n}$, kde $\\mathbf{P}$ je regulární matice a platí $\\mathbf{PA} = \\mathbf{BP}$. Nechť dále má $\\mathbf{A}$ vlastní vektor $\\mathbf{x}$ k vlastnímu číslu $\\lambda$. Nalezněte nějaký vlastní vektor matice $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -1957,12 +2019,14 @@
       {
        "kind": "eigen",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 2 & -3 & 0 \\\\ 0 & 3 & 0 \\\\ 4 & 1 & 2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je zadaná matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{P} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{P}$ regulární, takové, že $\\mathbf{DP} = \\mathbf{PB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 2 & -3 & 0 \\\\ 0 & 3 & 0 \\\\ 4 & 1 & 2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je zadaná matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{P} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{P}$ regulární, takové, že $\\mathbf{DP} = \\mathbf{PB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -2070,32 +2134,38 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici spektra matice a podobnosti matic.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "definition",
        "text": "B) (2 body) Napište definici charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "C) (4 body) Formulujte korektně tvrzení o vztahu spektra a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "spectrum-size",
        "text": "D) (3 body) Kolik nejméně prvků může mít spektrum matice $\\mathbf{A} \\in \\mathbb{C}^{4,4}$? Napište příklad takové matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "E) (7 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejné spektrum. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "F) (*5 bonusových bodů*) Uvažujme diagonalizovatelnou matici $\\mathbf{A} \\in \\mathbb{C}^{3,3}$, pro kterou platí $\\sigma(\\mathbf{A}) \\subseteq \\{-1, 1\\}$. Dokažte, že $\\mathbf{A}^2 = \\mathbf{E}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -2117,17 +2187,20 @@
       {
        "kind": "eigen",
        "text": "Spočítejte vlastní čísla matice $G$ s parametrem $a\\in\\mathbb C$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "charpoly-at",
        "text": "Spočítejte $p_G(1)$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Rozhodněte, pro které hodnoty parametru $a$ je matice $G$ diagonalizovatelná.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -2212,22 +2285,26 @@
       {
        "kind": "definition",
        "text": "Napište definici vlastního čísla matice, vlastního podprostoru a geometrické násobnosti vlastního čísla.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "Formulujte korektně tvrzení o vztahu geometrické a algebraické násobnosti vlastního čísla.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "Dokažte, že soubor $(\\mathbf x,\\mathbf y,\\mathbf w)$ vlastních vektorů je lineárně nezávislý.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "zero-matrix",
        "text": "Jaká vlastní čísla a vlastní vektory má nulová matice $\\Theta\\in\\mathbb C^{7,7}$?",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -2293,22 +2370,29 @@
       {
        "kind": "det-compute",
        "text": "A) (5 bodů) Spočítejte determinant následující matice: $\\mathbf{G} = \\begin{pmatrix} 1 & 1 & 0 & 2 \\\\ -4 & 0 & 2 & 0 \\\\ 0 & -2 & 1 & -1 \\\\ 2 & 1 & -1 & 2 \\end{pmatrix} \\in \\mathbb{C}^{4,4}.$",
-       "app": []
+       "app": [
+        "gen:la1-k5-det"
+       ]
       },
       {
        "kind": "det-rules",
        "text": "B) (2 body) Rozhodněte, zda je matice $\\mathbf{G}$ regulární, tj. napište, proč je/není tato matice regulární.",
-       "app": []
+       "app": [
+        "gen:la1-k5-det"
+       ]
       },
       {
        "kind": "det-rules",
        "text": "C) (2 body) Čemu je rovno $\\det(4\\mathbf{G}^3)$?",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       },
       {
        "kind": "is-eigenvector",
        "text": "D) (4 body) Je některý z následujících vektorů vlastním vektorem k nějakému vlastní číslu matice $\\mathbf{G}$? $\\mathbf{z} = (1, 0, 2, 0) \\quad \\text{a} \\quad \\mathbf{x} = (1, 1, -1, 0).$",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -2367,27 +2451,32 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla matice, charakteristického polynomu a algebraické násobnosti.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) (4 body) Formulujte korektně co nejsilnější tvrzení o vztahu vlastních čísel a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "C) (7 bodů) Mějme matici $\\mathbf{B} \\in \\mathbb{C}^{n,n}$, o které víme, že báze vlastního podprostoru k vlastnímu číslu 3 je $(\\mathbf{x}, \\mathbf{y})$ a že má vlastní číslo 4 s vlastním vektorem $\\mathbf{w}$. Dokažte, že soubor $(\\mathbf{x}, \\mathbf{y}, \\mathbf{w})$ je lineárně nezávislý. *Hint: Můžete využít myšlenku z důkazu Lemmatu o lineární nezávislosti souboru vlastních vektorů k různým vlastním číslům.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "zero-matrix",
        "text": "D) (4 body) Uvažujme $\\Theta \\in \\mathbb{C}^{6,6}$ (tj. nulovou matici). Jaká má tato matice vlastní čísla? A jaké jsou **všechny** k nim příslušné vlastní vektory?",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "transposed-eigen",
        "text": "E) (*7 bonusových bodů*) Mějme diagonalizovatelnou matici $\\mathbf{A} \\in \\mathbb{C}^{3,3}$ s vlastními čísly $\\lambda_1$ s vlastním vektorem $(1, 1, 1)$, $\\lambda_2$ s $(-1, 1, 0)$, $\\lambda_3$ s $(1, 0, 1)$. Jaká vlastní čísla a jaké vlastní vektory bude mít $\\mathbf{A}^T$?",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -2410,22 +2499,26 @@
       {
        "kind": "eigen",
        "text": "Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} 1 & -1 & -1 & 2 \\\\ -2 & 0 & -2 & 4 \\\\ -1 & -1 & 1 & 2 \\\\ -3 & -3 & -3 & 8 \\end{pmatrix} \\in \\mathbb{C}^{4,4},$ která má spektrum $\\sigma(\\mathbf{B}) = \\{2, 4\\}$. A) Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice a geometrické násobnosti vlastních čísel.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "B) Dále rozhodněte, jestli je daná matice diagonalizovatelná.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "C) Pokud ano, nalezněte diagonální matici, které je $\\mathbf{B}$ podobná, a napište vztah podobnosti a identifikujte matice v tomto vztahu. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "alg-mult",
        "text": "D) Bez spočítání charakteristického polynomu zdůvodněte, čemu jsou rovny algebraické násobnosti vlastních čísel matice $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -2437,7 +2530,9 @@
       {
        "kind": "det-compute",
        "text": "Uvažujme matici $\\mathbf{A}$ s parametrem $a \\in \\mathbb{R}$: $\\mathbf{A} = \\begin{pmatrix} 1+a & -1 & -2+a \\\\ -2 & 1 & 1 \\\\ -1-a & 0 & 2 \\end{pmatrix} \\in \\mathbb{R}^{3,3}.$ A) (3 body) Spočtěte determinant matice $\\mathbf{A}$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-parameter"
+       ]
       },
       {
        "kind": "rank-param",
@@ -2456,7 +2551,9 @@
       {
        "kind": "det-rules",
        "text": "D) (2 body) Spočtěte, čemu se rovná $\\det(2\\,\\mathbf{A}^3)$ pro hodnotu $a = 0$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       }
      ]
     },
@@ -2520,17 +2617,20 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici vlastního čísla matice a vlastního podprostoru příslušejícího vlastnímu číslu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) (4 body) Formulujte korektně tvrzení o vztahu geometrické a algebraické násobnosti vlastního čísla včetně toho, jakých hodnot mohou nabývat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "C) (8 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici $\\mathbf{A}$ i $\\mathbf{B}$, potom je geometrická násobnost $\\lambda$ stejná vůči oběma maticím. *Pokud použijete nějakou vlastnost podobných matic, tak dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -2560,22 +2660,26 @@
       {
        "kind": "eigen",
        "text": "Mějme matici $\\mathbf{H} = \\begin{pmatrix} 1 & -1 & -1 \\\\ -2 & 0 & -2 \\\\ -1 & -1 & 1 \\end{pmatrix} \\in \\mathbb{C}^{3,3},$ která má spektrum $\\sigma(\\mathbf{H}) = \\{-2, 2\\}$. A) Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice a geometrické násobnosti vlastních čísel.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "B) Dále rozhodněte, zda je zadaná matice diagonalizovatelná.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "C) Pokud ano, nalezněte diagonální matici, které je $\\mathbf{H}$ podobná, a napište vztah podobnosti a identifikujte matice v tomto vztahu. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "alg-mult",
        "text": "D) Bez spočítání charakteristického polynomu zdůvodněte, čemu jsou rovny algebraické násobnosti vlastních čísel matice $\\mathbf{H}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -2607,7 +2711,9 @@
       {
        "kind": "det-rules",
        "text": "D) (2 body) Spočtěte, čemu se rovná $\\det(3\\,\\mathbf{A}^{-1})$ pro hodnotu $a = 0$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       }
      ]
     },
@@ -2671,12 +2777,14 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici vlastního čísla matice a charakteristického polynomu matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) (4 body) Formulujte korektně co nejsilnější tvrzení o vztahu vlastních čísel a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -2686,7 +2794,8 @@
       {
        "kind": "charpoly-facts",
        "text": "D) (3 body) Matice $\\mathbf{A}$ má charakteristický polynom $-\\lambda^5 + 2\\lambda - 4$. Jaké jsou rozměry matice $\\mathbf{A}$? Čemu je roven $\\det \\mathbf{A}$?",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -2716,12 +2825,14 @@
       {
        "kind": "eigen",
        "text": "Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} 2 & 0 & -4 \\\\ -3 & 2 & -1 \\\\ 0 & 0 & -2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} 2 & 0 & -4 \\\\ -3 & 2 & -1 \\\\ 0 & 0 & -2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -2779,22 +2890,32 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Definujte pojem determinant matice a vysvětlete všechny pojmy v definici použité.",
-       "app": []
+       "app": [
+        "concept:la1-k5-determinant",
+        "concept:la1-k5-permutacia",
+        "concept:la1-k5-znamienko"
+       ]
       },
       {
        "kind": "det-sign",
        "text": "B) (4 body) Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} a & b & c & d \\\\ e & f & g & h \\\\ i & j & k & l \\\\ m & n & o & p \\end{pmatrix} \\in \\mathbb{R}^{4,4}.$ Která permutace odpovídá součinu $d \\cdot f \\cdot k \\cdot m$? Jaké má znaménko? Napište ještě nějaký jeden sčítanec, který má opačné znaménko. Které permutaci odpovídá?",
-       "app": []
+       "app": [
+        "gen:la1-k5-scitanec"
+       ]
       },
       {
        "kind": "det-rules",
        "text": "C) (2 body) Mějme $\\mathbf{A} \\in \\mathbb{Z}_5^{2,2}$ splňující $\\det \\mathbf{A} = 3$. Spočítejte, čemu je rovno $\\det(2\\mathbf{A}^T)$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       },
       {
        "kind": "proof",
        "text": "D) (4 body) Mějme regulární matici $\\mathbf{A} \\in \\mathbb{R}^{n,n}$. V jakém vztahu jsou determinanty matic $\\mathbf{A}$ a $\\mathbf{A}^{-1}$? Tvrzení korektně formulujte a dokažte jej.",
-       "app": []
+       "app": [
+        "proof:la1-k5-p-inverzia"
+       ]
       },
       {
        "kind": "proof",
@@ -2811,12 +2932,14 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici vlastního čísla matice a charakteristického polynomu matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) (4 body) Formulujte korektně tvrzení o vztahu vlastních čísel a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -2826,17 +2949,20 @@
       {
        "kind": "definition",
        "text": "D) (2 body) Formulujte, co je to diagonalizovatelná matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "power",
        "text": "E) (5 bodů) Popište, jak se dá využít diagonalizovatelnost matice $\\mathbf{A}$ k výpočtu $\\mathbf{A}^k$, kde $k \\in \\mathbb{N}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "F) (*6 bonusových bodů*) Uvažujme matici $\\mathbf{A} \\in \\mathbb{C}^{4,4}$ splňující $\\sigma(\\mathbf{A}) = \\{2, 4\\}$ a $\\nu_g(2) = 1$ a $\\nu_g(4) = 3$. Dokažte, že existuje báze $\\mathbb{C}^4$ složená z vlastních vektorů matice $\\mathbf{A}$. *Dokažte přímo, bez využití diagonalizovatelnosti matice $\\mathbf{A}$.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -2859,12 +2985,14 @@
       {
        "kind": "eigen",
        "text": "Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 1 & 1 & 0 & 0 \\\\ 2 & 2 & 0 & 1 \\\\ -3 & 0 & -1 & 0 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix} \\in \\mathbb{C}^{4,4}.$ [N]alezněte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Rozhodněte, zdali [j]e zadaná matice $\\mathbf{A}$ diagonalizovatelná. [P]okud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ [p]ro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 1 & 1 & 0 & 0 \\\\ 2 & 2 & 0 & 1 \\\\ -3 & 0 & -1 & 0 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix} \\in \\mathbb{C}^{4,4}.$ [N]alezněte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Rozhodněte, zdali [j]e zadaná matice $\\mathbf{A}$ diagonalizovatelná. [P]okud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ [p]ro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -2968,7 +3096,8 @@
       {
        "kind": "definition",
        "text": "… a podobnosti matic.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "singular-rank",
@@ -2983,7 +3112,8 @@
       {
        "kind": "proof",
        "text": "C) (7 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejný determinant. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "rank-statement",
@@ -3020,17 +3150,20 @@
       {
        "kind": "eigen",
        "text": "A) (9 bodů) Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 4 & -9 & 6 & 12 \\\\ 0 & -1 & 4 & 6 \\\\ 2 & -11 & 8 & 16 \\\\ -1 & 3 & 0 & -1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Rozhodněte, zda je tato matice diagonalizovatelná. Pokud ano určete jaké diagonální matici je tato matice podobná. Napište také jaký vztah „podobnosti“ platí a identifikujte „matici podobnosti“.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "A) (9 bodů) Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 4 & -9 & 6 & 12 \\\\ 0 & -1 & 4 & 6 \\\\ 2 & -11 & 8 & 16 \\\\ -1 & 3 & 0 & -1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Rozhodněte, zda je tato matice diagonalizovatelná. Pokud ano určete jaké diagonální matici je tato matice podobná. Napište také jaký vztah „podobnosti“ platí a identifikujte „matici podobnosti“.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "power",
        "text": "B) (*5 bonusových bodů*) Napište vzorec pro $\\mathbf{A}^{-50}$. Stačí napsat vzorec, ve kterém identifikujete všechny matice. Případnou inverzní matici vyčíslovat nemusíte.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3049,12 +3182,14 @@
       {
        "kind": "definition",
        "text": "B) (3 body) Napište definici vlastního čísla a vlastního vektoru matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "is-eigenvector",
        "text": "C) (6 bodů) Rozhodněte, pro která $a \\in \\mathbb{Z}_{11}$ je vektor $\\mathbf{v} = (2, 0, 2)$ vlastním vektorem příslušejícím nějakému vlastnímu číslu této matice $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3097,17 +3232,20 @@
       {
        "kind": "definition",
        "text": "A) (5 bodů) Napište definici diagonalizovatelnosti, definujte také všechny užité pojmy.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "similar-props",
        "text": "B) (6 bodů) Napište alespoň 4 různé vlastnosti, které mají podobné matice nutně stejné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "C) (9 bodů) Formulujte a dokažte tvrzení „Částečné diagonalizaci“",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -3137,22 +3275,26 @@
       {
        "kind": "eigen",
        "text": "A) ([?] bodů) Máme matice z $\\mathbb{C}^{2,2}$: $\\mathbf{M} = \\begin{pmatrix} -1 & -3 \\\\ 2 & 4 \\end{pmatrix}$ a $\\mathbf{N} = \\begin{pmatrix} 1 & 3 \\\\ 0 & 2 \\end{pmatrix}$. [Spo]čítejte vlastní čísla a příslušné vlastní vektory daných matic a rozhodněte, jestli jsou tyto matice [dia]gonalizovatelné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "A) ([?] bodů) Máme matice z $\\mathbb{C}^{2,2}$: $\\mathbf{M} = \\begin{pmatrix} -1 & -3 \\\\ 2 & 4 \\end{pmatrix}$ a $\\mathbf{N} = \\begin{pmatrix} 1 & 3 \\\\ 0 & 2 \\end{pmatrix}$. [Spo]čítejte vlastní čísla a příslušné vlastní vektory daných matic a rozhodněte, jestli jsou tyto matice [dia]gonalizovatelné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "similar-pair",
        "text": "B) ([?] body) Dále rozhodněte, zda jsou si tyto matice podobné. Jestli jsou tyto matice podobné, napište, jaký [vzta]h „podobnosti“ mezi nimi platí, a popište matici zajišťující podobnost. Případnou inverzi nemusíte [dop]očítávat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "matrix-root",
        "text": "C) ([?] bonusových bodů) Nalezněte dvě různé matice $\\mathbf{F}, \\mathbf{H}$, takové, že $\\mathbf{F}^2 = \\mathbf{N} = \\mathbf{H}^2$. [Stač]í, pokud pro hledané matice napíšete vzorec, matice nemusíte vyčíslovat.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3221,7 +3363,9 @@
       {
        "kind": "det-statement",
        "text": "E) ([?] body) Formulujte korektně tvrzení, které dává do souvislosti regularitu matice a její determinant.",
-       "app": []
+       "app": [
+        "theorem:la1-k5-t-regularita"
+       ]
       },
       {
        "kind": "proof",
@@ -3240,22 +3384,26 @@
       {
        "kind": "definition",
        "text": "A) ([?] bodů) Napište definici vlastního čísla matice, charakteristického polynomu a algebraické násobnosti [vlast]ního čísla.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) ([?] body) Formulujte korektně tvrzení o vztahu charakteristického polynomu a vlastních čísel matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "C) ([?] bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici [$\\mathbf{A}$ a] $\\mathbf{B}$, potom je algebraická násobnost tohoto vlastního čísla stejná vůči oběma maticím. *Pokud použijete [něja]kou vlastnost podobných matic, tak dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "similar-props",
        "text": "D) ([?] body) Napište nějakou vlastnost matic, kterou nemusí mít podobné matice stejnou.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -3283,7 +3431,9 @@
       {
        "kind": "det-compute",
        "text": "A) (3 body) Spočítejte determinant následující matice s parametrem $a \\in \\mathbb{R}$. $\\mathbf{B} = \\begin{pmatrix} 2a & 4 & 4 \\\\ 2 & a & 2 \\\\ 0 & 0 & a-2 \\end{pmatrix} \\in \\mathbb{R}^{3,3}.$",
-       "app": []
+       "app": [
+        "gen:la1-k5-parameter"
+       ]
       },
       {
        "kind": "rank-param",
@@ -3295,7 +3445,8 @@
       {
        "kind": "is-eigenvector",
        "text": "C) (4 body) Rozhodněte, pro která $a \\in \\mathbb{R}$ je vektor $\\mathbf{v} = (1, 1, 0)$ vlastním vektorem příslušejícím nějakému vlastnímu číslu této matice $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3367,7 +3518,9 @@
       {
        "kind": "det-rules",
        "text": "… a $\\det\\mathbf{Y}$. Čemu je roven $\\det(\\mathbf{Y}^3)$?",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       },
       {
        "kind": "proof",
@@ -3386,12 +3539,14 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici vlastního čísla a charakteristického polynomu.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) (3 body) V jakém vztahu je charakteristický polynom a vlastní čísla? Formulujte korektně tvrzení.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -3401,12 +3556,14 @@
       {
        "kind": "diag-from-vectors",
        "text": "D) (4 body) Mějme $\\mathbf{A} \\in \\mathbb{C}^{2,2}$ s různými vlastními čísly $\\lambda_1$ a $\\lambda_2$ a k nim příslušnými vlastními vektory $\\mathbf{z}_1$ a $\\mathbf{z}_2$. Napište nějakou diagonální matici, které je tato matice podobná. Jak budou vypadat matice „zajišťující“ vztah býti podobným? Napište i tento vztah.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "power",
        "text": "E) (3 body) Ukažte, jak se diagonalizovatelnost matice dá využít k výpočtu $k$-té mocniny matice $\\mathbf{A}$, tj. $\\mathbf{A}^k$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -3429,7 +3586,9 @@
       {
        "kind": "det-compute",
        "text": "A) (3 body) Spočítejte determinant následující matice s parametrem $a \\in \\mathbb{R}$. $\\mathbf{B} = \\begin{pmatrix} a & a+1 & 2 \\\\ 2 & 1 & 0 \\\\ 0 & 3 & a-2 \\end{pmatrix} \\in \\mathbb{R}^{3,3}.$",
-       "app": []
+       "app": [
+        "gen:la1-k5-parameter"
+       ]
       },
       {
        "kind": "rank-param",
@@ -3441,12 +3600,14 @@
       {
        "kind": "is-eigenvector",
        "text": "C) (4 body) Rozhodněte, pro která $a \\in \\mathbb{R}$ je vektor $\\mathbf{v} = (-1, 2, 0)$ vlastním vektorem příslušejícím nějakému vlastnímu číslu této matice $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-bonus",
        "text": "D) (*4 bonusové body*) Mějme matici $\\mathbf{H} \\in \\mathbb{R}^{3,3}$. Existuje nutně nějaké reálné vlastní číslo matice $\\mathbf{H}$? Zdůvodněte. V jakém vztahu jsou případná nereálná vlastní čísla této matice?",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3523,27 +3684,32 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla matice a pojmu podobnosti matic a pojmu diagonalizovatelná matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "B) (7 bodů) Mějme matici $\\mathbf{A} \\in \\mathbb{C}^{n,n}$, o které víme, že má vlastní číslo 3 s vlastním vektorem $\\mathbf{v}$ a vlastní číslo 4 s vlastním vektorem $\\mathbf{w}$. Dokažte, že soubor $(\\mathbf{v}, \\mathbf{w})$ je lineárně nezávislý.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag-from-vectors",
        "text": "C) (4 body) Mějme $\\mathbf{A} \\in \\mathbb{C}^{2,2}$ s různými vlastními čísly $\\lambda_1$ a $\\lambda_2$ a k nim příslušnými vlastními vektory $\\mathbf{z}_1$ a $\\mathbf{z}_2$. Napište nějakou diagonální matici, které je tato matice podobná. Jak budou vypadat matice „zajišťující“ vztah býti podobným? Napište i tento vztah.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "power",
        "text": "D) (3 body) Ukažte, jak se diagonalizovatelnost matice dá využít k výpočtu $k$-té mocniny matice $\\mathbf{A}$, tj. $\\mathbf{A}^k$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "power",
        "text": "E) (4 body) Vyčíslete $\\mathbf{A}^k$, pokud víte, že $\\mathbf{A} \\in \\mathbb{C}^{2,2}$ má vl. číslo 2 s vl. vektorem $(2, 1)$ a vl. číslo $-1$ s vl. vektorem $(1, 1)$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -3566,7 +3732,9 @@
       {
        "kind": "det-compute",
        "text": "A) (3 body) Spočítejte determinant následující matice s parametrem $a \\in \\mathbb{R}$. $\\mathbf{B} = \\begin{pmatrix} a & a-3 & 1 \\\\ 2 & 1 & 0 \\\\ 0 & 3 & a-1 \\end{pmatrix} \\in \\mathbb{R}^{3,3}.$",
-       "app": []
+       "app": [
+        "gen:la1-k5-parameter"
+       ]
       },
       {
        "kind": "rank-param",
@@ -3578,12 +3746,14 @@
       {
        "kind": "is-eigenvector",
        "text": "C) (4 body) Rozhodněte, pro která $a \\in \\mathbb{R}$ je vektor $\\mathbf{v} = (-1, 2, 0)$ vlastním vektorem příslušejícím nějakému vlastnímu číslu této matice $\\mathbf{B}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-bonus",
        "text": "D) (*4 bonusové body*) Mějme matici $\\mathbf{H} \\in \\mathbb{R}^{3,3}$. Existuje nutně nějaké reálné vlastní číslo matice $\\mathbf{H}$? Zdůvodněte. V jakém vztahu jsou případná nereálná vlastní čísla této matice?",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3638,7 +3808,9 @@
       {
        "kind": "det-rules",
        "text": "… a $\\det\\mathbf{Y}$. Čemu je roven $\\det(\\mathbf{Y}^3)$?",
-       "app": []
+       "app": [
+        "gen:la1-k5-pravidla"
+       ]
       },
       {
        "kind": "rank-statement",
@@ -3671,12 +3843,14 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla, charakteristického polynomu a podobnosti matic.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-statement",
        "text": "B) (3 body) V jakém vztahu je charakteristický polynom a vlastní čísla? Formulujte korektně tvrzení.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
@@ -3686,12 +3860,14 @@
       {
        "kind": "diag-from-vectors",
        "text": "D) (4 body) Mějme $\\mathbf{A} \\in \\mathbb{C}^{3,3}$ s třemi různými vlastními čísly $\\lambda_1$, $\\lambda_2$ a $\\lambda_3$ a k nim příslušnými vlastními vektory $\\mathbf{x}_1$, $\\mathbf{x}_2$ a $\\mathbf{x}_3$. Napište nějakou diagonální matici, které je tato matice podobná. Jak budou vypadat matice „zajišťující“ vztah býti podobným? Napište i tento vztah.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "E) (4 body) Odůvodněte (spočtěte, dokažte), že daný vztah z D) pro podobnost matic platí.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -3714,17 +3890,20 @@
       {
        "kind": "eigen",
        "text": "Máme matici $\\mathbf{B}=\\begin{pmatrix}1&2&0\\\\0&2&1\\\\0&1&2\\end{pmatrix}\\in\\mathbb{C}^{3,3}$. Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zdali je zadaná matice diagonalizovatelná.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Máme matici $\\mathbf{B}=\\begin{pmatrix}1&2&0\\\\0&2&1\\\\0&1&2\\end{pmatrix}\\in\\mathbb{C}^{3,3}$. Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zdali je zadaná matice diagonalizovatelná.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "partial-diag",
        "text": "(*5 bonusových bodů*) Nalezněte matici podobnou $\\mathbf{B}$, která je „co nejvíce diagonální“.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3804,27 +3983,37 @@
       {
        "kind": "definition",
        "text": "B) (6 bodů) Napište definici determinantu matice, všechny použité pojmy také definujte.",
-       "app": []
+       "app": [
+        "concept:la1-k5-determinant",
+        "concept:la1-k5-permutacia",
+        "concept:la1-k5-znamienko"
+       ]
       },
       {
        "kind": "det-terms",
        "text": "C) (2 body) O matici $\\mathbf{A}$ víme, že při počítání jejího determinantu z definice jsme potřebovali více než 150 sčítanců. Jaké nejmenší rozměry mohla matice $\\mathbf{A}$ mít?",
-       "app": []
+       "app": [
+        "gen:la1-k5-scitanec"
+       ]
       },
       {
        "kind": "proof",
        "text": "D) (6 bodů) Čemu se rovná determinant singulární matice? Dokažte své tvrzení.",
-       "app": []
+       "app": [
+        "proof:la1-k5-p-regularita"
+       ]
       },
       {
        "kind": "proof",
        "text": "E) (4 body) Dokažte, že podobné matice mají stejný determinant. Pokud použijete v důkazu nějakou další vlastnost podobných matic, dokažte i ji.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "F) (*5 bonusových bodů*) Mějme $\\mathbf{A}, \\mathbf{B} \\in \\mathbb{C}^{3,3}$ podobné matice. Ukažte, že i $\\mathbf{A}^T$, $\\mathbf{B}^T$ jsou podobné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -3847,17 +4036,20 @@
       {
        "kind": "eigen",
        "text": "Máme matici $\\mathbf{B}=\\begin{pmatrix}2&1&0\\\\1&2&0\\\\0&2&3\\end{pmatrix}\\in\\mathbb{C}^{3,3}$. Nalezněte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je zadaná matice diagonalizovatelná.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Máme matici $\\mathbf{B}=\\begin{pmatrix}2&1&0\\\\1&2&0\\\\0&2&3\\end{pmatrix}\\in\\mathbb{C}^{3,3}$. Nalezněte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je zadaná matice diagonalizovatelná.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "partial-diag",
        "text": "(*5 bonusových bodů*) Nalezněte matici podobnou $\\mathbf{B}$, která je „co nejvíce diagonální“.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -3925,32 +4117,43 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici determinantu matice, všechny použité pojmy také definujte.",
-       "app": []
+       "app": [
+        "concept:la1-k5-determinant",
+        "concept:la1-k5-permutacia",
+        "concept:la1-k5-znamienko"
+       ]
       },
       {
        "kind": "proof",
        "text": "B) (6 bodů) Čemu se rovná determinant singulární matice? Dokažte své tvrzení.",
-       "app": []
+       "app": [
+        "proof:la1-k5-p-regularita"
+       ]
       },
       {
        "kind": "definition",
        "text": "C) (2 body) Napište definici podobnosti matic.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "D) (4 body) Dokažte, že podobné matice mají stejný determinant. Pokud použijete v důkazu nějakou další vlastnost podobných matic, dokažte i ji.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "det-terms",
        "text": "E) (3 body) O matici $\\mathbf{A}$ víme, že při počítání jejího determinantu z definice jsme potřebovali více než 150 sčítanců. Jaké nejmenší rozměry mohla matice $\\mathbf{A}$ mít?",
-       "app": []
+       "app": [
+        "gen:la1-k5-scitanec"
+       ]
       },
       {
        "kind": "proof",
        "text": "F) (*5 bonusových bodů*) Mějme $\\mathbf{A}, \\mathbf{B} \\in \\mathbb{C}^{3,3}$ podobné matice. Ukažte, že i $\\mathbf{A}^T, \\mathbf{B}^T$ jsou podobné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -3973,12 +4176,14 @@
       {
        "kind": "eigen",
        "text": "Máme matici $\\mathbf{B} = \\begin{pmatrix} 2 & 1 & -1 \\\\ 0 & 0 & 1 \\\\ 0 & -1 & 2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zdali je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Máme matici $\\mathbf{B} = \\begin{pmatrix} 2 & 1 & -1 \\\\ 0 & 0 & 1 \\\\ 0 & -1 & 2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zdali je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -4068,27 +4273,32 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla a definici diagonalizovatelné matice.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "similar-example",
        "text": "B) (3 body) Mějme matici $\\mathbf{X} = \\begin{pmatrix} 0 & 1 \\\\ -1 & 2 \\end{pmatrix} \\in \\mathbb{Z}_7^{2,2}$. Nalezněte nějakou matici, která jí není podobná. Svou volbu odůvodněte.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "C) (8 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici $\\mathbf{A}$ i $\\mathbf{B}$, tak potom algebraická násobnost tohoto vlastního čísla je stejná vůči oběma maticím. *Pokud využijete nějakou další vlastnost podobných matic, dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "D) (3 body) Nechť jsou matice $\\mathbf{A}$ a $\\mathbf{B}$ podobné. Ukažte, že i matice $\\mathbf{A}^2$ a $\\mathbf{B}^2$ jsou si podobné.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "E) (*5 bonusových bodů*) Mějme matici $\\mathbf{A} \\in \\mathbb{C}^{n,n}$, která má $n$ různých vlastních čísel. Dokažte, že determinant této matice je roven součinu jejích vlastních čísel.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }
@@ -4111,12 +4321,14 @@
       {
        "kind": "eigen",
        "text": "Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} -3 & 1 & 1 \\\\ -1 & -1 & -2 \\\\ 0 & 0 & 1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je daná matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} -3 & 1 & 1 \\\\ -1 & -1 & -2 \\\\ 0 & 0 & 1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je daná matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     },
@@ -4163,12 +4375,18 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Definujte pojem determinant matice a vysvětlete všechny pojmy v definici použité.",
-       "app": []
+       "app": [
+        "concept:la1-k5-determinant",
+        "concept:la1-k5-permutacia",
+        "concept:la1-k5-znamienko"
+       ]
       },
       {
        "kind": "det-compute",
        "text": "B) (4 body) Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 0 & 0 & 1 & 2 \\\\ 0 & 1 & 0 & 0 \\\\ 0 & 0 & 2 & 3 \\\\ 3 & 0 & 0 & 0 \\end{pmatrix} \\in \\mathbb{R}^{4,4}.$ Spočtěte **z definice** determinant této matice. Nulové sčítance nemusíte vypisovat.",
-       "app": []
+       "app": [
+        "gen:la1-k5-scitanec"
+       ]
       },
       {
        "kind": "det-rules",
@@ -4195,22 +4413,26 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla a podobnosti matic.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "similar-example",
        "text": "B) (4 body) Mějme matici $\\mathbf{X} = \\begin{pmatrix} 0 & 1 \\\\ -1 & 2 \\end{pmatrix} \\in \\mathbb{Z}_7^{2,2}$. Nalezněte nějakou matici různou od $\\mathbf{X}$, která je $\\mathbf{X}$ podobná. *Pokud z vaší konstrukce není zřejmé, proč je podobná, odůvodněte, proč tomu vskutku tak je.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "proof",
        "text": "C) (8 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici $\\mathbf{A}$ i $\\mathbf{B}$, tak potom geometrická násobnost tohoto vlastního čísla je stejná vůči oběma maticím. *Pokud využijete nějakou další vlastnost podobných matic, dokažte i tu.*",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       },
       {
        "kind": "eigen-of-poly",
        "text": "D) (4 body) Mějme $\\mathbf{A} \\in \\mathbb{C}^{4,4}$, která má vlastní číslo 3. Nalezněte nějaké vlastní číslo matice $\\mathbf{A}^2 + \\mathbf{A}$.",
-       "app": []
+       "app": [],
+       "lecture": "S6"
       }
      ]
     }

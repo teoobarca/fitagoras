@@ -34,9 +34,11 @@ import kotlin.math.sqrt
 
 /**
  * One kind of task of a test problem: [pts] the points it was worth on average per paper, [count] of [of] papers had it;
- * [asked]: each place in the app a part of this kind linked to, and on how many papers.
+ * [asked]: each place in the app a part of this kind linked to, and on how many papers. [awaits]: the lecture codes of
+ * its parts that link nowhere because their chapter has not been lectured ("lecture": "S6" on a part, LA1's eigenvalues):
+ * until a lecture of it is checked ([LecturesCheckedAt]) the kind says so instead of "the app does not have it".
  */
-class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>, val asked: Map<String, Int> = emptyMap())
+class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>, val asked: Map<String, Int> = emptyMap(), val awaits: Set<String> = emptySet())
 
 /**
  * One problem of a test as the past papers had it: [points] as the exam gives them now, its kinds by points.
@@ -74,6 +76,7 @@ fun parseTestShape(json: String): List<ProblemShape> {
         val routes = LinkedHashMap<String, LinkedHashSet<String>>()
         val asked = LinkedHashMap<String, Int>()
         val kindAsked = LinkedHashMap<String, LinkedHashMap<String, Int>>()
+        val awaits = LinkedHashMap<String, LinkedHashSet<String>>()
         for (p in seen) {
             val parts = p.optJSONArray("parts").objects()
             fun links(part: JSONObject) = part.optJSONArray("app").strings() + part.optJSONArray("definition").strings()
@@ -85,12 +88,13 @@ fun parseTestShape(json: String): List<ProblemShape> {
                 val k = part.optString("kind")
                 pts[k] = (pts[k] ?: 0.0) + each
                 routes.getOrPut(k) { LinkedHashSet() } += part.optJSONArray("app").strings() + part.optJSONArray("definition").strings()
+                part.optString("lecture").takeIf { it.isNotBlank() }?.let { awaits.getOrPut(k) { LinkedHashSet() } += it }
             }
             parts.map { it.optString("kind") }.distinct().forEach { k -> count[k] = (count[k] ?: 0) + 1 }
         }
         val of = seen.size.coerceAtLeast(1)
         val kinds = pts.keys.map { k ->
-            TaskKind(k, texFix(names.optString(k, k)), pts.getValue(k) / of, count[k] ?: 0, seen.size, routes[k].orEmpty().toList(), kindAsked[k].orEmpty())
+            TaskKind(k, texFix(names.optString(k, k)), pts.getValue(k) / of, count[k] ?: 0, seen.size, routes[k].orEmpty().toList(), kindAsked[k].orEmpty(), awaits[k].orEmpty())
         }.sortedByDescending { it.pts }
         ProblemShape(n, points, pos.optString("title").ifBlank { null }?.let(::texFix), kinds, asked, seen.size, seen.mapNotNull { p -> p.optInt("points", 0).takeIf { it > 0 } })
     }
@@ -272,7 +276,9 @@ fun testEstimate(store: Store, course: Course = store.course, now: Long = dev.ha
             val offered = routes.filter { shown.offersKey(it) }
             val gens = offered.filter { it.startsWith("gen:") && it.removePrefix("gen:") in Generators }
             val keys = (gens.map(::typeKey) + offered.mapNotNull(::theoryKey)).distinct()
-            val measured = when { keys.isNotEmpty() -> Measured.Type; routes.isNotEmpty() && offered.isEmpty() -> Measured.NotLectured; else -> Measured.Unmeasured }
+            // a chapter no checked lecture has reached yet: nothing of it is in the app, and that is why
+            val waits = routes.isEmpty() && k.awaits.any { code -> course.firstLectureEnd(code)?.let { it <= LecturesCheckedAt } != true }
+            val measured = when { keys.isNotEmpty() -> Measured.Type; routes.isNotEmpty() && offered.isEmpty() || waits -> Measured.NotLectured; else -> Measured.Unmeasured }
             // the kind's score: its types answered, the one with the most answers leading (a kind several templates practise)
             val scores = keys.mapNotNull { typeScore(cardEvidence(store, it) + store.history(it)) }
             val score = scores.maxByOrNull { it.answers }?.let { best -> if (scores.size == 1) best else best.copy(mean = scores.sumOf { it.mean * it.answers } / scores.sumOf { it.answers }) }
