@@ -213,7 +213,7 @@ fun TestProblemScreen(store: Store, n: Int, onClose: () -> Unit, onRoute: (Strin
     val sure = testPage(course.test.id)?.pointsSure != false
     val sample = p.sample
     val rows = androidx.compose.runtime.remember(store.version, course.id, n) { partRows(store, course, e) }
-    val cards = androidx.compose.runtime.remember(store.version, course.id, n) { problemItems(e.shape, course).flatMap { itemCards(it, course) }.distinctBy { it.id }.size }
+    val cards = androidx.compose.runtime.remember(store.version, course.id, n) { val offered = offeredCards(course); problemItems(e.shape, course).flatMap { itemCards(it, offered) }.distinctBy { it.id }.size }
     StepFrame(0, 0, onClose, closeLabel = "Späť", footer = sample?.let { (pp, pr) -> { Cta("Napísať na papier · ${pr.minutes} min", { onRoute("paper:${pp.id}:${pr.n}") }, icon = Res.drawable.ic_write) } }) {
         Label("Príklad ${p.pos.n}" + (if (sure) " · ${p.pos.points} b" else pointsSpan(e.shape)?.let { " · $it" } ?: ""))
         Spacer(Modifier.height(2.dp))

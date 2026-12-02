@@ -124,10 +124,19 @@ async def tap_in_list(page, name: str, wait: int = 900) -> None:
     height = page.viewport_size["height"]
     for _ in range(40):
         b = await el.bounding_box()
-        if b and b["y"] >= 0 and b["y"] + b["height"] <= height - 8:
+        # WebKit gives a button below the fold an empty box at 0,0: not on screen, further down
+        hidden = not b or b["height"] == 0
+        if not hidden and b["y"] >= 0 and b["y"] + b["height"] <= height - 8:
             break
-        await page.mouse.move(page.viewport_size["width"] / 2, height / 2)
-        await page.mouse.wheel(0, 240 if not b or b["y"] > 0 else -240)
+        dy = 240 if hidden or b["y"] > 0 else -240
+        x, y = page.viewport_size["width"] / 2, height / 2
+        try:
+            await page.mouse.move(x, y)
+            await page.mouse.wheel(0, dy)
+        except Exception:  # noqa: BLE001 - mobile WebKit has no wheel: the button pressed through accessibility, as VoiceOver would
+            await el.dispatch_event("click")
+            await page.wait_for_timeout(wait)
+            return
         await page.wait_for_timeout(250)
     b = await el.bounding_box()
     await page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
@@ -254,17 +263,23 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         # problem's definitions (sets and maps), not the whole library; the test page shows the paper's problems with
         # their points (screens/TestTopics.kt)
         sets = await ctx.new_page()
+        await sets.bring_to_front()  # a tab behind another gets no animation frames in Chromium: the tap would wait for one
         await sets.goto(url + "#course:dml", wait_until="commit")
         await ready(sets)
         await sets.evaluate("() => { location.hash = 'priklad:2' }")
-        check(await has(sets, "Z čoho sa skladá", 6000) and await says(sets, re.compile(r"≈\s*\d"), 2000), "príklad písomky ukáže, z čoho sa skladá, s bodmi")
-        await tap(sets, "Definície", 1500)
-        check(await has(sets, "Injektívne, surjektívne, bijektívne", 4000) and not await has(sets, "Deliteľnosť") and not await has(sets, "Podiel a zvyšok"),
+        check(await says(sets, "Z čoho sa skladá", 8000) and await says(sets, re.compile(r"≈\s*\d"), 2000), "príklad písomky ukáže, z čoho sa skladá, s bodmi")
+        await tap_in_list(sets, "Definície", 1500)  # below the fold on a shorter phone
+        # a software renderer (chromium headless) draws a new screen slowly: the list is waited for, not raced
+        check(await says(sets, "Injektívne, surjektívne, bijektívne", 15000) and not await says(sets, "Deliteľnosť") and not await says(sets, "Podiel a zvyšok"),
               "„Definície“ otvorí len definície tohto príkladu (množiny a zobrazenia), nie celú knižnicu")
+        try:
+            await sets.wait_for_function("() => location.hash.includes('teoria')", timeout=5000)
+        except Exception:  # noqa: BLE001 - the check below reports it
+            pass
         check("#teoria:2:definition" in sets.url, f"adresa drží zoznam definícií ({sets.url.split('/app/')[-1]})")
         await shot(sets, f"{engine}-6-definicie-prikladu")
         await sets.evaluate("() => { location.hash = 'temy' }")
-        check(await has(sets, "Ako vyzerá písomka", 6000) and await has(sets, "Množiny a zobrazenia", 2000) and await says(sets, re.compile(r"\d+\s*b"), 2000),
+        check(await says(sets, "Ako vyzerá písomka", 8000) and await says(sets, "Množiny a zobrazenia", 2000) and await says(sets, re.compile(r"\d+(–\d+)?\s*b\b"), 2000),
               "stránka písomky ukáže jej príklady s bodmi")
         await shot(sets, f"{engine}-6-format")
         await sets.close()

@@ -58,7 +58,7 @@ fun TestItemsScreen(store: Store, n: Int, kind: String, onClose: () -> Unit, onR
     val k = shape?.kinds?.firstOrNull { it.kind == kind }
     if (shape == null || k == null) { LaunchedEffect(n, kind) { onClose() }; return }
     val items = remember(course.id, n, kind) { kindItemsByAsked(shape, k, course) }
-    val cards = remember(course.id, n, kind) { items.associateWith { itemCards(it, course) } }
+    val cards = remember(course.id, n, kind) { val offered = offeredCards(course); items.associateWith { itemCards(it, offered) } }
     val all = cards.values.flatten().distinctBy { it.id }
     val pos = testPage(course.test.id)?.positions?.firstOrNull { it.n == n }
     StepFrame(0, 0, onClose, closeLabel = "Späť", footer = if (all.isEmpty()) null else ({

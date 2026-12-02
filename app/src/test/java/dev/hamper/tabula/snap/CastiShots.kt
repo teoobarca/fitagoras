@@ -11,6 +11,7 @@ import dev.hamper.tabula.store
 import dev.hamper.tabula.compat.media.ExoClipPlayer
 import dev.hamper.tabula.data.CardState
 import dev.hamper.tabula.data.itemCards
+import dev.hamper.tabula.data.offeredCards
 import dev.hamper.tabula.data.problemItems
 import dev.hamper.tabula.data.testEstimate
 import dev.hamper.tabula.data.typeKey
@@ -70,7 +71,7 @@ class CastiShots : Shots() {
                 val items = problemItems(p.shape, s.course).filter { !it.startsWith("theorem:") }
                 items.getOrNull(0)?.let { answer(it, false) }
                 items.getOrNull(1)?.let { answer(it, true); answer(it, true) }
-                problemItems(p.shape, s.course).flatMap { itemCards(it, s.course) }.forEachIndexed { i, c -> if (i % 3 == 0) s.cards[c.id] = CardState(2, day(2), day(-5)) }
+                problemItems(p.shape, s.course).flatMap { itemCards(it, offeredCards(s.course)) }.forEachIndexed { i, c -> if (i % 3 == 0) s.cards[c.id] = CardState(2, day(2), day(-5)) }
             }
         }
         s.save()

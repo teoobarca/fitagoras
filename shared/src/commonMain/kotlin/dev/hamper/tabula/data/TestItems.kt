@@ -51,10 +51,10 @@ fun problemItems(p: ProblemShape, course: Course): List<String> =
 private fun cardTarget(route: String): String =
     if (route.startsWith("proof:")) ProofById[route.removePrefix("proof:")]?.let(::theoremOf)?.let { "theorem:${it.id}" } ?: route else route
 
-/** The cards of one item that the course offers now, in the deck's order. */
-fun itemCards(route: String, course: Course, now: LocalDateTime = LocalDateTime.now()): List<StudyCard> {
+/** The cards of one item among the [offered] ones (offeredCards, read once for a whole list), in the deck's order. */
+fun itemCards(route: String, offered: List<StudyCard>): List<StudyCard> {
     val t = cardTarget(route)
-    return offeredCards(course, now).filter { it.link == t }
+    return offered.filter { it.link == t }
 }
 
 /**
@@ -65,7 +65,8 @@ fun itemCards(route: String, course: Course, now: LocalDateTime = LocalDateTime.
  */
 fun problemCards(p: ProblemShape, course: Course, states: Map<String, CardState>, today: LocalDate, kind: String? = null, now: LocalDateTime = LocalDateTime.now()): List<StudyCard> {
     val items = if (kind == null) problemItems(p, course) else p.kinds.firstOrNull { it.kind == kind }?.let { kindItemsByAsked(p, it, course) }.orEmpty()
-    val cards = items.flatMap { itemCards(it, course, now) }.distinctBy { it.id }
+    val offered = offeredCards(course, now)
+    val cards = items.flatMap { itemCards(it, offered) }.distinctBy { it.id }
     val (verbatim, rest) = cards.partition { it.kind == CardKind.Whole || it.kind == CardKind.Fill }
     return cardsInFull(verbatim, states, today) + cardsInFull(rest, states, today)
 }
