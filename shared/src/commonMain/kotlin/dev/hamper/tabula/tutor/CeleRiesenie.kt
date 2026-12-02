@@ -340,9 +340,12 @@ object Pocty {
         if (rel == '=' && m != null) return null
         val strany = z.split(rel).map { it.trim() }
         if (strany.size < 2 || strany.any { it.isEmpty() }) return null
-        val v = strany.map { st -> val p = Parser(st, m?.takeIf { it > 0 }); val x = p.expr(); p.ws(); if (p.i != st.length) error("rest"); x }
-        Rozbor(v, strany, rel, m)
+        // "0 = 6" read off a row of a matrix says the system has no solution; it is not a computation to recompute
+        if (strany.size == 2 && strany.all { Regex("-?\\d+").matches(it) } && strany.any { it.trimStart('-').all { c -> c == '0' } }) return null
+        Rozbor(strany.map { hodnota(it, m) }, strany, rel, m)
     }.getOrNull()
+
+    private fun hodnota(st: String, m: Long?): Long { val p = Parser(st, m?.takeIf { it > 0 }); val x = p.expr(); p.ws(); if (p.i != st.length) error("rest"); return x }
 
     /** true / false when recomputed, null when the app cannot. */
     fun over(zapis: String): Boolean? = rozober(zapis)?.plati
@@ -350,34 +353,30 @@ object Pocty {
     /**
      * The lines of arithmetic in the order written, each recomputed, and a wrong one told apart: a slip of its own, or a
      * line that goes on correctly from an earlier slip's wrong value (one mistake carried forward, not a new one). A slip
-     * leaves its value (the line's last side) in place of the true one (its first side). A line goes on from it when its
-     * first step holds once that value is put back and every later step of its chain holds as written; it then hands its
-     * own wrong value on the same way. A second slip of its own breaks a step that no earlier value explains.
+     * leaves its value (the line's last side) in place of the true one (its first side). A line goes on from it when
+     * exactly one step of its chain is broken and that step holds once the earlier wrong value is put back in the side the
+     * student carried it into (5^4 ≡ 3^2 ≡ 9 after 5^2 ≡ 3, or 4^3 ≡ 4^2·4 ≡ 2·4 ≡ 3 after 4^2 ≡ 2); it then hands its own
+     * wrong value on the same way. A second slip of its own breaks a step that no earlier value explains.
      */
     fun postupne(vypocty: List<Pair<Int?, String>>): List<KontrolaPoctu> {
         val zamena = ArrayList<Pair<Long, Long>>()
         fun rovne(r: Rozbor, a: Long, b: Long) = if (r.m != null) mod(a - b, r.m) == 0L else a == b
-        fun dosad(r: Rozbor, zz: List<Pair<Long, Long>>): Rozbor? {
-            var strany = r.strany
-            for ((w, t) in zz) {
-                val cislo = Regex("(?<![0-9])$w(?![0-9])")
-                // the first side is what is being computed (5^8): the carried value stands in the steps after it
-                strany = strany.mapIndexed { i, x -> if (i == 0) x else cislo.replace(x, t.toString()) }
-            }
-            if (strany == r.strany) return null
-            return rozober(strany.joinToString(" ${r.rel} ") + (r.m?.let { " (mod $it)" } ?: ""))
+        fun dosadena(r: Rozbor, k: Int, zz: List<Pair<Long, Long>>): Long? {
+            var st = r.strany[k]
+            for ((w, t) in zz) st = Regex("(?<![0-9^])$w(?![0-9])").replace(st, t.toString())
+            return if (st == r.strany[k]) null else runCatching { hodnota(st, r.m) }.getOrNull()
         }
         return vypocty.mapNotNull { (riadok, z) ->
             val r = rozober(z) ?: return@mapNotNull null
             if (r.plati) return@mapNotNull KontrolaPoctu(riadok, z, true)
-            val dalej = r.hodnoty.drop(1).zipWithNext().all { (a, b) -> rovne(r, a, b) }
-            val opravene = if (!dalej) null else (zamena.map { listOf(it) } + listOf(zamena.toList()).filter { it.size > 1 })
-                .firstNotNullOfOrNull { zz -> dosad(r, zz)?.takeIf { d -> d.hodnoty.size == r.hodnoty.size && rovne(d, d.hodnoty[0], d.hodnoty[1]) } }
+            val zle = (1 until r.hodnoty.size).filter { !rovne(r, r.hodnoty[it - 1], r.hodnoty[it]) }
+            val sady = zamena.map { listOf(it) } + listOf(zamena.toList()).filter { it.size > 1 }
+            val opravene = zle.size == 1 && sady.any { zz -> dosadena(r, zle[0], zz)?.let { rovne(r, r.hodnoty[zle[0] - 1], it) } == true }
             // what this line leaves wrong for the lines after it: its last side instead of the true value of its first
             val t = r.hodnoty.first().let { v -> r.m?.let { mod(v, it) } ?: v }
             val w = r.hodnoty.last().let { v -> r.m?.let { mod(v, it) } ?: v }
             if (w != t && w >= 0) zamena += w to t
-            KontrolaPoctu(riadok, z, false, nasleduje = opravene != null)
+            KontrolaPoctu(riadok, z, false, nasleduje = opravene)
         }
     }
 }
