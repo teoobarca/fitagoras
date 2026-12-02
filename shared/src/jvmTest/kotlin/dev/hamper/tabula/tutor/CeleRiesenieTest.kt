@@ -150,6 +150,36 @@ class CeleRiesenieTest {
         assertEquals(false, h.over(HodnotaStudenta(listOf((x0.toLong() + 1).toString(), n), null, 1)))
     }
 
+    /**
+     * One slip the student then carries on correctly costs one deduction: the lines that go on from its value are not
+     * new slips; a second slip of its own still is (Pocty.postupne, vyhodnot).
+     */
+    @Test fun aSlipCarriedForwardCostsOnce() {
+        // 5^2 ≡ 4 (mod 21), written 3; then 5^4 and 5^8 computed right from the 3
+        val jedna = listOf("5^2 ≡ 25 ≡ 3 (mod 21)", "5^4 ≡ 3^2 ≡ 9 (mod 21)", "5^8 ≡ 9^2 ≡ 81 ≡ 18 (mod 21)", "4*16 = 64", "26 ≡ 5 (mod 21)")
+        // the same, and an independent slip later (gcd(18, 60) is 6, not 3; 18·7 is 126, not 128)
+        val dve = jedna + listOf("gcd(18, 60) = 3", "18*7 = 128")
+        // a carried line with a slip of its own in a later step is a new slip too
+        val zlomena = listOf("5^2 ≡ 3 (mod 21)", "5^4 ≡ 3^2 ≡ 10 (mod 21)")
+        val k1 = Pocty.postupne(jedna.mapIndexed { i, z -> (i + 1) to z })
+        assertEquals(listOf(false, true, true), k1.take(3).map { it.ok || it.nasleduje }.let { listOf(k1[0].ok, k1[1].nasleduje, k1[2].nasleduje) })
+        assertTrue(k1.drop(3).all { it.ok })
+        val k2 = Pocty.postupne(dve.mapIndexed { i, z -> (i + 1) to z })
+        assertEquals(listOf(6, 7), k2.filter { !it.ok && !it.nasleduje }.mapNotNull { it.riadok }.filter { it > 1 })
+        val k3 = Pocty.postupne(zlomena.mapIndexed { i, z -> (i + 1) to z })
+        assertTrue(!k3[1].ok && !k3[1].nasleduje)
+
+        // the verdict: the judge names the slip on line 1; carried on, nothing else is taken; a second slip is the app's
+        val u = ulohaCela(Generators["dml-tc-pow"]!!(Random(1)), "dml")
+        val vypocet = u.strhy.first { it.id == "vypocet" }
+        fun body(vypocty: List<String>): Int {
+            val p = PrepisCely(strana, vypocty, emptyList(), false, emptyMap(), vypocty.mapIndexed { i, z -> (i + 1) to z })
+            return vyhodnot(u, p, over(u, p), sudca(u, "vypocet")).body
+        }
+        assertEquals(u.body - vypocet.body, body(jedna))
+        assertTrue(body(dve) < u.body - vypocet.body)
+    }
+
     @Test fun theAppRecomputesArithmetic() {
         val ok = listOf("1001 = 3*247 + 260", "26^488 ≡ 4 (mod 21)", "gcd(18, 60) = 6", "phi(21) = 12", "5*17 ≡ 1 (mod 21)", "lcm(65, 91) = 455",
             "2^10 = 1024", "160 mod 7 = 6", "-2^2 = -4", "(-2)^2 = 4", "-2^2 ≡ 1 (mod 5)", "-559 ≡ 427 (mod 986)", "$26^{488}\\equiv 4\\pmod{21}$".removeSurrounding("$"), "3·5 = 15 = 10 + 5")

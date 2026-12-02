@@ -324,8 +324,12 @@ object Pocty {
         .replace("\\equiv", "≡").replace("\\pmod", " (mod ").replace("φ", "phi").replace("\\varphi", "phi").replace("\\gcd", "gcd").replace("\\operatorname{lcm}", "lcm")
         .replace('{', '(').replace('}', ')').replace("\u00A0", " ")
 
-    /** true / false when recomputed, null when the app cannot. */
-    fun over(zapis: String): Boolean? = runCatching {
+    /** A line taken apart: the value of each side of its chain (reduced modulo [m]), the sides as written, the modulus. */
+    private class Rozbor(val hodnoty: List<Long>, val strany: List<String>, val rel: Char, val m: Long?) {
+        val plati: Boolean get() = hodnoty.zipWithNext().all { (a, b) -> if (m != null) mod(a - b, m) == 0L else a == b }
+    }
+
+    private fun rozober(zapis: String): Rozbor? = runCatching {
         var z = normal(zapis).trim()
         var m: Long? = null
         Regex("""\(\s*mod\s*(\d+)\s*\)\s*\)?\s*$""").find(z)?.let { mm -> m = mm.groupValues[1].toLong(); z = z.substring(0, mm.range.first).trim() }
@@ -337,8 +341,45 @@ object Pocty {
         val strany = z.split(rel).map { it.trim() }
         if (strany.size < 2 || strany.any { it.isEmpty() }) return null
         val v = strany.map { st -> val p = Parser(st, m?.takeIf { it > 0 }); val x = p.expr(); p.ws(); if (p.i != st.length) error("rest"); x }
-        v.zipWithNext().all { (a, b) -> if (m != null) mod(a - b, m!!) == 0L else a == b }
+        Rozbor(v, strany, rel, m)
     }.getOrNull()
+
+    /** true / false when recomputed, null when the app cannot. */
+    fun over(zapis: String): Boolean? = rozober(zapis)?.plati
+
+    /**
+     * The lines of arithmetic in the order written, each recomputed, and a wrong one told apart: a slip of its own, or a
+     * line that goes on correctly from an earlier slip's wrong value (one mistake carried forward, not a new one). A slip
+     * leaves its value (the line's last side) in place of the true one (its first side). A line goes on from it when its
+     * first step holds once that value is put back and every later step of its chain holds as written; it then hands its
+     * own wrong value on the same way. A second slip of its own breaks a step that no earlier value explains.
+     */
+    fun postupne(vypocty: List<Pair<Int?, String>>): List<KontrolaPoctu> {
+        val zamena = ArrayList<Pair<Long, Long>>()
+        fun rovne(r: Rozbor, a: Long, b: Long) = if (r.m != null) mod(a - b, r.m) == 0L else a == b
+        fun dosad(r: Rozbor, zz: List<Pair<Long, Long>>): Rozbor? {
+            var strany = r.strany
+            for ((w, t) in zz) {
+                val cislo = Regex("(?<![0-9])$w(?![0-9])")
+                // the first side is what is being computed (5^8): the carried value stands in the steps after it
+                strany = strany.mapIndexed { i, x -> if (i == 0) x else cislo.replace(x, t.toString()) }
+            }
+            if (strany == r.strany) return null
+            return rozober(strany.joinToString(" ${r.rel} ") + (r.m?.let { " (mod $it)" } ?: ""))
+        }
+        return vypocty.mapNotNull { (riadok, z) ->
+            val r = rozober(z) ?: return@mapNotNull null
+            if (r.plati) return@mapNotNull KontrolaPoctu(riadok, z, true)
+            val dalej = r.hodnoty.drop(1).zipWithNext().all { (a, b) -> rovne(r, a, b) }
+            val opravene = if (!dalej) null else (zamena.map { listOf(it) } + listOf(zamena.toList()).filter { it.size > 1 })
+                .firstNotNullOfOrNull { zz -> dosad(r, zz)?.takeIf { d -> d.hodnoty.size == r.hodnoty.size && rovne(d, d.hodnoty[0], d.hodnoty[1]) } }
+            // what this line leaves wrong for the lines after it: its last side instead of the true value of its first
+            val t = r.hodnoty.first().let { v -> r.m?.let { mod(v, it) } ?: v }
+            val w = r.hodnoty.last().let { v -> r.m?.let { mod(v, it) } ?: v }
+            if (w != t && w >= 0) zamena += w to t
+            KontrolaPoctu(riadok, z, false, nasleduje = opravene != null)
+        }
+    }
 }
 
 /* ---- 1. reading, blind -------------------------------------------------------------------------------------- */
@@ -569,7 +610,11 @@ data class KontrolaHodnoty(val h: Int, val ok: Boolean?, val riadok: Int?, val n
 }
 
 /** A line of arithmetic the app recomputed. */
-data class KontrolaPoctu(val riadok: Int?, val zapis: String, val ok: Boolean)
+data class KontrolaPoctu(
+    val riadok: Int?, val zapis: String, val ok: Boolean,
+    /** Wrong only because it goes on correctly from an earlier slip's value (Pocty.postupne): not a mistake of its own. */
+    val nasleduje: Boolean = false,
+)
 
 /**
  * A GEM on the paper recomputed step by step by the app's engine (tutor/OverPostup.kt, the same check as a photographed
@@ -614,7 +659,7 @@ fun over(u: UlohaCela, p: PrepisCely, gem: Vysledok? = null): KontrolaAppky {
         }
         KontrolaHodnoty(i, if (napisane == null) null else u.hladane[i].over(s!!), s?.riadok, napisane)
     }
-    val pocty = p.vypocty.mapNotNull { (r, z) -> Pocty.over(z)?.let { KontrolaPoctu(r, z, it) } }
+    val pocty = Pocty.postupne(p.vypocty)
     val kg = kontrolaGem(gem)
     val cele = gem != null && gem.verdikty.isNotEmpty() && kg.size == gem.verdikty.size && gem.verdikty.size >= u.gemy.size
     return KontrolaAppky(hodnoty, pocty, kg, cele)
@@ -670,7 +715,7 @@ fun vstupHodnoteniaCeleho(u: UlohaCela, p: PrepisCely, k: KontrolaAppky): String
             else -> { appendLine("  ${q.otazka}: študent má „${h.napisane}“, appka to nevie porovnať (správne je ${q.spravne})"); nic = false }
         }
     }
-    for (c in k.pocty) { appendLine("  výpočet" + (c.riadok?.let { " na riadku $it" } ?: "") + " „${c.zapis}“: " + if (c.ok) "sedí" else "NESEDÍ"); nic = false }
+    for (c in k.pocty) { appendLine("  výpočet" + (c.riadok?.let { " na riadku $it" } ?: "") + " „${c.zapis}“: " + if (c.ok) "sedí" else if (c.nasleduje) "sedí s chybnou hodnotou zo skoršieho výpočtu (študent s ňou ďalej správne počíta; nová chyba to nie je)" else "NESEDÍ"); nic = false }
     for (g in k.gem) { appendLine("  GEM prepočítaná krok po kroku: " + (if (g.ok) "SEDÍ. " else "NESEDÍ. ") + g.veta); nic = false }
     if (nic) appendLine("  (appka tu nič neprepočítala)")
     appendLine()
@@ -888,7 +933,7 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
             zmenene = true
         }
         // arithmetic that does not hold and that no deduction points at
-        for (c in k.zlePocty) {
+        for (c in k.zlePocty.filter { !it.nasleduje }) {
             if (strhy.flatten().any { c.riadok != null && c.riadok in it.kde }) continue
             val i = vysledkoveRiadky.first()
             strhy[i] += StrhNaPapieri(appkaVypocet, listOfNotNull(c.riadok?.takeIf { it in 1..p.riadky.size }), "Výpočet „${c.zapis}“ nesedí.", appkaVypocet.body, appka = true)
