@@ -37,7 +37,7 @@ import androidx.compose.foundation.border
 
 /**
  * The page about the course's test (LA1: 2nd test, DML: 2nd písomka): the facts (problems, points, minutes, when and
- * where), what each problem usually asks over the papers in today's format, where points are lost (the lecturers'
+ * where), what the paper looks like (each problem, what it is, its points; its parts and definitions one tap on), where points are lost (the lecturers'
  * words, with their source), the course page's topics and an order for one evening. Each item links to where the app
  * practises it, with how far the student is. Drawn from files/test/<exam id>.json (data/TestPage.kt) and the exam's
  * topics (TestTopicsByExam). Opened from the plan and from Nácvik when the exam has a page.
@@ -83,6 +83,27 @@ fun TestTopicsScreen(store: Store, onClose: () -> Unit, onRoute: (String) -> Uni
                 }
             }
 
+            // (2) what the paper looks like (Teo, 2. 12.: "v akom formáte príde písomka … nemusím sa učiť všetko"): each
+            // problem with what it is and its points (a range where the papers differ), a tap opens it with its parts and
+            // exactly its definitions; how the sheets look and their instructions under "i"
+            Section("Ako vyzerá ${course.test.word.nom}".replaceFirstChar { it.uppercase() })
+            val shapes = testShape(examId)
+            Column(Modifier.fillMaxWidth().panel(18.dp, fill = c.card).padding(horizontal = 8.dp, vertical = 6.dp)) {
+                for (pos in page.positions) {
+                    val pts = if (page.pointsSure) "${pos.points}\u00A0b" else shapes?.firstOrNull { it.n == pos.n }?.let(::pointsSpan)
+                    FormatRow(pos.n, pos.title ?: "príklad", pos.about, pts, if (examId == course.test.id) ({ onRoute("priklad:${pos.n}") }) else null)
+                }
+            }
+            InfoNote("Pokyny na hárkoch a odkiaľ sú počty", "sheets") {
+                Text("Koľkokrát bol ktorý typ úlohy v ${page.tests} ${when (course.test.word) { PisomkaWord -> "písomkách"; SkuskaWord -> "skúškach"; else -> "testoch" }} od roku ${page.since} (fit-wiki).".nb(), style = MaterialTheme.typography.bodySmall, color = c.ink2)
+                page.notes.forEach { n ->
+                    Row(Modifier.padding(top = 4.dp)) {
+                        Text("•", style = MaterialTheme.typography.bodySmall, color = c.ink3, modifier = Modifier.width(12.dp))
+                        Rich(n, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.ink2)
+                    }
+                }
+            }
+
             // (5) one evening: what to do tonight, each step with the place to start; the rest of its links folded
             // a page with nothing for an evening (LA1's skúška, weeks ahead) has no such section
             if (page.evening.isNotEmpty()) Section("Ak máš len jeden večer")
@@ -115,43 +136,6 @@ fun TestTopicsScreen(store: Store, onClose: () -> Unit, onRoute: (String) -> Uni
                         if (all.size > 1) Unfold(morePlaces(all.size - 1), "evening-${s.n}") { LinkRows(all.drop(1), onRoute) }
                     }
                     if (all.isEmpty()) Spacer(Modifier.height(6.dp))
-                }
-            }
-
-            // (2) what each problem usually asks: one card a problem, its most frequent kinds; all of it folded
-            Section("Čo tam býva")
-            for (pos in page.positions) {
-                Spacer(Modifier.height(8.dp))
-                Column(Modifier.fillMaxWidth().panel(18.dp, fill = c.card).padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    // a title may hold math ("Výpočet v $\mathbb{Z}_p^4$ s vysvetlením")
-                    Rich("${pos.n}. ${pos.title ?: "príklad"}" + (if (page.pointsSure) " · ${pos.points} b" else ""), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = c.ink)
-                    Spacer(Modifier.height(4.dp))
-                    // a problem asking definitions or proofs: those rows first; its other tasks as one row when each came once
-                    val rows = listOfNotNull(pos.definitions, pos.proofs, pos.other)
-                    val top = rows.map { it.row to "${it.count}× z ${it.of}" } + (if (pos.other == null) pos.kinds.map { it.label to "${it.count}× z ${it.of}" } else emptyList())
-                    top.take(3).forEach { (label, count) -> CountRow(label, count) }
-                    Unfold("Zobraziť všetko", "problem-${pos.n}") {
-                        pos.definitions?.let { d ->
-                            // only those asked in this problem, when the page says where (LA1's skúška asks them in two)
-                            GroupCard(d.groupText, page.definitions.filter { it.at.isEmpty() || pos.n in it.at }.flatMap { links(it.routes, count = "${it.count}× z ${it.of}") }, onRoute)
-                            Spacer(Modifier.height(6.dp))
-                        }
-                        pos.proofs?.let { p -> GroupCard(p.groupText, page.proofs.filter { it.at.isEmpty() || pos.n in it.at }.flatMap { links(it.routes, note = it.where.joinToString(", ") { t -> page.testName(t) }) }, onRoute) }
-                        pos.other?.takeIf { pos.kinds.isNotEmpty() }?.let { o ->
-                            Spacer(Modifier.height(10.dp))
-                            Text(o.groupText.nb(), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
-                        }
-                        for (k in pos.kinds) { Spacer(Modifier.height(6.dp)); KindCard(k.label, k.count, k.of, links(k.routes), onRoute) }
-                    }
-                }
-            }
-            InfoNote("Odkiaľ sú počty, ako vyzerajú hárky a pokyny na nich", "sheets") {
-                Text("Koľkokrát bol ktorý typ úlohy v ${page.tests} ${when (course.test.word) { PisomkaWord -> "písomkách"; SkuskaWord -> "skúškach"; else -> "testoch" }} od roku ${page.since} (fit-wiki).".nb(), style = MaterialTheme.typography.bodySmall, color = c.ink2)
-                page.notes.forEach { n ->
-                    Row(Modifier.padding(top = 4.dp)) {
-                        Text("•", style = MaterialTheme.typography.bodySmall, color = c.ink3, modifier = Modifier.width(12.dp))
-                        Rich(n, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.ink2)
-                    }
                 }
             }
 
@@ -202,14 +186,24 @@ fun pageBlurb(page: TestPageData, w: ExamWord, types: Boolean): String {
     return parts.joinToString(", ").replaceFirstChar { it.uppercase() }
 }
 
-/** A kind of task and how often it came, one line (the folded card of a problem). */
+/** A problem of the paper: its number, what it is, what the papers ask in it, its points; a tap opens it. */
 @Composable
-private fun CountRow(label: String, count: String) {
+private fun FormatRow(n: Int, title: String, about: String?, points: String?, onClick: (() -> Unit)?) {
     val c = T.c
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-        Rich(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-        Spacer(Modifier.width(8.dp))
-        Text(count, style = MaterialTheme.typography.titleSmall, color = c.ink2)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text("$n", Modifier.width(28.dp), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = c.lesson.text)
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Rich(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = c.ink)
+                points?.let { Spacer(Modifier.width(8.dp)); Text(it, style = MaterialTheme.typography.labelLarge, color = c.ink, softWrap = false) }
+            }
+            about?.let { Rich(unbroken(it), style = MaterialTheme.typography.bodySmall, color = c.ink2) }
+        }
+        if (onClick != null) Icon24(Res.drawable.ic_chevron, tint = c.ink3, modifier = Modifier.padding(start = 4.dp).size(18.dp))
     }
 }
 
@@ -292,30 +286,6 @@ private fun Source(text: String) = Text("Zdroj: $text".nb(), style = MaterialThe
 
 /** A link into the app: what it opens, how far the student is (none for a theorem, only to read), a note, a count. */
 private data class Link(val label: String, val route: String, val state: TopicState?, val note: String? = null, val count: String? = null)
-
-/** A kind of task: its name, how often it came and where to practise it. */
-@Composable
-private fun KindCard(label: String, count: Int, of: Int, links: List<Link>, onRoute: (String) -> Unit) {
-    val c = T.c
-    Column(Modifier.fillMaxWidth().panel(16.dp, fill = c.card).padding(horizontal = 14.dp, vertical = 10.dp)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Rich(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-            Spacer(Modifier.width(8.dp))
-            Text("$count× z $of", style = MaterialTheme.typography.titleSmall, color = c.ink2)
-        }
-        LinkRows(links, onRoute)
-    }
-}
-
-/** Several links under one title: the definitions asked, the proofs asked. */
-@Composable
-private fun GroupCard(title: String, links: List<Link>, onRoute: (String) -> Unit) {
-    val c = T.c
-    Column(Modifier.fillMaxWidth().panel(16.dp, fill = c.card).padding(horizontal = 14.dp, vertical = 10.dp)) {
-        Text(title.nb(), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-        LinkRows(links, onRoute)
-    }
-}
 
 /**
  * Tappable rows into the app; under each, how far the student is and the note, in the column of the text above. No

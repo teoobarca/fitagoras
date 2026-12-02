@@ -250,6 +250,25 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(ok and not await has(link, "Všetky typy príkladov") and await has(link, "Kartičky"), "z príkladu z odkazu späť na úvod a tam ostane")
         await link.close()
 
+        # a problem of the DML test (screens/Test.kt): what it is made of, by points; "Definície" opens only this
+        # problem's definitions (sets and maps), not the whole library; the test page shows the paper's problems with
+        # their points (screens/TestTopics.kt)
+        sets = await ctx.new_page()
+        await sets.goto(url + "#course:dml", wait_until="commit")
+        await ready(sets)
+        await sets.evaluate("() => { location.hash = 'priklad:2' }")
+        check(await has(sets, "Z čoho sa skladá", 6000) and await says(sets, re.compile(r"≈\s*\d"), 2000), "príklad písomky ukáže, z čoho sa skladá, s bodmi")
+        await tap(sets, "Definície", 1500)
+        check(await has(sets, "Injektívne, surjektívne, bijektívne", 4000) and not await has(sets, "Deliteľnosť") and not await has(sets, "Podiel a zvyšok"),
+              "„Definície“ otvorí len definície tohto príkladu (množiny a zobrazenia), nie celú knižnicu")
+        check("#teoria:2:definition" in sets.url, f"adresa drží zoznam definícií ({sets.url.split('/app/')[-1]})")
+        await shot(sets, f"{engine}-6-definicie-prikladu")
+        await sets.evaluate("() => { location.hash = 'temy' }")
+        check(await has(sets, "Ako vyzerá písomka", 6000) and await has(sets, "Množiny a zobrazenia", 2000) and await says(sets, re.compile(r"\d+\s*b"), 2000),
+              "stránka písomky ukáže jej príklady s bodmi")
+        await shot(sets, f"{engine}-6-format")
+        await sets.close()
+
         # Kartičky (screens/Cards.kt): on the home of DML a tap opens the start, where the student picks: today's round
         # starts from it; a topic gone through whole opens from its row; the round before the test opens, a card turns
         # and "Viem" goes on and is kept; a fill-in card fills its blanks in; a typed value is judged, wrong and right
@@ -263,12 +282,16 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(await has(cards, "Kartičky", 4000), "úvod ponúka kartičky")
         await tap(cards, "Kartičky", 1500)
         check(await has(cards, "Začať", 4000) and await has(cards, topic, 2000), "kartičky z úvodu otvoria začiatok s „Na dnes“ a témami")
+        check(await says(cards, re.compile(r"2\. príklad: Množiny"), 2000), "„Na písomku“ je po príkladoch písomky")
         await shot(cards, f"{engine}-5-karticky-zaciatok")
         await tap(cards, "Začať", 1500)
         check(await has(cards, "Zavrieť kartičky", 4000), "„Začať“ otvorí kartičky na dnes")
         await tap(cards, "Zavrieť kartičky", 1200)
         await tap_in_list(cards, topic, 1500)  # with every lectured chapter listed, a topic can sit below the fold
         check(await has(cards, "Zavrieť kartičky", 4000) and await card_turn(cards) is not None, "téma sa otvorí celá")
+        await tap(cards, "Zavrieť kartičky", 1200)
+        await tap_in_list(cards, "2. príklad: Množiny", 1500)
+        check(await has(cards, "Zavrieť kartičky", 4000) and await card_turn(cards) is not None, "kartičky 2. príkladu sa otvoria")
         await tap(cards, "Zavrieť kartičky", 1200)
         await cards.evaluate("() => { location.hash = 'karticky:test' }")
         turn = await card_turn(cards, 6000)

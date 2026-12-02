@@ -107,6 +107,35 @@ class CardsUiTest {
     }
 
     /**
+     * The cards of one problem of the test (Teo, 2. 12.: "kartičky viac previazané s písomkou"): the start lists them by
+     * problem; a round holds only cards of the definitions, theorems and proofs that problem's past papers asked, the
+     * whole statements and blanks first, and far fewer than the test's chapters.
+     */
+    @Test fun aProblemsCards() = runDesktopComposeUiTest(width = 400, height = 1400) {
+        val store = Store(MemoryStateFile())
+        store.pickCourse("dml")
+        store.statsNoticed = true
+        store.terms[store.course.test.id] = LocalDate.now().plusDays(3).atStartOfDay()
+        val app = AppState()
+        setContent { TabulaTheme(ThemeMode.Light) { App(app, store, ClipHost(SilentPlayer(), onPip = {}), {}, {}) } }
+        waitForIdle()
+        tap("Kartičky")
+        // the name as drawn holds a one-letter word to the next one (a\u00A0zobrazenia): matched by its start
+        assertTrue("the start lists the sets problem", shows("2. príklad: Množiny"))
+        onAllNodes(hasText("2. príklad: Množiny", substring = true) and hasClickAction()).onFirst().performClick(); waitForIdle()
+        val shape = dev.hamper.tabula.data.testShape(store.course.test.id)!!.first { it.n == 2 }
+        val round = dev.hamper.tabula.screens.cardRound(store.course, "priklad:2", store.cards, LocalDate.now())
+        assertTrue("a round of its cards", app.stack.last() == Nav.Cards("priklad:2") && shows("kartička\u00A01\u00A0z\u00A0${round.size}"))
+        // what the papers linked in this problem, by their own data, not the app's lists
+        val asked = shape.asked.keys.filter { it.startsWith("concept:") || it.startsWith("theorem:") || it.startsWith("proof:") }.toSet()
+        assertTrue("only cards of items asked in problem 2", round.isNotEmpty() && round.all { it.link in asked })
+        val verbatim = round.indexOfLast { it.kind == dev.hamper.tabula.data.CardKind.Whole || it.kind == dev.hamper.tabula.data.CardKind.Fill }
+        val other = round.indexOfFirst { it.kind != dev.hamper.tabula.data.CardKind.Whole && it.kind != dev.hamper.tabula.data.CardKind.Fill }
+        assertTrue("statements as the papers ask them first", other < 0 || verbatim < other)
+        assertTrue("fewer than every card of the test's chapters", round.size < dev.hamper.tabula.data.cardsForTest(store.course, store.cards, LocalDate.now()).size)
+    }
+
+    /**
      * The start's other ways: a topic opens whole; a fill-in card fills its blanks in on "Odkryť"; a typed value is
      * judged: wrong, it is a "Neviem" at once and the card comes back in the round; right, "Viem" is the next step.
      */
