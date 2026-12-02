@@ -68,7 +68,10 @@ internal fun znackyHodnotenia(h: HodnotenieCele, pocetFotiek: Int): Pair<List<Zn
         if (o.isEmpty()) null else Znacka(if (cisluj) ++n else null, s, o)
     }
     val oznacene = h.strhy.flatMap { it.kde }.toSet()
-    val fajky = h.kontrola.hodnoty.filter { it.ok == true && it.riadok != null && it.riadok !in oznacene }.mapNotNull { k ->
+    // a tick says "this result is right": only a value the app computed, not a chosen answer or form ("Áno", "Ako
+    // zapíšeš množinu riešení?"), which would tick a line whose numbers may be wrong
+    val fajky = h.kontrola.hodnoty.filter { it.ok == true && it.riadok != null && it.riadok !in oznacene }
+        .filter { h.uloha.hladane[it.h].let { q -> q.moznosti == null || q.vyber } }.mapNotNull { k ->
         dov[k.riadok!!]?.let { Fajka(it, "Appka overila: " + h.uloha.hladane[k.h].spravne.replace("$", "")) }
     }.distinctBy { it.oblast }
     return znacky to fajky
@@ -116,7 +119,7 @@ private fun ZnackyNaFotke(strana: Int, w: Dp, h: Dp, znacky: List<Znacka>, fajky
     }
     for (f in fajky) if (f.oblast.strana == strana) {
         val s = 18.dp
-        Box(Modifier.offset(w * f.oblast.x1.toFloat() + 8.dp, h * f.oblast.stred.toFloat() - s / 2).size(s).graphicsLayer { scaleX = 1 / mierka; scaleY = 1 / mierka }
+        Box(Modifier.offset(w * f.oblast.x1.toFloat() + 12.dp, h * f.oblast.stred.toFloat() - s / 2).size(s).graphicsLayer { scaleX = 1 / mierka; scaleY = 1 / mierka }
             .background(Color.White.copy(alpha = .85f), CircleShape).semantics { contentDescription = f.popis }, contentAlignment = Alignment.Center) {
             Icon24(Res.drawable.ic_check, tint = FajkaFarba, modifier = Modifier.size(14.dp))
         }

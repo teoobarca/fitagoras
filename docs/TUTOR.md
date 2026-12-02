@@ -146,6 +146,16 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   Cestou opravené: čítač písal počty v $\mathbb{Z}_p$ ako celočíselné rovnosti (appka hlásila nepravdivú chybu),
   sudca pri LA1 bral „=“ v $\mathbb{Z}_p$ ako chybu kongruencie, riadky rubriky zviazané s jednou variantou
   generátora, nepravdivé tvrdenie na papieri sudca prehliadol.
+- **Značky merané 2. 12.** (tie isté sady, terra low číta aj oblasti, sol medium hodnotí): oblasť na riadku, ktorý
+  čítač prečítal, DML 1327 z 1340 (99,0 %), LA1 2000 z 2053 (97,4 %); dôveryhodných 1332 a 2021. Strhnutí s miestom
+  86 a 93, značka nakreslená pri všetkých, zadržaná 0, na inom riadku 0; nezávislá kontrola (model, ktorý značky
+  nekreslil) našla 178 zo 179 značiek na riadku, o ktorom strhnutie hovorí, 1 čiastočne (zachytila aj susedný
+  riadok), 0 inde. Zostáva: na 1 papieri z 288 čítač stlačil oblasti celej strany o 1–3 riadky vyššie, v poradí a
+  veľké ako riadok; pravidlo to nespozná (12 dôveryhodných oblastí na inom riadku, žiadne strhnutie tam nepadlo).
+  Zhoda strhnutí DML 119/126 (predtým 121), LA1 151/162 (153); správny papier so stratou 0, zlý výsledok s plnými
+  bodmi 0; papiere, ktoré sa zmenili, sú pri opakovaní šum (3× starý aj nový pokyn sudcu na tom istom čítaní).
+  Cestou opravené: harness priraďoval krátky riadok dlhšiemu susedovi a „−727 = (−47)·15 − 7“ riadku „727 = 47·15 + 7“
+  (zlé značky, ktoré zlé neboli); body sa ukazovali skôr, keď v odpovedi prišlo zhrnutie pred strhnutiami.
 
 ## Kde je čo
 
@@ -164,7 +174,7 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
 | harness | `jvmMain/.../tutor/harness/`, spúšťa `scripts/tutor.sh` (`tutor --miesto <route> [--otazka …] [FOTKA…]`, `papier posud`) |
 | všeobecná slučka, nástroje, značky | `commonMain/.../tutor/Agent.kt`; miesto `Miesto.kt`; papier `Posudok.kt`, `NaPapier.kt` |
 | panel a vstup | `commonMain/.../screens/TutorPanel.kt`, prvé prihlásenie a bloky `screens/NaPapier.kt` |
-| celé riešenie z fotky (čítanie, kontroly appky, sudca, pravidlá; obrazovky) | `commonMain/.../tutor/CeleRiesenie.kt`, `screens/CeleRiesenie.kt`, rubriky `data/Rubriky.kt` a `files/rubriky/{dml,la1}.json` |
+| celé riešenie z fotky (čítanie s oblasťami, kontroly appky, sudca, pravidlá; obrazovky, značky na fotke; meranie značiek) | `commonMain/.../tutor/CeleRiesenie.kt`, `screens/CeleRiesenie.kt`, `screens/VerdiktNaFotke.kt`, `jvmMain/.../tutor/harness/Lokalizacia.kt`, rubriky `data/Rubriky.kt` a `files/rubriky/{dml,la1}.json` |
 | fotky testu na čas mimo procesu | `commonMain/.../state/Odkladisko.kt`, `jvmCommonMain/.../state/SuboroveOdkladisko.kt`, `wasmJsMain/.../web/WebOdkladisko.kt` |
 
 ## Web (18. 11.)

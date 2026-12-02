@@ -33,9 +33,11 @@ import kotlinx.coroutines.launch
 /*
  * The whole solution on paper, photographed once and graded like a marked test (tutor/CeleRiesenie.kt; Teo, 1. 12.:
  * "nechcem, aby to bolo navádzané … tlačidlo, kde odfotím riešenie celého príkladu"). The first way on every problem;
- * typing the parts one by one stays as the second. The verdict reads like a marked paper: the paper first, its lines
- * marked where points went, then the points line by line with each deduction, its place and why it costs points on the
- * test (the lecturer's words a tap away), the right results as the app computed them, one thing to fix first.
+ * typing the parts one by one stays as the second. The verdict is the student's own photo, marked (2. 12.: "viac
+ * AI-native"; screens/VerdiktNaFotke.kt): the points and Pytagoras's sentence on this paper, the photos with a pin where
+ * points went (a tap opens that deduction: why, the rule's source, a question to Pytagoras), the points line by line
+ * with a sentence only where points went, what the app recomputed; what Pytagoras read stays folded. While grading,
+ * the photo is on screen and the deductions land on it as the grader writes them.
  */
 
 /** One whole-solution check: the photos, what it is doing, its verdict or error; kept by the screen that shows it. */
@@ -200,6 +202,11 @@ fun VerdiktNaPapieri(h: HodnotenieCele?, fotky: List<ByteArray>, stav: String?, 
         for ((i, f) in fotky.withIndex()) {
             if (i > 0) Spacer(Modifier.height(10.dp))
             FotkaSoZnackami(f, i, fotky.size, znacky, fajky) { otvorena = it.strh }
+        }
+        // a deduction without a number in the list: said once why it has no place on the photo
+        if (body && fotky.isNotEmpty() && h!!.strhy.any { cislo(it) == null }) {
+            Spacer(Modifier.height(6.dp))
+            Text("Strhnutie bez čísla nie je na fotke: niečo chýba, alebo nie je isté, kde presne je.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
         }
         if (body) {
             Spacer(Modifier.height(16.dp))
