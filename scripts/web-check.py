@@ -2,8 +2,9 @@
 # basic path a student takes, in WebKit as an iPhone and in Chromium as an Android phone. Exit code 0 only when all of
 # it holds:
 #   - the splash shows while loading and goes once the first screen is drawn;
-#   - the home offers the warm-up before the first estimate and Kartičky; Kartičky opens its start (today's round, a whole
-#     topic, the test's cards), a fill-in card fills its blanks in, a typed value is judged; the warm-up opens a problem,
+#   - the home offers the warm-up before the first estimate and Kartičky, and the test's name opens the page of its
+#     format; Kartičky opens its start (today's round, a whole topic, the test's cards), a fill-in card fills its blanks
+#     in, a typed value is judged; the warm-up opens a problem,
 #     "Neviem" opens its solution and the next problem comes without the home;
 #   - the address keeps the warm-up, a reload comes back into it, and the browser's back leaves it for the home; a link
 #     to a problem of the test opens it, back leaves it and stays home;
@@ -108,7 +109,7 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-async def tap(page, name: str, wait: int = 900, exact: bool = False) -> None:
+async def tap(page, name, wait: int = 900, exact: bool = False) -> None:
     """A tap at the middle of the button the app exposes to accessibility (Compose draws on a canvas)."""
     el = page.get_by_role("button", name=name, exact=exact).first
     await el.wait_for(state="attached", timeout=15000)
@@ -166,6 +167,12 @@ async def says(page, pattern, wait: int = 0) -> bool:
         await page.wait_for_timeout(200)
 
 
+async def not_yet_written(page) -> None:
+    """On a day the test is written, the home first asks whether it was (screens/Uvod.kt, SittingAsk): "Ešte nie"."""
+    if await says(page, "Písal si už", 1500):
+        await tap(page, re.compile(r"^Ešte nie"), 1500)
+
+
 async def on_problem(page, wait: int = 4000) -> bool:
     """A problem waits for its answer: its "Neviem" is there, alone or folded into "Pomoc" on a narrow phone."""
     return await has(page, "Neviem", wait) or await has(page, "Pomoc")
@@ -221,6 +228,7 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         took = await ready(page)
         check(True, f"prvá obrazovka nakreslená, úvodná zmizla ({took:.1f} s)")
         await shot(page, f"{engine}-1-dnes")
+        await not_yet_written(page)
         check(await has(page, "Rozcvička", 4000), "úvod ponúka rozcvičku pred prvým odhadom")
 
         await tap(page, "Rozcvička", 1500)
@@ -278,11 +286,17 @@ async def walk(p, engine: str, device: str, url: str) -> None:
             pass
         check("#teoria:2:definition" in sets.url, f"adresa drží zoznam definícií ({sets.url.split('/app/')[-1]})")
         await shot(sets, f"{engine}-6-definicie-prikladu")
-        await sets.evaluate("() => { location.hash = 'temy' }")
-        check(await says(sets, "Ako vyzerá písomka", 8000) and await says(sets, "Množiny a zobrazenia", 2000) and await says(sets, re.compile(r"\d+(–\d+)?\s*b\b"), 2000),
-              "stránka písomky ukáže jej príklady s bodmi")
-        await shot(sets, f"{engine}-6-format")
         await sets.close()
+        # the test's name on the home ("2. písomka z DML o 5 dní") opens the page of its format (screens/Uvod.kt)
+        fmt = await ctx.new_page()
+        await fmt.bring_to_front()
+        await fmt.goto(url + "#course:dml", wait_until="commit")
+        await ready(fmt)
+        await tap(fmt, re.compile(r"písomka z DML"), 1500)
+        check(await says(fmt, "Ako vyzerá písomka", 8000) and await says(fmt, "Množiny a zobrazenia", 2000) and await says(fmt, re.compile(r"\d+(–\d+)?\s*b\b"), 2000),
+              "názov písomky na úvode otvorí stránku písomky s jej príkladmi a bodmi")
+        await shot(fmt, f"{engine}-6-format")
+        await fmt.close()
 
         # Kartičky (screens/Cards.kt): on the home of DML a tap opens the start, where the student picks: today's round
         # starts from it; a topic gone through whole opens from its row; the round before the test opens, a card turns
@@ -720,6 +734,7 @@ async def wide(p, engine: str, url: str) -> None:
             page = await ctx.new_page()
             await page.goto(url, wait_until="commit")
             await ready(page)
+            await not_yet_written(page)
             await has(page, "Rozcvička", 4000)
             left, right = await spread(page)
             check(right - left <= COLUMN and abs((left + right) / 2 - w / 2) <= 2,

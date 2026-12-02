@@ -120,6 +120,21 @@ class ContentTest {
                 // a problem type falls back to a bare "Príklady" label, so its generator is checked by itself
                 if (r.startsWith("gen:")) assertTrue("${f.name} generator $r", Generators[r.substringAfter(':')] != null)
             }
+            // a part that links nowhere because its chapter has not been lectured names that chapter's lecture code, one the
+            // course's plan has; a part the app has something for links to it instead
+            val raw = dev.hamper.tabula.compat.json.JSONObject(f.readText()).getJSONArray("tests")
+            for (i in 0 until raw.length()) {
+                val ps = raw.getJSONObject(i).optJSONArray("problems") ?: continue
+                for (j in 0 until ps.length()) {
+                    val parts = ps.getJSONObject(j).optJSONArray("parts") ?: continue
+                    for (k in 0 until parts.length()) {
+                        val part = parts.getJSONObject(k)
+                        val code = part.optString("lecture").ifBlank { null } ?: continue
+                        assertTrue("${f.name}: $code is no lecture of ${course.id}", course.firstLectureEnd(code) != null)
+                        assertTrue("${f.name}: a part waiting for $code links to the app", (part.optJSONArray("app")?.length() ?: 0) == 0)
+                    }
+                }
+            }
             // the course page lists what the 2nd tests ask; for LA1's skúška it does not (only "Hodnocení")
             TestTopicsByExam[examId]?.let { assertTrue("${f.name}: the course page's topics", it.topics.isNotEmpty()) }
         }

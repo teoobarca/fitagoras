@@ -67,6 +67,8 @@ class NewStudentUiTest {
             fun dontKnow() { if (!has("Neviem")) tap("Pomoc"); tap("Neviem") }
             assertTrue("$cid: no number before anything is computed", !has("Keby si"))
             shot("home-new-$cid")
+            // on a day the test is written the home first asks whether it was (SittingAsk): not yet
+            if (has("Písal si už")) tap("Ešte nie")
             tap("Rozcvička")
             var n = 0
             while (app.stack.last() is Nav.Series && n++ < 10) {

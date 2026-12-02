@@ -435,6 +435,13 @@ a matrix written by rows `[[1,2],[3,4]]`, a vector `[1,2,3]`; LA1 chapter n is l
 nothing beyond the textbook. `topics` names the cards of a lecture on the start screen when the course's topic name says
 too little (`"TČ1": "Deliteľnosť a Euklidov algoritmus"`); without it the course's own name of the code is used.
 
+**A proof task (Teo, 2. 12.: cards for the proofs the tests ask).** A proof a test asks that is no theorem of the textbook
+(`theoremOf` is null, "Ukažte, že (x, y, x−y) není báze") gets cards with `"proof": "<proof id>"` in place of `ref`: what
+exactly is proved, with its assumptions; the idea in one line; each key step ("what follows from … and why"); the step
+students get wrong (`pozor`, from the proof's wrong options); and a `dopln` card of the whole proof, the core. The source
+is the app's own proof, never another one: the fill-in card shows its lines (`proofLines`: the first line, each round's
+line led by its goal, the conclusion) with the key justifications blank, and the back quotes the task's wording.
+
 **The student picks (Teo, 28. 11.: the app does not dictate).** Kartičky opens a start, not a round: "Na dnes" (due and new
 cards, ten new a day, "Ešte 10" at its end) as the obvious first choice, the cards of the test while it is at most
 `CardsTestNear` days away, and every lectured topic (one row a lecture code) with its counts, each gone through whole. A
