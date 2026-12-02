@@ -751,16 +751,37 @@ suspend fun <T> sOpakovanim(f: suspend () -> T): T = try { f() } catch (e: Tutor
     f()
 }
 
-/** The whole way: read, check, judge, the app's rules. [onStav] says what happens now ("Čítam papier · 7 riadkov"). */
-suspend fun ohodnotCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, fotky: List<ByteArray>, onStav: (String) -> Unit = {}): HodnotenieCele = kotlinx.coroutines.coroutineScope {
+/**
+ * [f] with each choice in order until one answers: a model the account or the service refuses (not offered, over its
+ * limit, busy after one retry, a stream cut or an answer that is no valid JSON) passes the call to the next one, so a
+ * paper is still graded. Signed out or offline is the same for every model: that error goes to the student at once.
+ */
+suspend fun <V, T> sNahradou(volby: List<V>, f: suspend (V) -> T): T {
+    var posledna: TutorChyba? = null
+    for (v in volby) {
+        try { return sOpakovanim { f(v) } } catch (e: TutorChyba) {
+            if (e.druh == TutorChyba.Druh.ODPOJENE || e.druh == TutorChyba.Druh.OFFLINE) throw e
+            posledna = e
+        }
+    }
+    throw posledna ?: TutorChyba(TutorChyba.Druh.NEPODPOROVANE, "no_model", "Účet neponúka žiadny model, ktorý Pytagoras pozná")
+}
+
+/**
+ * The whole way: read, check, judge, the app's rules. [c] the reader and the judge in order of preference
+ * ([Nastavenie.cele] while practising, [Nastavenie.pisomka] after a timed test); [onStav] says what happens now
+ * ("Čítam papier · 7 riadkov").
+ */
+suspend fun ohodnotCele(klient: ResponsesKlient, n: Nastavenie, c: NastavenieCele, u: UlohaCela, fotky: List<ByteArray>, onStav: (String) -> Unit = {}): HodnotenieCele = kotlinx.coroutines.coroutineScope {
     onStav("Čítam papier")
+    fun citac(v: Volba) = n.copy(modelCitania = v.model, usilieCitania = v.usilie)
     // a GEM is read a second time, matrix by matrix, in parallel: the engine recomputes it (a failure only loses that check)
-    val gem = async { citajGemCele(klient, n, u, fotky) }
-    val (p, _) = sOpakovanim { citajCele(klient, n, u, fotky) { c -> onStav("Čítam papier · " + pocet(c, "riadok", "riadky", "riadkov")) } }
+    val gem = async { citajGemCele(klient, c.citanie.map(::citac), u, fotky) }
+    val (p, _) = sNahradou(c.citanie) { v -> citajCele(klient, citac(v), u, fotky) { r -> onStav("Čítam papier · " + pocet(r, "riadok", "riadky", "riadkov")) } }
     val k = over(u, p, gem.await())
     if (p.ineZadanie || p.necitatelne || p.riadky.isEmpty()) return@coroutineScope vyhodnot(u, p, k, null)
     onStav("Hodnotím ako opravujúci")
-    val (s, _) = sOpakovanim { hodnotCele(klient, n, u, p, k) }
+    val (s, _) = sNahradou(c.sudca) { v -> hodnotCele(klient, n.copy(modelVysvetlenia = v.model), u, p, k, v.usilie) }
     vyhodnot(u, p, k, s)
 }
 
@@ -771,8 +792,8 @@ internal fun maticoveRiadky(p: PrepisCely): Set<Int> = p.riadky.withIndex().filt
 }.map { it.index + 1 }.toSet()
 
 /** The GEMs of the paper as the GEM reader reads them, checked by the engine; null when the problem has none or the read failed. */
-suspend fun citajGemCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, fotky: List<ByteArray>): Vysledok? {
+suspend fun citajGemCele(klient: ResponsesKlient, citace: List<Nastavenie>, u: UlohaCela, fotky: List<ByteArray>): Vysledok? {
     val kg = u.kontextGem ?: return null
     if (u.gemy.isEmpty()) return null
-    return try { vyhodnot(u.gemy, sOpakovanim { citaj(klient, n, kg, fotky) }.first) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
+    return try { vyhodnot(u.gemy, sNahradou(citace) { n -> citaj(klient, n, kg, fotky) }.first) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
 }

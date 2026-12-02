@@ -40,6 +40,48 @@ class CeleRiesenieTest {
     /** The app's own right value of a [Hladane], as the student would write it. */
     private fun spravna(u: UlohaCela, i: Int): HodnotaStudenta? = u.hladane[i].vzor.copy(riadok = 1).takeIf { u.hladane[i].over(it) == true }
 
+    /** A model that refuses (or is over its limit) never leaves a paper ungraded while another choice answers. */
+    @Test fun aRefusedModelHandsThePaperOn() {
+        val u = ulohaCela(Generators["dml-tc-crt"]!!(Random(1)), "dml")
+        val znami = listOf("gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol")
+        var graded = 0
+        for (maska in 1 until (1 shl znami.size)) {
+            val ucet = znami.filterIndexed { i, _ -> maska shr i and 1 == 1 }
+            val n = Nastavenie.z(ucet) ?: continue
+            for (c in listOf(n.cele, n.pisomka)) {
+                assertTrue("$ucet: only listed models", (c.citanie + c.sudca).all { it.model in ucet })
+                for (odmieta in (c.citanie + c.sudca).map { it.model }.distinct().let { m -> (0 until (1 shl m.size)).map { x -> m.filterIndexed { i, _ -> x shr i and 1 == 1 }.toSet() } }) {
+                    val k = object : ResponsesKlient {
+                        override suspend fun odpoved(telo: dev.hamper.tabula.compat.json.JSONObject, onText: (String) -> Unit): Odpoved {
+                            val m = telo.getString("model")
+                            if (m in odmieta) throw TutorChyba(TutorChyba.Druh.LIMIT, "usage_limit_reached", "limit")
+                            val t = when (telo.optJSONObject("text")?.optJSONObject("format")?.optString("name")) { "prepis_celeho" -> UkazkaCele.prepis; "hodnotenie" -> UkazkaCele.hodnotenie; else -> "{}" }
+                            return Odpoved(t, m, Spotreba(), 1, 1, null)
+                        }
+                        override suspend fun modely() = ucet
+                    }
+                    val moze = c.citanie.any { it.model !in odmieta } && c.sudca.any { it.model !in odmieta }
+                    val h = runCatching { kotlinx.coroutines.runBlocking { ohodnotCele(k, n, c, u, listOf(ByteArray(0))) } }
+                    if (moze) {
+                        assertTrue("$ucet refusing $odmieta: ${h.exceptionOrNull()}", h.getOrNull()?.necitatelne == false)
+                        graded++
+                    } else assertTrue("$ucet refusing $odmieta", h.exceptionOrNull() is TutorChyba)
+                }
+            }
+        }
+        assertTrue(graded > 10)
+        // signed out is the same for every model: the student is asked to sign in at once, nothing else is tried
+        var volania = 0
+        val odpojeny = object : ResponsesKlient {
+            override suspend fun odpoved(telo: dev.hamper.tabula.compat.json.JSONObject, onText: (String) -> Unit): Odpoved { volania++; throw TutorChyba(TutorChyba.Druh.ODPOJENE, "token_expired", "x") }
+            override suspend fun modely() = znami
+        }
+        val n = Nastavenie.z(znami)!!
+        val e = runCatching { kotlinx.coroutines.runBlocking { ohodnotCele(odpojeny, n, n.pisomka, u, listOf(ByteArray(0))) } }.exceptionOrNull()
+        assertTrue(e is TutorChyba && e.druh == TutorChyba.Druh.ODPOJENE)
+        assertTrue("tried $volania calls", volania <= 2)
+    }
+
     @Test fun aWrongResultNeverKeepsFullPoints() {
         var checked = 0
         val bad = ArrayList<String>()

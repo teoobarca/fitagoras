@@ -26,6 +26,10 @@ data class Nastavenie(
     val detail: String = "high",
     /** The paper's judgement (a written proof or definition): the one step that weighs an argument, not a cell. */
     val usiliePosudku: String? = "low",
+    /** A whole photographed solution graded while practising one problem (tutor/CeleRiesenie.kt). */
+    val cele: NastavenieCele = NastavenieCele(listOf(Volba(modelCitania, usilieCitania)), listOf(Volba(modelVysvetlenia, "medium"))),
+    /** The same after a timed test is handed in, every problem at once: there the wait matters least. */
+    val pisomka: NastavenieCele = cele,
 ) {
     companion object {
         /**
@@ -43,7 +47,32 @@ data class Nastavenie(
             val c = pick(CitaniePoradie) ?: return null
             // terra reads at low effort; a sol in its place keeps the effort measured for it in round 3 (low once
             // "corrected" a wrong cell there)
-            return Nastavenie(c, usilieCitania = if (c.startsWith("gpt-6.1-terra")) "low" else "medium", modelVysvetlenia = pick(VysvetleniePoradie) ?: c)
+            val n = Nastavenie(c, usilieCitania = if (c.startsWith("gpt-6.1-terra")) "low" else "medium", modelVysvetlenia = pick(VysvetleniePoradie) ?: c)
+            return n.copy(cele = NastavenieCele.z(modely, CeleCitanie, CeleSudca) ?: n.cele, pisomka = NastavenieCele.z(modely, PisomkaCitanie, PisomkaSudca) ?: n.cele)
+        }
+
+        /** Whole solutions: the reader and the judge in order of preference (docs/TUTOR.md, "Modely"). */
+        val CeleCitanie = listOf(Volba("gpt-6.1-terra", "low"), Volba("gpt-6.2-sol", "medium"))
+        val CeleSudca = listOf(Volba("gpt-6.2-sol", "medium"), Volba("gpt-6.1-sol", "medium"))
+        val PisomkaCitanie = CeleCitanie
+        val PisomkaSudca = CeleSudca
+    }
+}
+
+/** One model at one effort. */
+data class Volba(val model: String, val usilie: String?)
+
+/**
+ * The reader and the judge of a whole photographed solution, each a list in order of preference: the first is asked,
+ * and when the account or the service refuses it, the next (tutor/CeleRiesenie.kt, `sNahradou`).
+ */
+data class NastavenieCele(val citanie: List<Volba>, val sudca: List<Volba>) {
+    companion object {
+        /** The choices the account lists, in order (a dated slug counts for its name); null when it lists none of either. */
+        fun z(modely: List<String>, citanie: List<Volba>, sudca: List<Volba>): NastavenieCele? {
+            fun ponuka(v: List<Volba>) = v.mapNotNull { w -> (modely.firstOrNull { it == w.model } ?: modely.firstOrNull { it.startsWith(w.model) })?.let { w.copy(model = it) } }
+            val c = ponuka(citanie); val s = ponuka(sudca)
+            return if (c.isEmpty() || s.isEmpty()) null else NastavenieCele(c, s)
         }
     }
 }

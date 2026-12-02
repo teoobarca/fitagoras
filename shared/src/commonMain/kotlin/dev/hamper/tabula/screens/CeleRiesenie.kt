@@ -49,7 +49,8 @@ class CeleKontrola {
     private var job: Job? = null
     val bezi: Boolean get() = stav != null
 
-    fun spusti(sluzba: TutorSluzba, scope: CoroutineScope, uloha: () -> UlohaCela, f: List<ByteArray>, store: dev.hamper.tabula.state.Store?, onHotovo: (HodnotenieCele) -> Unit = {}) {
+    /** [pisomka]: graded after a timed test is handed in (the strongest setting, [Nastavenie.pisomka]). */
+    fun spusti(sluzba: TutorSluzba, scope: CoroutineScope, uloha: () -> UlohaCela, f: List<ByteArray>, store: dev.hamper.tabula.state.Store?, pisomka: Boolean = false, onHotovo: (HodnotenieCele) -> Unit = {}) {
         job?.cancel()
         if (hodnotenie?.necitatelne == false) opakovanie = true
         fotky = f; hodnotenie = null; chyba = null; stav = "Čítam papier"; poPrihlaseni = false
@@ -60,7 +61,7 @@ class CeleKontrola {
                 val u = uloha()
                 sluzba.drz("Pytagoras hodnotí papier…")
                 try {
-                    val h = ohodnotCele(k, n, u, f) { stav = it }
+                    val h = ohodnotCele(k, n, if (pisomka) n.pisomka else n.cele, u, f) { stav = it }
                     // a repeated deduction is named as such: counted once per paper, the result's own kinds not
                     // counted once per problem, from its first graded paper (a retake of the same paper is no habit)
                     if (!h.necitatelne && !spocitane) { spocitane = true; opakovane = store?.zapisStrhy(h.riadky.flatMap { r -> r.strhy.map { it.strh.id } }.filter { it !in Neopakuj }.distinct()).orEmpty() }
@@ -623,7 +624,7 @@ fun NacvikZFotiek(paper: dev.hamper.tabula.data.TestPaper, fotky: Map<Int, List<
     val kurz = paperCourse(paper.id).id
     val kontroly = remember(paper.id) { fotky.keys.sorted().associateWith { k -> FotkyNacviku.kontroly.getOrPut(FotkyNacviku.kluc(paper.id, k)) { CeleKontrola() } } }
     val ulohy = remember(paper.id) { kontroly.keys.associateWith { k -> lazy { ulohaCela("${paper.name}, príklad ${paper.problems[k].n}", paper.problems[k], kurz) } } }
-    fun spusti(k: Int) { if (sluzba != null) kontroly[k]!!.spusti(sluzba, FotkyNacviku.scope, { ulohy[k]!!.value }, fotky[k]!!, store) }
+    fun spusti(k: Int) { if (sluzba != null) kontroly[k]!!.spusti(sluzba, FotkyNacviku.scope, { ulohy[k]!!.value }, fotky[k]!!, store, pisomka = true) }
     // only what was never graded: a screen shown again finds its verdicts
     LaunchedEffect(paper.id) { kontroly.forEach { (k, kk) -> if (kk.hodnotenie == null && kk.chyba == null && !kk.bezi) spusti(k) } }
     val bezi = kontroly.values.any { it.bezi }
