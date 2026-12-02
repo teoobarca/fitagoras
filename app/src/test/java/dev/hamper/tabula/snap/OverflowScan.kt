@@ -63,9 +63,11 @@ class OverflowScan : Shots() {
 /**
  * The statements of [scope]'s courses, in a class (and a JVM, forkEvery = 1) per course: the window stopped drawing
  * after some fifty tall captures in one process (the grey of an empty window, no exception), so no JVM takes more than
- * one course's cards. Run all of them with `-Psnap.test=OverflowScan*`.
+ * one course's cards. Run all of them with `-Psnap.test=OverflowScan*`. [proofTasks]: only the fill-in cards of proof
+ * tasks (a whole proof each, the tallest cards), in a JVM of their own since LA1's grew past what one JVM draws; their
+ * lines are the app's own, so any that does not fit fails.
  */
-abstract class StatementScan(private val scope: List<dev.hamper.tabula.data.Course>) : Shots() {
+abstract class StatementScan(private val scope: List<dev.hamper.tabula.data.Course>, private val proofTasks: Boolean = false) : Shots() {
     /**
      * Statements on the narrowest phone at the normal font (Teo, 16. 11.): every display formula of every theorem,
      * definition and remark card, folds open, and of every "Dokazuješ" bar (its core and each part) should fit its card
@@ -78,18 +80,21 @@ abstract class StatementScan(private val scope: List<dev.hamper.tabula.data.Cour
         // 1600 dp is tall enough for five cards (a taller capture only grew the bitmaps); the layout, which is what this
         // measures, is the same at any height
         val look = Look(false, 320, 1600, 1f)
-        val dir = File(Snap.out, "statements-" + scope.joinToString("-") { it.id })
+        val name = scope.joinToString("-") { it.id } + if (proofTasks) "-dokazy" else ""
+        val dir = File(Snap.out, "statements-$name")
         val ours = Courses.flatMap { c ->
             c.theorems.flatMap { t -> listOfNotNull(t.wording.core) + t.wording.parts.map { it.tex } } +
                 c.proofs.flatMap { p -> p.wording?.let { w -> listOfNotNull(w.core) + w.parts.map { it.tex } }.orEmpty() }
         }.map { it.trim() }.toSet()
         val items = ArrayList<Pair<String, @androidx.compose.runtime.Composable () -> Unit>>()
         for (c in scope) {
+            val fill = dev.hamper.tabula.data.CardDeck.all.filter { it.course == c.id && it.kind == dev.hamper.tabula.data.CardKind.Fill && (it.proof != null) == proofTasks }
+            if (proofTasks) { for (k in fill) items += k.id to { dev.hamper.tabula.screens.CardView(k, false, {}) }; continue }
             for (t in c.theorems) items += t.id to { TheoremCard(t) }
             for (k in c.concepts) items += k.id to { ConceptCard(k) }
             // a fill-in card's statement with its blanks (data/Cards.kt): the blanks keep the room of what they hide, so blank
             // and filled in are one width
-            for (k in dev.hamper.tabula.data.CardDeck.all.filter { it.course == c.id && it.kind == dev.hamper.tabula.data.CardKind.Fill }) items += k.id to { dev.hamper.tabula.screens.CardView(k, false, {}) }
+            for (k in fill) items += k.id to { dev.hamper.tabula.screens.CardView(k, false, {}) }
             for (p in c.proofs) {
                 val w = p.what ?: continue
                 for (r in (listOf(0) + w.parts.map { it.from }).distinct()) items += "${p.id}@$r" to { CompositionLocalProvider(LocalUnfoldAll provides false) { Dokazujes(w, r) } }
@@ -133,13 +138,14 @@ abstract class StatementScan(private val scope: List<dev.hamper.tabula.data.Cour
         fun unblank(t: String) = generateSequence(t) { x -> Regex("""\\(blank|filled)\{""").find(x)?.let { m -> var d = 1; var e = m.range.last + 1; while (d > 0) { if (x[e] == '{') d++ else if (x[e] == '}') d--; e++ }; x.substring(0, m.range.first) + x.substring(m.range.last + 1, e - 1) + x.substring(e) } }.last()
         val plainTex = squeezed.keys.filter { !it.contains("\\blank{") && !it.contains("\\filled{") }.map(::texOf).toSet()
         squeezed.keys.filter { (it.contains("\\blank{") || it.contains("\\filled{")) && unblank(texOf(it)) in plainTex }.forEach { squeezed.remove(it) }
-        val (mine, pending) = squeezed.entries.partition { texOf(it.key) in ours || texOf(it.key).removeSuffix(".") in ours }
-        File("build/statements-squeezed-" + scope.joinToString("-") { it.id } + ".txt").writeText(pending.joinToString("\n") { "${it.value}: ${it.key}" })
+        val (mine, pending) = squeezed.entries.partition { proofTasks || texOf(it.key) in ours || texOf(it.key).removeSuffix(".") in ours }
+        File("build/statements-squeezed-$name.txt").writeText(pending.joinToString("\n") { "${it.value}: ${it.key}" })
         // both at once: a card Robolectric left blank must not hide what the rendered ones say
         val tooWide = if (mine.isEmpty()) "" else "${mine.size} cores or parts do not fit a 320 dp card at full size:\n" + mine.joinToString("\n") { "${it.value}: ${it.key}" }
         assertTrue(listOf(tooWide, if (blank.isEmpty()) "" else "not rendered: $blank").filter { it.isNotEmpty() }.joinToString("\n"), blank.isEmpty() && mine.isEmpty())
-        assertTrue("${pending.size} textbook formulas do not fit 320 dp, more than the ${pendingSadzba(scope)} waiting for the typesetting (build/statements-squeezed-<course>.txt)", pending.size <= pendingSadzba(scope))
-        assertTrue("only ${pending.size} textbook formulas wait for the typesetting now: lower PendingSadzbaBy to ${pending.size}", pending.size >= pendingSadzba(scope))
+        val waiting = if (proofTasks) 0 else pendingSadzba(scope)
+        assertTrue("${pending.size} textbook formulas do not fit 320 dp, more than the $waiting waiting for the typesetting (build/statements-squeezed-<course>.txt)", pending.size <= waiting)
+        assertTrue("only ${pending.size} textbook formulas wait for the typesetting now: lower PendingSadzbaBy to ${pending.size}", pending.size >= waiting)
         // last: a card Robolectric left blank is not measured, but the overflow verdict above stands for every other card
         assertTrue("not rendered (Robolectric left them blank, not an overflow): $blank", blank.isEmpty())
     }
@@ -148,6 +154,7 @@ abstract class StatementScan(private val scope: List<dev.hamper.tabula.data.Cour
 
 class OverflowScanStatementsLa1 : StatementScan(Courses.filter { it.id == "la1" })
 class OverflowScanStatementsDml : StatementScan(Courses.filter { it.id != "la1" })
+class OverflowScanProofTasks : StatementScan(Courses, proofTasks = true)
 
 /** The widest formulas, in a JVM of their own (see [StatementScan]). */
 class OverflowScanWidest : Shots() {

@@ -24,8 +24,8 @@ android {
         applicationId = "dev.hamper.fitest"
         minSdk = 33
         targetSdk = 36
-        versionCode = 61
-        versionName = "1.7.4"
+        versionCode = 62
+        versionName = "1.7.5"
         buildConfigField("String", "CLIPS_GUEST_TOKEN", "\"$clipKey\"")
         // the update check (system/Updater.kt); -PfitestUpdateUrl=… points a test build at a local server
         buildConfigField("String", "UPDATE_URL", "\"${providers.gradleProperty("fitestUpdateUrl").getOrElse("https://fitagoras.hamper.dev/api/fitest/latest")}\"")

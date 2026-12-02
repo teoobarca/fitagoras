@@ -45,7 +45,18 @@ class CardsTest {
                 // an LA1 chapter is one slide set (S3 is kapitola 3); DML chapter 6 spans TČ1 to TČ4
                 if (course == "la1" && c.lecture != "S$chapter") bad += "${c.id}: chapter $chapter is lectured as S$chapter, not ${c.lecture}"
                 if (k.firstLectureEnd(c.lecture) == null) bad += "${c.id}: no lecture of ${c.course} covers ${c.lecture}"
-                if (c.kind == CardKind.Question) {
+                if (c.proof != null) {
+                    // a proof task of the past papers has no textbook number: the card names the proof, which has the task's
+                    // own wording (a theorem's proof is carded through its theorem's number) and belongs to the card's course
+                    val p = c.proven
+                    if (p == null) bad += "${c.id}: no proof ${c.proof}"
+                    else {
+                        if (p.wording == null) bad += "${c.id}: ${c.proof} proves a theorem; name the theorem in 'ref'"
+                        if (courseOf(p.id)?.id != c.course) bad += "${c.id}: ${c.proof} is not a proof of ${c.course}"
+                    }
+                    if (c.ref.isNotEmpty()) bad += "${c.id}: a proof's card has 'proof' or 'ref', not both"
+                }
+                else if (c.kind == CardKind.Question) {
                     // the textbook's question has no item in the app: its number and its anchor on the textbook's page
                     if (!Regex("""Otázka $chapter\.\d+(, [a-z]\))?""").matches(c.ref)) bad += "${c.id}: a question's ref is 'Otázka $chapter.<n>' (or 'Otázka $chapter.<n>, a)' for one of its parts), not '${c.ref}'"
                     val url = urls[f.name]?.get(c.id).orEmpty()
@@ -123,13 +134,12 @@ class CardsTest {
     @Test fun fill_in_blanks() {
         val bad = ArrayList<String>()
         for (c in cards.filter { it.kind == CardKind.Fill }) {
-            val t = c.target
-            if (t == null) { bad += "${c.id}: a fill-in card needs the item's exact statement (${c.ref})"; continue }
+            val lines = dev.hamper.tabula.screens.cardText(c)
+            if (lines == null) { bad += "${c.id}: a fill-in card needs the item's exact statement (${c.ref})"; continue }
             if (c.blanks.isEmpty() || c.blanks.size > MaxBlanks) bad += "${c.id}: ${c.blanks.size} blanks (1 to $MaxBlanks)"
             if (c.answer != null) bad += "${c.id}: a fill-in card has no typed answer"
-            val lines = dev.hamper.tabula.screens.cardLines(t)
             val spans = blankSpans(lines, c.blanks)
-            spans.forEachIndexed { k, sp -> if (sp == null) bad += "${c.id}: blank '${c.blanks[k]}' is not exactly once in ${c.ref} (a longer piece with [[ ]] around the blank)" }
+            spans.forEachIndexed { k, sp -> if (sp == null) bad += "${c.id}: blank '${c.blanks[k]}' is not exactly once in ${c.item} (a longer piece with [[ ]] around the blank)" }
             val found = spans.filterNotNull()
             for (a in found) for (b in found) if (a !== b && a.line == b.line && a.range.first <= b.range.last && b.range.first <= a.range.last) bad += "${c.id}: blanks overlap"
             for (sp in found) {
@@ -154,7 +164,7 @@ class CardsTest {
             }
             for (shown in listOf(false, true)) {
                 val filled = fillLines(lines, c.blanks, shown)
-                if (filled.map { unmark(lineTex(it)) } != lines.map(::lineTex)) bad += "${c.id}: filled in, the statement is not word for word ${c.ref}"
+                if (filled.map { unmark(lineTex(it)) } != lines.map(::lineTex)) bad += "${c.id}: filled in, the statement is not word for word ${c.item}"
                 for (l in filled) {
                     val lt = lineTex(l); val texs = if (l is Block) listOf(lt) else mathRanges(lt).map { lt.substring(it.first, it.last + 1) }
                     for (x in texs) dev.hamper.tabula.math.unknownCommands(x).takeIf { it.isNotEmpty() }?.let { bad += "${c.id}: cannot draw $it in $x" }

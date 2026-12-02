@@ -300,8 +300,10 @@ fun CardsScreen(store: Store, scope: String, onReport: (String) -> Unit, onClose
 fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit, explain: Boolean = false, typed: Pair<Boolean, String>? = null, input: @Composable ColumnScope.() -> Unit = {}) {
     val c = T.c
     val target = card.target
+    val proven = card.proven
+    val lines = remember(card.id) { cardText(card) }
     val still = calm()
-    val fill = card.kind == CardKind.Fill && target != null
+    val fill = card.kind == CardKind.Fill && lines != null
     // a reference to the card's own item opens nothing new: the statement is on the card
     CompositionLocalProvider(LocalReadingSelf provides setOfNotNull(target?.id)) {
         Column(
@@ -318,7 +320,7 @@ fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit, explain: Bool
                 Rich(card.front, style = MaterialTheme.typography.titleMedium, color = c.ink)
                 Spacer(Modifier.height(12.dp))
                 // the same lines blank or filled in: turning moves no word (data/Cards.kt, fillLines)
-                SourceLines(remember(card.id, turned) { fillLines(cardLines(target!!), card.blanks, shown = turned) })
+                SourceLines(remember(card.id, turned) { fillLines(lines!!, card.blanks, shown = turned) })
             } else Rich(card.front, style = if (turned) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, color = if (turned) c.ink2 else c.ink)
             input()
             AnimatedVisibility(turned && !fill, enter = if (still) fadeIn(snap()) else fadeIn(Motion.fade()) + expandVertically(Motion.settle(), expandFrom = Alignment.Top)) {
@@ -333,24 +335,41 @@ fun CardView(card: StudyCard, turned: Boolean, onTurn: () -> Unit, explain: Bool
                     }
                     if (card.back.isNotBlank()) Rich(card.back, style = MaterialTheme.typography.bodyLarge, color = c.ink)
                     // the whole statement is the answer itself: shown, not folded
-                    if (card.kind == CardKind.Whole && target != null) {
+                    if (card.kind == CardKind.Whole && lines != null) {
                         if (card.back.isNotBlank()) Spacer(Modifier.height(10.dp))
-                        SourceLines(cardLines(target))
+                        SourceLines(lines)
                     }
                 }
             }
         }
-        if (turned && target != null) {
+        if (turned && proven != null) {
+            Spacer(Modifier.height(12.dp))
+            // a proof's card: what the task asks, word for word, under the answer or the proof filled in
+            proven.wording?.let { w -> SourceCard(proofSource(proven), plain = true) { SourceLines(w.lines) } }
+            CardLink(card, "Otvoriť dôkaz", explain)
+        } else if (turned && target != null) {
             Spacer(Modifier.height(12.dp))
             val label = cardSource(card, target)
             // the exact statement under the short answer, never a tap away (Teo, 28. 11.: "pointa kartičiek je, že sú
             // presné"): the answer is ours, the statement with its number the textbook's; a long one scrolls with the card
             if (card.kind == CardKind.Whole || fill) Label(label, Modifier.padding(start = 4.dp))
             else SourceCard(label, plain = true) { SourceLines(cardLines(target)) }
-            CardLink(card, target, explain)
+            // "Otvoriť vetu": the kind of its own number in the accusative (veta → vetu, lema → lemu); a quoted item has no page
+            val kind = when (target) {
+                is RefTarget.Def -> "definíciu"
+                is RefTarget.Thm -> theoremLabel(target.t).substringBefore(' ').lowercase().let { if (it.endsWith("a")) it.dropLast(1) + "u" else it }
+                is RefTarget.Quote -> null
+            }
+            kind?.let { CardLink(card, "Otvoriť $it", explain) }
         }
     }
 }
+
+/** What a card shows whole or with blanks: a proof task written out ([proofLines]), else its item's exact text. */
+fun cardText(card: StudyCard): List<Line>? = card.proven?.let(::proofLines) ?: card.target?.let(::cardLines)
+
+/** "Úloha · Test 21. 11. 2025 (variant Sova), príklad 3": where a proof task's wording comes from, as its proof names it. */
+fun proofSource(p: Proof): String = "Úloha · " + p.src.substringBefore(';').substringBefore(" (zadanie").trim()
 
 /** The exact text of the card's item: a definition's, a theorem's whole wording, a quoted item's lines. */
 fun cardLines(t: RefTarget): List<Line> = when (t) {
@@ -375,13 +394,10 @@ fun cardSource(card: StudyCard, t: RefTarget): String {
  * after [MissesToExplain] "Neviem" in a row ([lead]) a button, the back's way out of learning it by heart.
  */
 @Composable
-private fun CardLink(card: StudyCard, t: RefTarget, lead: Boolean) {
+private fun CardLink(card: StudyCard, word: String, lead: Boolean) {
     val route = card.link ?: return
     val full = LocalFullCard.current ?: return
     var open by remember { mutableStateOf(false) }
-    // "Otvoriť vetu": the kind of its own number in the accusative (veta → vetu, lema → lemu)
-    val kind = if (t is RefTarget.Def) "definíciu" else theoremLabel((t as RefTarget.Thm).t).substringBefore(' ').lowercase().let { if (it.endsWith("a")) it.dropLast(1) + "u" else it }
-    val word = "Otvoriť $kind"
     if (lead) { Spacer(Modifier.height(10.dp)); Second(word, { open = true }, icon = Res.drawable.ic_chevron) }
     else Quiet(word, { open = true }, color = T.c.lesson.text, icon = Res.drawable.ic_chevron)
     if (open) androidx.compose.ui.window.Dialog({ open = false }, dev.hamper.tabula.compat.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {

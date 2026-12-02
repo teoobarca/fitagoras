@@ -63,11 +63,28 @@ fun UvodScreen(store: Store, onRoute: (String) -> Unit) {
         CompositionLocalProvider(LocalWindowWidth provides maxWidth) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = pad).padding(top = 2.dp, bottom = 32.dp)) {
                 TopLine(store, today, onRoute)
-                Spacer(Modifier.height(18.dp))
                 CompositionLocalProvider(LocalPalette provides withCourse(T.c)) {
                     val c = T.c
-                    Text(testHeader(store, course, today), Modifier.semantics { heading() }, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = c.lesson.text)
-                    Spacer(Modifier.height(10.dp))
+                    // the test's name opens its page, its format first (Teo, 2. 12.: "Ako vyzerá písomka" from home); the
+                    // 48 dp target takes the room the spacing around the name had, so nothing below moves
+                    val header = testHeader(store, course, today)
+                    val headStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                    if (testPage(course.test.id) != null) {
+                        Row(
+                            Modifier.padding(top = 4.dp).offset(x = (-2).dp).clip(RoundedCornerShape(14.dp))
+                                .clickable(role = Role.Button, onClickLabel = "Ako vyzerá ${course.test.word.nom}") { onRoute("temy") }
+                                .heightIn(min = 48.dp).padding(horizontal = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // a button, not a heading: a heading inside it would hide from a screen reader that it opens something
+                            Text(header, Modifier.weight(1f, fill = false), style = headStyle, color = c.lesson.text)
+                            Icon24(Res.drawable.ic_chevron, tint = c.lesson.text, modifier = Modifier.size(18.dp))
+                        }
+                    } else {
+                        Spacer(Modifier.height(18.dp))
+                        Text(header, Modifier.semantics { heading() }, style = headStyle, color = c.lesson.text)
+                        Spacer(Modifier.height(10.dp))
+                    }
                     // a mistaken "Áno" in the question below can be taken back while the test's last term is still ahead
                     justWritten(store, course)?.takeIf { x -> store.terms[x.id] != null && examOver(x) > LocalDateTime.now() }?.let { x ->
                         Quiet("Ešte som ${x.acc} nepísal", { store.unpickTerm(x.id); platform.refreshWidget() }, color = c.lesson.text)

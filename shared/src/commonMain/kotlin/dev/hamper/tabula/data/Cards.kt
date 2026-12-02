@@ -11,7 +11,9 @@ import dev.hamper.tabula.platform.ResourceIndex
  * turns it, "Viem" / "Neviem". The cards are our own source, one file per course and chapter under files/cards/
  * (docs/CONTENT.md, "Kartičky"), derived from the textbook and the course's official deck, never downloaded. A card
  * names the numbered item it is about; the exact statement and the item's page come from the app's reference data
- * (RefIndexes), so a card never carries a second copy of a statement.
+ * (RefIndexes), so a card never carries a second copy of a statement. A card about a proof task of the past papers
+ * (no textbook number) names the proof instead ([StudyCard.proof]): its task's wording and its lines come from the
+ * proof's data (data/Theorems.kt and the topics), the same lines the proof is built from in the app.
  *
  * What a card answer means: only that the student says he knows it. It is kept apart from the learning record
  * (Store.cards, not attempts or mistakes): a card never makes a definition mastered or a test ready.
@@ -44,23 +46,28 @@ enum class CardKind(val key: String) {
  * [front] and [back] text with \$math\$; [checks] the facts of an [CardKind.Example] a test recomputes ("inv(3,7)=5").
  * [core]: one of the cards a student most needs (docs/CONTENT.md, "Kartičky"): new ones come core first. [blanks]: the
  * parts of the exact statement a [CardKind.Fill] card leaves blank ([fillLines]). [answer]: the value that can be typed
- * before the card turns.
+ * before the card turns. [proof]: the id of the proof task of the past papers the card is about, in place of [ref].
  */
 data class StudyCard(
     val id: String, val course: String, val chapter: Int, val lecture: String, val ref: String, val kind: CardKind,
     val front: String, val back: String, val checks: List<String> = emptyList(),
-    val core: Boolean = false, val blanks: List<String> = emptyList(), val answer: CardAnswer? = null,
+    val core: Boolean = false, val blanks: List<String> = emptyList(), val answer: CardAnswer? = null, val proof: String? = null,
 ) {
-    /** The textbook item the card belongs to: "Lemma 6.1" of "Lemma 6.1, bod 3", "Otázka 1.15" of "Otázka 1.15, a)". */
-    val item: String get() = ref.substringBefore(',').trim()
+    /**
+     * The textbook item the card belongs to: "Lemma 6.1" of "Lemma 6.1, bod 3", "Otázka 1.15" of "Otázka 1.15, a)"; a
+     * proof task's route ("proof:p-lzlk").
+     */
+    val item: String get() = proof?.let { "proof:$it" } ?: ref.substringBefore(',').trim()
+    /** The proof task the card is about, with its wording and lines. */
+    val proven: Proof? get() = proof?.let { ProofById[it] }
     /** The kind of the numbered item ("def", "veta", "lema", ...), as references are resolved. */
     val refKind: String? get() = refKind(ref.substringBefore(' '))
     /** "6.12" of "Věta 6.12". */
     val refNumber: String? get() = Regex("""\d+\.\d+""").find(ref)?.value
     /** The item in the app: its definition, theorem or quoted text, with the exact statement. */
     val target: RefTarget? get() = refKind?.let { k -> refNumber?.let { n -> RefIndexes[course]?.get(k, n) } }
-    /** Its page in the app (a definition or a theorem), null when the item is only quoted. */
-    val link: String? get() = target?.route?.takeIf { it.isNotEmpty() }
+    /** Its page in the app (a definition, a theorem or a proof task), null when the item is only quoted. */
+    val link: String? get() = proof?.let { "proof:$it" } ?: target?.route?.takeIf { it.isNotEmpty() }
 }
 
 /**
@@ -101,7 +108,8 @@ object CardDeck {
     /**
      * One file: `{"course": "dml", "chapter": 6, "topics"?, "skip"?, "cards": [{"id", "lecture", "ref", "kind", "front", "back",
      * "checks"?, "core"?, "blanks"?, "answer"?, "label"?, "p"?, "url"?}]}`; a question's "url" (its place in the textbook) is for the
-     * review, not read here. "answer" and "label" list one value per cell, separated by ";".
+     * review, not read here. "answer" and "label" list one value per cell, separated by ";". A card about a proof task has
+     * "proof" (its id) in place of "ref".
      */
     fun parse(json: String): List<StudyCard> {
         val o = JSONObject(json)
@@ -117,10 +125,11 @@ object CardDeck {
                 CardAnswer(values, labels, c.optInt("p", 0).takeIf { it > 0 })
             }
             StudyCard(
-                c.getString("id"), course, chapter, c.getString("lecture"), c.getString("ref"),
+                c.getString("id"), course, chapter, c.getString("lecture"), c.optString("ref"),
                 CardKind.of(c.getString("kind")) ?: error("card ${c.getString("id")}: unknown kind ${c.getString("kind")}"),
                 m(c.getString("front")), m(c.getString("back")), list(c, "checks"),
                 core = c.optBoolean("core"), blanks = list(c, "blanks").map(::m), answer = answer,
+                proof = c.optString("proof").takeIf { it.isNotBlank() },
             )
         }
     }
@@ -236,6 +245,22 @@ fun cardTopics(course: Course, states: Map<String, CardState>, today: LocalDate,
 fun cardsDueOn(cards: List<StudyCard>, states: Map<String, CardState>, day: LocalDate): Int = cards.count { c -> states[c.id]?.let { it.due <= day } == true }
 
 /* ---- Doplň: the exact statement with its key parts blank ------------------------------------------------------- */
+
+/**
+ * A proof task written out as on paper, a paragraph a line: its first line, each round's line (its assumption and the
+ * right option), the conclusion. A round that opens with no assumption of its own is led by its goal in bold, so that
+ * an answer to the round's question reads as a step: its "Áno:" or "Nie:" goes, the goal says it; a goal the line
+ * already starts with ("Asociativita: …") is not said twice. A fill-in card of a proof leaves its key justifications
+ * blank in these lines.
+ */
+fun proofLines(p: Proof): List<Line> = (listOf(p.given) + p.rounds.mapIndexed { i, r ->
+    val goal = p.goals.getOrNull(i)?.takeIf { r.given == null }?.trimEnd('.', ':')
+    val first = goal?.substringBefore(' ')?.lowercase()
+    when {
+        goal == null || r.line.lowercase().startsWith(first!!) -> r.line
+        else -> "**$goal.** " + (r.line.removePrefix("Áno: ").removePrefix("Nie: ").takeIf { it != r.line }?.replaceFirstChar { it.uppercase() } ?: r.line)
+    }
+} + p.end).map { Para(m(it)) }
 
 /** One blank of a fill-in card found in its statement: [line] of the statement, the characters [range] of its text. */
 data class BlankSpan(val line: Int, val range: IntRange)
