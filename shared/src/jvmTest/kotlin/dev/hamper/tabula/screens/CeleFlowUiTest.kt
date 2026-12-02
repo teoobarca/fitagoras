@@ -78,11 +78,17 @@ class CeleFlowUiTest {
         tap("Odfotiť riešenie")
         repeat(20) { if (!shows("z 10 b")) { mainClock.advanceTimeBy(500); waitForIdle() } }
         assertTrue(onRoot(useUnmergedTree = true).printToString(), shows("z 10 b"))
-        assertTrue("the deduction with its place", shows("Chýba zdôvodnenie kroku") && shows("riadok 2"))
+        assertTrue("the deduction in the list", shows("Chýba zdôvodnenie kroku"))
+        // the paper is the photo: what Pytagoras read is there on demand, collapsed
+        assertTrue("the reading collapsed", shows("Čo Pytagoras prečítal") && !shows("Riešenie celého príkladu"))
         assertEquals(0.9, podiel!!, 1e-9)
         tap("Ďalší príklad")
         assertEquals(false to false, vysledok)
         assertEquals(1L, (store.strhy["zdovodnenie"] ?: 0).toLong())
+        // the mark on the photo opens its deduction: why, where the rule comes from, a question to Pytagoras
+        val znacka = SemanticsMatcher("mark 1") { n -> n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("Strhnutie 1:") } }
+        onAllNodes(znacka, useUnmergedTree = true).onFirst().performClick(); waitForIdle()
+        assertTrue("the mark opens its deduction", shows("Odkiaľ je pravidlo") && shows("Spýtať sa Pytagora") && shows("Pytagoras tam prečítal"))
     }
 
     @Test fun typingThePartsStaysTheSecondWay() = runComposeUiTest {

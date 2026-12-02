@@ -90,10 +90,24 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   appky (`vyhodnot`): zlý výsledok podľa appky nikdy nemá plné body, potvrdený výsledok nikto nenazve zlým,
   nečitateľné alebo iný príklad sa neboduje. Body počíta appka z rubriky. Úloha s viac správnymi výsledkami
   (Bézoutova dvojica, partikulárne riešenie LDR) má `Answer.Numbers.ok`, trieda `x ≡ x₀ (mod M)` sa porovnáva ako trieda.
-- **Obrazovka** (`screens/CeleRiesenie.kt`): ako opravená písomka. Papier s očíslovanými riadkami a vyznačenými
-  riadkami, kde sa strhávalo; body; po riadkoch bodovania čo sa strhlo, kde a prečo, pri opakovanom strhnutí
-  „Tretíkrát to isté“ (`Store.strhy`), „Prečo strhávajú“ (citát vyučujúceho s časom) a „Opýtať sa“ (panel s týmto
-  strhnutím v kontexte); čo appka sama prepočítala; „Najprv oprav“; riešenie.
+- **Obrazovka** (`screens/CeleRiesenie.kt`, `screens/VerdiktNaFotke.kt`, od 2. 12.): verdikt je študentova vlastná
+  fotka, označená ako opravená písomka. Teo: „nechcem, aby to bolo statické… nech ti tam LLM-ko načíta riadky“, „viac
+  AI-native“. Body a jedna-dve vety Pytagora o tomto papieri (`zhrnutie`, sudca ho píše posledné; keď appka sudcovi
+  strhnutie zobrala alebo pridala, veta sa nezobrazí, lebo by mohla body popierať); fotky so značkami (pero
+  opravujúceho: podfarbenie a podčiarknutie riadku, číslo strhnutia; potvrdená hodnota tichá fajka), ťuk na fotku ju
+  zväčší (1–5×, posun, dvojťuk), ťuk na značku otvorí to strhnutie (body, prečo, oprava appky, „Pytagoras tam
+  prečítal“, „Odkiaľ je pravidlo“, „Spýtať sa Pytagora“; pri opakovanom „Tretíkrát to isté“, `Store.strhy`); body
+  po riadkoch rubriky, veta len pri strate; čo appka prepočítala; „Čo Pytagoras prečítal“ zbalené, s „Odfotiť
+  znova“; riešenie. Strhnutie bez miesta (niečo chýba) alebo na riadku bez dôveryhodnej oblasti je len v zozname,
+  bez značky. Kým sa hodnotí, fotka je hore a strhnutia na nej pribúdajú, ako ich sudca píše (fázy `STRHY` → `BODY`
+  → `HOTOVO`); body sa ukážu, až keď sú konečné.
+- **Značky na fotke**: čítač dá pri každom riadku fotku a obdĺžnik v zlomkoch fotky, ako bola poslaná (`Oblast`);
+  starší model bez oblastí dá plný verdikt bez značiek. Značka sa kreslí len na dôveryhodnú oblasť
+  (`doveryhodneOblasti`): v rámci fotky a veľká ako riadok, v najdlhšom rade riadkov, ktoré idú po strane dole
+  (s toleranciou pol riadku), dva riadky s tou istou oblasťou ani jeden, a strana s viac ako pätinou pokazených
+  riadkov žiadnu. Zlá červená značka je horšia než žiadna. Harness meria (`Lokalizacia`, riadky prečítané priradí
+  k napísaným podľa textu, oblasť k riadku, ktorý najviac prekrýva) a `CeleRiesenieTest` drží, že strhnutie
+  ukázané počas hodnotenia vo verdikte zostane.
 - **Fotky v teste na čas prežijú proces** (`FotkyNacviku`, `state/Odkladisko.kt`): s bežiacim testom sú mimo pamäte,
   na Androide súbory v `noBackupFilesDir`, na webe IndexedDB stránky (localStorage drží len pár MB textu). Záznam behu
   (koniec na hodinách steny, odovzdaný) je pri nich, takže Android po zabití procesu vráti test aj s oznámením a web po

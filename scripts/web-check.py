@@ -9,7 +9,8 @@
 #     to a problem of the test opens it, back leaves it and stays home;
 #   - the progress survives the reload (localStorage);
 #   - a problem offers the photo of the whole solution first (DML and, since 1. 12., LA1); with Pytagoras's offline
-#     stand-in (?tutor=ukazka) the photo gets a verdict with points, and "Zadať výsledky" opens the first part with its keypad;
+#     stand-in (?tutor=ukazka) the photo gets a verdict with points, its reading collapsed, a mark on the photo opens its
+#     deduction, and "Zadať výsledky" opens the first part with its keypad;
 #   - a photo taken during the timed test is kept in IndexedDB: a reload brings the run back with it, after the hand-in it
 #     waits for its grading, a reload during the grading opens it again and grades it, leaving leaves nothing behind;
 #   - offline, a second visit opens from the service worker;
@@ -357,7 +358,8 @@ async def walk(p, engine: str, device: str, url: str) -> None:
 
 async def photo_flow(p, engine: str, device: str, url: str) -> None:
     """The whole problem on paper (Teo, 1. 12.): a problem offers the photo first; with Pytagoras's offline stand-in
-    (?tutor=ukazka: fixed answers, nothing sent) the photo gets a verdict with points; "Zadať výsledky" goes to the parts."""
+    (?tutor=ukazka: fixed answers, nothing sent) the photo gets a verdict with points, marked on the photo (a mark opens
+    its deduction, the reading is collapsed); "Zadať výsledky" goes to the parts."""
     print(f"{engine} ({device}): celé riešenie z fotky")
     browser = await getattr(p, engine).launch()
     try:
@@ -368,26 +370,27 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
         check(await has(page, "Odfotiť riešenie", 8000) and await has(page, "Zadať výsledky"), "príklad ponúkne najprv fotku celého riešenia, písanie častí druhé")
         await shot(page, f"{engine}-cele-ponuka")
         await tap(page, "Odfotiť riešenie", 2500)
-        # the verdict is drawn, but the page's accessibility tree keeps the buttons from before the camera's dialog
-        # (Compose on the web), so the check taps the footer's right button where it is drawn and reads the progress:
-        # the problem is recorded with the share of points the paper got
-        await page.wait_for_timeout(6000)
+        # the stand-in has no camera window (a window would stop the page's accessibility tree): the verdict is read
+        # there. It is the photo, marked; what Pytagoras read is collapsed under it
+        check(await says(page, re.compile(r"9 z 10 b"), 10000), "odfotené riešenie dostane body (9 z 10 b)")
+        check(await has(page, "Čo Pytagoras prečítal") and not await says(page, "Riešenie celého príkladu"), "prepis papiera je zbalený, papier je fotka")
         await shot(page, f"{engine}-cele-verdikt")
-        vw, vh = page.viewport_size["width"], page.viewport_size["height"]
-        await page.mouse.click(vw * 0.75, vh - 48)
-        await page.wait_for_timeout(1500)
+        await tap_in_list(page, "Ďalší príklad", 1500)
         state = await page.evaluate("localStorage.getItem('fitest.state') || ''")
-        check('"k":"gen:dml-tc-combo"' in state and '"g":0.9' in state, "odfotené riešenie dostane body a „Ďalší príklad“ ich zapíše (9 z 10 b)")
+        check('"k":"gen:dml-tc-combo"' in state and '"g":0.9' in state, "„Ďalší príklad“ zapíše body z fotky (9 z 10 b)")
+        # a mark on the photo opens its deduction (the sheet is the page's first window: its buttons are in the tree)
+        await tap_in_list(page, re.compile(r"^Strhnutie 1:"), 1500)
+        check(await has(page, "Odkiaľ je pravidlo", 4000) and await has(page, "Spýtať sa Pytagora"), "značka na fotke otvorí svoje strhnutie")
+        await shot(page, f"{engine}-cele-znacka")
         # LA1 since 1. 12.: a type with its rubric opens with the photo too, and the photo's points are recorded
         await page.goto("about:blank")
         await page.goto(url + "?tutor=ukazka#gen:la1-k3-rank", wait_until="commit")
         await ready(page)
         check(await has(page, "Odfotiť riešenie", 8000) and await has(page, "Zadať výsledky"), "príklad LA1 ponúkne najprv fotku celého riešenia")
         await tap(page, "Odfotiť riešenie", 2500)
-        await page.wait_for_timeout(6000)
+        check(await says(page, re.compile(r"5 z 6 b"), 10000), "odfotené riešenie LA1 dostane body (5 z 6 b)")
         await shot(page, f"{engine}-cele-la1-verdikt")
-        await page.mouse.click(vw * 0.75, vh - 48)
-        await page.wait_for_timeout(1500)
+        await tap_in_list(page, "Ďalší príklad", 1500)
         state = await page.evaluate("localStorage.getItem('fitest.state') || ''")
         check('"k":"gen:la1-k3-rank"' in state and '"g":0.83' in state, "odfotené riešenie LA1 dostane body a zapíšu sa (5 z 6 b)")
         await page.goto("about:blank")
