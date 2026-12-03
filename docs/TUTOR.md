@@ -108,6 +108,14 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   riadkov žiadnu. Zlá červená značka je horšia než žiadna. Harness meria (`Lokalizacia`, riadky prečítané priradí
   k napísaným podľa textu, oblasť k riadku, ktorý najviac prekrýva) a `CeleRiesenieTest` drží, že strhnutie
   ukázané počas hodnotenia vo verdikte zostane.
+- **Text modelu na obrazovke** (`tutor/TextModelu.kt`, 3. 12.): čítač aj sudca píšu TeX vnútri JSON a spätná lomka
+  v ňom nie vždy prežije (prvý skutočný papier: „19²⁴equiv1":"pmod52“). V 6 586 odpovediach z 1.–2. 12. ju
+  2,6 % odpovedí sudcu stratilo: riadiaci znak („\u0000gcd“, tabulátor zo `\times`), JSON interpunkcia
+  (`\":\"pmod`), zdvojená (`\\in`) alebo nalepené písmená (`\badcdot`). Každý text modelu ide cez `opravTex`
+  (vráti príkaz, ktorý sadzba pozná) a `jeVysaditelny`; veta sudcu, ktorá ani potom nie je matematika a slová, sa
+  nezobrazí (na cache 37 z 5 214, inak 282 opravených, 0 pokazených; 37 480 riadkov čítača sa vysadí všetky).
+  Parser JSON necháva neznámu escape sekvenciu ako TeX (`\equiv`, `\underline`). `TextModeluTest` na skutočných
+  odpovediach.
 - **Fotky v teste na čas prežijú proces** (`FotkyNacviku`, `state/Odkladisko.kt`): s bežiacim testom sú mimo pamäte,
   na Androide súbory v `noBackupFilesDir`, na webe IndexedDB stránky (localStorage drží len pár MB textu). Záznam behu
   (koniec na hodinách steny, odovzdaný) je pri nich, takže Android po zabití procesu vráti test aj s oznámením a web po

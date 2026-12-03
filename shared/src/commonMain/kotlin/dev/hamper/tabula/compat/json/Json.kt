@@ -284,16 +284,20 @@ private class Parser(private val s: String) {
                 '\\' -> {
                     if (i >= s.length) fail("Unterminated escape")
                     when (val e = s[i++]) {
+                        // a model's "\underline" with one backslash is no escape: kept as written
                         'u' -> {
-                            if (i + 4 > s.length) fail("Unterminated escape")
-                            b.append(s.substring(i, i + 4).toInt(16).toChar()); i += 4
+                            val hex = s.substring(i, minOf(i + 4, s.length))
+                            if (hex.length == 4 && hex.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }) { b.append(hex.toInt(16).toChar()); i += 4 }
+                            else b.append("\\u")
                         }
                         't' -> b.append('\t')
                         'b' -> b.append('\b')
                         'n' -> b.append('\n')
                         'r' -> b.append('\r')
                         'f' -> b.append('\u000C')
-                        else -> b.append(e)
+                        '"', '\\', '/' -> b.append(e)
+                        // not an escape of JSON ("\equiv" written with one backslash): the backslash stays, it is TeX
+                        else -> b.append('\\').append(e)
                     }
                 }
                 else -> b.append(c)
