@@ -734,7 +734,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "GEM (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením)",
+          "text": "GEM (vektory v stĺpcoch, alebo v riadkoch so zdôvodnením), alebo iný platný postup (pri $n$ vektoroch v priestore dimenzie $n$ aj determinant)",
           "body": 2
         },
         {
@@ -1565,7 +1565,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "$(\\mathbf{A}\\mid\\mathbf{E})$ do HST",
+          "text": "$(\\mathbf{A}\\mid\\mathbf{E})$ do HST, alebo iný platný postup z prednášky",
           "body": 2
         },
         {
@@ -1661,7 +1661,7 @@
           "body": 2
         },
         {
-          "text": "Riešiteľnosť: porovnanie hodností (Frobeniova veta)",
+          "text": "Riešiteľnosť zdôvodnená: hodnosti $\\mathbf{A}$ a $(\\mathbf{A}\\mid\\mathbf{b})$ (Frobeniova veta), alebo pravá strana nie je hlavný stĺpec HST",
           "body": 2,
           "vysledok": true
         },

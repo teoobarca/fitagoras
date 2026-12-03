@@ -373,7 +373,7 @@
       "neoverene": true
     },
     "tc.podmienka": {
-      "co": "Chýba napísaná podmienka riešiteľnosti s $\\gcd$",
+      "co": "Riešiteľnosť nie je zdôvodnená: ani podmienkou s $\\gcd$, ani iným platným krokom (krátenie so zmenou modulu a nesúdeliteľný koeficient, nájdené a overené riešenie)",
       "body": 1,
       "druh": "zdovodnenie",
       "zdroje": [
@@ -869,7 +869,7 @@
           "body": 3
         },
         {
-          "text": "Podmienka riešiteľnosti sústavy napísaná a overená",
+          "text": "Riešiteľnosť sústavy zdôvodnená: podmienka s $\\gcd$ overená, alebo nesúdeliteľné moduly, alebo riešenie priamo nájdené dosadením",
           "body": 2
         },
         {
@@ -907,7 +907,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Riešiteľnosť: $\\gcd$ modulov delí rozdiel pravých strán, pre každú dvojicu",
+          "text": "Riešiteľnosť zdôvodnená: $\\gcd$ modulov delí rozdiel pravých strán pre každú dvojicu, alebo postup, ktorý riešenie priamo nájde (dosadením), alebo nesúdeliteľné moduly",
           "body": 2
         },
         {
@@ -947,7 +947,7 @@
       ],
       "riadky": [
         {
-          "text": "a) Pri Eulerovej vete overené $\\gcd(a,m)=1$ a určené $\\varphi(m)$",
+          "text": "a) Zmenšenie exponentu zdôvodnené: $\\gcd(a,m)=1$ a $\\varphi(m)$ (Eulerova veta), alebo priamo nájdená mocnina $\\equiv 1$",
           "body": 3
         },
         {
@@ -956,7 +956,7 @@
           "vysledok": true
         },
         {
-          "text": "b) $p$ je prvočíslo a nedelí základ: Fermatova veta, exponent stačí modulo $p-1$, a ten zvyšok je výsledok a)",
+          "text": "b) Zmenšenie exponentu zdôvodnené: $p$ je prvočíslo a nedelí základ (Fermatova alebo Eulerova veta), exponent stačí modulo $p-1$, a ten zvyšok je výsledok a)",
           "body": 2
         },
         {
@@ -978,7 +978,7 @@
       "body_z": [],
       "riadky": [
         {
-          "text": "$\\gcd(a,m)=1$ overené a $\\varphi(m)$ z rozkladu, Eulerova veta",
+          "text": "Zmenšenie exponentu zdôvodnené: $\\gcd(a,m)=1$ a $\\varphi(m)$ z rozkladu (Eulerova veta), alebo priamo nájdená mocnina $\\equiv 1$",
           "body": 3
         },
         {
@@ -1001,11 +1001,11 @@
       "body_z": [],
       "riadky": [
         {
-          "text": "Riešiteľnosť: $\\gcd(a,m)$ delí pravú stranu, alebo nedelí a riešenie neexistuje",
+          "text": "Riešiteľnosť zdôvodnená: $\\gcd(a,m)$ delí pravú stranu (alebo nedelí a riešenie neexistuje), alebo krátenie so zmenou modulu a koeficient nesúdeliteľný s novým modulom",
           "body": 2
         },
         {
-          "text": "Krátenie s modulom $m/\\gcd(a,m)$ a inverzia: $x\\equiv x_0\\pmod{n}$",
+          "text": "Ekvivalentné úpravy na $x\\equiv x_0\\pmod{n}$: krátenie s modulom $m/\\gcd(c,m)$, inverzia koeficientu",
           "body": 2,
           "vysledok": true
         },
@@ -1023,7 +1023,23 @@
         "tc.podmienka",
         "tc.hruba"
       ],
-      "odhad": true
+      "odhad": true,
+      "uzna": [
+        {
+          "co": "Riešiteľnosť krátením: po krátení číslom $c$ s modulom $m/\\gcd(c,m)$ (ekvivalentná úprava) stačí napísať, že koeficient je nesúdeliteľný s novým modulom, teda má inverziu; podmienka „$\\gcd(a,m)$ delí $b$“ sa potom zvlášť nepíše",
+          "zdroje": [
+            {
+              "z": "spevak-18-11",
+              "t": "0:14:57",
+              "citat": "Takže když máte nějakou kongruenci, tak můžete zkrátit, ale museli byste zkrátit i modul."
+            },
+            {
+              "z": "skripta",
+              "veta": "dml-tc-kraceni"
+            }
+          ]
+        }
+      ]
     },
     "dml-tc-inv-min": {
       "body": 10,
@@ -1073,7 +1089,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Existencia: $\\gcd(a,m)=1$, inak inverzia neexistuje",
+          "text": "Existencia zdôvodnená: $\\gcd(a,m)=1$ (alebo nie je a inverzia neexistuje), alebo nájdená a overená inverzia",
           "body": 1
         },
         {
@@ -1132,7 +1148,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Riešiteľnosť: $\\gcd(a,b)$ delí pravú stranu, alebo nedelí a riešenie neexistuje",
+          "text": "Riešiteľnosť zdôvodnená: $\\gcd(a,b)$ delí pravú stranu (alebo nedelí a riešenie neexistuje), alebo nájdené a overené celočíselné riešenie",
           "body": 2
         },
         {
@@ -1552,7 +1568,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Zvyšok základu a $\\gcd(a,m)$: či sa dá použiť Eulerova veta",
+          "text": "Zvyšok základu (a ak sa exponent zmenšuje Eulerovou vetou, $\\gcd(a,m)=1$)",
           "body": 2
         },
         {
@@ -1585,7 +1601,7 @@
           "body": 1
         },
         {
-          "text": "Exponent zmenšený Eulerovou vetou: $\\gcd(a,m)=1$ a $\\varphi(m)$",
+          "text": "Exponent zmenšený zdôvodnene: $\\gcd(a,m)=1$ a $\\varphi(m)$ (Eulerova veta), alebo priamo nájdená mocnina $\\equiv 1$",
           "body": 3
         },
         {
@@ -1743,7 +1759,7 @@
           "body": 2
         },
         {
-          "text": "Riešiteľnosť sústavy",
+          "text": "Riešiteľnosť sústavy zdôvodnená (podmienka s $\\gcd$, nesúdeliteľné moduly, alebo riešenie nájdené dosadením)",
           "body": 2,
           "vysledok": true
         },
@@ -1842,7 +1858,7 @@
           "body": 2
         },
         {
-          "text": "Riešiteľnosť sústavy",
+          "text": "Riešiteľnosť sústavy zdôvodnená (podmienka s $\\gcd$, nesúdeliteľné moduly, alebo riešenie nájdené dosadením)",
           "body": 2
         },
         {

@@ -75,7 +75,9 @@ než z dnešného; kde body na skene nie sú, ráta sa len „bez poznámky“.
 | chyba vo výpočte nesená ďalej (`vypocet`) | LA1 2026: 0 (2 papiere); DML 2021 logická chyba 5/10 | 1 b ostáva: zlý výsledok nikdy plné body |
 
 Polbody: DML dáva len celé body (stránka kurzu), LA1 aj polovice; appka počíta v celých bodoch, takže −0,5 z LA1 sa
-zaokrúhli na 1 b len pri `la.hst` a `zdovodnenie`, kde je aj −1.
+zaokrúhli na 1 b len pri `la.hst` a `zdovodnenie`, kde je aj −1. Riadky bodovania hovoria, čo treba zdôvodniť, nie
+ktorou vetou: riešiteľnosť kongruencie zdôvodní aj krátenie so zmenou modulu a nesúdeliteľný koeficient (Věta 6.13),
+existenciu inverzie aj nájdená a overená inverzia, zmenšenie exponentu aj priamo nájdená mocnina $\equiv 1$.
 
 ## Ako rubriku rozšíriť
 
