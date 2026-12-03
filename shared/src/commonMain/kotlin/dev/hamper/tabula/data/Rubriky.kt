@@ -78,8 +78,8 @@ class Rubriky(val kurz: String, val zdroje: Map<String, RubrikaZdroj>, val strhy
     }
 
     companion object {
-        /** The deductions every problem may get: a wrong result, a slip, a step that does not follow, …, a theorem used but not named (a remark). */
-        val Vseobecne = listOf("vysledok", "vypocet", "krok", "zdovodnenie", "zaver", "chyba", "veta")
+        /** The deductions every problem may get: a wrong result, a slip, a step that does not follow, …; remarks: a theorem used but not named, loose notation. */
+        val Vseobecne = listOf("vysledok", "vypocet", "krok", "zdovodnenie", "zaver", "chyba", "veta", "zapis")
 
         fun parse(text: String): Rubriky {
             val o = JSONObject(text)

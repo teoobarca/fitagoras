@@ -244,7 +244,7 @@ private fun BodyPoRiadkoch(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, op
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onStrh(s) }.padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
                 CisloZnacky(cislo(s), Modifier.padding(top = 1.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(if (s.strh.poznamka) "0" else minus(s.body), style = MaterialTheme.typography.titleSmall, color = if (s.strh.poznamka) c.ink3 else c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 24.dp))
+                Text(if (s.strh.poznamka || s.body == 0) "0" else minus(s.body), style = MaterialTheme.typography.titleSmall, color = if (s.strh.poznamka || s.body == 0) c.ink3 else c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 24.dp))
                 Spacer(Modifier.width(4.dp))
                 Column(Modifier.weight(1f)) {
                     Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = c.ink)
@@ -355,7 +355,7 @@ private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKr
                 if (cislo != null) { CisloZnacky(cislo, Modifier.padding(top = 3.dp)); Spacer(Modifier.width(8.dp)) }
                 Rich(s.strh.co, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = c.ink)
                 Spacer(Modifier.width(10.dp))
-                Text(if (s.strh.poznamka) "0 b" else "${minus(s.body)} b", style = MaterialTheme.typography.titleMedium, color = if (s.strh.poznamka) c.ink2 else c.badInk, softWrap = false)
+                Text(if (s.strh.poznamka || s.body == 0) "0 b" else "${minus(s.body)} b", style = MaterialTheme.typography.titleMedium, color = if (s.strh.poznamka || s.body == 0) c.ink2 else c.badInk, softWrap = false)
             }
             if (s.strh.poznamka) { Spacer(Modifier.height(4.dp)); Text(PoznamkaBezBodov, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
             if (s.preco.isNotBlank()) { Spacer(Modifier.height(6.dp)); Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyLarge, color = c.ink) }

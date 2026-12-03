@@ -45,7 +45,10 @@ Príklad písomky (`PaperProblem`) sa boduje riadkami svojho `checklist`; katal�
    prepočítala GEM aj ostatnú aritmetiku ako správne, neplatí; chybný krok GEM bez strhnutia appka strhne sama.
 3. Sudca (model) dá pri každom riadku bodovania strhnutia z katalógu s miestom na papieri a dôvodom.
 4. Pravidlá appky (`vyhodnot`): neznámy kód sa zahodí; výsledok, ktorý appka potvrdila, nikto nenazve zlým; zlý
-   výsledok podľa appky nikdy nemá plné body; nečitateľné alebo iný príklad sa neboduje. `CeleRiesenieTest` to
+   výsledok podľa appky nikdy nemá plné body; riadok, ktorého každý výsledok appka potvrdila, si nechá aspoň polovicu
+   svojich bodov (zaokrúhlené nahor), nech sudca strhne čokoľvek za formu, zdôvodnenie či krok (dno,
+   `HodnotenieCele.dno`), takže papier so všetkými výsledkami správne nikdy nemá 0; nečitateľné alebo iný príklad sa
+   neboduje. Koľkokrát sa to isté strhnutie opakovalo, appka len ukáže („Štvrtýkrát to isté.“): do bodov nevstupuje. `CeleRiesenieTest` to
    overuje na každom type a každej písomke oboch kurzov.
 
 Fotka celého riešenia sa ponúka len typu s vlastnou rubrikou (`celeRiesenieV`); typ bez nej sa píše po častiach,
@@ -73,6 +76,9 @@ než z dnešného; kde body na skene nie sú, ráta sa len „bez poznámky“.
 | riešiteľnosť sústavy bez HST/hodností (`la.hst`) | LA1 2026: „nestačí“ −1, „vedlejší sloupec!“ −0,5 | 1 b ostáva |
 | chýbajúca časť (`chyba`) | LA1 2026 −1 (celá časť) | celý riadok ostáva |
 | chyba vo výpočte nesená ďalej (`vypocet`) | LA1 2026: 0 (2 papiere); DML 2021 logická chyba 5/10 | 1 b ostáva: zlý výsledok nikdy plné body |
+| šípka či „⇒“ medzi pravdivými tvrdeniami, zvláštny zápis (`zapis`) | DML 2024 matice v zvislých čiarach 9/9; ZDM 2015 šípky medzi kongruenciami; BIE-LA1 2024 šípky v GEM 3/3 | poznámka, 0 b |
+| krok, ktorý neplynie (`krok`) | DML 2021 zlý prepis vedúci k zlému záveru 5/10; LIN medzery v dôkaze −3 | celý riadok, keď dôvod, na ktorom krok stojí, neplatí (chyba vo výpočte je `vypocet`); šípka, na ktorej nič nestojí, je `zapis` |
+| správny výsledok, ktorému chýba zdôvodnenie | 9 papierov s bodmi: −0,5, −0,5, −1, inak 0 (z 6–7 b) | dno: riadok s potvrdeným výsledkom si nechá aspoň polovicu |
 
 Polbody: DML dáva len celé body (stránka kurzu), LA1 aj polovice; appka počíta v celých bodoch, takže −0,5 z LA1 sa
 zaokrúhli na 1 b len pri `la.hst` a `zdovodnenie`, kde je aj −1. Riadky bodovania hovoria, čo treba zdôvodniť, nie

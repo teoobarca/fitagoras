@@ -139,6 +139,26 @@ class CeleRiesenieTest {
         assertTrue("too few checks: $checked", checked > 20)
     }
 
+    /**
+     * A result the app confirmed is worth points (Teo, 3. 12.): with every result right, even a judge that calls every
+     * line a step that does not follow and missing leaves the paper its floor, half of each line holding a confirmed
+     * result (docs/RUBRIKY.md, "Kalibrácia"); a paper whose results the app all confirmed never scores 0.
+     */
+    @Test fun aConfirmedResultKeepsItsFloor() {
+        var checked = 0
+        for (u in ulohy()) {
+            val hodnoty = u.hladane.indices.associateWith { spravna(u, it) ?: return@associateWith null }.filterValues { it != null }.mapValues { it.value!! }
+            if (hodnoty.size != u.hladane.size || u.hladane.none { it.konecny }) continue
+            val p = prepis(u, hodnoty)
+            val s = SudcaCely("ano", u.riadky.indices.associateWith { listOf(StrhSudcu("krok", listOf(1), ""), StrhSudcu("chyba", emptyList(), ""), StrhSudcu("zdovodnenie", emptyList(), "")) }, "")
+            val v = vyhodnot(u, p, over(u, p), s)
+            checked++
+            assertTrue("${u.nazov}: no floor for its confirmed results", v.dno > 0)
+            assertTrue("${u.nazov}: right results scored ${v.body}, below the floor ${v.dno}", v.body >= v.dno)
+        }
+        assertTrue("too few checks: $checked", checked > 20)
+    }
+
     @Test fun aClassIsTheSameClassHoweverItIsWritten() {
         // x ≡ 7 (mod 15) from a generator of linear congruences: 22 and -8 are the same class, 7 (mod 5) is not
         val u = (0 until 40).map { ulohaCela(Generators["dml-tc-lkon"]!!(Random(it)), "dml") }.first { it.hladane.any { h -> h.popisy.size == 2 && "pmod" in h.otazka } }

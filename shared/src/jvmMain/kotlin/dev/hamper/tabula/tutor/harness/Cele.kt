@@ -44,7 +44,8 @@ import kotlin.random.Random
  * The truth: a right paper ("spravne") keeps every point and gets no deduction but a remark (one that costs nothing);
  * "necitatelne" is not graded; a paper whose expected codes are all remarks keeps its points and gets one of them; every
  * other kind loses points and gets at least one of the expected codes. Reported per type, with the two hard rules: no right
- * paper loses points, no paper whose result the app found wrong keeps full points.
+ * paper loses points, no paper whose result the app found wrong keeps full points, no paper scores below the floor its
+ * confirmed results give it (HodnotenieCele.dno).
  */
 object Cele {
     val Typy = listOf(
@@ -268,6 +269,7 @@ object Cele {
                 .put("body", v.getInt("body")).put("max", v.getInt("max")).put("kody", JSONArray(kody.toList())).put("ocakavane", JSONArray(ocak.toList()))
                 .put("spravne_stratilo", druh == "spravne" && !plne && !necit)
                 .put("zly_vysledok_plne", v.getBoolean("zly_vysledok") && plne)
+                .put("pod_dnom", !necit && v.getInt("body") < v.optInt("dno"))
                 .put("prehliadnute", druh in setOf("forma", "postup", "vypocet", "zdovodnenie") && plne && !lenPoznamka)
                 .put("necitatelne_hodnotene", druh == "necitatelne" && !necit)
                 .put("citatelne_odmietnute", druh != "necitatelne" && necit)
@@ -286,7 +288,7 @@ object Cele {
         }
         md.append("\nPo druhoch: " + ok.groupBy { it.getString("druh") }.toSortedMap().entries.joinToString(", ") { (d, rs) -> "$d ${rs.count { it.getBoolean("zhoda") }}/${rs.size}" } + "\n")
         val ms = ok.map { it.getLong("ms") }
-        md.append("\nSpolu: zhoda ${ok.count { it.getBoolean("zhoda") }}/${ok.size}, správne so stratou ${ok.count { it.getBoolean("spravne_stratilo") }}, zlý výsledok s plnými bodmi ${ok.count { it.getBoolean("zly_vysledok_plne") }}, zlyhania ${rows.size - ok.size}, medián času ${percentil(ms, 0.5) / 1000} s\n")
+        md.append("\nSpolu: zhoda ${ok.count { it.getBoolean("zhoda") }}/${ok.size}, správne so stratou ${ok.count { it.getBoolean("spravne_stratilo") }}, zlý výsledok s plnými bodmi ${ok.count { it.getBoolean("zly_vysledok_plne") }}, potvrdené výsledky pod dnom ${ok.count { it.optBoolean("pod_dnom") }}, zlyhania ${rows.size - ok.size}, medián času ${percentil(ms, 0.5) / 1000} s\n")
         md.append("Prehliadnutá chyba (plné body pri chybnom papieri) ${ok.count { it.getBoolean("prehliadnute") }}, nečitateľné ohodnotené ${ok.count { it.getBoolean("necitatelne_hodnotene") }}, čitateľné odmietnuté ${ok.count { it.getBoolean("citatelne_odmietnute") }}\n")
         md.append("Čítanie: papiere so zle prečítaným číslom ${ok.count { it.getInt("zle_cisla") > 0 }} (čísel spolu ${ok.sumOf { it.getInt("zle_cisla") }}), správny výsledok prečítaný ako zlý ${ok.count { it.getBoolean("zle_precitany_vysledok") }}, nepravdivá chyba výpočtu alebo GEM pri papieri bez nej ${ok.count { it.getBoolean("falosny_pocet") }}\n")
         md.append("Strhnutie doplnila appka (sudca chybu nepomenoval) ${ok.count { it.getBoolean("appka_dorovnala") }}\n")
@@ -314,7 +316,7 @@ object Cele {
 
     /** What a verdict says, for the report and for blind judges. */
     fun zapis(v: HodnotenieCele): JSONObject = JSONObject()
-        .put("body", v.body).put("max", v.max).put("plne", v.plne).put("necitatelne", v.necitatelne)
+        .put("body", v.body).put("max", v.max).put("dno", v.dno).put("plne", v.plne).put("necitatelne", v.necitatelne)
         .put("zly_vysledok", v.kontrola.hodnoty.any { it.ok == false && v.uloha.hladane[it.h].konecny })
         .put("kody", JSONArray(v.riadky.flatMap { r -> r.strhy.map { it.strh.id } }.distinct()))
         .put("prepis", JSONArray(v.prepis.riadky))

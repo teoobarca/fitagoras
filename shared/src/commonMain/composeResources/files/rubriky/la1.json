@@ -149,7 +149,7 @@
       ]
     },
     "krok": {
-      "co": "Krok, ktorý z predošlého neplynie",
+      "co": "Krok, ktorý z predošlého neplynie: dôvod, na ktorom stojí, neplatí (chyba vo výpočte je „vypocet“)",
       "cela": true,
       "druh": "krok",
       "zdroje": [
@@ -217,6 +217,25 @@
         {
           "z": "wiki-bie-la1-2024",
           "opravene": "„By corollary…“ a „According to lemma…“ bez mena vety: 2 z 2 b pri oboch"
+        }
+      ]
+    },
+    "zapis": {
+      "co": "Nepresný zápis: šípka alebo „⇒“ medzi tvrdeniami, ktoré sú dané alebo zdôvodnené inde (na šípke nič nestojí), alebo zvláštny zápis, z ktorého je jasné, čo je myslené",
+      "body": 0,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        },
+        {
+          "z": "wiki-bie-la1-2024",
+          "opravene": "kroky GEM spojené šípkami s úpravou namiesto „$\\sim$“: 3 z 3 b"
+        },
+        {
+          "z": "wiki-la1-2026-20",
+          "opravene": "matice GEM za sebou bez akejkoľvek spojky, len s úpravami riadkov: bez poznámky ku zápisu"
         }
       ]
     },

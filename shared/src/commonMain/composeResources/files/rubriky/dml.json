@@ -161,7 +161,7 @@
       ]
     },
     "krok": {
-      "co": "Krok, ktorý z predošlého neplynie",
+      "co": "Krok, ktorý z predošlého neplynie: dôvod, na ktorom stojí, neplatí (chyba vo výpočte je „vypocet“)",
       "cela": true,
       "druh": "krok",
       "zdroje": [
@@ -230,6 +230,25 @@
         {
           "z": "wiki-zdm-2015-01-19",
           "opravene": "Eulerova veta bez mena („Můžeme využít, že $111^{\\varphi(13)} \\equiv 1 \\pmod{13}$“, $\\gcd$ overený) bez poznámky (body za príklad na snímke nie sú)"
+        }
+      ]
+    },
+    "zapis": {
+      "co": "Nepresný zápis: šípka alebo „⇒“ medzi tvrdeniami, ktoré sú dané alebo zdôvodnené inde (na šípke nič nestojí), alebo zvláštny zápis, z ktorého je jasné, čo je myslené",
+      "body": 0,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "své řešení vysvětlujte"
+        },
+        {
+          "z": "wiki-dml-2024-j",
+          "opravene": "matice zapísané medzi zvislými čiarami ako determinant: 9 z 9 b"
+        },
+        {
+          "z": "wiki-zdm-2015-01-26",
+          "opravene": "úpravy kongruencií spojené šípkami „$x\\equiv 8\\pmod 9 \\to x\\equiv -1\\pmod 9$“: bez poznámky"
         }
       ]
     },
@@ -1345,6 +1364,17 @@
       "strhy": [
         "mz.overenie",
         "mz.jeden-pripad"
+      ],
+      "uzna": [
+        {
+          "co": "Úplný výpis všetkých možností (napr. všetkých dvojíc deliteľov daného čísla s $|C|\\leq|D|$) je zdôvodnením, že iné hodnoty nie sú; vzťah $|C\\times D|=|C|\\cdot|D|$ môže byť použitý aj bez napísania, keď výpis stojí práve naň",
+          "zdroje": [
+            {
+              "z": "skripta",
+              "veta": "dml-mz-t-pocty"
+            }
+          ]
+        }
       ]
     },
     "dml-mi-chyba": {

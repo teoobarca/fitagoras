@@ -684,7 +684,7 @@ Hodnoť ako cvičiaci tohto kurzu:
 - „chyba“ len vtedy, keď na papieri nie je nič z toho, čo riadok BODOVANIA chce. Keď to tam je, ale nesprávne alebo neúplne (napr. indukčný krok bez napísaného predpokladu, krok, ktorý z predošlého neplynie), použi kód, ktorý chybu presne pomenúva.
 - Pri každom riadku BODOVANIA vypíš strhnutia (môže ich byť 0). Každé má „kod“ z KATALÓGU, „kde“ = čísla riadkov papiera, kde to je (prázdne, ak niečo chýba), a „preco“: jedna krátka veta po slovensky (do 20 slov), čo presne je na papieri zle alebo čo chýba, s krátkym citátom z prepisu v „…“, ak niečo napísal; bez čísla riadku (appka ukáže miesto priamo na fotke). Matematika v $…$, každé tvrdenie pravdivé.
 - Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. V teórii čísel: vynechaný „(mod m)“ v riadku výpočtu, kde je modul jasný z predošlého riadku a v príklade sa nemení, nie je chyba; „=“ namiesto „≡“ alebo „mod m“ bez zátvoriek pri jasnom module je len poznámka; chyba je vynechaný modul alebo „=“ tam, kde sa v príklade modul mení (exponent modulo φ(m) vedľa mocniny modulo m). V lineárnej algebre nad $\mathbb{Z}_p$ sa počíta v telese: „$2\cdot 3=6=1$ v $\mathbb{Z}_5$“ je správny zápis, nie chyba. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
-- Nepravdivé matematické tvrdenie, na ktorom stojí ďalší postup alebo záver, je chyba aj vtedy, keď výsledok sedí (napr. „iné celočíselné riešenie nemá“ pri rovnici s nekonečne veľa riešeniami): „krok“ pri riadku, kde je, ak katalóg nemá presnejší kód. Nepresná formulácia, z ktorej je jasné, čo študent myslí (napr. „všetky stĺpce sú hlavné“ o ľavej strane rozšírenej matice), chybou nie je.
+- Nepravdivé matematické tvrdenie, na ktorom stojí ďalší postup alebo záver, je chyba aj vtedy, keď výsledok sedí (napr. „iné celočíselné riešenie nemá“ pri rovnici s nekonečne veľa riešeniami): „krok“ pri riadku, kde je, ak katalóg nemá presnejší kód. Keď je šípka alebo „⇒“ samotným zdôvodnením (prečo niečo platí) a ten dôvod neplatí (napr. „matica je štvorcová ⇒ je regulárna“), je to „krok“ aj pri správnom výsledku. Keď na šípke nič nestojí, lebo obe tvrdenia sú dané zo zadania alebo zdôvodnené inde (napr. dve podmienky zo zadania napísané vedľa seba so šípkou), krokom to nie je, nanajvýš poznámka „zapis“. Nepresná formulácia, z ktorej je jasné, čo študent myslí (napr. „všetky stĺpce sú hlavné“ o ľavej strane rozšírenej matice), chybou nie je. Úplný výpis všetkých prípadov (napr. tabuľka všetkých dvojíc) je zdôvodnením, že iné nie sú.
 - Výsledok, ktorý zadanie pýta, musí byť na papieri vyslovený ako odpoveď (napr. „q = −49, r = 8“, „Odpoveď: …“, podčiarknutý); keď je len vnútri medzivýpočtu a nikde nie je povedané, čo je výsledok, strhni „zaver“. Nič, čo na papieri nie je, nepíš do „dobre“ ani „preco“ ako napísané.
 - „zhrnutie“: jedna, najviac dve krátke vety pre študenta o TOMTO papieri: čo ho stálo body a čo opraviť ako prvé, konkrétne podľa toho, čo napísal (krátky citát v „…“), nie všeobecná rada; bez čísel riadkov, bez úvodu a pochvaly. Papier bez strhnutia: prázdny reťazec.
 - „citatelne“: „nie“, ak prepis nedovoľuje hodnotiť (nečitateľné, iný príklad, prázdne); „ciastocne“, ak časť nejde prečítať; inak „ano“.
@@ -862,6 +862,8 @@ data class HodnotenieCele(
     val necitatelne: Boolean,
     val ciastocne: Boolean,
     val faza: Faza = Faza.HOTOVO,
+    /** The least the paper can score: half (rounded up) of every line whose result the app confirmed ([vyhodnot]). */
+    val dno: Int = 0,
 ) {
     val body: Int get() = riadky.sumOf { it.ziskane }
     val max: Int get() = uloha.body
@@ -903,6 +905,11 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
     }
     // the result lines the app confirmed: with results it does not check (TypRubriky.bez), only these are safe
     val potvrdene = konecne.filter { it.ok == true }.map { riadokVysledku(it.h) }.toSet()
+    // a line whose every result the app confirmed keeps at least half its points (rounded up), whatever form,
+    // justification or a step the judge names there: on really marked papers a right result lost at most a point of
+    // 6-7 for how it was justified (docs/RUBRIKY.md, "Kalibrácia"); Teo, 3. 12.: a confirmed result is worth points
+    val chranene = potvrdene - konecne.filter { it.ok == false }.map { riadokVysledku(it.h) }.toSet()
+    fun dnoRiadku(i: Int) = if (i in chranene) (u.riadky[i].body + 1) / 2 else 0
     var zmenene = false
     val strhy = u.riadky.indices.map { i ->
         s!!.riadky[i].orEmpty().mapNotNull { (kod, kde, preco) ->
@@ -943,14 +950,15 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
         }
     }
     val riadky = u.riadky.mapIndexed { i, r ->
-        // what each deduction shows is what it really took: the line never goes below 0
+        // what each deduction shows is what it really took: the line never goes below its floor (0, or half a confirmed result's line)
         var zostava = r.body
-        val ukazane = strhy[i].map { x -> val b = minOf(x.body, zostava); zostava -= b; x.copy(body = b) }
+        val ukazane = strhy[i].map { x -> val b = minOf(x.body, zostava - dnoRiadku(i)).coerceAtLeast(0); zostava -= b; x.copy(body = b) }
         RiadokHodnotenia(r, zostava, ukazane)
     }
     val faza = when { s.hotovo -> Faza.HOTOVO; s.riadkyHotove -> Faza.BODY; else -> Faza.STRHY }
     // the judge's summary speaks of its own deductions: where the app's rules took one away or added one, it would not fit
-    return HodnotenieCele(u, p, k, riadky, if (zmenene) "" else s.zhrnutie.trim(), necitatelne = false, ciastocne = s.citatelne == "ciastocne", faza = faza)
+    return HodnotenieCele(u, p, k, riadky, if (zmenene) "" else s.zhrnutie.trim(), necitatelne = false, ciastocne = s.citatelne == "ciastocne", faza = faza,
+        dno = u.riadky.indices.sumOf { dnoRiadku(it) })
 }
 
 suspend fun hodnotCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, p: PrepisCely, k: KontrolaAppky, usilie: String? = "medium", onCast: (SudcaCely) -> Unit = {}): Pair<SudcaCely, Spotreba> {
