@@ -28,7 +28,7 @@ class CeleShots : Shots() {
     private val ex get() = Generators.getValue("dml-tc-combo")(Random(1))
 
     /** A student's paper for it, right all through, with "=" written once where "≡" belongs. */
-    private val prepis = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":[
+    internal val prepis = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":[
         "1) ${'$'}21x\\equiv 0\\pmod{54}${'$'}, ${'$'}\\gcd(21,54)=3${'$'} a ${'$'}3\\mid 0${'$'}",
         "${'$'}7x\\equiv 0\\pmod{18}${'$'} (krátim 3 aj modul)",
         "${'$'}\\gcd(7,18)=1\\Rightarrow x=0\\pmod{18}${'$'}",
@@ -49,7 +49,7 @@ class CeleShots : Shots() {
             {"riadok":6,"zapis":"1 = 11*83 - 12*76"},{"riadok":8,"zapis":"4*71 = 284"},{"riadok":8,"zapis":"284 ≡ 35 (mod 83)"},{"riadok":10,"zapis":"18*60 ≡ 1 (mod 83)"},
             {"riadok":11,"zapis":"35*60 = 2100"},{"riadok":11,"zapis":"2100 ≡ 25 (mod 83)"},{"riadok":12,"zapis":"18*25 = 450"},{"riadok":13,"zapis":"450 - 1494 = -1044"}]}"""
 
-    private val hodnotenie = """{"citatelne":"ano","riadky":[
+    internal val hodnotenie = """{"citatelne":"ano","riadky":[
         {"riadok":1,"strhy":[{"kod":"tc.rovnost","kde":[3],"preco":"Má byť ${'$'}x\\equiv 0\\pmod{18}${'$'}, nie „${'$'}x=0${'$'}“."}]},
         {"riadok":2,"strhy":[]},{"riadok":3,"strhy":[]},{"riadok":4,"strhy":[]}],
         "zhrnutie":"Bod ťa stálo „${'$'}x=0\\pmod{18}${'$'}“: kongruenciu píš vždy so symbolom ${'$'}\\equiv${'$'}."}"""

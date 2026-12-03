@@ -86,7 +86,8 @@ class NewStudentUiTest {
             dontKnow(); tap("Ďalší príklad")
             dontKnow()
             assertTrue("$cid: the next problem without the home in between", app.stack.size == 2 && app.stack.last() is Nav.Series)
-            assertEquals(warm + 1, store.attempts.size)
+            // each "Neviem" is recorded when it is said (screens/Steps.kt, JednaOdpoved), not when the next one comes
+            assertEquals(warm + 2, store.attempts.size)
         }
     }
 

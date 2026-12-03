@@ -346,7 +346,7 @@ fun PracticeScreen(store: Store, onClose: () -> Unit, onRoute: (String) -> Unit)
         val course = store.course
         val shown = course.shown()
         shown.templates.forEach { t ->
-            Drill(motifFor("gen:${t.gen}"), t.title, t.sub, store.mastered("gen:" + TemplateOf[t.gen])) { onRoute("template:${t.gen}") }
+            Drill(motifFor("gen:${t.gen}"), t.title, t.sub, Zaznam.z(store).kluc(typeKey(t.gen)).stav == Stav.Ide) { onRoute("template:${t.gen}") }
         }
         course.drills.forEach { d -> Drill(motifFor(d.route), m(d.title), d.sub, false) { onRoute(d.route) } }
         Spacer(Modifier.height(16.dp))
@@ -404,7 +404,7 @@ fun LibraryScreen(store: Store, section: String, onClose: () -> Unit, onRoute: (
             when (s) {
                 "defs" -> {
                     Text("Definície", style = MaterialTheme.typography.titleLarge, color = c.ink)
-                    Concepts.forEach { k -> LibRow(k.name, k.src, store.mastered("concept:${k.id}")) { onRoute("concept:${k.id}") } }
+                    Concepts.forEach { k -> LibRow(k.name, k.src, Zaznam.z(store).kluc("concept:${k.id}").stav == Stav.Ide) { onRoute("concept:${k.id}") } }
                 }
                 "thms" -> {
                     Text("Vety, ktoré chce kurz", style = MaterialTheme.typography.titleLarge, color = c.ink)
@@ -412,7 +412,7 @@ fun LibraryScreen(store: Store, section: String, onClose: () -> Unit, onRoute: (
                 }
                 "proofs" -> {
                     Text("Dôkazy po riadkoch", style = MaterialTheme.typography.titleLarge, color = c.ink)
-                    Proofs.forEach { p -> LibRow(p.title, p.src, store.mastered("proof:${p.id}")) { onRoute("proof:${p.id}") } }
+                    Proofs.forEach { p -> LibRow(p.title, p.src, Zaznam.z(store).kluc("proof:${p.id}").stav == Stav.Ide) { onRoute("proof:${p.id}") } }
                 }
                 "clips" -> {
                     Text("Klipy z prednášok", style = MaterialTheme.typography.titleLarge, color = c.ink)
@@ -449,8 +449,7 @@ fun RouteItem(route: String, store: Store, clips: ClipHost, frame: Frame, write:
             val gen = genOf(id) ?: Generators.keys.first()
             var seed by remember(route) { mutableIntStateOf(kotlin.random.Random.nextInt()) }
             val ex = remember(seed) { Generators.getValue(gen)(kotlin.random.Random(seed)) }
-            var got by remember(ex) { mutableStateOf<Double?>(null) }
-            ExerciseView(ex, solo = true, frame = frame, onScore = { got = it }) { ok, aided -> recordExercise(store, ex, ok, aided, got); onDone() }
+            ExerciseView(ex, solo = true, frame = frame) { _, _ -> onDone() }
         }
         "concept" -> ConceptById[id]?.let { ConceptFlow(it, store, frame, onDone, write = write) } ?: LaunchedEffect(Unit) { onDone() }
         "proof" -> ProofById[id]?.let { ProofFlow(it, store, frame, onDone, write = write) } ?: LaunchedEffect(Unit) { onDone() }

@@ -843,8 +843,12 @@ internal fun doplnenyJson(s: String): String? {
 
 /* ---- the verdict ------------------------------------------------------------------------------------------ */
 
-/** A deduction on the paper: the rubric's [strh], where ([kde], paper lines from 1), why, its points; [appka]: added by the app's own check. */
-data class StrhNaPapieri(val strh: Strh, val kde: List<Int>, val preco: String, val body: Int, val appka: Boolean = false)
+/**
+ * A deduction on the paper: the rubric's [strh], where ([kde], paper lines from 1), why, its points; [appka]: added by
+ * the app's own check. [zrusil]: the student took it back, "zle prečítané" (it is on his paper, Pytagoras misread it):
+ * its points are his again and the verdict says it was his correction ([zrusitelny]).
+ */
+data class StrhNaPapieri(val strh: Strh, val kde: List<Int>, val preco: String, val body: Int, val appka: Boolean = false, val zrusil: Boolean = false)
 
 data class RiadokHodnotenia(val riadok: RiadokBodov, val ziskane: Int, val strhy: List<StrhNaPapieri>)
 
@@ -870,7 +874,38 @@ data class HodnotenieCele(
     val plne: Boolean get() = !necitatelne && body == max
     /** How many results and lines of arithmetic the app recomputed itself. */
     val prepocitane: Int get() = kontrola.hodnoty.count { it.ok != null } + kontrola.pocty.size + kontrola.gem.size
-    val strhy: List<StrhNaPapieri> get() = riadky.flatMap { it.strhy }
+    /** The deductions that stand (not those the student took back). */
+    val strhy: List<StrhNaPapieri> get() = riadky.flatMap { r -> r.strhy.filter { !it.zrusil } }
+    /** The points the student took back from deductions made on a misreading. */
+    val vratene: Int get() = riadky.sumOf { r -> r.strhy.filter { it.zrusil }.sumOf { it.body } }
+
+    /**
+     * Can the student take [s] back as misread? Only a deduction of the judge's reading: never what the app itself
+     * recomputed as wrong (a result, a line of arithmetic, a GEM step; there a retake or the typed value is the way).
+     */
+    fun zrusitelny(s: StrhNaPapieri): Boolean {
+        if (s.appka) return false
+        val vSuvise = { r: Int? -> r != null && r in s.kde }
+        // a deduction on a line the app recomputed as wrong stands for that finding too (the app adds none of its own
+        // where one already points): whatever it says, taking it back would make the wrong right
+        if (kontrola.zleHodnoty.any { vSuvise(it.riadok) } || kontrola.zlePocty.any { vSuvise(it.riadok) }) return false
+        if (s.strh.druh == "vysledok" && kontrola.zleHodnoty.any { uloha.hladane[it.h].konecny }) return false
+        if (s.strh.druh == "vypocet" && kontrola.zlaGem.isNotEmpty()) return false
+        if (s.strh.druh in setOf("krok", "chyba") && kontrola.zlaGem.isNotEmpty()) return false
+        return true
+    }
+
+    /** The verdict with [s] taken back, or put back when it was: the line's points follow, nothing else changes. */
+    fun prepni(s: StrhNaPapieri): HodnotenieCele {
+        if (!s.zrusil && !zrusitelny(s)) return this
+        val ten = { x: StrhNaPapieri -> x.strh.id == s.strh.id && x.kde == s.kde && x.preco == s.preco }
+        return copy(riadky = riadky.map { r ->
+            if (r.strhy.none(ten)) r else {
+                val nove = r.strhy.map { x -> if (ten(x)) x.copy(zrusil = !x.zrusil) else x }
+                r.copy(strhy = nove, ziskane = (r.riadok.body - nove.filter { !it.zrusil }.sumOf { it.body }).coerceIn(0, r.riadok.body))
+            }
+        })
+    }
 }
 
 /**

@@ -47,8 +47,9 @@ class TestPageUiTest {
         fun count(t: String) = onRoot().fetchSemanticsNode().let { r -> generateSequence(listOf(r)) { l -> l.flatMap { it.children }.takeIf { it.isNotEmpty() } }.flatten().count { n -> texts(n).any { it == t } } }
         File("build/reports").mkdirs()
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/reports/test-page-progress.png"))
-        assertTrue("the LN definition topic is done", shows("1 z 17 zvládnutých bez pomoci"))
-        assertTrue("done rows: the LN definition (twice: problem 3, one evening)", count("zvládnuté bez pomoci") >= 3)
+        // a topic goes ("ide ti") when its newest answers were clean (data/Pokrok.kt)
+        assertTrue("the LN definition topic goes", shows("Ide ti 1 z 17"))
+        assertTrue("going rows: the LN definition (twice: problem 3, one evening)", count("ide ti") >= 3)
         assertTrue("begun: T^n, the parameter, the span lesson", count("rozrobené") >= 3)
         assertTrue("a written paper says its points", shows("napísané: 21 z 30 b"))
     }
@@ -66,7 +67,7 @@ class TestPageUiTest {
         File("build/reports").mkdirs()
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/reports/test-page-dml.png"))
         assertTrue("the DML page, not the LA1 one", shows("Čo býva na 2. písomke") && !shows("Čo býva na 2. teste"))
-        assertTrue("composition done: in the definitions and in one evening", count("zvládnuté bez pomoci") >= 2)
+        assertTrue("composition goes: in the definitions and in one evening", count("ide ti") >= 2)
         assertTrue("two remainders begun", count("rozrobené") >= 1)
         assertTrue("a written paper says its points", shows("napísané: 18 z 30 b"))
     }

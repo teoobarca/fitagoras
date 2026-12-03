@@ -152,7 +152,7 @@ fun TestTopicsScreen(store: Store, onClose: () -> Unit, onRoute: (String) -> Uni
         if (topics != null) {
         Section("Témy zo stránky predmetu")
         Column(Modifier.fillMaxWidth().panel(18.dp, fill = c.card).padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text("${states.count { it == TopicState.Done }} z ${states.size} zvládnutých bez pomoci".nb(), style = MaterialTheme.typography.titleMedium, color = c.ink)
+            Text("Ide ti ${states.count { it == TopicState.Done }} z ${states.size}".nb(), style = MaterialTheme.typography.titleMedium, color = c.ink)
             Text(topics.source.nb(), style = MaterialTheme.typography.bodySmall, color = c.ink2)
             Unfold("Rozbaliť témy", "topics") {
                 var group = ""

@@ -29,10 +29,16 @@ import dev.hamper.tabula.compat.currentTimeMillis
 import dev.hamper.tabula.compat.time.*
 
 /**
- * One answer. [aided]: a hint or the solution was seen first, so it does not count as mastered. [got]: the share of the
- * points of a problem written on paper (since 1.7: older records have none, data/Estimate.kt reads them by [ok]).
+ * One answer. [aided]: a hint or the solution was seen first, so it does not count as a clean solution. [got]: the share
+ * of the points of a problem written on paper (since 1.7: older records have none, data/Pokrok.kt reads them by [ok]).
+ * [via]: how it was solved ([Via]; null in records from before 1.7.8). [max]: the points of a problem graded on paper,
+ * [fixed]: of them the points the student took back from a deduction Pytagoras made on a misreading (screens/CeleRiesenie.kt,
+ * "Zle prečítané"); [got] already counts them.
  */
-data class Attempt(val key: String, val at: Long, val ok: Boolean, val aided: Boolean, val got: Double? = null)
+data class Attempt(val key: String, val at: Long, val ok: Boolean, val aided: Boolean, val got: Double? = null, val via: String? = null, val max: Int? = null, val fixed: Int = 0)
+
+/** How an answer was solved: its parts typed one by one, the whole on paper photographed, a paper checked by the student. */
+object Via { const val Typed = "typ"; const val Photo = "foto"; const val Self = "sam" }
 
 /** Something that went wrong and comes back in review; [route] opens the drill for it. */
 data class Mistake(val key: String, val title: String, val detail: String, val route: String, val at: Long)
@@ -103,6 +109,19 @@ class Store(private val file: StateFile) {
      * student says about a card is not an answer the app checked, so it never makes anything mastered.
      */
     val cards = mutableStateMapOf<String, dev.hamper.tabula.data.CardState>()
+    /**
+     * What the student ticked off as known himself ("Viem", data/Pokrok.kt): a kind of task of a test problem
+     * ("kind:<exam>:<n>:<kind>") or a definition or proof ("concept:…", "proof:…"), with when. His word, shown as his,
+     * never an answer the app checked.
+     */
+    val ticks = mutableStateMapOf<String, Long>()
+
+    fun tick(key: String, on: Boolean) {
+        if (on) ticks[key] = currentTimeMillis() else ticks.remove(key)
+        markActive()
+        save()
+    }
+
     /** How many photographed papers got each deduction of the rubrics (tutor/CeleRiesenie.kt): "tretíkrát to isté". */
     val strhy = mutableStateMapOf<String, Int>()
 
@@ -149,7 +168,10 @@ class Store(private val file: StateFile) {
             resumeInstallUntil = o.optLong("resumeInstallUntil", 0L)
             for (k in KeptKeys) o.opt(k)?.let { kept[k] = it }
             o.optJSONObject("strhy")?.let { m -> m.keys().forEach { k -> strhy[k] = m.optInt(k) } }
-            o.optJSONArray("attempts")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).run { attempts += Attempt(getString("k"), getLong("t"), getBoolean("ok"), getBoolean("aided"), if (has("g")) optDouble("g") else null) } }
+            o.optJSONArray("attempts")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).run {
+                attempts += Attempt(getString("k"), getLong("t"), getBoolean("ok"), getBoolean("aided"), if (has("g")) optDouble("g") else null,
+                    optString("v").ifEmpty { null }, if (has("m")) optInt("m") else null, optInt("f", 0))
+            } }
             o.optJSONArray("mistakes")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).run { mistakes += Mistake(getString("k"), getString("title"), getString("detail"), getString("route"), getLong("t")) } }
             o.optJSONArray("mocks")?.let { a ->
                 for (i in 0 until a.length()) a.getJSONObject(i).run {
@@ -165,6 +187,7 @@ class Store(private val file: StateFile) {
             runCatching { o.optJSONArray("days")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { activeDays += it } } }
             // an install from before the day list: its answers say which days it learned on
             if (!o.has("days")) runCatching { (attempts.map { it.at } + mocks.map { it.at }).map { dayOf(it) }.distinct().sorted().forEach { activeDays += it } }
+            runCatching { o.optJSONObject("ticks")?.let { m -> m.keys().forEach { k -> ticks[k] = m.optLong(k) } } }
             runCatching { o.optJSONArray("unwritten")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { unwritten += it } } }
         }
     }
@@ -183,7 +206,8 @@ class Store(private val file: StateFile) {
         put("days", JSONArray(activeDays.toList()))
         if (cards.isNotEmpty()) put("cards", JSONObject().apply { cards.forEach { (k, v) -> put(k, JSONObject().put("s", v.step).put("d", v.due.toString()).put("f", v.seen.toString()).apply { if (v.miss > 0) put("m", v.miss) }) } })
         if (strhy.isNotEmpty()) put("strhy", JSONObject().apply { strhy.forEach { (k, v) -> put(k, v) } })
-        put("attempts", JSONArray().apply { attempts.forEach { put(JSONObject().put("k", it.key).put("t", it.at).put("ok", it.ok).put("aided", it.aided).apply { it.got?.let { g -> put("g", g) } }) } })
+        put("attempts", JSONArray().apply { attempts.forEach { put(JSONObject().put("k", it.key).put("t", it.at).put("ok", it.ok).put("aided", it.aided).apply { it.got?.let { g -> put("g", g) }; it.via?.let { v -> put("v", v) }; it.max?.let { m -> put("m", m) }; if (it.fixed > 0) put("f", it.fixed) }) } })
+        if (ticks.isNotEmpty()) put("ticks", JSONObject().apply { ticks.forEach { (k, v) -> put(k, v) } })
         put("mistakes", JSONArray().apply { mistakes.forEach { put(JSONObject().put("k", it.key).put("title", it.title).put("detail", it.detail).put("route", it.route).put("t", it.at)) } })
         put("mocks", JSONArray().apply { mocks.forEach { r -> put(JSONObject().put("paper", r.paper).put("t", r.at).put("total", r.total).put("max", r.max).put("got", JSONArray().apply { r.got.forEach { put(JSONArray(it)) } }).apply { if (r.nehodnotene.any { it.isNotEmpty() }) put("nehodnotene", JSONArray().apply { r.nehodnotene.forEach { put(JSONArray(it.sorted())) } }) }) } })
         put("reports", JSONArray().apply { reports.forEach { put(JSONObject().put("item", it.item).put("text", it.text).put("t", it.at)) } })
@@ -237,9 +261,10 @@ class Store(private val file: StateFile) {
 
     /* ---- learning record ---------------------------------------------------------------------------------- */
 
-    fun record(key: String, ok: Boolean, aided: Boolean, mistake: Mistake? = null, got: Double? = null) {
+    fun record(key: String, ok: Boolean, aided: Boolean, mistake: Mistake? = null, got: Double? = null, via: String? = null, max: Int? = null, fixed: Int = 0): Attempt {
         Telemetry.answer(key, ok, aided, history(key).size + 1, course.id, mistake?.title)
-        attempts += Attempt(key, currentTimeMillis(), ok, aided, got)
+        val a = Attempt(key, currentTimeMillis(), ok, aided, got, via, max, fixed)
+        attempts += a
         // written on paper at last (whatever came out): no longer put off
         unwritten.remove(key)
         // a skipped type checked once: right without help, it is known; wrong, it is learnt like any other
@@ -253,18 +278,25 @@ class Store(private val file: StateFile) {
             if (last.size == 2 && last.all { it.ok && !it.aided }) mistakes.removeAll { it.key == key }
         }
         save()
+        return a
+    }
+
+    /**
+     * The same answer, said again: a problem's verdict after a retake, a deduction taken back, its parts typed after the
+     * photo. It replaces [old] in place (keeping when it was), so one problem stays one answer; null when [old] is gone
+     * (cut from the record), then nothing is recorded twice either.
+     */
+    fun amend(old: Attempt, ok: Boolean, aided: Boolean, got: Double?, via: String?, max: Int?, fixed: Int): Attempt? {
+        val i = attempts.indexOfLast { it === old }.takeIf { it >= 0 } ?: return null
+        val a = old.copy(ok = ok, aided = aided, got = got, via = via, max = max, fixed = fixed)
+        if (a == old) return old
+        attempts[i] = a
+        save()
+        return a
     }
 
     fun history(key: String) = attempts.filter { it.key == key }
 
-    /**
-     * Mastered: the last answer and at least two in all were right without help. Aided ones never count. A type
-     * skipped with "Viem to" needs one: the check in review.
-     */
-    fun mastered(key: String): Boolean {
-        val h = history(key)
-        return h.isNotEmpty() && h.last().ok && !h.last().aided && h.count { it.ok && !it.aided } >= (if (key in vouched) 1 else 2)
-    }
 
     /**
      * "Viem to" is offered only for a type never tried: then one clean answer in review is a check made after the
