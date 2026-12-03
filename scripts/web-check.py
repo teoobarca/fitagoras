@@ -121,9 +121,9 @@ async def tap(page, name, wait: int = 900, exact: bool = False) -> None:
     await page.wait_for_timeout(wait)
 
 
-async def tap_in_list(page, name: str, wait: int = 900, role: str = "button") -> None:
+async def tap_in_list(page, name: str, wait: int = 900) -> None:
     """A tap at a button that may sit below the fold of a scrolling list: the wheel brings it into the window first."""
-    el = page.get_by_role(role, name=name).first
+    el = page.get_by_role("button", name=name).first
     await el.wait_for(state="attached", timeout=15000)
     height = page.viewport_size["height"]
     for _ in range(40):
@@ -401,7 +401,8 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
         # the photo counts for its part of the test's problem, and a part ticked off there is his and stays
         test = await problem3(ctx, url)
         check(await says(test, PART3_DONE, 8000), "po fotke je časť príkladu písomky „Ide ti“ s bodmi z fotky")
-        await tap_in_list(test, re.compile(r"^Viem to sám: Dva zvyšky"), 1200, role="checkbox")
+        # the tick box (screens/Pokrok.kt, TickBox): a checkbox on Android, a button in the web's accessibility tree
+        await tap_in_list(test, re.compile(r"^Viem to sám: Dva zvyšky"), 1200)
         ticked = await test.evaluate("localStorage.getItem('fitest.state') || ''")
         check('"ticks":{"kind:' in ticked and await says(test, PART3_TICKED, 3000), "odškrtnutá časť je zapísaná a ukáže sa ako vlastná značka („Odškrtnuté“)")
         await shot(test, f"{engine}-pokrok-odskrtnute")

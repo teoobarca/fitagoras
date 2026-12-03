@@ -63,6 +63,8 @@ enum class Zdroj { Zadane, Fotka, Papier, NaCas, ZPamati, Stare }
 data class Dokaz(
     val at: Long, val podiel: Double, val cisty: Boolean, val zdroj: Zdroj, val pomoc: Boolean = false,
     val body: Pair<Int, Int>? = null, val vratene: Int = 0, val kde: String? = null, val id: String,
+    /** [body] are the whole problem's (false: only some of its lines, a part graded on its own). */
+    val cely: Boolean = true,
 )
 
 /** How it goes, with what it is worth of a kind's points: [lo]..[hi], counted as [stred]. */
@@ -257,7 +259,7 @@ class Zaznam private constructor(val store: Store, val course: Course, private v
                         val l = lines.filter { it !in skip && it in p.checklist.indices }.ifEmpty { return null }
                         val g = l.sumOf { got.getOrNull(it) ?: 0 }; val of = l.sumOf { p.checklist[it].pts }
                         val share = (g.toDouble() / of.coerceAtLeast(1)).coerceIn(0.0, 1.0)
-                        return Dokaz(r.at, share, share >= CistyOd, Zdroj.NaCas, body = g to of, kde = paper.name, id = id)
+                        return Dokaz(r.at, share, share >= CistyOd, Zdroj.NaCas, body = g to of, kde = paper.name, id = id, cely = l.size == p.checklist.size)
                     }
                     // a definition or a proof a part asks goes by that part's own lines; the problem's kinds by the lines of
                     // its other parts (a definition marked right says nothing of the computing next to it)

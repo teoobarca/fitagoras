@@ -47,7 +47,7 @@ fun kedy(ms: Long, today: LocalDate = LocalDate.now()): String {
  * The newest solution in a few words, "celý príklad 9 z 10 b, dnes": points are the whole problem's, said so beside the
  * part's own "≈ 3 b".
  */
-fun naposledy(p: Pokrok): String? = p.dokazy.firstOrNull()?.let { d -> listOf((if (d.body != null) "celý príklad " else "") + d.vysledok(), kedy(d.at)).filter { it.isNotEmpty() }.joinToString(", ") }
+fun naposledy(p: Pokrok): String? = p.dokazy.firstOrNull()?.let { d -> listOf((if (d.body != null && d.cely) "celý príklad " else "") + d.vysledok(), kedy(d.at)).filter { it.isNotEmpty() }.joinToString(", ") }
 
 /** The state as a row says it: the app's word, then his tick ("Ide ti · odškrtnuté", only "Odškrtnuté"). */
 fun stavRiadku(p: Pokrok, pise: Boolean = false, ticked: Boolean = p.vlastne.tick != null): String = when {

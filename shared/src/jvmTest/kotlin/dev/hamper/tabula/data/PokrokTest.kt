@@ -207,6 +207,7 @@ class PokrokTest {
         s.mocks += dev.hamper.tabula.state.MockResult(paper.id, t0, got, got.flatten().sum(), paper.problems.sumOf { it.pts }, skip)
         val z = Zaznam.z(s, La1, "la1-test2")
         assertEquals("the definition he marked goes", Stav.Ide, z.kluc("concept:ln").stav)
+        assertTrue("its points are its own lines', not the whole problem's", !dev.hamper.tabula.screens.naposledy(z.kluc("concept:ln"))!!.startsWith("celý príklad"))
         assertEquals("the definition left ungraded says nothing", Stav.Nic, z.kluc("concept:suradnice").stav)
         assertTrue("nothing of the ungraded problems", z.kluc("proof:p-lzlk").dokazy.isEmpty())
     }
