@@ -834,13 +834,14 @@ fun powerProductExercise(t: PowerProductTask): Exercise {
     val parts = ArrayList<(List<Any>) -> Part>()
     parts += { _ -> Part("Odpoveď:", Answer.Choice(listOf("Áno", "Nie"), if (yes) 0 else 1,
         mm(if (yes) "Áno, napríklad §$exampleTex§: §${t.leftTex()}=${t.sizeTex(ex!!.first, ex.second)}§ a §${t.condCheck(ex.first, ex.second)}§." else "Nie. $noneWhy"),
-        mapOf((if (yes) 1 else 0) to mm(if (yes) "Také množiny existujú: §$exampleTex§ dáva §${t.leftTex()}=${t.sizeTex(ex!!.first, ex.second)}§ a §${t.condCheck(ex.first, ex.second)}§." else noneWhy)))) }
-    if (yes) parts += { _ -> Part("Príklad: veľkosti §|A|§ a §|B|§ takých množín.".let(::mm), Answer.Numbers(listOf("|A|", "|B|"), null, listOf(Frac.of(ex!!.first), Frac.of(ex.second)),
+        mapOf((if (yes) 1 else 0) to mm(if (yes) "Také množiny existujú: §$exampleTex§ dáva §${t.leftTex()}=${t.sizeTex(ex!!.first, ex.second)}§ a §${t.condCheck(ex.first, ex.second)}§." else noneWhy))),
+        aim = 2, hint = mm("Prelož rovnosť na rovnicu pre §|A|§ a §|B|§, vypíš všetky jej riešenia a pri každom over §$cond§.")) }
+    if (yes) parts += { _ -> Part("Príklad: veľkosti §|A|,|B|\\in\\mathbb{N}_0§ takých množín.".let(::mm), Answer.Numbers(listOf("|A|", "|B|"), null, listOf(Frac.of(ex!!.first), Frac.of(ex.second)),
         mm("Vyhovuje ktorákoľvek z dvojíc §" + good.joinToString(",\\ ") { "(${it.first},${it.second})" } + "§."),
         diagnose = { g ->
-            val a = g[0].let { if (it.isInt && it.num in 0..62) it.num else -1L }; val b = g[1].let { if (it.isInt && it.num in 0..62) it.num else -1L }
+            val a = g[0].let { if (it.isInt && it.num in 0..100_000) it.num else -1L }; val b = g[1].let { if (it.isInt && it.num in 0..100_000) it.num else -1L }
             mm(when {
-                a < 0 || b < 0 -> "Veľkosti množín sú celé čísla od §0§."
+                a < 0 || b < 0 -> if (g.all { it.isInt && it.num >= 0 }) "Také veľké množiny dajú oveľa viac než §$n§." else "Veľkosti množín sú celé čísla od §0§."
                 t.size(a, b) == null -> "Rovnica nesedí: pre §|A|=$a§, §|B|=$b§ vyjde oveľa viac než §$n§."
                 t.size(a, b) != n -> "Rovnica nesedí: §${t.leftTex()}=${t.sizeTex(a, b)}\\neq $n§."
                 else -> "Rovnica sedí, ale podmienka nie: §${t.condCheck(a, b)}§. Vyhovujú §" + good.joinToString(",\\ ") { "(${it.first},${it.second})" } + "§."

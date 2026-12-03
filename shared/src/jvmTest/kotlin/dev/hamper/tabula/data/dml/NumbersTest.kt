@@ -602,7 +602,6 @@ class NumbersTest {
             fun numbers(label: String) = parts.map { it.answer }.filterIsInstance<Answer.Numbers>().firstOrNull { it.labels.first() == label }
             assertEquals(listOf(Frac.of(b / gcd(a, b)), Frac.of(a / gcd(a, b))), numbers("s")!!.expected)
             assertEquals(listOf(Frac.of(pos.size.toLong())), numbers("\\text{počet}")!!.expected)
-            if (pos.isNotEmpty()) assertEquals(listOf(Frac.of(pos[0].first), Frac.of(pos[0].second)), numbers("x")!!.expected) else assertNull(numbers("x"))
             val choice = parts.map { it.answer }.filterIsInstance<Answer.Choice>().single()
             assertEquals("seed $seed $t", if (divX.isEmpty()) 1 else 0, choice.correct)
             if (divX.isNotEmpty()) {

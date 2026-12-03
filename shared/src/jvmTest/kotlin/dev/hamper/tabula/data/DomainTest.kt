@@ -11,7 +11,7 @@ import kotlin.random.Random
 /** Domains belong to the premise, never to a revealed answer (ZASADY, Teleso a obor v zadaní). */
 class DomainTest {
     private val concrete = Regex("""\\begin\{[pbv]?matrix(?:\|\d+)?\}\s*-?\d|\(\s*-?\d+\s*,\s*-?\d+|\d+x\s*\+\s*\d+y\s*=""")
-    private val numberDomain = Regex("""\\mathbb\{[RZNCQ]\}|[ℝℤℕℂℚ]|(?i:celočísel|celých čísel|reáln|diofant|diophant|lineární kongruenc|lineárn[ae] kongruenc)|\\pmod|modulo(?:\s|§|\$)+\d+""")
+    private val numberDomain = Regex("""\\mathbb\{[RZNCQ]\}|[ℝℤℕℂℚ]|(?i:celočísel|celých čísel|přirozená čísla|reáln|diofant|diophant|lineární kongruenc|lineárn[ae] kongruenc)|\\pmod|modulo(?:\s|§|\$)+\d+""")
     private val fieldDomain = Regex("""\\mathbb\{[RQC]\}|\\mathbb\{Z\}_|[ℝℂℚ]|ℤ[_₀-₉]|\\in\s*T|T\^|(?i:reáln|nad.*teles|nad.*těles)""")
     private val integerContract = Regex("""\\(?:gcd|lcm|varphi|bmod)|(?i:nesúdeliteľ|nesouděln|Euklid|Bézout|REA|[Nn]ejvětší společný dělitel|delenie so zvyškom|dělení se zbytkem)""")
 

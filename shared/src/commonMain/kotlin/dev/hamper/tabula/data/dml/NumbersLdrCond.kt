@@ -17,7 +17,7 @@ private fun tx(s: String) = s.replace('§', '$')
 private fun p(n: Long) = if (n < 0) "($n)" else "$n"
 private fun sk(n: Long, one: String, few: String, many: String) = "§$n§ " + when { n == 1L -> one; n in 2..4 -> few; else -> many }
 private fun nums(labels: List<String>, expected: List<Long>, shown: String, diag: (List<Long>) -> String) =
-    Answer.Numbers(labels, null, expected.map { Frac.of(it) }, tx(shown), diagnose = { g -> tx(diag(g.map { if (it.isInt) it.num else Long.MIN_VALUE })) })
+    Answer.Numbers(labels, null, expected.map { Frac.of(it) }, tx(shown), diagnose = { g -> if (g.any { !it.isInt || kotlin.math.abs(it.num) > 1_000_000_000L }) "Zadaj celé čísla, ako vyšli z rovnice." else tx(diag(g.map { it.num })) })
 
 /** The method: all solutions, the positive ones, the ones with x divisible by m. */
 val TcLdrCondPostup = postup(
@@ -121,17 +121,6 @@ fun tcLdrCond(task: TcLdrCondTask): Exercise {
             else -> "Z §${lin(x0, s, "k")}\\geq 1§ je §k\\geq ${task.kLo}§, z §${lin(y0, -t, "k")}\\geq 1§ je §k\\leq ${task.kHi}§; " + (if (pos.isEmpty()) "taký celý §k§ nie je." else "to je " + sk(pos.size.toLong(), "hodnota", "hodnoty", "hodnôt") + " §k§.")
         }
     }, aim = 1, hint = tx("Do §x\\geq 1§ a §y\\geq 1§ dosaď všeobecné riešenie; dostaneš dve nerovnosti pre celé §k§.")) }
-    if (pos.isNotEmpty()) {
-        val (px, py) = pos.minByOrNull { it.first }!!
-        parts += { _ -> Part(tx("Kladné riešenie s najmenším §x§:"), nums(listOf("x", "y"), listOf(px, py), "§(x,y)=($px,$py)§") { gv ->
-            val v = gv[0] * a + gv[1] * b
-            when {
-                v != c -> "Nie je to riešenie: §$a\\cdot ${p(gv[0])}+$b\\cdot ${p(gv[1])}=$v\\neq $c§."
-                gv[0] < 1 || gv[1] < 1 -> "Je to riešenie, ale nie kladné: kladné znamená §x\\geq 1§ aj §y\\geq 1§."
-                else -> "Je to kladné riešenie, len §x§ nie je najmenšie: §($px,$py)§ má §x=$px§."
-            }
-        }, aim = 1, hint = tx("Najmenšie §x§ je pri najmenšom prípustnom §k=${task.kLo}§.")) }
-    }
     parts += { _ -> Part(tx("Existuje riešenie s §x§ deliteľným §$m§?"), Answer.Choice(listOf("Áno", "Nie"), if (div != null) 0 else 1,
         tx(if (div != null) "Áno: §$m\\mid x§ znamená §${Terms.times(task.ca, "k")}\\equiv ${task.cb}\\pmod{$m}§, a tá má riešenie, lebo §\\gcd(${task.ca},$m)=${task.h}§ delí §${task.cb}§ (Věta 6.17)." else
             "Nie: §$m\\mid x§ znamená §${Terms.times(task.ca, "k")}\\equiv ${task.cb}\\pmod{$m}§, a tá nemá riešenie, lebo §\\gcd(${task.ca},$m)=${task.h}§ nedelí §${task.cb}§ (Věta 6.17)."),
@@ -178,7 +167,7 @@ fun tcLdrCond(task: TcLdrCondTask): Exercise {
                 end(tx("Riešenia s §x§ deliteľným §$m§ neexistujú."))
             } else {
                 val (k1, mm) = kc
-                if (mm == 1L) divAim(tx("Pravá aj ľavá strana sú modulo §$m§ nulové, preto vyhovuje každé §k\\in\\mathbb{Z}§: každé riešenie má §x§ deliteľné §$m§."))
+                if (mm == 1L) divAim(tx("Pravá aj ľavá strana sú modulo §$m§ nulové, preto vyhovuje každé §k\\in\\mathbb{Z}§: každé riešenie má §x§ deliteľné §$m§."), "k=j,\\quad j\\in\\mathbb{Z}")
                 else {
                     val a1 = task.ca / task.h; val b1 = task.cb / task.h
                     val inv = inverse(a1, mm)!!
