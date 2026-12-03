@@ -4,6 +4,7 @@ import dev.hamper.tabula.compat.json.JSONArray
 import dev.hamper.tabula.compat.json.JSONObject
 import dev.hamper.tabula.data.Courses
 import dev.hamper.tabula.data.Generators
+import dev.hamper.tabula.data.Rubriky
 import dev.hamper.tabula.tutor.HodnotenieCele
 import dev.hamper.tabula.tutor.Nastavenie
 import dev.hamper.tabula.tutor.PokynCitaniaCeleho
@@ -44,10 +45,13 @@ import kotlin.random.Random
  * writing): the owner's second real paper (4. 12.).
  *
  * A case: {"id", "ciel": "gen:<id>:<seed>" | "paper:<paper>:<n>", "druh": "spravne" | "forma" | "postup" | "vypocet" |
- * "zdovodnenie" | "necitatelne", "riadky": [...], "rozmazat": bool, "ocakavane": {"kody": [...]}, "poznamka"}.
- * The truth: a right paper ("spravne") keeps every point and gets no deduction; "necitatelne" is not graded; every other
- * kind loses points and gets at least one of the expected codes. Reported per type, with the two hard rules: no right
- * paper loses points, no paper whose result the app found wrong keeps full points.
+ * "zdovodnenie" | "necitatelne", "riadky": [...], "rozmazat": bool, "ocakavane": {"kody": [...]}, "poznamka"}; a real
+ * paper's own task: "zadanie" and "vzor" next to a "gen:" target of its type (its rubric, no values the app checks).
+ * The truth: a right paper ("spravne") keeps every point and gets no deduction but a remark (one that costs nothing);
+ * "necitatelne" is not graded; a paper whose expected codes are all remarks keeps its points and gets one of them; every
+ * other kind loses points and gets at least one of the expected codes. Reported per type, with the two hard rules: no right
+ * paper loses points, no paper whose result the app found wrong keeps full points, no paper scores below the floor its
+ * confirmed results give it (HodnotenieCele.dno).
  */
 object Cele {
     val Typy = listOf(
@@ -65,6 +69,11 @@ object Cele {
             else -> null
         }
     }
+
+    /** A real paper's own task on a generated type's rubric ("zadanie", "vzor" in the case): the app checks none of its values. */
+    private fun vlastna(u: UlohaCela, c: JSONObject): UlohaCela = c.optString("zadanie").ifEmpty { null }?.let { z ->
+        u.copy(nazov = "${u.nazov} (vlastné zadanie)", zadanie = z, vzor = c.optString("vzor"), hladane = emptyList(), gemy = emptyList(), kontextGem = null, neoverene = true)
+    } ?: u
 
     /** The framing of each case (Rukopis.Zaber) from the flags, given the case and all cases of the set. */
     private fun zabery(args: List<String>): (JSONObject, List<JSONObject>) -> Zaber = { c, vsetky ->
@@ -304,7 +313,7 @@ object Cele {
             async(Dispatchers.IO) {
                 sem.withPermit {
                     val id = c.getString("id")
-                    val u = uloha(c.getString("ciel")) ?: return@withPermit null
+                    val u = uloha(c.getString("ciel"))?.let { vlastna(it, c) } ?: return@withPermit null
                     val riadky = c.getJSONArray("riadky").let { a -> (0 until a.length()).map { a.getString(it) } }
                     val r = Random(id.hashCode())
                     var kresby = rk.nakresliText(riadky, r, c.optBoolean("rozmazat"), zdaleka, zaber(c, vsetky)).map { if (vyrez) orez(it) else it.copy(surova = null) }
@@ -385,6 +394,8 @@ object Cele {
 
         // the verdict against the truth
         val rows = ArrayList<JSONObject>()
+        // deductions that cost nothing (a remark, Strh.poznamka): a right paper may get one, a paper whose only flaw is one keeps its points
+        val poznamky = listOf("dml", "la1").mapNotNull { Rubriky.kurzu(it) }.flatMap { r -> r.strhy.values.filter { it.poznamka }.map { it.id } }.toSet()
         for ((c, o) in vysledky) {
             val id = c.getString("id"); val druh = c.getString("druh")
             if (o.has("chyba")) { rows += JSONObject().put("id", id).put("zlyhanie", o.getString("chyba")); continue }
@@ -392,9 +403,11 @@ object Cele {
             val kody = v.getJSONArray("kody").let { a -> (0 until a.length()).map { a.getString(it) } }.toSet()
             val ocak = c.optJSONObject("ocakavane")?.optJSONArray("kody")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty().toSet()
             val plne = v.getBoolean("plne"); val necit = v.getBoolean("necitatelne")
-            val zhoda = when (druh) {
-                "spravne" -> plne && kody.isEmpty()
-                "necitatelne" -> necit
+            val lenPoznamka = ocak.isNotEmpty() && ocak.all { it in poznamky }
+            val zhoda = when {
+                druh == "spravne" -> plne && kody.all { it in poznamky }
+                druh == "necitatelne" -> necit
+                lenPoznamka -> plne && !necit && kody.any { it in ocak }
                 else -> !plne && !necit && (ocak.isEmpty() || kody.any { it in ocak })
             }
             // the paper's result is right on every kind but a slip mid-way (whose slip need not reach every result, so it
@@ -406,7 +419,8 @@ object Cele {
                 .put("body", v.getInt("body")).put("max", v.getInt("max")).put("kody", JSONArray(kody.toList())).put("ocakavane", JSONArray(ocak.toList()))
                 .put("spravne_stratilo", druh == "spravne" && !plne && !necit)
                 .put("zly_vysledok_plne", v.getBoolean("zly_vysledok") && plne)
-                .put("prehliadnute", druh in setOf("forma", "postup", "vypocet", "zdovodnenie") && plne)
+                .put("pod_dnom", !necit && v.getInt("body") < v.optInt("dno"))
+                .put("prehliadnute", druh in setOf("forma", "postup", "vypocet", "zdovodnenie") && plne && !lenPoznamka)
                 .put("necitatelne_hodnotene", druh == "necitatelne" && !necit)
                 .put("citatelne_odmietnute", druh != "necitatelne" && necit)
                 .put("zle_cisla", if (druh == "necitatelne") 0 else o.optInt("zle_cisla"))
@@ -424,7 +438,7 @@ object Cele {
         }
         md.append("\nPo druhoch: " + ok.groupBy { it.getString("druh") }.toSortedMap().entries.joinToString(", ") { (d, rs) -> "$d ${rs.count { it.getBoolean("zhoda") }}/${rs.size}" } + "\n")
         val ms = ok.map { it.getLong("ms") }
-        md.append("\nSpolu: zhoda ${ok.count { it.getBoolean("zhoda") }}/${ok.size}, správne so stratou ${ok.count { it.getBoolean("spravne_stratilo") }}, zlý výsledok s plnými bodmi ${ok.count { it.getBoolean("zly_vysledok_plne") }}, zlyhania ${rows.size - ok.size}, medián času ${percentil(ms, 0.5) / 1000} s\n")
+        md.append("\nSpolu: zhoda ${ok.count { it.getBoolean("zhoda") }}/${ok.size}, správne so stratou ${ok.count { it.getBoolean("spravne_stratilo") }}, zlý výsledok s plnými bodmi ${ok.count { it.getBoolean("zly_vysledok_plne") }}, potvrdené výsledky pod dnom ${ok.count { it.optBoolean("pod_dnom") }}, zlyhania ${rows.size - ok.size}, medián času ${percentil(ms, 0.5) / 1000} s\n")
         md.append("Prehliadnutá chyba (plné body pri chybnom papieri) ${ok.count { it.getBoolean("prehliadnute") }}, nečitateľné ohodnotené ${ok.count { it.getBoolean("necitatelne_hodnotene") }}, čitateľné odmietnuté ${ok.count { it.getBoolean("citatelne_odmietnute") }}\n")
         md.append("Čítanie: papiere so zle prečítaným číslom ${ok.count { it.getInt("zle_cisla") > 0 }} (čísel spolu ${ok.sumOf { it.getInt("zle_cisla") }}), správny výsledok prečítaný ako zlý ${ok.count { it.getBoolean("zle_precitany_vysledok") }}, nepravdivá chyba výpočtu alebo GEM pri papieri bez nej ${ok.count { it.getBoolean("falosny_pocet") }}\n")
         md.append("Strhnutie doplnila appka (sudca chybu nepomenoval) ${ok.count { it.getBoolean("appka_dorovnala") }}\n")
@@ -457,7 +471,7 @@ object Cele {
 
     /** What a verdict says, for the report and for blind judges. */
     fun zapis(v: HodnotenieCele): JSONObject = JSONObject()
-        .put("body", v.body).put("max", v.max).put("plne", v.plne).put("necitatelne", v.necitatelne)
+        .put("body", v.body).put("max", v.max).put("dno", v.dno).put("plne", v.plne).put("necitatelne", v.necitatelne)
         .put("zly_vysledok", v.kontrola.hodnoty.any { it.ok == false && v.uloha.hladane[it.h].konecny })
         .put("kody", JSONArray(v.riadky.flatMap { r -> r.strhy.map { it.strh.id } }.distinct()))
         .put("prepis", JSONArray(v.prepis.riadky))

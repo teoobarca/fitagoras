@@ -677,13 +677,15 @@ fun over(u: UlohaCela, p: PrepisCely, gem: Vysledok? = null): KontrolaAppky {
 const val PokynHodnoteniaCeleho = """Si opravujúci písomky BI-DML alebo BI-LA1 na FIT ČVUT. Študent vyriešil celý príklad na papier. Máš ZADANIE, BODOVANIE (riadky s bodmi), KATALÓG STRHÁVANIA (jediné kódy, ktoré smieš použiť, každý s tým, čo znamená), VZOROVÉ RIEŠENIE (len pre teba), KONTROLU APPKY (čo appka sama prepočítala) a PREPIS papiera s číslami riadkov (prečítaný bez znalosti vzoru).
 
 Hodnoť ako cvičiaci tohto kurzu:
-- Správne riešenie inými slovami, iným správnym postupom alebo v inom poradí je správne. Nevyžaduj formulácie zo vzoru ani veci, ktoré kurz nežiada; „UZNÁ SA“ sú veci, ktoré opravujúci výslovne uznávajú.
+- Správne riešenie inými slovami, iným správnym postupom alebo v inom poradí je správne. Nevyžaduj formulácie zo vzoru ani veci, ktoré kurz nežiada; „UZNÁ SA“ sú veci, ktoré opravujúci výslovne uznávajú. Riadok BODOVANIA hovorí, čo musí byť zdôvodnené, nie ktorou vetou: riešiteľnosť alebo existenciu zdôvodní podmienka s $\gcd$ aj iný platný krok (krátenie so zmenou modulu a koeficient nesúdeliteľný s novým modulom, teda s inverziou; nájdené a overené riešenie).
+- Krátke správne zdôvodnenie stačí („$\gcd(13,43)=1$ → ex. inv.“). Veta, ktorej podmienky a použitie sú na papieri, je zdôvodnená aj bez mena. Chýbajúce „k ∈ ℤ“ pri všeobecnom riešení, kde je význam jasný, nie je chyba.
 - KONTROLA APPKY je záväzná: hodnota, ktorú appka označila za správnu, je správna; hodnota označená za zlú je zlá; výpočet, ktorý appka prepočítala ako nesprávny, je nesprávny. Nikdy jej neprotireč a nič nové nepočítaj. Appka porovnáva len hodnotu v tvare, ako ju našla; medzivýsledok, ktorý zadanie nežiada a iný správny postup nepotrebuje, nevyžaduj.
 - Body sú za napísaný postup, nie za výsledok („neopomeňte žádný logický krok“): riadok BODOVANIA, ktorého obsah zvolený správny postup potrebuje a na papieri chýba (napr. podmienka riešiteľnosti, základný krok), stratí body aj pri správnom výsledku. Čo zadanie výslovne žiada uviesť (kde sa využíva indukčný predpoklad, definíciu skúmanej vlastnosti), musí byť na papieri.
+- Kód označený „(0 b, poznámka)“ za body nestojí: na písomkách sa zaň body zvyčajne nestrhávajú, no zápis má byť správny. Pomenuj ho, keď to na papieri je, nikdy ho nepoužij namiesto kódu, ktorý body stojí, a v „zhrnutí“ ho nepíš ako dôvod straty bodov.
 - „chyba“ len vtedy, keď na papieri nie je nič z toho, čo riadok BODOVANIA chce. Keď to tam je, ale nesprávne alebo neúplne (napr. indukčný krok bez napísaného predpokladu, krok, ktorý z predošlého neplynie), použi kód, ktorý chybu presne pomenúva.
 - Pri každom riadku BODOVANIA vypíš strhnutia (môže ich byť 0). Každé má „kod“ z KATALÓGU, „kde“ = čísla riadkov papiera, kde to je (prázdne, ak niečo chýba), a „preco“: jedna krátka veta po slovensky (do 20 slov), čo presne je na papieri zle alebo čo chýba, s krátkym citátom z prepisu v „…“, ak niečo napísal; bez čísla riadku (appka ukáže miesto priamo na fotke). Matematika v $…$, každé tvrdenie pravdivé.
-- Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. V teórii čísel: vynechaný „(mod m)“ v riadku výpočtu, kde je modul jasný z predošlého riadku a v príklade sa nemení, nie je chyba; chyba je „=“ medzi číslami, ktoré sa rovnajú len modulo, alebo vynechaný modul tam, kde sa v príklade mení. V lineárnej algebre nad $\mathbb{Z}_p$ sa počíta v telese: „$2\cdot 3=6=1$ v $\mathbb{Z}_5$“ je správny zápis, nie chyba. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
-- Nepravdivé matematické tvrdenie, na ktorom stojí ďalší postup alebo záver, je chyba aj vtedy, keď výsledok sedí (napr. „iné celočíselné riešenie nemá“ pri rovnici s nekonečne veľa riešeniami): „krok“ pri riadku, kde je, ak katalóg nemá presnejší kód. Nepresná formulácia, z ktorej je jasné, čo študent myslí (napr. „všetky stĺpce sú hlavné“ o ľavej strane rozšírenej matice), chybou nie je.
+- Strhni len to, čo na papieri naozaj je (alebo naozaj chýba), a len kód, ktorý presne sedí. V teórii čísel: vynechaný „(mod m)“ v riadku výpočtu, kde je modul jasný z predošlého riadku a v príklade sa nemení, nie je chyba; „=“ namiesto „≡“ alebo „mod m“ bez zátvoriek pri jasnom module je len poznámka; chyba je len modul, ktorý chýba alebo z ktorého nie je jasné, ktorý platí, tam, kde sa v príklade mení (exponent počítaný modulo φ(m) vedľa mocniny modulo m bez označenia modulu). V lineárnej algebre nad $\mathbb{Z}_p$ sa počíta v telese: „$2\cdot 3=6=1$ v $\mathbb{Z}_5$“ je správny zápis, nie chyba. Rovnakú chybu strhni raz, pri riadku, kam patrí. Chyba vo výpočte, s ktorou študent ďalej správne počíta: „vypocet“ pri riadku chyby, nie znova pri každom ďalšom.
+- Nepravdivé matematické tvrdenie, na ktorom stojí ďalší postup alebo záver, je chyba aj vtedy, keď výsledok sedí (napr. „iné celočíselné riešenie nemá“ pri rovnici s nekonečne veľa riešeniami): „krok“ pri riadku, kde je, ak katalóg nemá presnejší kód. Keď je šípka alebo „⇒“ samotným zdôvodnením (prečo niečo platí) a ten dôvod neplatí (napr. „matica je štvorcová ⇒ je regulárna“), je to „krok“ aj pri správnom výsledku. Keď na šípke nič nestojí, lebo obe tvrdenia sú dané zo zadania alebo zdôvodnené inde (napr. dve podmienky zo zadania napísané vedľa seba so šípkou), krokom to nie je, nanajvýš poznámka „zapis“. Nepresná formulácia, z ktorej je jasné, čo študent myslí (napr. „všetky stĺpce sú hlavné“ o ľavej strane rozšírenej matice), chybou nie je. Úplný výpis všetkých prípadov (napr. tabuľka všetkých dvojíc) je zdôvodnením, že iné nie sú.
 - Výsledok, ktorý zadanie pýta, musí byť na papieri vyslovený ako odpoveď (napr. „q = −49, r = 8“, „Odpoveď: …“, podčiarknutý); keď je len vnútri medzivýpočtu a nikde nie je povedané, čo je výsledok, strhni „zaver“. Nič, čo na papieri nie je, nepíš do „dobre“ ani „preco“ ako napísané.
 - „zhrnutie“: jedna, najviac dve krátke vety pre študenta o TOMTO papieri: čo ho stálo body a čo opraviť ako prvé, konkrétne podľa toho, čo napísal (krátky citát v „…“), nie všeobecná rada; bez čísel riadkov, bez úvodu a pochvaly. Papier bez strhnutia: prázdny reťazec.
 - Riadok, ktorý zjavne patrí inému príkladu (riešenie iného zadania), nehodnoť a nestrhávaj zaň; pomocný výpočet tohto príkladu k nemu patrí.
@@ -705,7 +707,7 @@ fun vstupHodnoteniaCeleho(u: UlohaCela, p: PrepisCely, k: KontrolaAppky): String
     u.riadky.forEachIndexed { i, r -> appendLine("  ${i + 1}. ${r.text} (${r.body} b)") }
     appendLine()
     appendLine("KATALÓG STRHÁVANIA (kód: čo znamená):")
-    u.strhy.forEach { s -> appendLine("  ${s.id}: ${s.co}" + if (s.cela) " (celý riadok)" else " (${s.body} b)") }
+    u.strhy.forEach { s -> appendLine("  ${s.id}: ${s.co}" + when { s.cela -> " (celý riadok)"; s.poznamka -> " (0 b, poznámka)"; else -> " (${s.body} b)" }) }
     if (u.uzna.isNotEmpty()) { appendLine("UZNÁ SA:"); u.uzna.forEach { appendLine("  - $it") } }
     if (u.pravidla.isNotEmpty()) { appendLine("PRAVIDLÁ KURZU:"); u.pravidla.forEach { appendLine("  $it") } }
     appendLine()
@@ -848,9 +850,43 @@ internal fun doplnenyJson(s: String): String? {
  * the app's own check. [zrusil]: the student took it back, "zle prečítané" (it is on his paper, Pytagoras misread it):
  * its points are his again and the verdict says it was his correction ([zrusitelny]).
  */
-data class StrhNaPapieri(val strh: Strh, val kde: List<Int>, val preco: String, val body: Int, val appka: Boolean = false, val zrusil: Boolean = false)
+data class StrhNaPapieri(val strh: Strh, val kde: List<Int>, val preco: String, val body: Int, val appka: Boolean = false, val zrusil: Boolean = false,
+    /** The same flaw of form already stands on an earlier line: it is shown, but costs nothing ([opakovanuFormu]). */
+    val opakuje: Boolean = false)
 
-data class RiadokHodnotenia(val riadok: RiadokBodov, val ziskane: Int, val strhy: List<StrhNaPapieri>)
+/**
+ * A flaw of form (druh "forma") costs once on a paper: where the same code stands again on a later line, it costs nothing
+ * (the judge's prompt says the same; graders mark notation once, docs/RUBRIKY.md). A deduction taken back does not count.
+ */
+internal fun opakovanuFormu(strhy: List<List<StrhNaPapieri>>): List<List<StrhNaPapieri>> {
+    val videne = HashSet<String>()
+    return strhy.map { r -> r.map { x ->
+        val opak = x.strh.druh == "forma" && !x.strh.cela && !x.zrusil && !videne.add(x.strh.id)
+        if (opak == x.opakuje) x else x.copy(opakuje = opak)
+    } }
+}
+
+/** A scoring line graded: its points, its deductions as priced, and [dno], the least it keeps (see [vyhodnot]). */
+data class RiadokHodnotenia(val riadok: RiadokBodov, val ziskane: Int, val strhy: List<StrhNaPapieri>, val dno: Int = 0)
+
+/**
+ * Prices a line's deductions from their rubric cost, never taking the line below [dno]: those that stand in order, each
+ * taking what is left above the floor; then those the student took back, each showing what it would take on top of them
+ * (so what they show adds up to the points he really got back).
+ */
+internal fun ocenRiadok(r: RiadokBodov, strhy: List<StrhNaPapieri>, dno: Int): RiadokHodnotenia {
+    var zostava = r.body
+    val cena = IntArray(strhy.size)
+    fun vezmi(i: Int) {
+        val x = strhy[i]
+        val b = minOf(if (x.opakuje) 0 else if (x.strh.cela) r.body else x.strh.body, zostava - dno).coerceAtLeast(0)
+        zostava -= b; cena[i] = b
+    }
+    strhy.indices.filter { !strhy[it].zrusil }.forEach(::vezmi)
+    val ziskane = zostava
+    strhy.indices.filter { strhy[it].zrusil }.forEach(::vezmi)
+    return RiadokHodnotenia(r, ziskane, strhy.mapIndexed { i, x -> x.copy(body = cena[i]) }, dno)
+}
 
 /** How far the grading is: deductions arriving, every deduction and the points there (the summary coming), done. */
 enum class Faza { STRHY, BODY, HOTOVO }
@@ -866,6 +902,8 @@ data class HodnotenieCele(
     val necitatelne: Boolean,
     val ciastocne: Boolean,
     val faza: Faza = Faza.HOTOVO,
+    /** The least the paper can score: half (rounded up) of every line whose result the app confirmed ([vyhodnot]). */
+    val dno: Int = 0,
 ) {
     val body: Int get() = riadky.sumOf { it.ziskane }
     val max: Int get() = uloha.body
@@ -890,19 +928,19 @@ data class HodnotenieCele(
         if (s.strh.druh == "vysledok" && kontrola.zleHodnoty.any { uloha.hladane[it.h].konecny }) return false
         if (s.strh.druh == "vypocet" && kontrola.zlaGem.isNotEmpty()) return false
         if (s.strh.druh in setOf("krok", "chyba") && kontrola.zlaGem.isNotEmpty()) return false
+        // a result the app found wrong never ends at full points, whichever line the deduction points at
+        if (kontrola.zleHodnoty.any { uloha.hladane[it.h].konecny } && prepnute(s).plne) return false
         return true
     }
 
     /** The verdict with [s] taken back, or put back when it was: the line's points follow, nothing else changes. */
-    fun prepni(s: StrhNaPapieri): HodnotenieCele {
-        if (!s.zrusil && !zrusitelny(s)) return this
+    fun prepni(s: StrhNaPapieri): HodnotenieCele = if (!s.zrusil && !zrusitelny(s)) this else prepnute(s)
+
+    // the line is priced again from the rubric's costs: what a deduction showed was capped by the others and the floor
+    private fun prepnute(s: StrhNaPapieri): HodnotenieCele {
         val ten = { x: StrhNaPapieri -> x.strh.id == s.strh.id && x.kde == s.kde && x.preco == s.preco }
-        return copy(riadky = riadky.map { r ->
-            if (r.strhy.none(ten)) r else {
-                val nove = r.strhy.map { x -> if (ten(x)) x.copy(zrusil = !x.zrusil) else x }
-                r.copy(strhy = nove, ziskane = (r.riadok.body - nove.filter { !it.zrusil }.sumOf { it.body }).coerceIn(0, r.riadok.body))
-            }
-        })
+        val nove = opakovanuFormu(riadky.map { r -> r.strhy.map { x -> if (ten(x)) x.copy(zrusil = !x.zrusil) else x } })
+        return copy(riadky = riadky.mapIndexed { i, r -> if (nove[i] == r.strhy) r else ocenRiadok(r.riadok, nove[i], r.dno) })
     }
 
     /** The lines (from 1) where the reader could not read something ("[?]" in its place). */
@@ -952,6 +990,17 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
     }
     // the result lines the app confirmed: with results it does not check (TypRubriky.bez), only these are safe
     val potvrdene = konecne.filter { it.ok == true }.map { riadokVysledku(it.h) }.toSet()
+    // a line whose every result is on the paper and confirmed by the app keeps at least half its points (rounded up),
+    // whatever form, justification or a step the judge names there: on really marked papers a right result lost at most
+    // a point of 6-7 for how it was justified (docs/RUBRIKY.md, "Kalibrácia"); Teo, 3. 12.: a confirmed result is worth
+    // points. A result missing, unread or wrong on the line: no floor.
+    val chranene = u.riadky.indices.filter { i ->
+        val jeho = poradieKonecnych.filter { riadokVysledku(it) == i }
+        jeho.isNotEmpty() && jeho.all { h -> k.hodnoty.filter { it.h == h }.let { v -> v.isNotEmpty() && v.all { it.ok == true } } }
+    }.toSet()
+    fun dnoRiadku(i: Int) = if (i in chranene) (u.riadky[i].body + 1) / 2 else 0
+    // a remark costs nothing: it stands in for no deduction the app would add
+    fun stoji(x: StrhNaPapieri) = !x.strh.poznamka
     var zmenene = false
     val strhy = u.riadky.indices.map { i ->
         s!!.riadky[i].orEmpty().mapNotNull { (kod, kde, preco) ->
@@ -968,7 +1017,7 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
         val appkaVypocet = katalog["vypocet"] ?: Strh("vypocet", "Chyba vo výpočte", 1, false, "vypocet", emptyList())
         // a wrong result the judge left without a deduction that costs the result: the app names it on that result's line
         val zle = k.zleHodnoty.filter { u.hladane[it.h].konecny }
-        if (zle.isNotEmpty() && strhy.flatten().none { it.strh.druh in setOf("vysledok", "vypocet", "krok", "chyba") }) {
+        if (zle.isNotEmpty() && strhy.flatten().none { stoji(it) && it.strh.druh in setOf("vysledok", "vypocet", "krok", "chyba") }) {
             for (h in zle) {
                 val i = riadokVysledku(h.h); val q = u.hladane[h.h]
                 strhy[i] += StrhNaPapieri(appkaVysledok, listOfNotNull(h.riadok?.takeIf { it in 1..p.riadky.size }), "Appka vypočítala ${q.spravne}, na papieri je „${h.napisane}“.", appkaVysledok.body, appka = true)
@@ -977,29 +1026,37 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
         }
         // a GEM step the engine found wrong and no deduction calls a slip or a wrong step: the app names it, on the first line
         // about GEM (else the first line)
-        if (k.zlaGem.isNotEmpty() && strhy.flatten().none { it.strh.druh in setOf("vypocet", "krok", "chyba") }) {
+        if (k.zlaGem.isNotEmpty() && strhy.flatten().none { stoji(it) && it.strh.druh in setOf("vypocet", "krok", "chyba") }) {
             val i = u.riadky.indexOfFirst { r -> Regex("GEM|HST|úprav|stupňovit", RegexOption.IGNORE_CASE).containsMatchIn(r.text) }.takeIf { it >= 0 } ?: 0
             strhy[i] += StrhNaPapieri(appkaVypocet, emptyList(), k.zlaGem.first().veta, appkaVypocet.body, appka = true)
             zmenene = true
         }
         // arithmetic that does not hold and that no deduction points at
         for (c in k.zlePocty.filter { !it.nasleduje }) {
-            if (strhy.flatten().any { c.riadok != null && c.riadok in it.kde }) continue
+            if (strhy.flatten().any { stoji(it) && c.riadok != null && c.riadok in it.kde }) continue
             val i = vysledkoveRiadky.first()
             strhy[i] += StrhNaPapieri(appkaVypocet, listOfNotNull(c.riadok?.takeIf { it in 1..p.riadky.size }), "Výpočet „${c.zapis}“ nesedí.", appkaVypocet.body, appka = true)
             zmenene = true
             break
         }
     }
-    val riadky = u.riadky.mapIndexed { i, r ->
-        // what each deduction shows is what it really took: the line never goes below 0
-        var zostava = r.body
-        val ukazane = strhy[i].map { x -> val b = minOf(x.body, zostava); zostava -= b; x.copy(body = b) }
-        RiadokHodnotenia(r, zostava, ukazane)
+    // what each deduction shows is what it really took: the line never goes below its floor (0, or half a confirmed result's line)
+    fun ocen() = opakovanuFormu(strhy).let { o -> u.riadky.mapIndexed { i, r -> ocenRiadok(r, o[i], dnoRiadku(i)) } }
+    var riadky = ocen()
+    // a result the app found wrong never ends at full points: when the judge's deductions took nothing (a remark, or a
+    // deduction on a line its floor protects), the app names the result on its line (never a protected one)
+    val zleKonecne = k.zleHodnoty.filter { u.hladane[it.h].konecny }
+    if (s.riadkyHotove && zleKonecne.isNotEmpty() && riadky.sumOf { it.ziskane } >= riadky.sumOf { it.riadok.body }) {
+        val appkaVysledok = katalog["vysledok"] ?: Strh("vysledok", "Výsledok nesedí", 1, false, "vysledok", emptyList())
+        val h = zleKonecne.first(); val i = riadokVysledku(h.h); val q = u.hladane[h.h]
+        strhy[i] += StrhNaPapieri(appkaVysledok, listOfNotNull(h.riadok?.takeIf { it in 1..p.riadky.size }), "Appka vypočítala ${q.spravne}, na papieri je „${h.napisane}“.", appkaVysledok.body, appka = true)
+        zmenene = true
+        riadky = ocen()
     }
     val faza = when { s.hotovo -> Faza.HOTOVO; s.riadkyHotove -> Faza.BODY; else -> Faza.STRHY }
     // the judge's summary speaks of its own deductions: where the app's rules took one away or added one, it would not fit
-    return HodnotenieCele(u, p, k, riadky, if (zmenene) "" else s.zhrnutie.trim(), necitatelne = false, ciastocne = s.citatelne == "ciastocne", faza = faza)
+    return HodnotenieCele(u, p, k, riadky, if (zmenene) "" else s.zhrnutie.trim(), necitatelne = false, ciastocne = s.citatelne == "ciastocne", faza = faza,
+        dno = u.riadky.indices.sumOf { dnoRiadku(it) })
 }
 
 suspend fun hodnotCele(klient: ResponsesKlient, n: Nastavenie, u: UlohaCela, p: PrepisCely, k: KontrolaAppky, usilie: String? = "medium", onCast: (SudcaCely) -> Unit = {}): Pair<SudcaCely, Spotreba> {

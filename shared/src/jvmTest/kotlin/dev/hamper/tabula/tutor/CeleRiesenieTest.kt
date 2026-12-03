@@ -120,6 +120,17 @@ class CeleRiesenieTest {
                 val v = vyhodnot(u, p, k, sudca(u))
                 checked++
                 if (v.plne) bad += "${u.nazov}: wrong ${h.otazka} kept ${v.body}/${v.max}"
+                // the judge names only a remark (it costs nothing and stands in for no deduction)
+                val vz = vyhodnot(u, p, k, sudca(u, "zapis"))
+                if (u.strhy.any { it.id == "zapis" } && vz.plne) bad += "${u.nazov}: wrong ${h.otazka} kept ${vz.body}/${vz.max} with a remark"
+                // the other results right, and the judge's only deduction a step on the first line, where a confirmed
+                // result's floor may take its cost away: the app still names the wrong result
+                val ine = u.hladane.indices.filter { it != i }.associateWith { spravna(u, it) }.filterValues { it != null }.mapValues { it.value!! }
+                val p2 = prepis(u, ine + (i to zla))
+                val v2 = vyhodnot(u, p2, over(u, p2), sudca(u, "krok"))
+                if (v2.plne) bad += "${u.nazov}: wrong ${h.otazka} kept ${v2.body}/${v2.max} beside a floored step"
+                // nor does taking a deduction back as misread bring it to full points
+                for (s in v2.strhy) if (v2.prepni(s).plne) bad += "${u.nazov}: wrong ${h.otazka} at full points after taking back ${s.strh.id}"
             }
         }
         assertTrue(bad.take(20).joinToString("\n"), bad.isEmpty())
@@ -137,6 +148,67 @@ class CeleRiesenieTest {
             assertEquals("${u.nazov}: a right result lost points", v.max, v.body)
         }
         assertTrue("too few checks: $checked", checked > 20)
+    }
+
+    /**
+     * A result the app confirmed is worth points (Teo, 3. 12.): with every result right, even a judge that calls every
+     * line a step that does not follow and missing leaves the paper its floor, half of each line holding a confirmed
+     * result (docs/RUBRIKY.md, "Kalibrácia"); a paper whose results the app all confirmed never scores 0.
+     */
+    @Test fun aConfirmedResultKeepsItsFloor() {
+        var checked = 0
+        for (u in ulohy()) {
+            val hodnoty = u.hladane.indices.associateWith { spravna(u, it) ?: return@associateWith null }.filterValues { it != null }.mapValues { it.value!! }
+            if (hodnoty.size != u.hladane.size || u.hladane.none { it.konecny }) continue
+            val p = prepis(u, hodnoty)
+            val s = SudcaCely("ano", u.riadky.indices.associateWith { listOf(StrhSudcu("krok", listOf(1), ""), StrhSudcu("chyba", emptyList(), ""), StrhSudcu("zdovodnenie", emptyList(), "")) }, "")
+            val v = vyhodnot(u, p, over(u, p), s)
+            checked++
+            assertTrue("${u.nazov}: no floor for its confirmed results", v.dno > 0)
+            assertTrue("${u.nazov}: right results scored ${v.body}, below the floor ${v.dno}", v.body >= v.dno)
+        }
+        assertTrue("too few checks: $checked", checked > 20)
+    }
+
+    /**
+     * Taking a deduction back prices the line again from the rubric's costs: the deductions still standing take what
+     * they cost (down to the floor), and what the take-back shows is the points that really came back.
+     */
+    @Test fun takingBackRepricesTheLine() {
+        var checked = 0
+        for (u in ulohy()) {
+            val hodnoty = u.hladane.indices.associateWith { spravna(u, it) ?: return@associateWith null }.filterValues { it != null }.mapValues { it.value!! }
+            if (hodnoty.size != u.hladane.size || u.hladane.none { it.konecny }) continue
+            val p = prepis(u, hodnoty)
+            val s = SudcaCely("ano", u.riadky.indices.associateWith { listOf(StrhSudcu("zdovodnenie", listOf(1), "a"), StrhSudcu("krok", listOf(1), "b")) }, "")
+            val v = vyhodnot(u, p, over(u, p), s)
+            for (x in v.strhy) {
+                if (!v.zrusitelny(x)) continue
+                val w = v.prepni(x)
+                for (r in w.riadky) {
+                    val stoja = r.strhy.filter { !it.zrusil }.sumOf { if (it.opakuje) 0 else if (it.strh.cela) r.riadok.body else it.strh.body }
+                    assertEquals("${u.nazov}: line after taking back ${x.strh.id}", maxOf(r.dno, r.riadok.body - stoja), r.ziskane)
+                }
+                assertEquals("${u.nazov}: what the take-back shows", w.body - v.body, w.vratene)
+                assertEquals("${u.nazov}: put back", v.body, w.prepni(w.riadky.flatMap { it.strhy }.first { it.zrusil }).body)
+                checked++
+            }
+        }
+        assertTrue("too few checks: $checked", checked > 20)
+    }
+
+    /** The same flaw of form on several lines costs once (the judge charged "=" for "≡" on two lines, two points). */
+    @Test fun aFlawOfFormCostsOnce() {
+        val u = ulohy().first { u -> u.riadky.size >= 2 && u.strhy.any { it.druh == "forma" && !it.cela && it.body > 0 } }
+        val f = u.strhy.first { it.druh == "forma" && !it.cela && it.body > 0 }
+        val p = prepis(u, emptyMap())
+        val s = SudcaCely("ano", u.riadky.indices.associateWith { listOf(StrhSudcu(f.id, listOf(1), "x$it")) }, "")
+        val v = vyhodnot(u, p, over(u, p), s)
+        assertEquals("${u.nazov}: ${f.id} on every line", f.body, v.strhy.filter { it.strh.id == f.id }.sumOf { it.body })
+        // taken back where it cost, the next one costs instead: still once
+        val prvy = v.strhy.first { it.strh.id == f.id && it.body > 0 }
+        val w = v.prepni(prvy)
+        if (w !== v) assertEquals(f.body, w.strhy.filter { it.strh.id == f.id }.sumOf { it.body })
     }
 
     @Test fun aClassIsTheSameClassHoweverItIsWritten() {
