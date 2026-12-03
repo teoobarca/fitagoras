@@ -714,6 +714,7 @@ val MiGenerators: Map<String, (Random) -> Exercise> = mapOf(
     "dml-mi-matica-jordan" to { r -> miMatrixExercise(r, 0) },
     "dml-mi-rek" to ::miRecExercise,
     "dml-mi-postupnost" to { r -> miSeq(miSeqTask(r)) },
+    "dml-mi-nerovnost" to { r -> miIneq(miIneqTask(r)) },
     "dml-mi-induktivna" to { r -> miSet(miSetTask(r)) },
     "dml-mi-krok" to { r -> miStep(miStepTask(r)) },
     "dml-mi-chyba" to { r -> miFlaw(miFlawTask(r)) },

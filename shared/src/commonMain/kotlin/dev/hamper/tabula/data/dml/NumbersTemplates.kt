@@ -1026,6 +1026,7 @@ fun tcCombo(t: TcComboTask): Exercise {
 val TcGenerators: Map<String, (Random) -> Exercise> = mapOf(
     "dml-tc-rea" to { r -> tcRea(tcReaTask(r)) },
     "dml-tc-ldr" to { r -> tcLdr(tcLdrTask(r)) },
+    "dml-tc-ldr-podmienky" to { r -> tcLdrCond(tcLdrCondTask(r)) },
     "dml-tc-inv" to { r -> var t = tcInvTask(r); while (t.bound) t = tcInvTask(r); tcInv(t) },
     "dml-tc-inv-min" to { r -> tcInv(TcInvTask(SmallPrimeProducts.random(r), 0, true)) },
     "dml-tc-pow" to { r -> tcPow(tcPowTask(r)) },
@@ -1055,6 +1056,7 @@ val TcTemplateList = listOf(
     TemplateInfo("dml-tc-rozklad", "gcd a lcm z rozkladov", "Menší a väčší exponent; Pozorování 6.1"),
     TemplateInfo("dml-tc-rea", "gcd, Bézout, lcm", "REA tabuľkou; Cvičení 6.5"),
     TemplateInfo("dml-tc-ldr", "Diofantická rovnica", "Riešiteľnosť a všetky riešenia"),
+    TemplateInfo("dml-tc-ldr-podmienky", "Diofantická rovnica s podmienkami", "Kladné riešenia, \$x\$ deliteľné daným číslom; Cvičení 6.8 až 6.11"),
     TemplateInfo("dml-tc-slovna-ldr", "Slovná diofantická rovnica", "Nákup, mince, presýpacie hodiny; Cvičení 6.9 až 6.11"),
     TemplateInfo("dml-tc-redukcia", "Redukcia výrazu modulo m", "Zvyšky aj záporné, opačný prvok; Příklad 6.10"),
     TemplateInfo("dml-tc-inv-min", "Najmenší modul s inverziou", "Príklad 3 z testov 2024 a 2025"),

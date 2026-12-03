@@ -625,7 +625,14 @@ fun factorPairs(p: Int): List<Pair<Int, Int>> = (1..p).filter { p % it == 0 && i
 /** One line per factor pair: the product and the sum, as the generator's solution and the lesson's worked example show it. */
 fun factorPairLines(p: Int): List<Formula> = factorPairs(p).map { Formula("${it.first}\\cdot ${it.second}=$p,\\quad ${it.first}+${it.second}=${it.first + it.second}") }
 
-fun cardinalityExercise(r: Random): Exercise = when (r.nextInt(3)) {
+/**
+ * The type's draws: two in five the sizes through a power set and a product with a condition on |A|, |B| (below),
+ * the rest the three kinds of the past papers.
+ */
+fun cardinalityExercise(r: Random): Exercise = if (r.nextInt(5) < 2) powerProductExercise(powerProductTask(r)) else cardinalityPaperKind(r)
+
+/** The three kinds of the past papers, drawn as before: a generated paper keeps the same problem for the same seed. */
+fun cardinalityPaperKind(r: Random): Exercise = when (r.nextInt(3)) {
     0 -> {
         // |C| + |D| = s and |C × D| = p (Písomka 5. 12. 2025 (variant K), 2b)
         val s = r.pick(5, 12)
@@ -709,6 +716,161 @@ fun cardinalityExercise(r: Random): Exercise = when (r.nextInt(3)) {
     }
 }
 
+/* ---- 6b. Sizes through a power set and a product, with a condition on |A| and |B| ------------------------------- */
+
+/** |P(A × B)| = n ([form] 0), |P(A)|·|B| = n (1), |A × P(B)| = n (2); [cond]: |A| ≠ |B|, |A| < |B|, |A| = |B|, A ⊆ B, |A| > |B|. */
+data class PowerProductTask(val form: Int, val cond: Int, val n: Long) {
+    /** Every pair (|A|, |B|) of finite sizes the equation allows, |A| ascending. */
+    val pairs: List<Pair<Long, Long>> get() = when (form) {
+        0 -> if (n >= 2 && (n and (n - 1)) == 0L) { val k = log2(n).toLong(); (1..k).filter { k % it == 0L }.map { it to k / it } } else emptyList()
+        1 -> (0..62).takeWhile { n % (1L shl it) == 0L }.map { it.toLong() to n / (1L shl it) }
+        else -> (0..62).takeWhile { n % (1L shl it) == 0L }.map { n / (1L shl it) to it.toLong() }.sortedBy { it.first }
+    }
+    fun ok(a: Long, b: Long) = when (cond) { 0 -> a != b; 1 -> a < b; 2 -> a == b; 3 -> a <= b; else -> a > b }
+    /** The size the equation gives for |A| = a, |B| = b, or null when it overflows. */
+    fun size(a: Long, b: Long): Long? = runCatching {
+        when (form) {
+            0 -> if (a * b > 62) null else 1L shl (a * b).toInt()
+            1 -> if (a > 62) null else dev.hamper.tabula.compat.JMath.multiplyExact(1L shl a.toInt(), b)
+            else -> if (b > 62) null else dev.hamper.tabula.compat.JMath.multiplyExact(a, 1L shl b.toInt())
+        }
+    }.getOrNull()
+    val good get() = pairs.filter { (a, b) -> ok(a, b) }
+}
+
+/** The exponent e with 2^e ≤ n < 2^(e+1), n ≥ 1. */
+private fun log2(n: Long): Int { var e = 0; var x = n; while (x > 1) { x = x shr 1; e++ }; return e }
+
+/** {0, …, m} in TeX. */
+private fun upTo(m: Int): String = when (m) { 0 -> "\\{0\\}"; 1 -> "\\{0,1\\}"; 2 -> "\\{0,1,2\\}"; else -> "\\{0,\\dots,$m\\}" }
+
+/** (form, condition) pairs where either answer can come out. */
+private val PowerProductKinds = listOf(0 to 0, 0 to 0, 0 to 1, 0 to 2, 0 to 3, 1 to 2, 1 to 4, 2 to 1, 2 to 2, 2 to 3)
+
+fun powerProductTask(r: Random): PowerProductTask {
+    val (form, cond) = PowerProductKinds.random(r)
+    val wantYes = r.nextBoolean()
+    var last: PowerProductTask? = null
+    repeat(400) {
+        val n = if (form == 0) {
+            if (r.nextInt(4) > 0) 1L shl r.nextInt(1, 11) else listOf(12L, 18L, 24L, 36L, 40L, 48L, 72L, 80L, 96L, 100L).random(r)
+        } else (1L shl r.nextInt(0, 8)) * listOf(1L, 3L, 5L).random(r)
+        if (n < 2) return@repeat
+        val t = PowerProductTask(form, cond, n)
+        last = t
+        if (t.good.isNotEmpty() == wantYes) return t
+    }
+    return last!!
+}
+
+private fun setOf(n: Long): String = when (n) { 0L -> "\\emptyset"; 1L -> "\\{1\\}"; 2L -> "\\{1,2\\}"; 3L -> "\\{1,2,3\\}"; else -> "\\{1,\\dots,$n\\}" }
+
+/** |P(A)|, |B| … for a = |A|, b = |B|: the equation's left side with the sizes put in. */
+private fun PowerProductTask.leftTex(): String = when (form) {
+    0 -> "|\\mathcal{P}(A\\times B)|"
+    1 -> "|\\mathcal{P}(A)|\\cdot|B|"
+    else -> "|A\\times\\mathcal{P}(B)|"
+}
+
+private fun PowerProductTask.condTex(): String = when (cond) {
+    0 -> "|A|\\neq|B|"; 1 -> "|A|<|B|"; 2 -> "|A|=|B|"; 3 -> "A\\subseteq B"; else -> "|A|>|B|"
+}
+
+/** The condition for the sizes a, b written out with its truth ("1\neq 6"). */
+private fun PowerProductTask.condCheck(a: Long, b: Long): String = when (cond) {
+    0 -> if (a != b) "$a\\neq $b" else "$a=$b"
+    1 -> if (a < b) "$a<$b" else "$a\\geq $b"
+    2 -> if (a == b) "$a=$b" else "$a\\neq $b"
+    3 -> if (a <= b) "$a\\leq $b" else "$a>$b"
+    else -> if (a > b) "$a>$b" else "$a\\leq $b"
+}
+
+/** The equation for the sizes a, b, computed: "2^{1\cdot 6}=2^{6}=64". */
+private fun PowerProductTask.sizeTex(a: Long, b: Long): String = when (form) {
+    0 -> "2^{$a\\cdot $b}=" + Terms.pow(2L, (a * b).toInt()) + "=${size(a, b)}"
+    1 -> Terms.pow(2L, a.toInt()) + "\\cdot $b=${size(a, b)}"
+    else -> "$a\\cdot " + Terms.pow(2L, b.toInt()) + "=${size(a, b)}"
+}
+
+/** Sizes through a power set and a product (Písomky 5. 12. 2025 (variant K), 2b, and 8. 12. 2023 (variant D), 3b). */
+val PowerProductPostup = postup(
+    "Prelož na čísla" to "§|\\mathcal{P}(X)|=2^{|X|}§ a §|X\\times Y|=|X|\\cdot|Y|§: rovnica pre §a=|A|§ a §b=|B|§.",
+    "Všetky dvojice" to "Vypíš všetky dvojice §(a,b)§, ktoré rovnicu spĺňajú, a pri každej over podmienku.",
+    "Záver" to "Ak niektorá vyhovie, ukáž konkrétne množiny a over obe podmienky; inak také množiny neexistujú.",
+)
+
+fun powerProductExercise(t: PowerProductTask): Exercise {
+    val n = t.n
+    val pairs = t.pairs
+    val good = t.good
+    val yes = good.isNotEmpty()
+    val eq = t.leftTex() + "=$n"
+    val cond = t.condTex()
+    val ex = good.firstOrNull()
+    val exampleTex = ex?.let { (a, b) -> "A=${setOf(a)},\\ B=${setOf(b)}" }
+    val k = if (t.form == 0 && pairs.isNotEmpty()) pairs[0].first * pairs[0].second else 0L
+    val power = (n and (n - 1)) == 0L
+    val e = log2(n)
+    // what the equation becomes for the sizes
+    val numbers = when (t.form) {
+        0 -> "|\\mathcal{P}(A\\times B)|=2^{|A\\times B|}=2^{a\\cdot b}=$n"
+        1 -> "|\\mathcal{P}(A)|\\cdot|B|=2^{a}\\cdot b=$n"
+        else -> "|A\\times\\mathcal{P}(B)|=a\\cdot 2^{b}=$n"
+    }
+    val finite = "Pre konečné §X§, §Y§ je §|\\mathcal{P}(X)|=2^{|X|}§ a §|X\\times Y|=|X|\\cdot|Y|§. " + when (t.form) {
+        0 -> "Množina §A\\times B§ je konečná a neprázdna, inak by §\\mathcal{P}(A\\times B)§ mala jeden alebo nekonečne veľa prvkov. Preto sú §A§ aj §B§ konečné."
+        1 -> "Súčin §|\\mathcal{P}(A)|\\cdot|B|§ má byť číslo §$n§, preto sú §\\mathcal{P}(A)§ aj §B§ konečné a §B\\neq\\emptyset§. S §\\mathcal{P}(A)§ je konečná aj §A§."
+        else -> "Množina §A\\times\\mathcal{P}(B)§ má §$n§ prvkov, je teda konečná a neprázdna. Preto sú konečné §A§ aj §\\mathcal{P}(B)§, a s ňou aj §B§."
+    }
+    val pairsWhy = when (t.form) {
+        0 -> if (power) "§$n=" + Terms.pow(2L, e) + "§, preto §a\\cdot b=$k§; rozložím §$k§ na súčin všetkými spôsobmi." else ""
+        1 -> "§2^a§ musí deliť §$n§, preto §a\\in ${upTo(pairs.size - 1)}§ a §b=$n/2^a§."
+        else -> "§2^b§ musí deliť §$n§, preto §b\\in ${upTo(pairs.size - 1)}§ a §a=$n/2^b§."
+    }
+    val noneWhy = when {
+        t.form == 0 && !power -> "§$n§ nie je mocnina dvojky, a §|\\mathcal{P}(A\\times B)|=2^{|A|\\cdot|B|}§ ňou vždy je."
+        else -> "Rovnicu spĺňajú len dvojice §(|A|,|B|)\\in\\{" + pairs.joinToString(",") { "(${it.first},${it.second})" } + "\\}§ a žiadna nespĺňa §$cond§."
+    }
+    val parts = ArrayList<(List<Any>) -> Part>()
+    parts += { _ -> Part("Odpoveď:", Answer.Choice(listOf("Áno", "Nie"), if (yes) 0 else 1,
+        mm(if (yes) "Áno, napríklad §$exampleTex§: §${t.leftTex()}=${t.sizeTex(ex!!.first, ex.second)}§ a §${t.condCheck(ex.first, ex.second)}§." else "Nie. $noneWhy"),
+        mapOf((if (yes) 1 else 0) to mm(if (yes) "Také množiny existujú: §$exampleTex§ dáva §${t.leftTex()}=${t.sizeTex(ex!!.first, ex.second)}§ a §${t.condCheck(ex.first, ex.second)}§." else noneWhy)))) }
+    if (yes) parts += { _ -> Part("Príklad: veľkosti §|A|§ a §|B|§ takých množín.".let(::mm), Answer.Numbers(listOf("|A|", "|B|"), null, listOf(Frac.of(ex!!.first), Frac.of(ex.second)),
+        mm("Vyhovuje ktorákoľvek z dvojíc §" + good.joinToString(",\\ ") { "(${it.first},${it.second})" } + "§."),
+        diagnose = { g ->
+            val a = g[0].let { if (it.isInt && it.num in 0..62) it.num else -1L }; val b = g[1].let { if (it.isInt && it.num in 0..62) it.num else -1L }
+            mm(when {
+                a < 0 || b < 0 -> "Veľkosti množín sú celé čísla od §0§."
+                t.size(a, b) == null -> "Rovnica nesedí: pre §|A|=$a§, §|B|=$b§ vyjde oveľa viac než §$n§."
+                t.size(a, b) != n -> "Rovnica nesedí: §${t.leftTex()}=${t.sizeTex(a, b)}\\neq $n§."
+                else -> "Rovnica sedí, ale podmienka nie: §${t.condCheck(a, b)}§. Vyhovujú §" + good.joinToString(",\\ ") { "(${it.first},${it.second})" } + "§."
+            })
+        },
+        ok = { g -> g.size == 2 && g.all { it.isInt } && (g[0].num to g[1].num) in good }), aim = 2,
+        hint = mm("Vypíš všetky dvojice §(|A|,|B|)§ s danou veľkosťou a vyber tú, ktorá spĺňa §$cond§.")) }
+    val (numbersAim, pairsAim, end) = PowerProductPostup
+    val sol = PowerProductPostup.solve {
+        numbersAim(mm(finite), numbers)
+        if (t.form == 0 && !power) {
+            pairsAim(mm("§$n§ nie je mocnina dvojky, lebo leží medzi dvoma susednými; rovnica preto nemá riešenie."), Terms.pow(2L, e) + "<$n<" + Terms.pow(2L, e + 1))
+            end(mm("Žiadna dvojica veľkostí nedá §$eq§, teda také množiny neexistujú, nech je podmienka akákoľvek."))
+        } else {
+            pairsAim(mm(pairsWhy + (if (t.cond == 3) " Z §A\\subseteq B§ plynie §|A|\\leq|B|§; naopak pri §a\\leq b§ stačí §A=\\{1,\\dots,a\\}\\subseteq\\{1,\\dots,b\\}=B§." else "")), pairs.map { (a, b) -> Formula("(a,b)=($a,$b):\\quad ${t.condCheck(a, b)}," + (if (t.ok(a, b)) "\\ \\text{vyhovuje}" else "\\ \\text{nevyhovuje}"), null) })
+            if (ex != null) end(mm("Vyhovuje §(|A|,|B|)=(${ex.first},${ex.second})§, napríklad §$exampleTex§. Overím obe podmienky." + (if (t.cond == 3) " Množina §${setOf(ex.first)}§ je podmnožinou §${setOf(ex.second)}§." else "")),
+                "${t.leftTex()}=${t.sizeTex(ex.first, ex.second)},\\qquad ${t.condCheck(ex.first, ex.second)}")
+            else end(mm("Žiadna dvojica nespĺňa §$cond§, teda také množiny neexistujú."))
+        }
+    }
+    return Exercise(
+        "dml-mz-velkosti", "Existujú také množiny?", "Šablóna z písomiek 5. 12. 2025 (variant K), príklad 2b, a 8. 12. 2023 (variant D), príklad 3b; Tvrzení 5.2",
+        mm("Existují množiny §A§ a §B§ takové, že §$cond§ a současně platí §$eq§? Svou odpověď zdůvodněte (tj. nalezněte konkrétní příklad či dokažte, že takové množiny neexistují)."),
+        parts = parts,
+        postup = PowerProductPostup,
+        solution = { sol },
+        hint = mm("§|\\mathcal{P}(X)|=2^{|X|}§ a §|X\\times Y|=|X|\\cdot|Y|§. Vypíš všetky dvojice veľkostí a pri každej over podmienku."),
+    )
+}
+
 /* ---- 7. A problem of a generated paper --------------------------------------------------------------------------- */
 
 private val DefinitionAsks = listOf(
@@ -720,7 +882,7 @@ private val DefinitionAsks = listOf(
 
 fun setsGeneratedProblem(r: Random): PaperProblem {
     val defs = DefinitionAsks.random(r)
-    val card = cardinalityExercise(r)
+    val card = cardinalityPaperKind(r)
     // the same draws as before the maps that are not linear came: a saved mock result is graded against the same problem
     val third = if (r.nextBoolean()) identityExercise(r) else affineExercise(r, listOf(AffShape.Z22, AffShape.R32, AffShape.Z21).random(r))
     val text = "a) $defs b) ${card.prompt.replace('$', '§')} c) ${third.prompt.replace('$', '§')}" +

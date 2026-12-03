@@ -1763,6 +1763,62 @@
           ]
         }
       ]
+    },
+    "dml-mi-nerovnost": {
+      "body": 10,
+      "odhad": true,
+      "strhy": [
+        "mi.zk",
+        "mi.vsetky-n",
+        "mi.implikacia",
+        "mi.ip",
+        "mi.zaver",
+        "mi.odzadu",
+        "mi.princip"
+      ]
+    },
+    "dml-tc-ldr-podmienky": {
+      "body": 10,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Riešiteľnosť: $\\gcd(a,b)$ delí pravú stranu, a partikulárne riešenie s odvodením alebo overením dosadením",
+          "body": 2
+        },
+        {
+          "text": "Všetky celočíselné riešenia s krokom $(b/d,-a/d)$, $d=\\gcd(a,b)$, $k\\in\\mathbb{Z}$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Kladné riešenia: z $x\\geq 1$ a $y\\geq 1$ hranice pre celé $k$ a všetky vyhovujúce dvojice, alebo že žiadne nie sú",
+          "body": 3,
+          "vysledok": true
+        },
+        {
+          "text": "Riešenia s $x$ deliteľným zadaným číslom: kongruencia pre $k$, jej riešenie alebo zdôvodnenie, že nemá žiadne, a výsledné riešenia",
+          "body": 3,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "tc.podmienka",
+        "tc.ldr-kratenie",
+        "tc.ldr-bez-postupu",
+        "tc.kratenie"
+      ],
+      "uzna": [
+        {
+          "co": "Partikulárne riešenie nájdené priamo a overené dosadením",
+          "zdroje": [
+            {
+              "z": "spevak-11-11",
+              "t": "0:17:22",
+              "citat": "takže když vám spadne z nebe to řešení, protože to prostě vidíte, tak ani nemusíte provádět ten rozšířený úkolův algoritmus, jo."
+            }
+          ]
+        }
+      ]
     }
   },
   "temy": {
