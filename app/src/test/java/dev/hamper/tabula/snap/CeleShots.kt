@@ -130,6 +130,20 @@ class CeleShots : Shots() {
         }
     }
 
+    /**
+     * A page photographed from afar (3. 12.), cut to its page by the app (a generated photo: the harness's far framing),
+     * its lower part not read: the score says it is of what was read, "Odfotiť znova" with the one hint, the unread lines
+     * circled in pencil grey on the photo, the deduction standing on them grey too, the real mistake red.
+     */
+    @Test fun necitanaCast() = shoot("cele-necitana-cast") {
+        fun zdroj(n: String) = javaClass.getResource("/snap/$n")!!.readBytes()
+        val t = UkazkovyTutor("", vyvojar = false, prepisCely = zdroj("cela-zdaleka-prepis.json").decodeToString(),
+            hodnotenieCele = zdroj("cela-zdaleka-hodnotenie.json").decodeToString(), fotkyCele = listOf(zdroj("cela-zdaleka.jpg")))
+        CompositionLocalProvider(LocalTutor provides t, LocalStore provides Store(MemoryStateFile())) {
+            CelyPriklad(Generators.getValue("dml-tc-tower")(Random(1)), false, frame, "Hotovo", { _, _ -> }, null, {}, {}, otvorFotak = true) { _, _ -> }
+        }
+    }
+
     /** "Zadať výsledky": the guided way, part by part, as before. */
     @Test fun typ() = shoot("cele-typ") {
         ExerciseView(ex, solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> }

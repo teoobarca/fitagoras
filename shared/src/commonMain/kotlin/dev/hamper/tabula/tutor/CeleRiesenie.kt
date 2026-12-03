@@ -867,6 +867,20 @@ data class HodnotenieCele(
     /** How many results and lines of arithmetic the app recomputed itself. */
     val prepocitane: Int get() = kontrola.hodnoty.count { it.ok != null } + kontrola.pocty.size + kontrola.gem.size
     val strhy: List<StrhNaPapieri> get() = riadky.flatMap { it.strhy }
+
+    /** The lines (from 1) where the reader could not read something ("[?]" in its place). */
+    val necitaneRiadky: Set<Int> get() = prepis.riadky.indices.filter { "[?]" in prepis.riadky[it] }.map { it + 1 }.toSet()
+
+    /** Part of the paper was not read (the judge or the reader says so): the points are of what was read, a retake may change them. */
+    val castNeprecitana: Boolean get() = !necitatelne && (ciastocne || prepis.strany.any { it.citatelnost == Strana.Citatelnost.CIASTOCNE })
+
+    /**
+     * A deduction that may stand on what was not read, not on a mistake (3. 12., the first real paper: "not read" is not
+     * "wrong"): at a line with something unread, or, with part of the paper unread, one for something missing (no line:
+     * it may be in the part not read). The points stay taken (an unread paper never gains them); the screen says why.
+     * The app's own deductions stand on what it recomputed, never on this.
+     */
+    fun neprecitane(s: StrhNaPapieri): Boolean = !s.appka && (s.kde.any { it in necitaneRiadky } || (castNeprecitana && s.kde.isEmpty()))
 }
 
 /**

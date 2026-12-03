@@ -48,9 +48,33 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 /** The red of a grader's pen: the photo is paper in both themes, so the marks keep one colour. */
 internal val PeroOpravujuceho = Color(0xFFC8371B)
 private val FajkaFarba = Color(0xFF2B6656)
+/** Pencil grey: what was not read, and a deduction that may stand on it (not a grader's red: it may be no mistake). */
+internal val Neprecitane = Color(0xFF5B6270)
 
-/** A deduction drawn on the paper: its number (null while the grading still runs), its lines' regions on the photos. */
-internal class Znacka(val cislo: Int?, val strh: StrhNaPapieri, val oblasti: List<Oblast>)
+/**
+ * A deduction drawn on the paper: its number (null while the grading still runs), its lines' regions on the photos;
+ * [neprecitana]: it may stand on what was not read (drawn in grey, HodnotenieCele.neprecitane).
+ */
+internal class Znacka(val cislo: Int?, val strh: StrhNaPapieri, val oblasti: List<Oblast>, val neprecitana: Boolean = false)
+
+/**
+ * The trusted regions of the lines where something was not read: the screen shows them on the photo, to retake.
+ * Lines next to each other on one photo are one region (a blurred bottom of the page is one place, one question mark).
+ */
+internal fun necitaneOblasti(h: HodnotenieCele, pocetFotiek: Int): List<Oblast> {
+    if (h.necitaneRiadky.isEmpty()) return emptyList()
+    val dov = doveryhodneOblasti(h.prepis, pocetFotiek)
+    val out = ArrayList<Oblast>(); var posledny = -1
+    for (r in h.necitaneRiadky.sorted()) {
+        val o = dov[r] ?: continue
+        val p = out.lastOrNull()
+        out += if (p != null && posledny == r - 1 && p.strana == o.strana)
+            Oblast(o.strana, minOf(p.x0, o.x0), minOf(p.y0, o.y0), maxOf(p.x1, o.x1), maxOf(p.y1, o.y1)).also { out.removeAt(out.lastIndex) }
+        else o
+        posledny = r
+    }
+    return out
+}
 
 /** A result the app recomputed and confirmed, at its line: a quiet tick. */
 internal class Fajka(val oblast: Oblast, val popis: String)
@@ -65,7 +89,7 @@ internal fun znackyHodnotenia(h: HodnotenieCele, pocetFotiek: Int): Pair<List<Zn
     val cisluj = h.faza != Faza.STRHY
     val znacky = h.strhy.mapNotNull { s ->
         val o = s.kde.mapNotNull { dov[it] }
-        if (o.isEmpty()) null else Znacka(if (cisluj) ++n else null, s, o)
+        if (o.isEmpty()) null else Znacka(if (cisluj) ++n else null, s, o, h.neprecitane(s))
     }
     // no tick on a line with a deduction, or with a value or computation the app found wrong (it may have no deduction
     // of its own: the judge's covers it elsewhere)
@@ -102,16 +126,35 @@ private fun polohyPinov(znacky: List<Znacka>, strana: Int, w: Float, h: Float, p
  * pin left of it, a quiet tick by a confirmed result. [mierka]: the photo is zoomed this much (the pins keep their size).
  */
 @Composable
-private fun ZnackyNaFotke(strana: Int, w: Dp, h: Dp, znacky: List<Znacka>, fajky: List<Fajka>, mierka: Float, onZnacka: (Znacka) -> Unit) {
+private fun ZnackyNaFotke(strana: Int, w: Dp, h: Dp, znacky: List<Znacka>, fajky: List<Fajka>, mierka: Float, necitane: List<Oblast>, onZnacka: (Znacka) -> Unit) {
     val still = calm()
     Canvas(Modifier.size(w, h)) {
         val hr = 2.dp.toPx() / mierka
+        val pad = 3.dp.toPx() / mierka
+        // what was not read: a dashed pencil frame around the line, as a grader circles what they cannot make out
+        for (o in necitane) if (o.strana == strana) {
+            val l = (o.x0 * size.width).toFloat(); val t = (o.y0 * size.height).toFloat()
+            val r = (o.x1 * size.width).toFloat(); val b = (o.y1 * size.height).toFloat()
+            drawRoundRect(Neprecitane.copy(alpha = .10f), Offset(l - pad, t - pad), Size(r - l + 2 * pad, b - t + 2 * pad), CornerRadius(4.dp.toPx() / mierka))
+            drawRoundRect(Neprecitane.copy(alpha = .9f), Offset(l - pad, t - pad), Size(r - l + 2 * pad, b - t + 2 * pad), CornerRadius(4.dp.toPx() / mierka),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(hr * .8f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx() / mierka, 4.dp.toPx() / mierka))))
+        }
         for (z in znacky) for (o in z.oblasti) if (o.strana == strana) {
             val l = (o.x0 * size.width).toFloat(); val t = (o.y0 * size.height).toFloat()
             val r = (o.x1 * size.width).toFloat(); val b = (o.y1 * size.height).toFloat()
-            val pad = 3.dp.toPx() / mierka
-            drawRoundRect(PeroOpravujuceho.copy(alpha = .10f), Offset(l - pad, t - pad), Size(r - l + 2 * pad, b - t + 2 * pad), CornerRadius(4.dp.toPx() / mierka))
-            drawLine(PeroOpravujuceho.copy(alpha = .9f), Offset(l, b + pad), Offset(r, b + pad), strokeWidth = hr)
+            val farba = if (z.neprecitana) Neprecitane else PeroOpravujuceho
+            drawRoundRect(farba.copy(alpha = .10f), Offset(l - pad, t - pad), Size(r - l + 2 * pad, b - t + 2 * pad), CornerRadius(4.dp.toPx() / mierka))
+            drawLine(farba.copy(alpha = .9f), Offset(l, b + pad), Offset(r, b + pad), strokeWidth = hr)
+        }
+    }
+    // a "?" at the start of each unread line (left of it when there is room), described for reading
+    for (o in necitane) if (o.strana == strana) {
+        val s = 18.dp
+        val x = (w * o.x0.toFloat() - s - 4.dp).coerceAtLeast(2.dp)
+        Box(Modifier.offset(x, h * o.stred.toFloat() - s / 2).size(s).graphicsLayer { scaleX = 1 / mierka; scaleY = 1 / mierka }
+            .background(Color.White.copy(alpha = .9f), CircleShape).border(1.5.dp, Neprecitane, CircleShape).semantics { contentDescription = "Tento riadok Pytagoras neprečítal" },
+            contentAlignment = Alignment.Center) {
+            Text("?", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = pevne(12f), lineHeight = pevne(12f)), color = Neprecitane)
         }
     }
     // the tinted line is a mark too: a tap on it opens its deduction
@@ -139,9 +182,9 @@ private fun ZnackyNaFotke(strana: Int, w: Dp, h: Dp, znacky: List<Znacka>, fajky
         Box(Modifier.offset(with(density) { (p.x).toDp() } - dotyk / 2, with(density) { (p.y).toDp() } - dotyk / 2).size(dotyk)
             .graphicsLayer { scaleX = a.value / mierka; scaleY = a.value / mierka; alpha = a.value.coerceIn(0f, 1f) }
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onZnacka(z) }
-            .semantics { contentDescription = (z.cislo?.let { "Strhnutie $it: " } ?: "Strhnutie: ") + z.strh.strh.co.replace("$", "") + ", −${z.strh.body} b" },
+            .semantics { contentDescription = (z.cislo?.let { "Strhnutie $it: " } ?: "Strhnutie: ") + z.strh.strh.co.replace("$", "") + ", −${z.strh.body} b" + if (z.neprecitana) ", možno len neprečítané" else "" },
             contentAlignment = Alignment.Center) {
-            Box(Modifier.size(pin).background(Color.White, CircleShape).padding(1.5.dp).background(PeroOpravujuceho, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(pin).background(Color.White, CircleShape).padding(1.5.dp).background(if (z.neprecitana) Neprecitane else PeroOpravujuceho, CircleShape), contentAlignment = Alignment.Center) {
                 z.cislo?.let { Text("$it", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = pevne(13f), lineHeight = pevne(13f)), color = Color.White, textAlign = TextAlign.Center) }
             }
         }
@@ -150,7 +193,7 @@ private fun ZnackyNaFotke(strana: Int, w: Dp, h: Dp, znacky: List<Znacka>, fajky
 
 /** A photo of the paper, as wide as the column, with its marks; a tap elsewhere on it opens it whole, to zoom. */
 @Composable
-internal fun FotkaSoZnackami(jpg: ByteArray, strana: Int, pocet: Int, znacky: List<Znacka>, fajky: List<Fajka>, onZnacka: (Znacka) -> Unit) {
+internal fun FotkaSoZnackami(jpg: ByteArray, strana: Int, pocet: Int, znacky: List<Znacka>, fajky: List<Fajka>, necitane: List<Oblast> = emptyList(), onZnacka: (Znacka) -> Unit) {
     val c = T.c
     // a copy for the column (a phone's 2048 px page would hold ~16 MB per photo; a timed test shows every problem's
     // photos at once), decoded off the main thread; the whole page only while zoomed
@@ -176,15 +219,15 @@ internal fun FotkaSoZnackami(jpg: ByteArray, strana: Int, pocet: Int, znacky: Li
         val h = w * (img.height.toFloat() / img.width)
         Box(Modifier.size(w, h)) {
             Image(img, "$popis, ťukni a zväčší sa", Modifier.matchParentSize().clickable(role = Role.Button) { zvacsena = true }, contentScale = ContentScale.FillBounds)
-            ZnackyNaFotke(strana, w, h, znacky, fajky, 1f, onZnacka)
+            ZnackyNaFotke(strana, w, h, znacky, fajky, 1f, necitane, onZnacka)
         }
     }
-    if (zvacsena) Zvacsena(jpg, img, strana, popis, znacky, fajky, onZnacka) { zvacsena = false }
+    if (zvacsena) Zvacsena(jpg, img, strana, popis, znacky, fajky, necitane, onZnacka) { zvacsena = false }
 }
 
 /** The photo over the whole window on black, to zoom (two fingers, or a double tap) and pan; the marks keep their size. */
 @Composable
-private fun Zvacsena(jpg: ByteArray, nahlad: ImageBitmap, strana: Int, popis: String, znacky: List<Znacka>, fajky: List<Fajka>, onZnacka: (Znacka) -> Unit, onZavri: () -> Unit) {
+private fun Zvacsena(jpg: ByteArray, nahlad: ImageBitmap, strana: Int, popis: String, znacky: List<Znacka>, fajky: List<Fajka>, necitane: List<Oblast>, onZnacka: (Znacka) -> Unit, onZavri: () -> Unit) {
     androidx.compose.ui.window.Dialog(onZavri, TutorOkno) {
         dev.hamper.tabula.compat.DialogBars(light = false)
         val cela = remember(jpg) { runCatching { jpg.decodeToImageBitmap() }.getOrNull() } ?: nahlad
@@ -208,7 +251,7 @@ private fun Zvacsena(jpg: ByteArray, nahlad: ImageBitmap, strana: Int, popis: St
                 contentAlignment = Alignment.Center) {
                 Box(Modifier.size(fw, fh).graphicsLayer { scaleX = mierka; scaleY = mierka; translationX = posun.x; translationY = posun.y }) {
                     Image(cela, popis, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
-                    ZnackyNaFotke(strana, fw, fh, znacky, fajky, mierka, onZnacka)
+                    ZnackyNaFotke(strana, fw, fh, znacky, fajky, mierka, necitane, onZnacka)
                 }
             }
             Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp).size(48.dp).clip(CircleShape)
@@ -224,9 +267,9 @@ private fun pevne(sp: Float) = (sp / androidx.compose.ui.platform.LocalDensity.c
 
 /** The number of a mark in the list under the paper: the same red pin as on the photo; none for a deduction without a place. */
 @Composable
-internal fun CisloZnacky(n: Int?, modifier: Modifier = Modifier) {
+internal fun CisloZnacky(n: Int?, modifier: Modifier = Modifier, neprecitana: Boolean = false) {
     Box(modifier.size(22.dp), contentAlignment = Alignment.Center) {
-        if (n != null) Box(Modifier.size(20.dp).background(PeroOpravujuceho, CircleShape), contentAlignment = Alignment.Center) {
+        if (n != null) Box(Modifier.size(20.dp).background(if (neprecitana) Neprecitane else PeroOpravujuceho, CircleShape), contentAlignment = Alignment.Center) {
             Text("$n", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = pevne(11f), lineHeight = pevne(11f)), color = Color.White)
         }
     }

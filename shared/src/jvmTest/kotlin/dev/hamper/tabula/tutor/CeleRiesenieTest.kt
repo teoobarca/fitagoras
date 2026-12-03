@@ -208,6 +208,50 @@ class CeleRiesenieTest {
     }
 
     /**
+     * Part of a paper not read (3. 12.): a deduction at an unread line, or for something missing on a paper partly
+     * unread, is said to stand on what was not read, never a mistake; its points stay taken (a paper never gains points by
+     * being unread), a wrong result the app found stays the app's red deduction, a paper read whole says nothing of it.
+     */
+    @Test fun whatWasNotReadIsNotCalledAMistake() {
+        val u = ulohaCela(Generators["dml-tc-tower"]!!(Random(1)), "dml")
+        val riadky = listOf("a) ${'$'}369^{396}\\bmod 58=7${'$'}", "b) ${'$'}425^{(369^{396})}\\bmod 59=${'$'} [?]")
+        val p = PrepisCely(listOf(Strana(1, Strana.Citatelnost.CIASTOCNE, 0, "spodok rozmazaný")), riadky, emptyList(), false, emptyMap(), emptyList())
+        val s = SudcaCely("ciastocne", u.riadky.indices.associateWith { i -> when (i) {
+            0 -> listOf(StrhSudcu("tc.rovnost", listOf(1), "chýba modul"))
+            u.riadky.lastIndex -> listOf(StrhSudcu("vysledok", listOf(2), "výsledok b) sa nedá prečítať"), StrhSudcu("zdovodnenie", emptyList(), "chýba Fermatova veta"))
+            else -> emptyList()
+        } }, "")
+        val v = vyhodnot(u, p, over(u, p), s)
+        assertTrue(v.castNeprecitana); assertEquals(setOf(2), v.necitaneRiadky)
+        val podla = v.strhy.associateBy { it.strh.id }
+        assertTrue("a mistake on a line read is a mistake", !v.neprecitane(podla.getValue("tc.rovnost")))
+        assertTrue("at the unread line", v.neprecitane(podla.getValue("vysledok")))
+        assertTrue("missing, on a paper partly unread", v.neprecitane(podla.getValue("zdovodnenie")))
+        // the points are what the rubric takes, unread or not
+        val celyPrecitany = vyhodnot(u, p.copy(strany = strana, riadky = riadky.map { it.replace(" [?]", " 46") }), over(u, p), s.copy(citatelne = "ano"))
+        assertEquals(celyPrecitany.body, v.body)
+        assertTrue(!celyPrecitany.castNeprecitana && celyPrecitany.strhy.none { celyPrecitany.neprecitane(it) })
+        // an unreadable paper is not "partly" anything
+        val nic = PrepisCely(listOf(Strana(1, Strana.Citatelnost.NECITATELNE, 0, null)), emptyList(), emptyList(), false, emptyMap(), emptyList())
+        assertTrue(!vyhodnot(u, nic, over(u, nic), null).castNeprecitana)
+        // the app's own deduction (a wrong result it computed) is never put down to reading
+        val zle = PrepisCely(p.strany, riadky, emptyList(), false, mapOf(u.hladane.indices.last { u.hladane[it].konecny } to HodnotaStudenta(listOf("45"), null, 2)), emptyList())
+        val vz = vyhodnot(u, zle, over(u, zle), SudcaCely("ciastocne", u.riadky.indices.associateWith { emptyList() }, ""))
+        assertTrue(vz.strhy.filter { it.appka }.let { a -> a.isNotEmpty() && a.none { vz.neprecitane(it) } })
+    }
+
+    /** Unread lines next to each other are one place on the photo (one question mark); a line read between them parts them. */
+    @Test fun unreadLinesTogetherAreOnePlace() {
+        val u = ulohaCela(Generators["dml-tc-tower"]!!(Random(1)), "dml")
+        val riadky = listOf("a", "b [?]", "c [?]", "d", "e [?]", "f")
+        val oblasti = riadky.indices.associate { i -> i + 1 to Oblast(0, 0.1, 0.1 + 0.05 * i, 0.4 + 0.02 * i, 0.14 + 0.05 * i) }
+        val p = PrepisCely(listOf(Strana(1, Strana.Citatelnost.CIASTOCNE, 0, null)), riadky, emptyList(), false, emptyMap(), emptyList(), oblasti)
+        val v = vyhodnot(u, p, over(u, p), SudcaCely("ciastocne", u.riadky.indices.associateWith { emptyList() }, ""))
+        fun r(o: Oblast) = listOf(o.strana.toDouble(), o.x0, o.y0, o.x1, o.y1).map { Math.round(it * 100) }
+        assertEquals(listOf(listOf(0L, 10, 15, 44, 24), r(oblasti.getValue(5))), dev.hamper.tabula.screens.necitaneOblasti(v, 1).map(::r))
+    }
+
+    /**
      * The verdict while the judge still writes (the marks come onto the photo as they arrive): every deduction shown
      * from a cut-off answer is in the final verdict, the same, so no mark appears and goes again; over every task, with
      * each of its catalogue's codes named on a line and the app's own checks in force (a right result, a wrong one).
