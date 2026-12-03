@@ -168,6 +168,9 @@ fun CeleStav(k: CeleKontrola, otvorFotak: (() -> Unit)? = null, znova: () -> Uni
 /** "−2" */
 private fun minus(b: Int) = "−$b"
 
+/** Under a deduction that costs nothing (Strh.poznamka): graders leave it be, the lecturers still ask for the form. */
+private const val PoznamkaBezBodov = "Na písomke sa za to body zvyčajne nestrhávajú, ale píš to správne."
+
 /**
  * The paper marked: the points and Pytagoras's sentence about this paper, the photos with a mark where points went, the
  * points of each scoring line with what was taken (a tap opens it: why, the rule's source, a question to Pytagoras), what
@@ -241,11 +244,12 @@ private fun BodyPoRiadkoch(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, op
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onStrh(s) }.padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
                 CisloZnacky(cislo(s), Modifier.padding(top = 1.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(minus(s.body), style = MaterialTheme.typography.titleSmall, color = c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 24.dp))
+                Text(if (s.strh.poznamka) "0" else minus(s.body), style = MaterialTheme.typography.titleSmall, color = if (s.strh.poznamka) c.ink3 else c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 24.dp))
                 Spacer(Modifier.width(4.dp))
                 Column(Modifier.weight(1f)) {
                     Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = c.ink)
                     if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                    if (s.strh.poznamka) Text(PoznamkaBezBodov, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                     opravaAppky(h, s)?.let { Rich(it, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
                     val n = opakovane[s.strh.id] ?: 0
                     if (n >= 2) Text(opakovaneSlovom(n) + " to isté.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
@@ -351,8 +355,9 @@ private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKr
                 if (cislo != null) { CisloZnacky(cislo, Modifier.padding(top = 3.dp)); Spacer(Modifier.width(8.dp)) }
                 Rich(s.strh.co, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = c.ink)
                 Spacer(Modifier.width(10.dp))
-                Text("${minus(s.body)} b", style = MaterialTheme.typography.titleMedium, color = c.badInk, softWrap = false)
+                Text(if (s.strh.poznamka) "0 b" else "${minus(s.body)} b", style = MaterialTheme.typography.titleMedium, color = if (s.strh.poznamka) c.ink2 else c.badInk, softWrap = false)
             }
+            if (s.strh.poznamka) { Spacer(Modifier.height(4.dp)); Text(PoznamkaBezBodov, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
             if (s.preco.isNotBlank()) { Spacer(Modifier.height(6.dp)); Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
             opravaAppky(h, s)?.let { Spacer(Modifier.height(4.dp)); Rich(it, style = MaterialTheme.typography.bodyLarge, color = c.ink) }
             if (kolkyKrat >= 2) Text(opakovaneSlovom(kolkyKrat) + " to isté.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
@@ -373,9 +378,12 @@ private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKr
                 if (LocalTutor.current != null) Text("Spýtať sa Pytagora", Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onOpytaj).wrapContentHeight(Alignment.CenterVertically),
                     style = MaterialTheme.typography.labelLarge, color = c.lesson.text)
             }
-            if (zdroj) for (z in s.strh.zdroje.take(2)) {
+            // a remark shows what a grader really did next to the lecturer's word
+            val ukazane = if (s.strh.poznamka) listOfNotNull(s.strh.zdroje.firstOrNull { it.citat != null }, s.strh.zdroje.firstOrNull { it.opravene != null }) else s.strh.zdroje.take(2)
+            if (zdroj) for (z in ukazane) {
                 Column(Modifier.padding(bottom = 6.dp)) {
                     z.citat?.let { Text("„$it“", style = MaterialTheme.typography.bodyMedium, color = c.ink) }
+                    z.opravene?.let { Rich(it, style = MaterialTheme.typography.bodyMedium, color = c.ink) }
                     Text(z.kde, style = MaterialTheme.typography.labelSmall, color = c.ink2)
                 }
             }
@@ -391,11 +399,11 @@ fun miestoStrhu(h: HodnotenieCele, s: StrhNaPapieri): MiestoAppky = MiestoAppky(
         appendLine("Zadanie: ${h.uloha.zadanie}")
         appendLine("Papier študenta (prepis, riadky od 1):"); h.prepis.riadky.forEachIndexed { i, r -> appendLine("  ${i + 1}: $r") }
         appendLine("Hodnotenie (${h.body} z ${h.max} b):")
-        h.riadky.forEach { r -> appendLine("- ${r.riadok.text}: ${r.ziskane}/${r.riadok.body} b" + r.strhy.joinToString("") { x -> "; strhnuté ${x.body} b: ${x.strh.co}" + (if (x.kde.isNotEmpty()) " (riadok ${x.kde.joinToString(", ")})" else "") + ". ${x.preco}" }) }
-        appendLine("Prečo sa za to strháva (zdroje): " + s.strh.zdroje.joinToString("; ") { z -> z.kde + (z.citat?.let { " „$it“" } ?: "") })
+        h.riadky.forEach { r -> appendLine("- ${r.riadok.text}: ${r.ziskane}/${r.riadok.body} b" + r.strhy.joinToString("") { x -> (if (x.strh.poznamka) "; poznámka bez bodov: " else "; strhnuté ${x.body} b: ") + x.strh.co + (if (x.kde.isNotEmpty()) " (riadok ${x.kde.joinToString(", ")})" else "") + ". ${x.preco}" }) }
+        appendLine("Prečo sa za to strháva (zdroje): " + s.strh.zdroje.joinToString("; ") { z -> z.kde + (z.citat?.let { " „$it“" } ?: "") + (z.opravene?.let { " (opravená písomka: $it)" } ?: "") })
         appendLine("VZOROVÉ RIEŠENIE (neprezrádzaj ho celé, kým oň študent nepožiada):"); append(h.uloha.vzor)
     },
-    odpoved = "Pytagoras strhol ${s.body} b: ${s.strh.co}" + (s.kde.firstOrNull()?.let { h.prepis.riadky.getOrNull(it - 1) }?.let { " (pri „$it“)" } ?: "") + ". ${s.preco}",
+    odpoved = (if (s.strh.poznamka) "Pytagoras pripomína, bez strhnutia bodov: " else "Pytagoras strhol ${s.body} b: ") + s.strh.co + (s.kde.firstOrNull()?.let { h.prepis.riadky.getOrNull(it - 1) }?.let { " (pri „$it“)" } ?: "") + ". ${s.preco}",
     route = "cele",
 )
 

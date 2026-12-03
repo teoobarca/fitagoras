@@ -29,8 +29,10 @@ class RubrikyTest {
         val bad = ArrayList<String>()
         for (s in r.strhy.values) {
             if (s.zdroje.isEmpty()) bad += "${s.id}: no source"
-            if (!s.cela && s.body < 1) bad += "${s.id}: no points"
+            // a remark (0 b) only where really marked papers show graders leave it be
+            if (!s.cela && s.body < 1 && (s.body < 0 || s.zdroje.none { it.opravene != null })) bad += "${s.id}: no points, and no marked paper shows graders take none"
             for (c in s.zdroje) when {
+                c.opravene != null -> if (c.zdroj.wiki == null || c.opravene.isBlank()) bad += "${s.id}: what a grader did needs the wiki page of the marked paper"
                 c.zdroj.rec != null -> if (c.t == null || !Regex("""\d:\d\d:\d\d""").matches(c.t!!) || c.citat.isNullOrBlank()) bad += "${s.id}: a recording needs its time and the exact words"
                 c.veta != null -> if (TheoremById[c.veta!!] == null && ConceptById[c.veta!!] == null) bad += "${s.id}: no theorem or definition ${c.veta}"
                 c.citat != null -> if (plain(c.citat!!) !in words) bad += "${s.id}: „${c.citat}“ is in no paper of the course nor its header"

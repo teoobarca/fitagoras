@@ -10,11 +10,17 @@ import dev.hamper.tabula.platform.Assets
  * textbook). The whole-solution check (tutor/CeleRiesenie.kt) names deductions only from this catalogue.
  */
 
-/** A source of a deduction: a recording ([rec]), a past paper ([pisomka]) or the textbook, by its name. */
-data class RubrikaZdroj(val id: String, val nazov: String, val rec: String? = null, val pisomka: String? = null)
+/**
+ * A source of a deduction: a recording ([rec]), a past paper ([pisomka]), the textbook, or a really marked paper the
+ * students' wiki keeps ([wiki], its page), by its name.
+ */
+data class RubrikaZdroj(val id: String, val nazov: String, val rec: String? = null, val pisomka: String? = null, val wiki: String? = null)
 
-/** One citation: the source, the time in a recording, the exact words; or a theorem or definition of the textbook ([veta], an app id). */
-data class Citacia(val zdroj: RubrikaZdroj, val t: String? = null, val citat: String? = null, val veta: String? = null) {
+/**
+ * One citation: the source, the time in a recording, the exact words; or a theorem or definition of the textbook ([veta],
+ * an app id); or what a grader did on a really marked paper ([opravene]: "„x = 32 ≡ 6 (mod 13)“ odfajknuté, bez poznámky").
+ */
+data class Citacia(val zdroj: RubrikaZdroj, val t: String? = null, val citat: String? = null, val veta: String? = null, val opravene: String? = null) {
     /** "Dombek, prednáška 23. 11. 2026, 1:07:29" */
     val kde: String get() = listOfNotNull(zdroj.nazov, t, veta?.let { (TheoremById[it]?.src ?: ConceptById[it]?.src)?.removePrefix("Skriptá, ") }).joinToString(", ")
 }
@@ -22,9 +28,14 @@ data class Citacia(val zdroj: RubrikaZdroj, val t: String? = null, val citat: St
 /**
  * A deduction: [co] what is wrong in a few words (shown to the student), [body] the points it costs (the app's
  * estimate; the papers give points per problem) or [cela] the whole line, [druh] its kind ("vysledok", "vypocet",
- * "krok", "zdovodnenie", "zaver", "chyba", "forma", "nezmysel").
+ * "krok", "zdovodnenie", "zaver", "chyba", "forma", "nezmysel"). [body] 0 is a remark: the lecturers ask for the form,
+ * but really marked papers show graders do not take points for it, so the student learns it without losing estimated
+ * points. [neoverene]: no really marked paper shows what it costs; the cost is the lecturers' word.
  */
-data class Strh(val id: String, val co: String, val body: Int, val cela: Boolean, val druh: String, val zdroje: List<Citacia>)
+data class Strh(val id: String, val co: String, val body: Int, val cela: Boolean, val druh: String, val zdroje: List<Citacia>, val neoverene: Boolean = false) {
+    /** Costs nothing: a remark (docs/RUBRIKY.md, "Kalibrácia"). */
+    val poznamka: Boolean get() = !cela && body == 0
+}
 
 /** A line of the scoring: what a full-marks paper has there and its points; [vysledok]: the line holds a result the app checks. */
 data class RiadokRubriky(val text: String, val body: Int, val vysledok: Boolean = false)
@@ -67,22 +78,22 @@ class Rubriky(val kurz: String, val zdroje: Map<String, RubrikaZdroj>, val strhy
     }
 
     companion object {
-        /** The deductions every problem may get: a wrong result, a slip, a step that does not follow, … */
-        val Vseobecne = listOf("vysledok", "vypocet", "krok", "zdovodnenie", "zaver", "chyba")
+        /** The deductions every problem may get: a wrong result, a slip, a step that does not follow, …, a theorem used but not named (a remark). */
+        val Vseobecne = listOf("vysledok", "vypocet", "krok", "zdovodnenie", "zaver", "chyba", "veta")
 
         fun parse(text: String): Rubriky {
             val o = JSONObject(text)
             val kurz = o.getString("kurz")
             val zo = o.getJSONObject("zdroje")
-            val zdroje = zo.keys().asSequence().associateWith { k -> zo.getJSONObject(k).let { z -> RubrikaZdroj(k, z.getString("nazov"), z.optString("rec").ifEmpty { null }, z.optString("pisomka").ifEmpty { null }) } }
+            val zdroje = zo.keys().asSequence().associateWith { k -> zo.getJSONObject(k).let { z -> RubrikaZdroj(k, z.getString("nazov"), z.optString("rec").ifEmpty { null }, z.optString("pisomka").ifEmpty { null }, z.optString("wiki").ifEmpty { null }) } }
             fun citacie(a: JSONArray?): List<Citacia> = (0 until (a?.length() ?: 0)).map { i ->
                 val c = a!!.getJSONObject(i)
                 val z = zdroje[c.getString("z")] ?: error("unknown source ${c.getString("z")}")
-                Citacia(z, c.optString("t").ifEmpty { null }, c.optString("citat").ifEmpty { null }, c.optString("veta").ifEmpty { null })
+                Citacia(z, c.optString("t").ifEmpty { null }, c.optString("citat").ifEmpty { null }, c.optString("veta").ifEmpty { null }, c.optString("opravene").ifEmpty { null })
             }
             val so = o.getJSONObject("strhy")
             val strhy = so.keys().asSequence().associateWith { k -> so.getJSONObject(k).let { s ->
-                Strh(k, s.getString("co"), s.optInt("body", 0), s.optBoolean("cela", false), s.getString("druh"), citacie(s.optJSONArray("zdroje")))
+                Strh(k, s.getString("co"), s.optInt("body", 0), s.optBoolean("cela", false), s.getString("druh"), citacie(s.optJSONArray("zdroje")), s.optBoolean("neoverene", false))
             } }
             fun zoznam(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }
             val to = o.getJSONObject("typy")

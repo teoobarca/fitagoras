@@ -119,6 +119,22 @@
     "prosem-2526-06": {
       "nazov": "Proseminář 06 (25/26): teorie čísel I",
       "rec": "youtube-eMg1HCiRpyc"
+    },
+    "wiki-zdm-2015-01-19": {
+      "nazov": "fit-wiki, opravená skúška BI-ZDM (predchodca DML), 19. 1. 2015",
+      "wiki": "škola:předměty:bi-zdm:zdm_zkouska_velka_2015-01-19"
+    },
+    "wiki-zdm-2015-01-26": {
+      "nazov": "fit-wiki, opravená skúška BI-ZDM (predchodca DML), 26. 1. 2015",
+      "wiki": "škola:předměty:bi-zdm:zdm_zkouska_velka_2015-01-26"
+    },
+    "wiki-dml-2024-j": {
+      "nazov": "fit-wiki, opravená 2. písomka BI-DML, variant J, 5. 12. 2024",
+      "wiki": "škola:předměty:bi-dml.21"
+    },
+    "wiki-dml-2021": {
+      "nazov": "fit-wiki, opravená zápočtová písomka BI-DML 2021/22",
+      "wiki": "škola:předměty:bi-dml.21:test_x.x.2021"
     }
   },
   "strhy": {
@@ -152,6 +168,10 @@
         {
           "z": "hlavicka",
           "citat": "Postupujte metodicky, neopomeňte žádný logický krok"
+        },
+        {
+          "z": "wiki-dml-2021",
+          "opravene": "zlý prepis de Morganovho zákona, s ktorým dôkaz ďalej pokračuje k zlému záveru: 5 z 10 b"
         }
       ]
     },
@@ -168,11 +188,15 @@
           "z": "dombek-09-11",
           "t": "1:10:07",
           "citat": "Proč? No, proto. No, taky do zkoušky nepište, jo."
+        },
+        {
+          "z": "wiki-zdm-2015-01-26",
+          "opravene": "riešiteľnosť sústavy len všeobecnou podmienkou „$\\gcd(m_i,m_j)$ dělí $a_i-a_j$“ bez dosadenia: komentár „A DĚLÍ?“ a 6,5 zo 7 b"
         }
       ]
     },
     "zaver": {
-      "co": "Chýba záver alebo označená odpoveď",
+      "co": "Chýba odpoveď na otázku zadania: výsledok nie je nikde vyslovený ani označený (záver dôkazu indukciou je mi.zaver)",
       "body": 1,
       "druh": "zaver",
       "zdroje": [
@@ -180,7 +204,8 @@
           "z": "hlavicka",
           "citat": "odpovědi i výsledky řádně označte"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "chyba": {
       "co": "Táto časť na papieri nie je",
@@ -193,9 +218,24 @@
         }
       ]
     },
+    "veta": {
+      "co": "Použitá veta nie je pomenovaná (jej podmienky aj použitie na papieri sú)",
+      "body": 0,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "své řešení vysvětlujte"
+        },
+        {
+          "z": "wiki-zdm-2015-01-19",
+          "opravene": "Eulerova veta bez mena („Můžeme využít, že $111^{\\varphi(13)} \\equiv 1 \\pmod{13}$“, $\\gcd$ overený) bez poznámky (body za príklad na snímke nie sú)"
+        }
+      ]
+    },
     "tc.rovnost": {
-      "co": "Rovnosť namiesto kongruencie, alebo chýba modul tam, kde sa mení",
-      "body": 1,
+      "co": "„$=$“ namiesto „$\\equiv$“ alebo modul bez zátvoriek, hoci je modul jasný a nemení sa",
+      "body": 0,
       "druh": "forma",
       "zdroje": [
         {
@@ -208,6 +248,22 @@
           "t": "0:46:40",
           "citat": "Prosím vás, tady tu syntax musíme dodržovat. Symbol kongruence je trojité rovná se."
         },
+        {
+          "z": "wiki-zdm-2015-01-19",
+          "opravene": "„$x = 32 \\equiv 6 \\pmod{13}$“, „$x = -6 \\equiv 11 \\pmod{17}$“: odfajknuté, bez poznámky (body za príklad na snímke nie sú)"
+        },
+        {
+          "z": "wiki-zdm-2015-01-19",
+          "opravene": "„$987^{12} \\equiv 1$ mod 13“ bez zátvoriek: bez poznámky (body za príklad na snímke nie sú)"
+        }
+      ]
+    },
+    "tc.modul-zmena": {
+      "co": "Chýba modul alebo „$=$“ namiesto „$\\equiv$“ tam, kde sa modul v príklade mení (napr. exponent modulo $\\varphi(m)$ vedľa mocniny modulo $m$)",
+      "body": 1,
+      "druh": "forma",
+      "neoverene": true,
+      "zdroje": [
         {
           "z": "dombek-16-11",
           "t": "1:29:50",
@@ -225,7 +281,8 @@
           "t": "1:07:29",
           "citat": "Kdo v tuhle chvíli do písemky napíše x je kongruentní 4 třetiny modulo 5, tak hoří v pekle. Zlomky, které jsou skutečnými zlomky, nepatří do modulární aritmetiky,"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.exponent": {
       "co": "Exponent zredukovaný modulo $m$ bez zdôvodnenia, že sa zvyšok mocniny nezmení",
@@ -242,10 +299,11 @@
           "t": "0:51:16",
           "citat": "a umíme i redukovat velké mocniny, s tím, že víme, že odečítat modulo v exponentu by byl hřích, ale odečítat hodnotu Eulerově funkce za jistých předpokladů můžeme."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.nesudel": {
-      "co": "Eulerova alebo Fermatova veta bez zdôvodnenia, že základ a modul sú nesúdeliteľné",
+      "co": "Eulerova alebo Fermatova veta bez zdôvodnenia, že základ a modul sú nesúdeliteľné (pri prvočísle $p$ a základe už zredukovanom medzi $1$ a $p-1$ je to zrejmé)",
       "body": 1,
       "druh": "zdovodnenie",
       "zdroje": [
@@ -262,8 +320,13 @@
           "z": "legersky-26-11",
           "t": "0:37:59",
           "citat": "kdybyste chtěli napsat jednoduše, jak vypadá inverze k a, tak musíte říct, když to a nesodně na sm, tak inverzní prvek vypadá jako a na fm minus jedna."
+        },
+        {
+          "z": "wiki-zdm-2015-01-19",
+          "opravene": "„13 je prvočíslo → MFV“ pri základe zredukovanom na $12$, bez napísaného $13\\nmid 987$: bez poznámky (body za príklad na snímke nie sú)"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.phi": {
       "co": "Eulerova funkcia použitá ako multiplikatívna na súdeliteľné činitele",
@@ -280,7 +343,8 @@
           "t": "0:26:05",
           "citat": "Když vezmu Eulerovu funkci nějakého součinu a vím, že ten součin je tvořený dvěma nesoudělnými čísly, jinak to nefunguje, musí být nesoudělná,"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.kratenie": {
       "co": "Po krátení číslom $c$ modul nie je $m/\\gcd(c,m)$",
@@ -300,8 +364,13 @@
         {
           "z": "skripta",
           "veta": "dml-tc-kraceni"
+        },
+        {
+          "z": "wiki-zdm-2015-01-26",
+          "opravene": "$9x\\equiv 3\\pmod{21}$ vydelené tromi a modul ostal 21: „$x\\equiv 14\\pmod{21}$“ prečiarknuté s komentárom „rozlišujte 14 a 19 :)“, koľko bodov to stálo, je nečitateľné"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.podmienka": {
       "co": "Chýba napísaná podmienka riešiteľnosti s $\\gcd$",
@@ -317,6 +386,10 @@
           "z": "dombek-09-11",
           "t": "1:09:51",
           "citat": "A x plus B y rovná se C má řešení právě tehdy, když největší společný dělitel čísel A a B dělí C. Dělí, bez zbytku. Proč? No, proto. No, taky do zkoušky nepište, jo."
+        },
+        {
+          "z": "wiki-zdm-2015-01-26",
+          "opravene": "riešiteľnosť sústavy len všeobecnou podmienkou „$\\gcd(m_i,m_j)$ dělí $a_i-a_j$“ bez dosadenia: komentár „A DĚLÍ?“ a 6,5 zo 7 b"
         }
       ]
     },
@@ -330,7 +403,8 @@
           "t": "1:23:15",
           "citat": "První věc si oveřte, jestli je ve správném tváru, jestli před X stojí jedničky. Pokud by před X nestaly jedničky, znamená to, že každou z těch konkurencí musíte ještě předvyřešit."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.modul": {
       "co": "Riešenia nie sú opísané ako jedna trieda modulo $\\operatorname{lcm}$ modulov",
@@ -342,7 +416,8 @@
           "t": "1:24:10",
           "citat": "Vždycky říkáte, že to je 30 a to vám rovnou říká, dobře, ať teďka budeš dělat cokoliv budeš dělat, chci vidět jako výsledek jednoznačné řešení modulo 30."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.rozsah": {
       "co": "Inverzia v $\\mathbb{Z}_m$ nie je zredukovaná do $\\{0,\\dots,m-1\\}$",
@@ -354,7 +429,8 @@
           "t": "1:24:31",
           "citat": "A nebo se taky mohlo stát, že nám toho X0 vyšlo minus 50 tisíc. Což nemůže být multiplikativní inverze, protože to není v množině 0 až M minus 1. Chybička."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.hruba": {
       "co": "Riešenia hľadané skúšaním všetkých zvyškov, hoci to zadanie vylučuje",
@@ -365,7 +441,8 @@
           "z": "dml-2026-r",
           "citat": "Kongruence neřešte hrubou silou."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.ldr-kratenie": {
       "co": "Krok $(b,-a)$ pri $\\gcd(a,b)>1$ vynecháva celočíselné riešenia",
@@ -377,7 +454,8 @@
           "t": "1:37:40",
           "citat": "To první, co musíte provést, je, že vezmete tuhle rovnici a pokrátíte tím gcdčkem. Potřebujete, aby ty koeficienty byly nesoudělné,"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.ldr-bez-postupu": {
       "co": "Partikulárne riešenie nie je odvodené ani overené dosadením",
@@ -389,7 +467,8 @@
           "t": "1:09:19",
           "citat": "pokud to řešení neúhodnete, za což se dost blbě dávají body, tak v podstatě vždycky ten příklad začneme tím, že budeme řešit tuhle z tu rovnici. A tu budeme řešit spoiler rozšířeným euklidovým algoritmem."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.zk": {
       "co": "Chýba základný krok",
@@ -406,7 +485,8 @@
           "t": "0:52:35",
           "citat": "Občas někdo zapomenuje na základní krok. Je to stejně vždycky jednoduché, to vždycky vyjde, tím se nebudu zdržovat. No ale když zapomenete na základní krok, tak byste klidně mohli dokázat,"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.vsetky-n": {
       "co": "V indukčnom kroku predpokladané tvrdenie pre všetky $n$, teda aj to, čo treba dokázať",
@@ -423,7 +503,8 @@
           "t": "0:40:49",
           "citat": "A teďka předpokládám, že pro všechny n, aspoň n0, to vn platí. V tu chvíli se opravující zarazí a řekne, tak co řešíš, to jsme měli dokázat přece, že to platí pro každé N, aspoň N0."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.implikacia": {
       "co": "Nie je napísané, akú implikáciu indukčný krok dokazuje",
@@ -439,7 +520,8 @@
           "z": "dml-2026-r",
           "citat": "Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.ip": {
       "co": "Nie je vyznačené, kde sa použil indukčný predpoklad",
@@ -450,16 +532,25 @@
           "z": "dml-2026-r",
           "citat": "Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.zaver": {
       "co": "Chýba záver: pre ktoré $n$ tvrdenie platí podľa princípu indukcie",
-      "body": 1,
+      "body": 0,
       "druh": "zaver",
       "zdroje": [
         {
           "z": "hlavicka",
           "citat": "odpovědi i výsledky řádně označte"
+        },
+        {
+          "z": "wiki-dml-2024-j",
+          "opravene": "dôkaz indukciou končí „cbd.“ bez vety, pre ktoré $n$ tvrdenie platí: 9 z 9 b"
+        },
+        {
+          "z": "wiki-dml-2021",
+          "opravene": "záver len „Tím jsme chtěli dokázat. Tvrzení platí.“, bez tvrdenia pre všetky $n$: 7 z 7 b"
         }
       ]
     },
@@ -473,7 +564,8 @@
           "t": "0:40:13",
           "citat": "Něco může vypadat na první pohled schůdně, ale tady v tomto případě prostě jsem se dopustil toho, že ten základní krok nemám pokrytej pro dva indexy za sebou, ale jenom pro ten jeden."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.odzadu": {
       "co": "Z dokazovaného tvrdenia odvodená pravda bez zdôvodnenia opačného smeru",
@@ -485,7 +577,8 @@
           "t": "0:23:19",
           "citat": "A to je častá chyba, která se vyskytuje, když dokazujete implikaci, tak vy třeba začnete s něčím, co chcete dokázat a odvodíte z toho něco pravdivýho."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.princip": {
       "co": "Namiesto dôkazu len „princíp indukcie platí“",
@@ -497,7 +590,8 @@
           "t": "0:39:09",
           "citat": "Občas studenti píšou v těch písmkách takové legrační fotky, formulace, něco jako princip matematické indukce platí, nebo něco takového."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.syntax": {
       "co": "Množinová operácia na formulách alebo formula namiesto množiny",
@@ -519,7 +613,8 @@
           "t": "0:07:38",
           "citat": "a to je ve zkratce takovéto video, za co se často strhávají body v druhé zápočtové písemce."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.venn": {
       "co": "Vennov diagram namiesto odvodenia",
@@ -535,7 +630,8 @@
           "z": "dml-2025-e",
           "citat": "Tvrzení buď podrobně dokažte odvozením (bez Vennova diagramu)"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.overenie": {
       "co": "Chýba zdôvodnenie, prečo protipríklad tvrdenie vyvracia",
@@ -551,7 +647,8 @@
           "t": "0:33:11",
           "citat": "Je to vidět z obrázku a teďka jenom, kdybych chtěl najít nějaký formální zase protipříklad, tak já potřebuji se podívat, v čem se liší."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.jeden-pripad": {
       "co": "Všeobecné tvrdenie ukázané len na príklade",
@@ -568,10 +665,11 @@
           "t": "0:24:26",
           "citat": "Ale abyste dokázali takovou věc, nestačí najít nějaký konkrétní případ. Hele, tady jsem si našel dva x a pro ty to platí. To ne."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.vzor": {
-      "co": "Vzor nie je v definičnom obore alebo chýba dôkaz, že každý prvok cieľa vzor má",
+      "co": "Vzor nie je v definičnom obore (napr. $y/2$ pre $y\\in\\mathbb{Z}$) alebo chýba dôkaz, že každý prvok cieľa vzor má",
       "body": 1,
       "druh": "krok",
       "zdroje": [
@@ -585,7 +683,8 @@
           "t": "0:27:47",
           "citat": "Vypadalo by to jako, že tohle dobře, ale já jsem samozřejmě udělal nesmysl, protože já musím zohlednit, jaké jsou ty obory."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.definicia": {
       "co": "Chýba definícia skúmanej vlastnosti, ktorú zadanie žiada",
@@ -596,7 +695,8 @@
           "z": "dml-2025-k",
           "citat": "Zkoumanou vlastnost vždy definujte."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mi.strukturalna": {
       "co": "Štrukturálnou indukciou dokázané len $S\\subseteq M$; že $S$ obsahuje každý prvok $M$, chýba",
@@ -608,7 +708,8 @@
           "t": "0:42:53",
           "citat": "Neříkám, že všecky, ale obsahuje pouze sudá čísla. A teďka bychom si udělali ještě druhou část, která už není řešená ani v rámci těchto řešených příkladů."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.smer": {
       "co": "Ekvivalencia dokázaná len v jednom smere",
@@ -620,7 +721,8 @@
           "t": "0:24:08",
           "citat": "Takže je potřeba, když takovýmhle způsobem dokazujete, tak se musíte si uvědomit, jestli tady dokazujete jen implikace, anebo jestli tady dokazujete ekvivalence."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.inkluzie": {
       "co": "Rovnosť množín nie je dokázaná: ani dvoma inklúziami, ani reťazcom ekvivalencií pre ľubovoľné $x$, ani zdôvodnenými množinovými zákonmi",
@@ -632,7 +734,8 @@
           "t": "0:51:17",
           "citat": "Většinou se tedy z definice rozjepíšete, co to znamená rovnost množin. Uvědomit si, že pro libovolné x univerzáři šíjte, zda platí nějaká ekvivalence jeho ležení někde a ležení někde jinde."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.poradie": {
       "co": "Zloženie v opačnom poradí: v $f\\circ g$ sa najprv použije $g$",
@@ -644,7 +747,8 @@
           "t": "0:35:26",
           "citat": "pozor na to, u těch zobrazení se dá naviknout, že to člověk takhle těma závorkama píše zleva do prava a reálně to znamená, že ty zobrazení se používají zprava do leva."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.n0": {
       "co": "Nula zaradená do $\\mathbb{N}$, alebo $\\mathbb{N}$ zamenené s $\\mathbb{N}_0$",
@@ -661,7 +765,8 @@
           "t": "1:13:06",
           "citat": "My teda používáme to, že N nemá nulu, N0 má nulu v sobě. Jsou různé varianty. Když napíšete, nebo když uvidíte někde takhle Z, plus, tak co budete očekávat? Kladné celé, taky přirozené, tak to bude to naše N třeba. Nebo někde potkáte Z ostře větší než 0, taky se používá, že tak to je to naše N. Nebo někdo napíše takhle, včetně nuly, tak to je naše N 0. Tohle je vlastně docela jasné, co to znamená. Tohle si myslím, že v jiném významu jsem zase neviděl, než to naše N. Tohle je taky docela jasné, to nejhorší písmenko je to N. Tam prostě, jestli tam ta 0 patří nebo nepatří, to si musíte vždycky v té publikaci najít. Takže když vám to vyplivne nějaké LLM, tak se ho musíte zeptat a on si samozřejmě něco vymyslí, těžko říct, jestli to bude mít zjištěné správně nebo ne. Mně to záleží prostě, budete se muset doptat, jestli to tvrzení, co vás zajímá, jestli platí pro 0 nebo neplatí pro 0. že je číslo přirozené, že tak leží v množině přirozených čísel. Tak my se dostaneme k množinám, tak tohle budeme používat jako symbol, protože nějaký prvek leží v nějakém množině, tak tady to může být čistě formálně. Tady vlastně zapisují nějaký predikát. Místo, abych používal pro X je přirozené. Mohl bych to zapisat třeba takhle. NX. Ale to není to ústávné značení. Matematice, že tak já to nebudu psát takhle, budu to psát X leží v množině přirozených čísel. Stejně tak pro ty jiné množiny. Tak to není žádné překvapení. To prostě, tohle značení už jste všichni viděli. To hlavní sdělení tady té mojí poznámky je, pořád to je jenom nějaký predikát, že říkám něco o tom X, leží v nějakém množině. Takže se mnou může objevovat v těch predikátových formulích. Tak to je jedno značení. Další značení, které jste taky potkali. Mám takovou sumu, že to je velká řecká sigma, co je teda S v řecké ABCD."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "mz.inverzia": {
       "co": "Inverzia bez zdôvodnenia, že zobrazenie je bijekcia (alebo bez overenia oboch zložení s identitou)",
@@ -676,7 +781,8 @@
           "z": "skripta",
           "veta": "dml-mz-inverze"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.delitel": {
       "co": "Z deliteľnosti súdeliteľnými činiteľmi vyvodená deliteľnosť ich súčinom (napr. $2\\mid x$, $6\\mid x$, teda $12\\mid x$)",
@@ -688,7 +794,8 @@
           "t": "0:20:56",
           "citat": "Pozor, nestačilo by napsat, že je dělatelná 2ma a 6ti, že jo? No, si se dvakrát česky taky 12, ale teď to nefunguje, protože prostě ta 6 má v sobě tu dvojku, tak je obceženou v tom svým prvočíselným rozkladu, takže tohle by mi nestačilo, protože třeba příklad 6 je dělatelná dvěma i šesti, ale 12 není."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.pripady": {
       "co": "Rozbor podľa zvyškov vynechá niektorý zvyšok $n$",
@@ -700,7 +807,8 @@
           "t": "0:30:43",
           "citat": "Já teďka zase si rozložím to N, si rozeberu pět případů, prostě podle toho, jaký dává zbytek N podělení pěti. To je jako univerzální postup, který se můžete vyzkoušet."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.jednoznacnost": {
       "co": "Chýba zdôvodnenie, prečo sú riešenia práve jedna trieda modulo $\\operatorname{lcm}$ modulov",
@@ -716,7 +824,8 @@
           "z": "skripta",
           "veta": "dml-tc-zcvoz"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.definicia": {
       "co": "Deliteľnosť nie je rozpísaná podľa definície (celé $k$ s $b=k\\cdot a$)",
@@ -727,7 +836,8 @@
           "z": "skripta",
           "veta": "dml-tc-delitelnost"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "tc.zvysok": {
       "co": "Zvyšok nie je v $\\{0,\\dots,d-1\\}$",
@@ -738,7 +848,8 @@
           "z": "skripta",
           "veta": "dml-tc-deleni"
         }
-      ]
+      ],
+      "neoverene": true
     }
   },
   "typy": {
@@ -769,6 +880,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.exponent",
         "tc.nesudel",
@@ -810,6 +922,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.podmienka",
         "tc.modul",
@@ -854,6 +967,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.exponent",
         "tc.nesudel",
         "tc.phi"
@@ -875,6 +989,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.exponent",
         "tc.nesudel",
         "tc.phi"
@@ -902,6 +1017,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.kratenie",
         "tc.podmienka",
@@ -935,6 +1051,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.rozsah"
       ],
@@ -971,6 +1088,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.rozsah"
       ],
@@ -1142,6 +1260,31 @@
         "mz.overenie",
         "mz.vzor",
         "mz.syntax"
+      ],
+      "uzna": [
+        {
+          "co": "Protipríklad: napísaná rovnosť obrazov dvoch rôznych prvkov (napr. $f(1,0)=f(0,1)$ a $(1,0)\\neq(0,1)$) ukazuje, že ide o protipríklad; dosadenie, ktoré je z predpisu hneď vidieť, netreba rozpisovať",
+          "zdroje": [
+            {
+              "z": "dml-2025-e",
+              "citat": "nebo nalezněte protipříklad a ukažte, že se o protipříklad skutečně jedná."
+            }
+          ]
+        },
+        {
+          "co": "Vzor daný vzorcom, ktorý pre každý prvok cieľa zjavne leží v definičnom obore (napr. $(y-5,0)$ pre $y\\in\\mathbb{Z}$): „$y-5\\in\\mathbb{Z}$“ netreba písať zvlášť",
+          "zdroje": [
+            {
+              "z": "prosem-2122-3",
+              "t": "0:26:53",
+              "citat": "anebo musíte ukázat, že každý prvek ten vzor má. Takže musíte tomu čtenáři poskytnout formulku, hele, tohle je vzoreček."
+            },
+            {
+              "z": "wiki-zdm-2015-01-19",
+              "opravene": "všeobecné riešenie „$x = 45 + 221\\cdot t$“ bez „$t\\in\\mathbb{Z}$“: odfajknuté, bez poznámky"
+            }
+          ]
+        }
       ]
     },
     "dml-mz-rovnost": {
@@ -1429,7 +1572,8 @@
       "strhy": [
         "tc.nesudel",
         "tc.exponent",
-        "tc.rovnost"
+        "tc.rovnost",
+        "tc.modul-zmena"
       ]
     },
     "dml-tc-pow-binary": {
@@ -1452,6 +1596,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.exponent",
         "tc.nesudel",
         "tc.phi"
@@ -1484,6 +1629,7 @@
         "tc.exponent",
         "tc.phi",
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.modul"
       ]
     },
@@ -1514,7 +1660,8 @@
         "tc.nesudel",
         "tc.phi",
         "tc.rozsah",
-        "tc.rovnost"
+        "tc.rovnost",
+        "tc.modul-zmena"
       ]
     },
     "dml-tc-deleni": {
@@ -1533,7 +1680,8 @@
       ],
       "strhy": [
         "tc.zvysok",
-        "tc.rovnost"
+        "tc.rovnost",
+        "tc.modul-zmena"
       ]
     },
     "dml-tc-delitelnost": {
@@ -1582,7 +1730,8 @@
         "tc.delitel",
         "tc.pripady",
         "mz.jeden-pripad",
-        "tc.rovnost"
+        "tc.rovnost",
+        "tc.modul-zmena"
       ]
     },
     "dml-tc-interval": {
@@ -1609,6 +1758,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.kratenie",
         "tc.podmienka",
@@ -1636,6 +1786,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.jednoznacnost",
         "tc.kratenie",
@@ -1658,7 +1809,8 @@
         }
       ],
       "strhy": [
-        "tc.rovnost"
+        "tc.rovnost",
+        "tc.modul-zmena"
       ]
     },
     "dml-tc-rozklad": {
@@ -1705,6 +1857,7 @@
       ],
       "strhy": [
         "tc.rovnost",
+        "tc.modul-zmena",
         "tc.zlomok",
         "tc.podmienka",
         "tc.tvar",

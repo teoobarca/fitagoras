@@ -8,13 +8,19 @@ strhnutia len z tohto katalógu; body počíta appka.
 ## Formát
 
 - `zdroje`: id → `nazov` (ako sa cituje: „Dombek, prednáška 23. 11. 2026“), `rec` (id nahrávky, z ktorej je citát)
-  alebo `pisomka` (id písomky v appke). `hlavicka` je hlavička zadania (`Course.paperHeader`), `skripta` skriptá.
+  alebo `pisomka` (id písomky v appke), alebo `wiki` (stránka študentskej wiki s naskenovanou opravenou písomkou).
+  `hlavicka` je hlavička zadania (`Course.paperHeader`), `skripta` skriptá.
 - `strhy`: id → strhnutie. `co`: čo je zle, pár slov (ukáže sa študentovi); `body`: koľko stojí (odhad appky,
   písomky dávajú body za celý príklad) alebo `cela: true` (celý riadok bodovania); `druh`: `vysledok`, `vypocet`,
   `krok`, `zdovodnenie`, `zaver`, `chyba`, `forma`, `nezmysel`; `zdroje`: aspoň jeden. Citát z nahrávky má `t`
   (`h:mm:ss`) a `citat` (doslovne z titulkov, aj s chybami prepisu); citát zo zadania má len `citat` (musí byť doslova
-  v texte niektorej písomky kurzu alebo v hlavičke); veta alebo definícia skrípt `veta` (id vety či pojmu v appke). Šesť všeobecných
-  (`vysledok`, `vypocet`, `krok`, `zdovodnenie`, `zaver`, `chyba`) platí pre každý príklad.
+  v texte niektorej písomky kurzu alebo v hlavičke); veta alebo definícia skrípt `veta` (id vety či pojmu v appke);
+  opravená písomka zo zdroja `wiki` má `opravene` (čo na nej bolo a čo s tým opravujúci urobil, s bodmi, ak sú
+  čitateľné; mená študentov nikdy, skeny sa do repa nedávajú). `body: 0` je poznámka (len so zdrojom `opravene`, ktorý
+  ukazuje, že sa za to body nestrhávajú): študent ju vidí bez bodov s vetou „Na písomke sa za to body zvyčajne
+  nestrhávajú, ale píš to správne.“ `neoverene: true`: na opravenej písomke sme nevideli, koľko to stojí; cena je slovo
+  vyučujúcich (nižšie „Kalibrácia“). Sedem všeobecných (`vysledok`, `vypocet`, `krok`, `zdovodnenie`, `zaver`, `chyba`
+  a poznámka `veta`) platí pre každý príklad.
 - `typy`: id generátora → `body` (koľko ten typ mal na písomke; `body_z` písomky, inak `odhad: true`), `riadky`
   (bodovanie: `text`, `body`, `vysledok: true` pri riadku s výsledkom, ktorý appka kontroluje; bez `riadky` sa berie
   bodovaný zoznam dôkazu na papier z generátora), `strhy` (id z katalógu), `uzna` (čo opravujúci výslovne uznávajú,
@@ -48,6 +54,28 @@ rubriky (1. 12.) ostávajú krátke drily (počítanie po zložkách, počty a v
 $\mathbb{Z}_p^n$, štandardná báza, súčin ako kombinácia stĺpcov, počet regulárnych matíc, body priamky, ako vyzerá
 obal) a šesť typov, ktoré rubriku ešte len dostanú: iná báza, báza zo súradníc, súradnice kombinácie, súbor so
 zadanými bázami, sústava so zadanými riešeniami, ten istý zápis riešenia.
+
+## Kalibrácia podľa opravených písomiek (3. 12.)
+
+Teo: appka hodnotí o niečo prísnejšie než cvičiaci; má predpovedať skutočné bodovanie. Prešli sme naskenované opravené
+písomky na študentskej wiki (DML a LA1 aj predchodcov ZDM a LIN): 1486 naskenovaných strán, 200 so značkami opravujúceho
+alebo bodmi, 94 papierov prečítaných celých, 159 pozorovaní (chyba na papieri → čo opravujúci urobil). Body z písomiek staršieho kurzu sú slabší dôkaz
+než z dnešného; kde body na skene nie sú, ráta sa len „bez poznámky“.
+
+| strhnutie | pozorovania | rozhodnutie |
+|---|---|---|
+| „=“ namiesto „≡“, modul bez zátvoriek (`tc.rovnost`) | ZDM 2015: 2 papiere bez poznámky; LIN 2019: Z₅ bez „mod“, 8/8 | poznámka, 0 b |
+| to isté, kde sa modul mení (`tc.modul-zmena`) | žiadne | 1 b, neoverené (Dombek 16. 11.) |
+| nepomenovaná veta, podmienky napísané (`veta`) | ZDM 2015 Euler bez mena; LA1 2023, BIE-LA1 2024: plné body | poznámka, 0 b |
+| chýba záver indukcie (`mi.zaver`) | DML 2024 „cbd.“ 9/9; DML 2021 7/7 | poznámka, 0 b |
+| prvok namiesto množiny (`la.mnozina`) | LIN 2019 8/8; LA1 2023 len komentár, 6/6 | poznámka, 0 b |
+| podmienka riešiteľnosti len citovaná (`tc.podmienka`, `zdovodnenie`) | ZDM 2015 „A DĚLÍ?“ −0,5 | 1 b ostáva |
+| riešiteľnosť sústavy bez HST/hodností (`la.hst`) | LA1 2026: „nestačí“ −1, „vedlejší sloupec!“ −0,5 | 1 b ostáva |
+| chýbajúca časť (`chyba`) | LA1 2026 −1 (celá časť) | celý riadok ostáva |
+| chyba vo výpočte nesená ďalej (`vypocet`) | LA1 2026: 0 (2 papiere); DML 2021 logická chyba 5/10 | 1 b ostáva: zlý výsledok nikdy plné body |
+
+Polbody: DML dáva len celé body (stránka kurzu), LA1 aj polovice; appka počíta v celých bodoch, takže −0,5 z LA1 sa
+zaokrúhli na 1 b len pri `la.hst` a `zdovodnenie`, kde je aj −1.
 
 ## Ako rubriku rozšíriť
 

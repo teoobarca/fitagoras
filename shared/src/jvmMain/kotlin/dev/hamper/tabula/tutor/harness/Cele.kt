@@ -4,6 +4,7 @@ import dev.hamper.tabula.compat.json.JSONArray
 import dev.hamper.tabula.compat.json.JSONObject
 import dev.hamper.tabula.data.Courses
 import dev.hamper.tabula.data.Generators
+import dev.hamper.tabula.data.Rubriky
 import dev.hamper.tabula.tutor.HodnotenieCele
 import dev.hamper.tabula.tutor.Nastavenie
 import dev.hamper.tabula.tutor.PokynCitaniaCeleho
@@ -38,9 +39,11 @@ import kotlin.random.Random
  *   cele kresli --sada F.jsonl --out DIR [--len id,id]   only the photos, as a grading run draws them
  *
  * A case: {"id", "ciel": "gen:<id>:<seed>" | "paper:<paper>:<n>", "druh": "spravne" | "forma" | "postup" | "vypocet" |
- * "zdovodnenie" | "necitatelne", "riadky": [...], "rozmazat": bool, "ocakavane": {"kody": [...]}, "poznamka"}.
- * The truth: a right paper ("spravne") keeps every point and gets no deduction; "necitatelne" is not graded; every other
- * kind loses points and gets at least one of the expected codes. Reported per type, with the two hard rules: no right
+ * "zdovodnenie" | "necitatelne", "riadky": [...], "rozmazat": bool, "ocakavane": {"kody": [...]}, "poznamka"}; a real
+ * paper's own task: "zadanie" and "vzor" next to a "gen:" target of its type (its rubric, no values the app checks).
+ * The truth: a right paper ("spravne") keeps every point and gets no deduction but a remark (one that costs nothing);
+ * "necitatelne" is not graded; a paper whose expected codes are all remarks keeps its points and gets one of them; every
+ * other kind loses points and gets at least one of the expected codes. Reported per type, with the two hard rules: no right
  * paper loses points, no paper whose result the app found wrong keeps full points.
  */
 object Cele {
@@ -59,6 +62,11 @@ object Cele {
             else -> null
         }
     }
+
+    /** A real paper's own task on a generated type's rubric ("zadanie", "vzor" in the case): the app checks none of its values. */
+    private fun vlastna(u: UlohaCela, c: JSONObject): UlohaCela = c.optString("zadanie").ifEmpty { null }?.let { z ->
+        u.copy(nazov = "${u.nazov} (vlastné zadanie)", zadanie = z, vzor = c.optString("vzor"), hladane = emptyList(), gemy = emptyList(), kontextGem = null, neoverene = true)
+    } ?: u
 
     private fun kurz(gen: String) = dev.hamper.tabula.data.courseOfRoute("gen:$gen")?.id ?: if (gen.startsWith("dml")) "dml" else "la1"
 
@@ -177,7 +185,7 @@ object Cele {
             async(Dispatchers.IO) {
                 sem.withPermit {
                     val id = c.getString("id")
-                    val u = uloha(c.getString("ciel")) ?: return@withPermit null
+                    val u = uloha(c.getString("ciel"))?.let { vlastna(it, c) } ?: return@withPermit null
                     val riadky = c.getJSONArray("riadky").let { a -> (0 until a.length()).map { a.getString(it) } }
                     val r = Random(id.hashCode())
                     val kresby = rk.nakresliText(riadky, r, c.optBoolean("rozmazat"))
@@ -235,6 +243,8 @@ object Cele {
 
         // the verdict against the truth
         val rows = ArrayList<JSONObject>()
+        // deductions that cost nothing (a remark, Strh.poznamka): a right paper may get one, a paper whose only flaw is one keeps its points
+        val poznamky = listOf("dml", "la1").mapNotNull { Rubriky.kurzu(it) }.flatMap { r -> r.strhy.values.filter { it.poznamka }.map { it.id } }.toSet()
         for ((c, o) in vysledky) {
             val id = c.getString("id"); val druh = c.getString("druh")
             if (o.has("chyba")) { rows += JSONObject().put("id", id).put("zlyhanie", o.getString("chyba")); continue }
@@ -242,9 +252,11 @@ object Cele {
             val kody = v.getJSONArray("kody").let { a -> (0 until a.length()).map { a.getString(it) } }.toSet()
             val ocak = c.optJSONObject("ocakavane")?.optJSONArray("kody")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty().toSet()
             val plne = v.getBoolean("plne"); val necit = v.getBoolean("necitatelne")
-            val zhoda = when (druh) {
-                "spravne" -> plne && kody.isEmpty()
-                "necitatelne" -> necit
+            val lenPoznamka = ocak.isNotEmpty() && ocak.all { it in poznamky }
+            val zhoda = when {
+                druh == "spravne" -> plne && kody.all { it in poznamky }
+                druh == "necitatelne" -> necit
+                lenPoznamka -> plne && !necit && kody.any { it in ocak }
                 else -> !plne && !necit && (ocak.isEmpty() || kody.any { it in ocak })
             }
             // the paper's result is right on every kind but a slip mid-way (whose slip need not reach every result, so it
@@ -256,7 +268,7 @@ object Cele {
                 .put("body", v.getInt("body")).put("max", v.getInt("max")).put("kody", JSONArray(kody.toList())).put("ocakavane", JSONArray(ocak.toList()))
                 .put("spravne_stratilo", druh == "spravne" && !plne && !necit)
                 .put("zly_vysledok_plne", v.getBoolean("zly_vysledok") && plne)
-                .put("prehliadnute", druh in setOf("forma", "postup", "vypocet", "zdovodnenie") && plne)
+                .put("prehliadnute", druh in setOf("forma", "postup", "vypocet", "zdovodnenie") && plne && !lenPoznamka)
                 .put("necitatelne_hodnotene", druh == "necitatelne" && !necit)
                 .put("citatelne_odmietnute", druh != "necitatelne" && necit)
                 .put("zle_cisla", if (druh == "necitatelne") 0 else o.optInt("zle_cisla"))

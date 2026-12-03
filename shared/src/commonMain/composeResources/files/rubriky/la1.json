@@ -99,6 +99,30 @@
     },
     "skripta": {
       "nazov": "skriptá BI-LA1"
+    },
+    "wiki-la1-2026-39": {
+      "nazov": "fit-wiki, opravená 1. písomka BI-LA1, variant 39, 26. 10. 2026",
+      "wiki": "škola:předměty:bi-la1.21:bi-la1_1_zapoctova_26_10_2026_po1615_varianta_39"
+    },
+    "wiki-la1-2026-20": {
+      "nazov": "fit-wiki, opravená 1. písomka BI-LA1, 20. 10. 2026",
+      "wiki": "škola:předměty:bi-la1.21:bi-la1_1_zapoctova_20_10_2026_ut1615_varianta_39"
+    },
+    "wiki-la1-2023-b": {
+      "nazov": "fit-wiki, opravená 1. písomka BI-LA1, variant B, 23. 10. 2023",
+      "wiki": "škola:předměty:bi-la1.21:bi-la1_1_zapoctova_23_10_2023"
+    },
+    "wiki-la1-2024-24b": {
+      "nazov": "fit-wiki, opravená 1. písomka BI-LA1, variant 24B, 24. 10. 2024",
+      "wiki": "škola:předměty:bi-la1.21:bi-la1_1_zapoctova_24_10_2024_24b"
+    },
+    "wiki-bie-la1-2024": {
+      "nazov": "fit-wiki, opravený 1. test BIE-LA1 (anglická paralelka) 2024/25",
+      "wiki": "škola:předměty:bie-la1.21"
+    },
+    "wiki-lin-2019": {
+      "nazov": "fit-wiki, opravený 2. test BI-LIN (predchodca LA1) 2018/19",
+      "wiki": "škola:předměty:bi-lin:lin_test_2019-04-29"
     }
   },
   "strhy": {
@@ -143,11 +167,15 @@
         {
           "z": "hlavicka",
           "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        },
+        {
+          "z": "wiki-la1-2026-39",
+          "opravene": "počet riešení zdôvodnený len „vyšla jedna z rovnic 0=0“: „nestačí“ a −1 b"
         }
       ]
     },
     "zaver": {
-      "co": "Chýba záver alebo označená odpoveď",
+      "co": "Chýba odpoveď na otázku zadania: výsledok alebo záver nie je nikde vyslovený ani označený",
       "body": 1,
       "druh": "zaver",
       "zdroje": [
@@ -155,7 +183,8 @@
           "z": "hlavicka",
           "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "chyba": {
       "co": "Táto časť na papieri nie je",
@@ -165,6 +194,29 @@
         {
           "z": "hlavicka",
           "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        },
+        {
+          "z": "wiki-la1-2026-39",
+          "opravene": "nenapísaná druhá časť úlohy (vyslovenie distributivity): pomlčka a 1 z 2 b"
+        }
+      ]
+    },
+    "veta": {
+      "co": "Použitá veta nie je pomenovaná (jej podmienky aj použitie na papieri sú)",
+      "body": 0,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "hlavicka",
+          "citat": "Vysvětlete také, jak přesně z výpočtu plynou závěry, které uděláte."
+        },
+        {
+          "z": "wiki-la1-2023-b",
+          "opravene": "počet riešení zdôvodnený „sloupec b je vedlejší a existuje ještě další vedlejší sloupec“, bez Frobeniovej vety: 6 zo 6 b"
+        },
+        {
+          "z": "wiki-bie-la1-2024",
+          "opravene": "„By corollary…“ a „According to lemma…“ bez mena vety: 2 z 2 b pri oboch"
         }
       ]
     },
@@ -178,7 +230,8 @@
           "t": "0:57:19",
           "citat": "tak tam budeme psát vlnku místo rovná se. Nepište tam rovná se, protože matice se rovnají, jenom když jsou stejný."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.bez-postupu": {
       "co": "Zlý výsledok GEM bez úprav, z ktorých by bolo vidno, ako vznikol",
@@ -190,7 +243,8 @@
           "t": "0:58:49",
           "citat": "tak my si řekneme, když se nám zalo tahle matice, asi neví, jak se dělá gem. A to je špatné, velký hřích. V písemce, pokud nás nepřesvědčíte o tom, že víte, jak se gem dělá. A my nebudeme vědět, co jste dělali za krok,"
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.prepojenie": {
       "co": "Matica a GEM bez prepojenia s definíciou: odkiaľ je sústava a ako z jej riešení plynie záver",
@@ -211,11 +265,12 @@
           "z": "hlavicka",
           "citat": "napište, co jsou proměnné a odkud se vzaly koeficienty."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.mnozina": {
       "co": "Množina riešení zapísaná ako vektor ($S=\\mathbf{x}$) namiesto množiny ($S=\\{\\mathbf{x}\\}$)",
-      "body": 1,
+      "body": 0,
       "druh": "forma",
       "zdroje": [
         {
@@ -227,6 +282,14 @@
           "z": "prosem-2223-1",
           "t": "1:07:11",
           "citat": "my chceme říct, že S, množina řešení té soustavy, obsahuje jediný prvek a to zapíšeme takhle. Je to množina, která obsahuje jeden prvek. Na tohle my budeme přísný, protože to vás taky chceme naučit, abyste nebyli matematičtí bordeláři."
+        },
+        {
+          "z": "wiki-lin-2019",
+          "opravene": "jediné riešenie ako „$x = (2,2,3)$“ a „$(2,2,3) + \\langle(0,0,0)\\rangle$“, bez množinových zátvoriek: 8 z 8 b, „výborně“"
+        },
+        {
+          "z": "wiki-la1-2023-b",
+          "opravene": "jednotlivé riešenia zapísané ako množiny „$S_1 = \\{(-2,4,0)\\}$“: len komentár „CO JE S1, S2 :-) ?“, 6 zo 6 b"
         }
       ]
     },
@@ -243,6 +306,14 @@
         {
           "z": "skripta",
           "veta": "t1-53"
+        },
+        {
+          "z": "wiki-la1-2026-39",
+          "opravene": "počet riešení zdôvodnený len „vyšla jedna z rovnic 0=0“: „nestačí“ a −1 b"
+        },
+        {
+          "z": "wiki-la1-2026-20",
+          "opravene": "„má vedlejší sloupec, tedy má více řešení“ bez toho, že pravá strana je vedľajší stĺpec: „A pravá strana je vedlejší sloupec! (−0,5)“"
         }
       ]
     },
@@ -256,7 +327,8 @@
           "t": "0:21:21",
           "citat": "Ale stejně prostě vám to ujede a v jednu chvíli tady využijete nějaké z těchto čísel místo toho, abyste tam měli nuly."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.regularita": {
       "co": "Úprava s inverziou bez overenia, že matica je regulárna",
@@ -268,7 +340,8 @@
           "t": "1:09:52",
           "citat": "Dalším krokem by měl být ověřit, jestli matice B je regulární."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.zp-zlomok": {
       "co": "Zlomok v $\\mathbb{Z}_p$ namiesto inverzného prvku",
@@ -280,7 +353,8 @@
           "t": "0:06:45",
           "citat": "Jenom ta imerze je. Ta se musí spočítat přímo. Nepište mi tam 1 obj. 4. V Z5 nemůžeme."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.dim-soubor": {
       "co": "„Súbor dimenzie $k$“ namiesto súboru s $k$ vektormi",
@@ -292,7 +366,8 @@
           "t": "1:08:38",
           "citat": "Ale prosím, neříkejte soubor dimenze 3. Je nám to líto, ale dimenze prostě znamená něco úplně jiného a když to napíšete, tak vám za to budeme strhávat body."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.soubor-prvok": {
       "co": "Súbor vektorov zapísaný ako prvok alebo podmnožina $T^n$",
@@ -309,7 +384,8 @@
           "t": "1:10:38",
           "citat": "Nepište ani, že to je podmnožina R2. Množina je neuspořádaná a nesmí se v ní opakovat prvky."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.schody": {
       "co": "„Schody“ namiesto hlavných stĺpcov alebo HST",
@@ -321,7 +397,8 @@
           "t": "0:25:28",
           "citat": "Tohle je způsob, jak si to počítá, jak se to pak pozná. A vůbec slovo schody nepíšte do písemky prakticky nikdy."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.priklad": {
       "co": "Všeobecné tvrdenie ukázané len na príklade",
@@ -338,7 +415,8 @@
           "t": "0:22:02",
           "citat": "Tohle se samozřejmě pro příklad, tohle byste neměli dělat, jakože si takhle dokazujete, ale pro tu vizualizaci dobrý."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.det-uprava": {
       "co": "Zmena determinantu pri výmene riadkov alebo násobení riadku nezapočítaná",
@@ -355,7 +433,8 @@
           "t": "1:32:57",
           "citat": "Je to ale trošku zkomplikovanější tady tím, že si musím hlídat ty dvě operace. Tak když prohazuji řádky 2, měním znamínko, když násobím číslem, musím to s ním vydělit."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.det-rovnost": {
       "co": "„$=$“ medzi determinantmi po úprave, ktorá ho zmenila, bez opravy; alebo „$\\sim$“ medzi determinantmi",
@@ -372,7 +451,8 @@
           "t": "1:18:28",
           "citat": "A determinant, já teď píšu tady rovná se, protože to už se mě týká matic, ale to je to determinant, je to číslo, to se rovná."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.sarrus": {
       "co": "Sarrusovo pravidlo pre maticu $4\\times 4$ alebo väčšiu",
@@ -389,7 +469,8 @@
           "t": "0:56:15",
           "citat": "Tak a teď důležité upozornění, který je překvapivě aktuální každý ročník a taky každý ročník částečně marný. Sarusovo pravidlo funguje jen pro matice 3 x 3, nikoli pro matice 4 x 4 nebo větší."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.det-sucet": {
       "co": "Všeobecne neplatné $\\det(\\mathbf{A}+\\mathbf{B})=\\det\\mathbf{A}+\\det\\mathbf{B}$ alebo $\\det(\\alpha\\mathbf{A})=\\alpha\\det\\mathbf{A}$ použité ako pravidlo",
@@ -406,7 +487,8 @@
           "t": "1:03:22",
           "citat": "Když budu chtít spočítat determinant násobku matice, tak vzoreček existuje. A kdy bude dávat pozor tady na přednášce, tak přijde na to, jaký ten vzoreček je. Ale není to alfa krát determinant té matice A."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.def-ekvivalent": {
       "co": "Namiesto definície ekvivalentná vlastnosť (hodnosť, determinant, schody po GEM)",
@@ -428,7 +510,8 @@
           "t": "0:24:58",
           "citat": "Tohle není definice. Nepište nám, že linární soubor je, teda, že soubor, ve kterém je linárně nezávislý, pokud po gemu schody vedou až dolů nebo něco takového. Ne."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.def-deklaracia": {
       "co": "Chýba deklarácia: teleso, rozmery, odkiaľ sú vektory",
@@ -445,7 +528,8 @@
           "t": "1:15:51",
           "citat": "Poznámka, a když to budete psát potom do té definice, v té zkoušku, za počtovým testu, tak nezapomeňte na takový maličkosti, že tohle je LN soubor vektorů z toho Pčka."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.def-nula": {
       "co": "Do definície podpriestoru pridané „obsahuje nulový vektor“",
@@ -457,7 +541,8 @@
           "t": "0:46:18",
           "citat": "tak první, na co se podívám, je rovnou, jestli je tam obsažený nulový vektor. To není součástí definice. Do definice podprostoru to prosím nepište."
         }
-      ]
+      ],
+      "neoverene": true
     },
     "la.def-determinant": {
       "co": "Definícia determinantu bez $S_n$, permutácie alebo znamienka permutácie",
@@ -474,7 +559,8 @@
           "t": "0:42:11",
           "citat": "Pak musíte napsat, co je to permutace. A pak musíte definovat znamenko, což jsme ještě pořád neudělali. Ale k tomu bychom definovali znamenko, potřebujeme definovat inverzi. Takže za tuhle definici je hodně bodů."
         }
-      ]
+      ],
+      "neoverene": true
     }
   },
   "typy": {
