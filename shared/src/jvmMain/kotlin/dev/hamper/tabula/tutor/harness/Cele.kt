@@ -224,7 +224,7 @@ object Cele {
                         o.put("vystup", zapis(v)).put("vstup_sudcu", if (s != null) vstupHodnoteniaCeleho(u, prep, kk) else "")
                             .put("zle_cisla", rozdiel(cisla(riadky), cisla(prep.riadky)))
                             .put("app_zle_hodnoty", kk.hodnoty.count { it.ok == false && u.hladane[it.h].konecny }).put("app_dobre_hodnoty", kk.hodnoty.count { it.ok == true && u.hladane[it.h].konecny })
-                            .put("app_zle_pocty", kk.zlePocty.size).put("app_zla_gem", kk.zlaGem.size)
+                            .put("app_zle_pocty", kk.zlePocty.count { !it.nasleduje }).put("app_nasledujuce_pocty", kk.zlePocty.count { it.nasleduje }).put("app_zla_gem", kk.zlaGem.size)
                             .put("lokalizacia", Lokalizacia.merania(v, riadky, kresby))
                     }
                     System.err.println("  $id: " + (o.optString("chyba").ifEmpty { o.getJSONObject("vystup").let { "${it.getInt("body")}/${it.getInt("max")} " + it.getJSONArray("kody") } }))

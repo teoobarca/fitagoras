@@ -51,9 +51,13 @@ data class Nastavenie(
             return n.copy(cele = NastavenieCele.z(modely, CeleCitanie, CeleSudca) ?: n.cele, pisomka = NastavenieCele.z(modely, PisomkaCitanie, PisomkaSudca) ?: n.cele)
         }
 
-        /** Whole solutions: the reader and the judge in order of preference (docs/TUTOR.md, "Modely"). */
+        /**
+         * Whole solutions: the reader and the judge in order of preference, the next one when the account lacks a model or
+         * it refuses (docs/TUTOR.md, "Modely", 3. 12.). The fallback reader is the one that drew no wrong mark.
+         */
         val CeleCitanie = listOf(Volba("gpt-6.1-terra", "low"), Volba("gpt-6.2-sol", "medium"))
         val CeleSudca = listOf(Volba("gpt-6.2-sol", "medium"), Volba("gpt-6.1-sol", "medium"))
+        /** A handed-in timed test: measured with sol high and astra as the judge, neither graded better, so the same. */
         val PisomkaCitanie = CeleCitanie
         val PisomkaSudca = CeleSudca
     }

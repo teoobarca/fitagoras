@@ -337,6 +337,57 @@ rýchly model, slová a úsudok ostávajú na silnejšom (rozdiel v skóre 4,88 
 čítanie (~12 s) plus posudok alebo vysvetlenie (~5 s); odpoveď na text s nástrojom sú dve kolá modelu (~6–8 s), cieľ 5 s
 nesplnený, menej sa dá len bez nástroja.
 
+### Celé riešenie: silnejší model? (2.–3. 12.)
+
+Teo (2. 12.): „Môžeme dať väčší a spoľahlivejší model, ktorý to kontroluje… lacnejší tam bol kvôli krátkym rýchlym
+príkladom, ale väčšinou už také nie sú.“ Merané cez ChatGPT prihlásenie harnessom `cele hodnot` (`--citanie`,
+`--sudca model:úsilie`): krátke papiere 378 (DML 2. písomka 90, DML 126, LA1 162; 10–25 riadkov) a dlhé 36 (6 úloh
+písomky a skúšky × správne, forma, zlý postup so šťastným výsledkom, chyba v polovici, chýba zdôvodnenie, nečitateľné;
+30–47 riadkov na 2 stranách). Zhoda = pomenované strhnutia sedia so vzorkou; „zle prečítané“ = papiere, kde prepis
+zmenil alebo vynechal číslo; čas = fotka → verdikt (medián / p90).
+
+Sudca (čítač terra low, starší pokyn čítania, 2. 12.):
+
+| sudca | krátke: zhoda | správny so stratou | zlý výsledok s plnými | čas | dlhé: zhoda | správny so stratou | čas |
+|---|---|---|---|---|---|---|---|
+| **sol medium** (doteraz) | 358/378 | 1 | 0 | 19 / 33 s | 33/36 | 1 | 34 / 66 s |
+| sol low | 357 | 1 | 0 | 18 / 32 s | 35 | 0 | 32 / 67 s |
+| sol high | 357 | 0 | 0 | 23 / 38 s | 35 | 1 | 40 / 74 s |
+| astra medium | 354 | 0 | 0 | 19 / 32 s | 35 | 1 | 33 / 65 s |
+| sol high, pokyn 1.7.6 (3. 12.) | 356 | 1 | 0 | 26 / 40 s | 35 | 0 | 50 / 88 s |
+| sol medium, pokyn 1.7.6 (3. 12.) | 358 | 1 | 0 | 22 / 37 s | 34 | 0 | 46 / 83 s |
+
+Čítač (pokyn čítania z 1.7.6 s oblasťami, sudca sol medium, 3. 12.):
+
+| čítač | krátke: zhoda | správny so stratou | zle prečítané | oblasť na svojom riadku | značky (zlé) | čas | dlhé: zhoda | zle prečítané | oblasť | značky (zlé) | čas |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **terra low** (doteraz) | 358/378 | 1 | 10 | 98,1 % | 240 (0) | 22 / 37 s | 34/36 | 2 | 99,4 % | 22 (1) | 46 / 83 s |
+| sol low | 355 | 2 | 10 | 96,2 % | 246 (1) | 27 / 45 s | 35 | 2 | 99,8 % | 20 (0) | 52 / 106 s |
+| sol medium | 355 | 1 | 15 | 94,7 % | 238 (0) | 29 / 52 s | 35 | 1 | 99,9 % | 25 (0) | 61 / 117 s |
+| sol high | 351 | 3 | 14 | 94,3 % | 250 (0) | 37 / 70 s | 35 | 1 | 96,7 % | 22 (0) | 72 / 158 s |
+
+Zlý výsledok s plnými bodmi 0 všade; odmietnutia len `server_is_overloaded` (najviac 8 v jednom behu, všetky prešli pri
+opakovaní), žiadny limit. Rozdiely medzi sudcami sú v šume (ten istý sudca na tom istom čítaní sa líši o 2–3 papiere):
+nikto nie je lepší vo všetkom a sol high stratil bod na správnom papieri tiež. Silnejší čítač na krátkych papieroch číta
+čísla horšie a oblasti kladie ďalej od riadku, na dlhých je o 1 papier lepší; jediná zlá značka terry (dlhá inverzia, strhnutie
+na dvoch riadkoch, druhý riadok o jeden vyššie) to nevyváži, keď sol medium zle prečíta o 5 krátkych papierov viac
+a čaká sa dvakrát dlhšie.
+
+Zvolené (`Nastavenie.cele`, `Nastavenie.pisomka`, poradie v `CeleCitanie`, `CeleSudca`): **ostáva terra low číta,
+sol medium hodnotí**, pri cvičení aj po odovzdaní písomky na čas (tam čakanie vadí najmenej, ale ani silnejší sudca
+nebol lepší). Strop čakania: krátky papier medián 22 s, p90 37 s; dlhý 46 s, p90 83 s (max 91 s). Krátke volania
+(definícia, rýchla odpoveď, rozhovor) ostávajú na sol low podľa kola 4. Keď účet model nemá, odmietne ho alebo je preťažený aj po
+opakovaní, ide ďalší v poradí: čítač sol medium (nenakreslil ani jednu zlú značku), sudca 6.1-sol medium; čítač
+bez oblastí dá plný verdikt bez značiek (`CeleRiesenieTest.aRefusedModelHandsThePaperOn`). Odhlásenie alebo
+výpadok siete ďalší model neskúša. Drobné písmo verdiktu model nemenuje, preto sa nemení.
+
+Cestou opravené: jedna chyba vo výpočte, s ktorou študent ďalej správne počíta, stála dva body (strhnutie sudcu
+a ďalšie „výpočet nesedí“ od appky na riadku, ktorý z nej len vychádzal). `Pocty.postupne`: riadok, ktorého jediný
+porušený krok platí, keď sa doň dosadí správna hodnota zo skoršej chyby, je tá istá chyba, nie nová; druhá
+nezávislá chyba sa strhne ďalej. „0 = 6“ odčítané z riadku matice je záver, nie počet. Na tých istých čítaniach:
+4 riadky v 3 papieroch uznané ako nesená chyba; dlhá ČVZ 8 → 9 z 10, LA1 „patrí do obalu“ 6 → 7 z 8, „pravidlá
+determinantu“ 4 → 5 z 6 (každý so zhodou ako predtým). `CeleRiesenieTest.aSlipCarriedForwardCostsOnce`.
+
 ## Odchýlky od plánu
 
 - Čítanie po maticiach (druhé čítanie výrezov) nie je postavené: s pravdou podľa nakreslených matíc mali husté listy
