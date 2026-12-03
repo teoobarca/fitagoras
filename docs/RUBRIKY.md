@@ -50,7 +50,8 @@ Príklad písomky (`PaperProblem`) sa boduje riadkami svojho `checklist`; katal�
    bodov (zaokrúhlené nahor), nech sudca strhne čokoľvek za formu, zdôvodnenie či krok (dno, `RiadokHodnotenia.dno`,
    súčet `HodnotenieCele.dno`), takže papier so všetkými výsledkami správne nikdy nemá 0; chýbajúci, neprečítaný alebo
    zlý výsledok na riadku dno ruší. Vrátené strhnutie („zle prečítané“) riadok preráta z cien rubriky: ostatné strhnutia
-   vezmú, čo stoja, po dno. Nečitateľné alebo iný príklad sa neboduje. Koľkokrát sa to isté strhnutie opakovalo, appka len ukáže („Štvrtýkrát to isté.“): do bodov nevstupuje. `CeleRiesenieTest` to
+   vezmú, čo stoja, po dno. Chyba zápisu (druh `forma`) stojí body raz na papier: ten istý kód na ďalšom riadku sa
+   ukáže, ale nestojí nič (`StrhNaPapieri.opakuje`). Nečitateľné alebo iný príklad sa neboduje. Koľkokrát sa to isté strhnutie opakovalo, appka len ukáže („Štvrtýkrát to isté.“): do bodov nevstupuje. `CeleRiesenieTest` to
    overuje na každom type a každej písomke oboch kurzov.
 
 Fotka celého riešenia sa ponúka len typu s vlastnou rubrikou (`celeRiesenieV`); typ bez nej sa píše po častiach,

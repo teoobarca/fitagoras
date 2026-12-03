@@ -186,7 +186,7 @@ class CeleRiesenieTest {
                 if (!v.zrusitelny(x)) continue
                 val w = v.prepni(x)
                 for (r in w.riadky) {
-                    val stoja = r.strhy.filter { !it.zrusil }.sumOf { if (it.strh.cela) r.riadok.body else it.strh.body }
+                    val stoja = r.strhy.filter { !it.zrusil }.sumOf { if (it.opakuje) 0 else if (it.strh.cela) r.riadok.body else it.strh.body }
                     assertEquals("${u.nazov}: line after taking back ${x.strh.id}", maxOf(r.dno, r.riadok.body - stoja), r.ziskane)
                 }
                 assertEquals("${u.nazov}: what the take-back shows", w.body - v.body, w.vratene)
@@ -195,6 +195,20 @@ class CeleRiesenieTest {
             }
         }
         assertTrue("too few checks: $checked", checked > 20)
+    }
+
+    /** The same flaw of form on several lines costs once (the judge charged "=" for "≡" on two lines, two points). */
+    @Test fun aFlawOfFormCostsOnce() {
+        val u = ulohy().first { u -> u.riadky.size >= 2 && u.strhy.any { it.druh == "forma" && !it.cela && it.body > 0 } }
+        val f = u.strhy.first { it.druh == "forma" && !it.cela && it.body > 0 }
+        val p = prepis(u, emptyMap())
+        val s = SudcaCely("ano", u.riadky.indices.associateWith { listOf(StrhSudcu(f.id, listOf(1), "x$it")) }, "")
+        val v = vyhodnot(u, p, over(u, p), s)
+        assertEquals("${u.nazov}: ${f.id} on every line", f.body, v.strhy.filter { it.strh.id == f.id }.sumOf { it.body })
+        // taken back where it cost, the next one costs instead: still once
+        val prvy = v.strhy.first { it.strh.id == f.id && it.body > 0 }
+        val w = v.prepni(prvy)
+        if (w !== v) assertEquals(f.body, w.strhy.filter { it.strh.id == f.id }.sumOf { it.body })
     }
 
     @Test fun aClassIsTheSameClassHoweverItIsWritten() {

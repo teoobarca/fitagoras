@@ -139,7 +139,7 @@ private fun ZnackyNaFotke(strana: Int, w: Dp, h: Dp, znacky: List<Znacka>, fajky
         Box(Modifier.offset(with(density) { (p.x).toDp() } - dotyk / 2, with(density) { (p.y).toDp() } - dotyk / 2).size(dotyk)
             .graphicsLayer { scaleX = a.value / mierka; scaleY = a.value / mierka; alpha = a.value.coerceIn(0f, 1f) }
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onZnacka(z) }
-            .semantics { contentDescription = (if (z.strh.strh.poznamka) "Poznámka" else "Strhnutie") + (z.cislo?.let { " $it: " } ?: ": ") + z.strh.strh.co.replace("$", "") + if (z.strh.strh.poznamka) ", bez strhnutia bodov" else ", −${z.strh.body} b" },
+            .semantics { contentDescription = (if (z.strh.strh.poznamka) "Poznámka" else "Strhnutie") + (z.cislo?.let { " $it: " } ?: ": ") + z.strh.strh.co.replace("$", "") + if (z.strh.strh.poznamka || z.strh.body == 0) ", bez strhnutia bodov" else ", −${z.strh.body} b" },
             contentAlignment = Alignment.Center) {
             Box(Modifier.size(pin).background(Color.White, CircleShape).padding(1.5.dp).background(PeroOpravujuceho, CircleShape), contentAlignment = Alignment.Center) {
                 z.cislo?.let { Text("$it", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = pevne(13f), lineHeight = pevne(13f)), color = Color.White, textAlign = TextAlign.Center) }

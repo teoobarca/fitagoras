@@ -396,6 +396,38 @@ nezávislá chyba sa strhne ďalej. „0 = 6“ odčítané z riadku matice je z
 4 riadky v 3 papieroch uznané ako nesená chyba; dlhá ČVZ 8 → 9 z 10, LA1 „patrí do obalu“ 6 → 7 z 8, „pravidlá
 determinantu“ 4 → 5 z 6 (každý so zhodou ako predtým). `CeleRiesenieTest.aSlipCarriedForwardCostsOnce`.
 
+### Celé riešenie: kalibrácia podľa opravených písomiek (3. 12.)
+
+Teo (3. 12.): appka hodnotí o niečo prísnejšie než cvičiaci. Rubriky a pravidlá appky sú prerobené podľa opravených
+písomiek z fit-wiki (dôkazy a tabuľka v `docs/RUBRIKY.md`, „Kalibrácia“). Merané harnessom `cele hodnot` na tých istých
+papieroch (terra low číta, sol medium hodnotí); pred = 1.7.8, po = táto zmena. Priemer bodov ako podiel z maxima podľa
+druhu papiera (krátke a dlhé, 69 papierov každého druhu):
+
+| papier | pred | po |
+|---|---|---|
+| správny | 0,999 | 0,998 |
+| správny, nedbalá forma | 0,817 | 0,850 |
+| správny výsledok, chýba zdôvodnenie | 0,826 | 0,843 |
+| zlý postup, šťastný výsledok | 0,640 | 0,699 |
+| chyba vo výpočte | 0,781 | 0,779 |
+
+Zlý výsledok s plnými bodmi 0, papier pod dnom 0; správny so stratou 1 (sudca kolíše: ten istý papier mal v starších
+behoch 5 aj 6 zo 6). Zhoda so vzorkou 353/378 krátkych, 35/36 dlhých (vzorky prekvalifikované podľa dôkazov, preto
+sa s tabuľkou vyššie priamo neporovnáva). „Krok“ na papieri bez zlého výsledku padol len na papieroch so zlým postupom.
+
+Teove skutočné prípady (fotka v appke 1.7.8; harness pred a po na prepise jeho papiera):
+
+| prípad | appka 1.7.8 | pred | po |
+|---|---|---|---|
+| dva zvyšky (mocniny modulo 52 a 53) | 6/10 | 3/10 | 8/10 (9 v skoršom behu) |
+| lineárna kongruencia $260x\equiv 180 \pmod{215}$ | 4/6 | 4/6 | 6/6 (5/6 v jednom behu) |
+| injektivita a surjektivita $f(m,n)=-m-n+3$ | 6/8 | 6/8 | 8/8 |
+| možné veľkosti rozdielu, \|C×D\| = 48 | 0/3 | 1/3 | 3/3 |
+
+Pridané vzorky: krátenie so zmenou modulu 5 → 6 zo 6; krátenie bez zmeny modulu 2 zo 6 pred aj po (riadok krátenia
+stratený). Zostávajúce strhnutia pri dvoch zvyškoch: chýbajúce spojenie $\varphi(53)=52$ s časťou a) a nepodčiarknutá
+odpoveď b), ktorú prepis nezachytí. Merané cez ChatGPT prihlásenie, bez platených API.
+
 ## Odchýlky od plánu
 
 - Čítanie po maticiach (druhé čítanie výrezov) nie je postavené: s pravdou podľa nakreslených matíc mali husté listy

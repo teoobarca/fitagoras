@@ -182,6 +182,8 @@ private fun minus(b: Int) = "−$b"
 
 /** Under a deduction that costs nothing (Strh.poznamka): graders leave it be, the lecturers still ask for the form. */
 private const val PoznamkaBezBodov = "Na písomke sa za to body zvyčajne nestrhávajú, ale píš to správne."
+/** Under a flaw of form that already cost points on an earlier line (StrhNaPapieri.opakuje). */
+private const val UzStrhnute = "Tá istá chyba zápisu už je strhnutá vyššie, druhýkrát body nestojí."
 
 /**
  * The paper marked: the points and Pytagoras's sentence about this paper, the photos with a mark where points went, the
@@ -275,6 +277,7 @@ private fun BodyPoRiadkoch(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, op
                     Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = c.ink)
                     if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                     if (s.strh.poznamka) Text(PoznamkaBezBodov, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                    else if (s.opakuje) Text(UzStrhnute, style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                     opravaAppky(h, s)?.let { Rich(it, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
                     val n = opakovane[s.strh.id] ?: 0
                     if (n >= 2) Text(opakovaneSlovom(n) + " to isté.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
@@ -394,6 +397,7 @@ fun StrhDetailObsah(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKrat:
             }
             // a remark costs nothing: nothing to take back
             if (s.strh.poznamka) { Spacer(Modifier.height(4.dp)); Text(PoznamkaBezBodov, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
+            else if (s.opakuje) { Spacer(Modifier.height(4.dp)); Text(UzStrhnute, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
             // "it is on my paper, it was misread": one tap gives the points back as the student's own correction; what
             // the app recomputed itself is not his to take back (a retake or the typed value is)
             else if (onPrepni != null) {

@@ -848,7 +848,21 @@ internal fun doplnenyJson(s: String): String? {
  * the app's own check. [zrusil]: the student took it back, "zle prečítané" (it is on his paper, Pytagoras misread it):
  * its points are his again and the verdict says it was his correction ([zrusitelny]).
  */
-data class StrhNaPapieri(val strh: Strh, val kde: List<Int>, val preco: String, val body: Int, val appka: Boolean = false, val zrusil: Boolean = false)
+data class StrhNaPapieri(val strh: Strh, val kde: List<Int>, val preco: String, val body: Int, val appka: Boolean = false, val zrusil: Boolean = false,
+    /** The same flaw of form already stands on an earlier line: it is shown, but costs nothing ([opakovanuFormu]). */
+    val opakuje: Boolean = false)
+
+/**
+ * A flaw of form (druh "forma") costs once on a paper: where the same code stands again on a later line, it costs nothing
+ * (the judge's prompt says the same; graders mark notation once, docs/RUBRIKY.md). A deduction taken back does not count.
+ */
+internal fun opakovanuFormu(strhy: List<List<StrhNaPapieri>>): List<List<StrhNaPapieri>> {
+    val videne = HashSet<String>()
+    return strhy.map { r -> r.map { x ->
+        val opak = x.strh.druh == "forma" && !x.strh.cela && !x.zrusil && !videne.add(x.strh.id)
+        if (opak == x.opakuje) x else x.copy(opakuje = opak)
+    } }
+}
 
 /** A scoring line graded: its points, its deductions as priced, and [dno], the least it keeps (see [vyhodnot]). */
 data class RiadokHodnotenia(val riadok: RiadokBodov, val ziskane: Int, val strhy: List<StrhNaPapieri>, val dno: Int = 0)
@@ -863,7 +877,7 @@ internal fun ocenRiadok(r: RiadokBodov, strhy: List<StrhNaPapieri>, dno: Int): R
     val cena = IntArray(strhy.size)
     fun vezmi(i: Int) {
         val x = strhy[i]
-        val b = minOf(if (x.strh.cela) r.body else x.strh.body, zostava - dno).coerceAtLeast(0)
+        val b = minOf(if (x.opakuje) 0 else if (x.strh.cela) r.body else x.strh.body, zostava - dno).coerceAtLeast(0)
         zostava -= b; cena[i] = b
     }
     strhy.indices.filter { !strhy[it].zrusil }.forEach(::vezmi)
@@ -923,9 +937,8 @@ data class HodnotenieCele(
     // the line is priced again from the rubric's costs: what a deduction showed was capped by the others and the floor
     private fun prepnute(s: StrhNaPapieri): HodnotenieCele {
         val ten = { x: StrhNaPapieri -> x.strh.id == s.strh.id && x.kde == s.kde && x.preco == s.preco }
-        return copy(riadky = riadky.map { r ->
-            if (r.strhy.none(ten)) r else ocenRiadok(r.riadok, r.strhy.map { x -> if (ten(x)) x.copy(zrusil = !x.zrusil) else x }, r.dno)
-        })
+        val nove = opakovanuFormu(riadky.map { r -> r.strhy.map { x -> if (ten(x)) x.copy(zrusil = !x.zrusil) else x } })
+        return copy(riadky = riadky.mapIndexed { i, r -> if (nove[i] == r.strhy) r else ocenRiadok(r.riadok, nove[i], r.dno) })
     }
 }
 
@@ -1012,7 +1025,7 @@ fun vyhodnot(u: UlohaCela, p: PrepisCely, k: KontrolaAppky, s: SudcaCely?): Hodn
         }
     }
     // what each deduction shows is what it really took: the line never goes below its floor (0, or half a confirmed result's line)
-    fun ocen() = u.riadky.mapIndexed { i, r -> ocenRiadok(r, strhy[i], dnoRiadku(i)) }
+    fun ocen() = opakovanuFormu(strhy).let { o -> u.riadky.mapIndexed { i, r -> ocenRiadok(r, o[i], dnoRiadku(i)) } }
     var riadky = ocen()
     // a result the app found wrong never ends at full points: when the judge's deductions took nothing (a remark, or a
     // deduction on a line its floor protects), the app names the result on its line (never a protected one)
