@@ -26,6 +26,11 @@ class UkazkovyTutor(
     private val hodnotenieCele: String = UkazkaCele.hodnotenie,
     /** The photos of a whole solution its camera hands over; none given: the stand-in's handwritten page ([UkazkaCele]). */
     private val fotkyCele: List<ByteArray>? = null,
+    /**
+     * The paper's first reading calls its photo turned 90° (4. 12., a sheet photographed sideways); the next reading
+     * says on the console whether the photo it got was turned (the browser check reads it).
+     */
+    private val otocena: Boolean = false,
 ) : TutorSluzba {
     private val stav = MutableStateFlow(pripojenie)
     override val pripojenie: StateFlow<Pripojenie> = stav
@@ -50,12 +55,22 @@ class UkazkovyTutor(
                 if (!uz) return Odpoved("", "gpt-6.2-sol", Spotreba(3000, 0, 50), -1, 150, null,
                     listOf(JSONObject().put("type", "function_call").put("call_id", "c1").put("name", nastroj).put("arguments", "{}")))
             }
-            val t = when (schema) { "prepis" -> prepis; "prepis_textu" -> prepisTextu; "posudok" -> posudok; "prepis_celeho" -> prepisCely; "hodnotenie" -> hodnotenieCele; else -> vysvetlenie }
+            val t = when (schema) { "prepis" -> prepis; "prepis_textu" -> prepisTextu; "posudok" -> posudok; "prepis_celeho" -> citanieCele(telo); "hodnotenie" -> hodnotenieCele; else -> vysvetlenie }
             // a JSON answer streams too, in pieces, as the service sends it (the screens show what has arrived)
             if (schema == null) t.split(' ').forEach { onText("$it ") } else t.chunked(48).forEach { onText(it) }
             return Odpoved(t, "gpt-6.2-sol", Spotreba(4000, 0, 400), 100, 200, null)
         }
         override suspend fun modely() = listOf("gpt-6.2-sol")
+    }
+
+    private var prveCitanie: String? = null
+
+    private fun citanieCele(telo: JSONObject): String {
+        if (!otocena) return prepisCely
+        val fotka = telo.optJSONArray("input").toString()
+        val prve = prveCitanie ?: run { prveCitanie = fotka; return prepisCely.replace("\"otocenie\":0", "\"otocenie\":90") }
+        println("ukazka: druhé čítanie " + if (fotka != prve) "otočenej fotky" else "tej istej fotky")
+        return prepisCely
     }
 
     /** The photos of a whole solution, at once and without a camera window (screens/CeleRiesenie.kt, OdfotCele). */

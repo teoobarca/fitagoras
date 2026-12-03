@@ -31,7 +31,10 @@ internal fun jsReadClipboard(): Promise<JsString> = js("window.fitWeb.readClipbo
 internal fun jsOpen(url: String): Unit = js("window.fitWeb.open(url)")
 internal fun jsDownload(name: String, text: String): Unit = js("window.fitWeb.download(name, text)")
 internal fun jsPickText(): Promise<JsString> = js("window.fitWeb.pickText()")
-internal fun jsPickPhotos(max: Int): Promise<JsString> = js("window.fitWeb.pickPhotos(max)")
+internal fun jsPickPhotos(max: Int): Promise<JsNumber> = js("window.fitWeb.pickPhotos(max)")
+internal fun jsLoadPhoto(i: Int): Promise<JsString> = js("window.fitWeb.loadPhoto(i)")
+internal fun jsCutPhoto(a: Double, b: Double, c: Double, d: Double, e: Double, f: Double, w: Int, h: Int): String = js("window.fitWeb.cutPhoto(a, b, c, d, e, f, w, h)")
+internal fun jsDropPhotos(): Unit = js("window.fitWeb.dropPhotos()")
 
 internal fun jsSoundsAt(path: String): Unit = js("window.fitWeb.soundsAt(path)")
 internal fun jsPlay(name: String, gain: Double): Unit = js("window.fitWeb.play(name, gain)")

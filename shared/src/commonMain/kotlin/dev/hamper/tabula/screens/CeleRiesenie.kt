@@ -70,7 +70,7 @@ class CeleKontrola {
                 val u = uloha()
                 sluzba.drz("Pytagoras hodnotí papier…")
                 try {
-                    val h = ohodnotCele(k, n, if (pisomka) n.pisomka else n.cele, u, f, onStav = { stav = it }, onPriebeh = { priebezne = it })
+                    val h = ohodnotCele(k, n, if (pisomka) n.pisomka else n.cele, u, f, onStav = { stav = it }, onPriebeh = { priebezne = it }, onFotky = { fotky = it })
                     // a repeated deduction is named as such: counted once per paper, the result's own kinds not
                     // counted once per problem, from its first graded paper (a retake of the same paper is no habit)
                     if (!h.necitatelne && !spocitane) { spocitane = true; opakovane = store?.zapisStrhy(h.riadky.flatMap { r -> r.strhy.map { it.strh.id } }.filter { it !in Neopakuj }.distinct()).orEmpty() }

@@ -240,6 +240,41 @@ class CeleRiesenieTest {
         assertTrue(vz.strhy.filter { it.appka }.let { a -> a.isNotEmpty() && a.none { vz.neprecitane(it) } })
     }
 
+    /**
+     * A photo the reader calls turned is turned and read again; a turn the wrong way (upside down after it) is turned once
+     * more; a reader that keeps calling it turned is read at most three times. The verdict's photos are the ones read.
+     */
+    @Test fun aTurnedPaperIsReadUpright() {
+        val u = ulohaCela(Generators["dml-tc-crt"]!!(Random(1)), "dml")
+        val n = Nastavenie.z(listOf("gpt-6.1-terra", "gpt-6.2-sol"))!!
+        val img = java.awt.image.BufferedImage(60, 40, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val jpg = java.io.ByteArrayOutputStream().also { javax.imageio.ImageIO.write(img, "jpg", it) }.toByteArray()
+        fun beh(otocenia: List<Int>): Triple<Int, List<List<ByteArray>>, HodnotenieCele> {
+            var citania = 0
+            val k = object : ResponsesKlient {
+                override suspend fun odpoved(telo: dev.hamper.tabula.compat.json.JSONObject, onText: (String) -> Unit): Odpoved {
+                    val t = when (telo.optJSONObject("text")?.optJSONObject("format")?.optString("name")) {
+                        "prepis_celeho" -> UkazkaCele.prepis.replace("\"otocenie\":0", "\"otocenie\":" + otocenia[minOf(citania++, otocenia.lastIndex)])
+                        "hodnotenie" -> UkazkaCele.hodnotenie
+                        else -> "{}"
+                    }
+                    return Odpoved(t, telo.getString("model"), Spotreba(), 1, 1, null)
+                }
+                override suspend fun modely() = listOf("gpt-6.1-terra", "gpt-6.2-sol")
+            }
+            val fotky = ArrayList<List<ByteArray>>()
+            val h = kotlinx.coroutines.runBlocking { ohodnotCele(k, n, n.cele, u, listOf(jpg), onFotky = { fotky += it }) }
+            return Triple(citania, fotky, h)
+        }
+        fun rozmer(b: ByteArray) = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(b)).let { it.width to it.height }
+        assertTrue(UkazkaCele.prepis.contains("\"otocenie\":0"))
+        beh(listOf(0)).let { (c, f, _) -> assertEquals(1, c); assertTrue(f.isEmpty()) }
+        beh(listOf(90, 0)).let { (c, f, h) -> assertEquals(2, c); assertEquals(40 to 60, rozmer(f.single().single())); assertTrue(!h.necitatelne) }
+        // turned the wrong way, then upside down: 90° + 180°, read three times
+        beh(listOf(90, 180, 0)).let { (c, f, _) -> assertEquals(3, c); assertEquals(2, f.size); assertEquals(40 to 60, rozmer(f.last().single())) }
+        beh(listOf(90)).let { (c, f, _) -> assertEquals(3, c); assertEquals(2, f.size) }
+    }
+
     /** Unread lines next to each other are one place on the photo (one question mark); a line read between them parts them. */
     @Test fun unreadLinesTogetherAreOnePlace() {
         val u = ulohaCela(Generators["dml-tc-tower"]!!(Random(1)), "dml")
