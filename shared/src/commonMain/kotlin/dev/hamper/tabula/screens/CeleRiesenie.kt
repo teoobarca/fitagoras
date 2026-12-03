@@ -330,7 +330,7 @@ private fun CoPrecital(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, otvorF
         }
         if (h.prepis.nejasne.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
-            Text("Neisté: " + h.prepis.nejasne.joinToString("; "), style = MaterialTheme.typography.bodySmall, color = c.ink2)
+            Rich(vysaditelne("Neisté: " + h.prepis.nejasne.joinToString("; ")), style = MaterialTheme.typography.bodySmall, color = c.ink2)
         }
         if (otvorFotak != null) {
             Spacer(Modifier.height(4.dp))

@@ -99,4 +99,23 @@ class TextModeluTest {
         val j = JSONObject("{\"t\":\"\$\\equiv\\pmod{5}\\underline{x}\$\"}")
         assertEquals("\$\\equiv\\pmod{5}\\underline{x}\$", j.getString("t"))
     }
+
+    /** A repair never changes what the maths says; odd input never fails (review of 3. 12.). */
+    @Test fun aRepairKeepsTheMeaning() {
+        // a real command of another meaning stays (and is left out where it cannot be drawn), never becomes its neighbour
+        for (t in listOf("\\otimes", "\\ltimes", "\\sqsubseteq", "\\lneq", "\\nequiv", "\\bigcirc"))
+            assertTrue(t, t in opravTex("${'$'}a$t b${'$'}"))
+        assertTrue(opravTex("${'$'}\\nexists x${'$'}"), "\\not\\exists" in opravTex("${'$'}\\nexists x${'$'}"))
+        // a matrix written with one backslash at a row's end keeps its rows
+        assertEquals(2, Regex("\\\\\\\\").findAll(opravTex("${'$'}\\begin{pmatrix}1&2\\3&4\\-1&0\\end{pmatrix}${'$'}")).count())
+        // a set difference is not a lost backslash
+        assertTrue("\\backslash" in opravTex("${'$'}V \\backslash U${'$'}"))
+        // a quote inside a name stays
+        assertTrue("abba" in opravTex("${'$'}\\text{\"abba\"}${'$'}"))
+        // a formula of quotes alone
+        assertEquals(null, vada(vysaditelne("ako ${'$'}\"${'$'} vyššie")))
+        // a reader's line that goes on from the line above is closed at its start
+        assertTrue(uzavriVzorec("x_3${'$'}; o riešiteľnosti rozhoduje ${'$'}b${'$'}").startsWith("${'$'}x_3${'$'}"))
+        assertTrue(uzavriVzorec("Vektory v poradí ${'$'}x_4,x_1,").endsWith("${'$'}"))
+    }
 }

@@ -201,8 +201,16 @@ class PoleVPrude(private val key: String) {
             if (c == '\\') {
                 if (pos + 1 >= raw.length) break
                 val n = raw[pos + 1]
-                if (n == 'u') { if (pos + 6 > raw.length) break; hodnota.append(raw.substring(pos + 2, pos + 6).toInt(16).toChar()); pos += 6; continue }
-                hodnota.append(when (n) { 'n' -> '\n'; 't' -> '\t'; 'r' -> '\r'; 'b' -> '\b'; 'f' -> '\u000C'; else -> n }); pos += 2; continue
+                // as the JSON parser (compat/json): "\underline" with one backslash is no escape, an unknown escape stays TeX
+                if (n == 'u') {
+                    if (pos + 6 > raw.length) break
+                    val hex = raw.substring(pos + 2, pos + 6)
+                    if (hex.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }) { hodnota.append(hex.toInt(16).toChar()); pos += 6 } else { hodnota.append("\\u"); pos += 2 }
+                    continue
+                }
+                when (n) { 'n' -> hodnota.append('\n'); 't' -> hodnota.append('\t'); 'r' -> hodnota.append('\r'); 'b' -> hodnota.append('\b'); 'f' -> hodnota.append('\u000C')
+                    '"', '\\', '/' -> hodnota.append(n); else -> hodnota.append('\\').append(n) }
+                pos += 2; continue
             }
             if (c == '"') { hotovo = true; break }
             hodnota.append(c); pos++
