@@ -52,16 +52,16 @@ class JednaOdpoved(private val store: Store?, private val key: String, private v
     private var a: dev.hamper.tabula.state.Attempt? = null
     val zapisana get() = a != null
 
-    fun zapis(ok: Boolean, aided: Boolean, got: Double?, via: String, max: Int? = null, fixed: Int = 0) {
+    fun zapis(ok: Boolean, aided: Boolean, got: Double?, via: String, max: Int? = null, fixed: Int = 0, chyba: () -> Mistake? = mistake) {
         val s = store ?: return
         val old = a
-        a = if (old == null) s.record(key, ok, aided, mistake(), got, via, max, fixed) else s.amend(old, ok, aided, got, via, max, fixed) ?: old
+        a = if (old == null) s.record(key, ok, aided, chyba(), got, via, max, fixed) else s.amend(old, ok, aided, got, via, max, fixed) ?: old
     }
 
     /** A graded photo of the whole problem: its points, the ones the student took back, a retake as with help. */
-    fun zapis(h: dev.hamper.tabula.tutor.HodnotenieCele, retake: Boolean) {
+    fun zapis(h: dev.hamper.tabula.tutor.HodnotenieCele, retake: Boolean, chyba: () -> Mistake? = mistake) {
         if (h.necitatelne) return
-        zapis(h.plne, retake, h.body.toDouble() / h.max.coerceAtLeast(1), dev.hamper.tabula.state.Via.Photo, h.max, h.vratene)
+        zapis(h.plne, retake, h.body.toDouble() / h.max.coerceAtLeast(1), dev.hamper.tabula.state.Via.Photo, h.max, h.vratene, chyba)
     }
 }
 

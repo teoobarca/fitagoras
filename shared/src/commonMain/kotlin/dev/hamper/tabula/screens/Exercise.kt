@@ -215,11 +215,13 @@ private fun ExerciseBody(
                         // a proof on paper not there ("Nemám", or the tutor would not accept it): the model is already on
                         // screen, so the way on is offered beside another try; it counts as not done, as after "Neviem"
                         if (a is Answer.Paper) {
+                            // leaving it here is its answer: not done, with what the tutor found of it
+                            val nehotovy = { odpoved.zapis(false, true, score, dev.hamper.tabula.state.Via.Self) }
                             Quiet("Skúsiť znova", retry, color = c.badInk)
                             if (onNew != null) ButtonRow {
-                                Second("Nové čísla", { onNew(false, true) }, line = c.badLine)
-                                Cta(doneLabel, { onDone(false, true) })
-                            } else Cta(doneLabel, { onDone(false, true) })
+                                Second("Nové čísla", { nehotovy(); onNew(false, true) }, line = c.badLine)
+                                Cta(doneLabel, { nehotovy(); onDone(false, true) })
+                            } else Cta(doneLabel, { nehotovy(); onDone(false, true) })
                         } else ButtonRow {
                             if (!solution) Second("Riešenie", { solution = true; aided = true; Telemetry.help("solution", key) }, line = c.badLine)
                             Cta("Skúsiť znova", retry)

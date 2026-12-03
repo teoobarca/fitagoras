@@ -882,9 +882,11 @@ data class HodnotenieCele(
     fun zrusitelny(s: StrhNaPapieri): Boolean {
         if (s.appka) return false
         val vSuvise = { r: Int? -> r != null && r in s.kde }
-        if (kontrola.zleHodnoty.any { vSuvise(it.riadok) }) return false
+        // a deduction on a line the app recomputed as wrong stands for that finding too (the app adds none of its own
+        // where one already points): whatever it says, taking it back would make the wrong right
+        if (kontrola.zleHodnoty.any { vSuvise(it.riadok) } || kontrola.zlePocty.any { vSuvise(it.riadok) }) return false
         if (s.strh.druh == "vysledok" && kontrola.zleHodnoty.any { uloha.hladane[it.h].konecny }) return false
-        if (s.strh.druh == "vypocet" && (kontrola.zlePocty.any { vSuvise(it.riadok) } || kontrola.zlaGem.isNotEmpty())) return false
+        if (s.strh.druh == "vypocet" && kontrola.zlaGem.isNotEmpty()) return false
         if (s.strh.druh in setOf("krok", "chyba") && kontrola.zlaGem.isNotEmpty()) return false
         return true
     }

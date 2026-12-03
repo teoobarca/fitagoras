@@ -101,8 +101,9 @@ class EstimateTest {
             assertTrue(e.est > warm.est, "$exam: ${e.est} after every type twice, ${warm.est} after the warm-up")
             assertTrue(e.hi - e.lo < warm.hi - warm.lo, "$exam: the range narrows (${e.lo}–${e.hi} against ${warm.lo}–${warm.hi})")
             assertTrue(e.counted.all { it.untried == null })
-            // LA1's exam: about a third of it has no problem type in the app, and what nothing measured counts as half
-            assertTrue(e.est >= e.total * (if (exam == "dml-pisomka2") 0.8 else 0.7), "$exam: ${e.est} of ${e.total}")
+            // LA1's exam: about a third of it has no problem type in the app, and what nothing measured counts as a quarter
+            // (at most half: the app claims nothing it has not seen)
+            assertTrue(e.est >= e.total * (if (exam == "dml-pisomka2") 0.8 else 0.65), "$exam: ${e.est} of ${e.total}")
             // the right answers keep coming: one number in the end
             repeat(6) { keys.forEach { k -> s.attempts += Attempt(k, t0 + s.attempts.size * 60_000L, true, false) } }
             val many = estimate(s, course, exam)

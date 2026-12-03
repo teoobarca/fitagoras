@@ -162,14 +162,18 @@ internal fun partRows(store: Store, course: Course, e: ProblemEstimate): List<Pa
             val tick = k.items.count { it.second.stav != Stav.Ide && it.second.vlastne.je }
             val n = k.items.size
             val state = when {
-                ide == 0 && tick == 0 -> if (k.items.any { it.second.stav != Stav.Nic }) "Nejde ti" else "Ešte si nepísal"
+                ide == 0 && tick == 0 -> when {
+                    k.items.any { it.second.stav == Stav.Ciastocne } -> Stav.Ciastocne.slovo(true)
+                    k.items.any { it.second.stav == Stav.Nejde } -> Stav.Nejde.slovo(true)
+                    else -> "Ešte si nepísal"
+                }
                 tick == 0 -> "Ide ti $ide z $n"
                 ide == 0 -> "Odškrtnuté $tick z $n"
                 else -> "Ide ti $ide z $n · odškrtnuté $tick"
             }
             val tone = when {
                 ide == n -> Tone.Good
-                k.items.any { it.second.stav == Stav.Nejde } && ide + tick == 0 -> Tone.Weak
+                k.items.any { it.second.stav == Stav.Nejde } && k.items.none { it.second.stav == Stav.Ciastocne } && ide + tick == 0 -> Tone.Weak
                 ide + tick > 0 || k.items.any { it.second.stav != Stav.Nic } -> Tone.Partly
                 else -> Tone.Open
             }

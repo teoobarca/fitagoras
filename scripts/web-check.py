@@ -442,7 +442,7 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
 
 
 PART3_OPEN = re.compile(r"Kongruencie a sústava naraz[\s\S]{0,240}?Ešte si nepočítal")
-PART3_DONE = re.compile(r"Kongruencie a sústava naraz[\s\S]{0,240}?Ide ti · 9 z 10 b, dnes")
+PART3_DONE = re.compile(r"Kongruencie a sústava naraz[\s\S]{0,240}?Ide ti · celý príklad 9 z 10 b, dnes")
 PART3_TICKED = re.compile(r"Dva zvyšky, druhý z prvého[\s\S]{0,240}?Odškrtnuté")
 
 

@@ -265,7 +265,7 @@ private fun BodyPoRiadkoch(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, op
                 Spacer(Modifier.width(4.dp))
                 if (s.zrusil) Column(Modifier.weight(1f)) {
                     Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough), color = c.ink2)
-                    Text("Zle prečítané, opravil si ty.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                    Text("Zle prečítané, vrátil si to ty.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                 } else Column(Modifier.weight(1f)) {
                     Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = c.ink)
                     if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
@@ -680,7 +680,7 @@ object FotkyNacviku {
  * lines; its points go where the self-check's went. [onSelf]: the part-by-part self-check instead.
  */
 @Composable
-fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.data.PaperProblem, store: dev.hamper.tabula.state.Store, onReport: (String) -> Unit, onSelf: () -> Unit, onClose: () -> Unit) {
+fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.data.PaperProblem, store: dev.hamper.tabula.state.Store, odpoved: JednaOdpoved, onReport: (String) -> Unit, onSelf: () -> Unit, onClose: () -> Unit) {
     val c = T.c
     val sluzba = LocalTutor.current
     val scope = rememberCoroutineScope()
@@ -688,9 +688,10 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
     val kurz = paperCourse(paper.id).id
     val nazov = "${paper.name}, príklad ${p.n}"
     val uloha = remember(paper.id, p.n) { lazy { ulohaCela(nazov, p, kurz) } }
-    // the problem's one answer, recorded with its verdict and said again after a deduction taken back (JednaOdpoved)
-    val odpoved = remember(paper.id, p.n) { JednaOdpoved(store, "paper:${paper.id}:${p.n}") { k.hodnotenie?.let { h -> dev.hamper.tabula.state.Mistake("paper:${paper.id}:${p.n}", nazov, "Na papieri ${h.body} z ${h.max} b", "paper:${paper.id}:${p.n}", dev.hamper.tabula.compat.currentTimeMillis()) } } }
-    fun spusti(f: List<ByteArray>) { if (sluzba != null) { val retake = k.hodnotenie?.necitatelne == false || k.opakovanie; k.spusti(sluzba, scope, { uloha.value }, f, store) { h -> odpoved.zapis(h, retake) } } }
+    // the problem's one answer ([odpoved], shared with its self-check): recorded with its verdict and said again after a
+    // deduction taken back
+    val chyba = { k.hodnotenie?.let { h -> dev.hamper.tabula.state.Mistake("paper:${paper.id}:${p.n}", nazov, "Na papieri ${h.body} z ${h.max} b", "paper:${paper.id}:${p.n}", dev.hamper.tabula.compat.currentTimeMillis()) } }
+    fun spusti(f: List<ByteArray>) { if (sluzba != null) { val retake = k.hodnotenie?.necitatelne == false || k.opakovanie; k.spusti(sluzba, scope, { uloha.value }, f, store) { h -> odpoved.zapis(h, retake, chyba) } } }
     val h = k.hodnotenie
     val hotovo = h != null && !h.necitatelne
     // back keeps a graded paper (as "Hotovo"); before a verdict it goes to the self-check's start, the timer screen

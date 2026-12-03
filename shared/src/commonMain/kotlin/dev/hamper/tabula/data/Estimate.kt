@@ -253,7 +253,7 @@ private fun pct(x: Double) = "${(x * 100).roundToInt()}"
 /** What the number is made of, shown after a tap on it (never on the home itself): the table of data/Pokrok.kt in words. */
 fun estimateWhy(e: TestEstimate, word: ExamWord): List<String> = listOfNotNull(
     "Každú časť príkladu rátam podľa toho, ako ti ide: Ide ti ${pct(Stav.Ide.lo)} až ${pct(Stav.Ide.hi)} % jej bodov, Čiastočne ${pct(Stav.Ciastocne.lo)} až ${pct(Stav.Ciastocne.hi)} %, Nejde ti 0 až ${pct(Stav.Nejde.hi)} %.",
-    "Čo si len odškrtol, 50 až 100 %; čo si ešte nerobil, 0 až 100 %.",
+    "Čo si len odškrtol, 50 až 100 %; čo si ešte nerobil, 0 až ${pct(Stav.Nic.hi)} %.",
     "Ako ti ide, určuje posledný vyriešený príklad. Pri časti príkladu ťukni na stav a uvidíš, z čoho je.",
     "Body častí sú priemer zo starých ${word.genPl}.",
     e.left.takeIf { it.isNotEmpty() }?.let { l -> if (l.size == 1) "Príklad ${l[0].n} ${if (l[0].notLectured) "ešte nebol na prednáške" else "appka zatiaľ nevie precvičiť"}, preto ho nerátam." else "Príklady ${l.joinToString(", ") { "${it.n}" }} appka zatiaľ nevie precvičiť, preto ich nerátam." },

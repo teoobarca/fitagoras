@@ -192,6 +192,38 @@ class PokrokTest {
         assertEquals(kotlin.math.round(0.9 * pts).toInt() to pts, k.pokrok.dokazy.single().body)
     }
 
+    /**
+     * A timed test graded only in part (Sova 2025, problem 3: the definition of linear independence marked, the rest left
+     * ungraded): the marked definition counts by its own lines, what was left says nothing.
+     */
+    @Test fun aTimedTestCountsOnlyWhatWasMarked() {
+        val s = fresh()
+        val paper = La1.papers.first { it.id == "sova-2025" }
+        val p = paper.problems[2]
+        val mine = p.checklist.indices.filter { p.checklist[it].fix == "concept:ln" }
+        assertTrue(mine.isNotEmpty())
+        val got = paper.problems.mapIndexed { k, q -> q.checklist.mapIndexed { i, r -> if (k == 2 && i in mine) r.pts else 0 } }
+        val skip = paper.problems.mapIndexed { k, q -> if (k == 2) q.checklist.indices.filter { it !in mine }.toSet() else q.checklist.indices.toSet() }
+        s.mocks += dev.hamper.tabula.state.MockResult(paper.id, t0, got, got.flatten().sum(), paper.problems.sumOf { it.pts }, skip)
+        val z = Zaznam.z(s, La1, "la1-test2")
+        assertEquals("the definition he marked goes", Stav.Ide, z.kluc("concept:ln").stav)
+        assertEquals("the definition left ungraded says nothing", Stav.Nic, z.kluc("concept:suradnice").stav)
+        assertTrue("nothing of the ungraded problems", z.kluc("proof:p-lzlk").dokazy.isEmpty())
+    }
+
+    /** A problem of 1.6.x and a newer answer of it: the newer one's mistake does not lend its points to the old one. */
+    @Test fun anOldPaperAnswerKeepsItsOwnPoints() {
+        val s = fresh()
+        val key = testShape(exam)!!.first { it.n == 1 }.papers.keys.first { k -> Dml.papers.any { !it.generated && it.id == k.substringBefore(':') } }
+        s.attempts += Attempt("paper:$key", t0, false, false)
+        s.attempts += Attempt("paper:$key", t0 + 1000, false, false, got = 0.9, via = Via.Photo, max = 10)
+        s.mistakes += dev.hamper.tabula.state.Mistake("paper:$key", "x", "Na papieri 9 z 10 b", "paper:$key", t0 + 1000)
+        val k = estimate(s).problems.first { it.n == 1 }.kinds.first { it.pokrok.dokazy.size == 2 }
+        assertEquals(0.9, k.pokrok.dokazy[0].podiel, 1e-9)
+        assertEquals("the old one stays unknown: half, no points made up", 0.5, k.pokrok.dokazy[1].podiel, 1e-9)
+        assertEquals(null, k.pokrok.dokazy[1].body)
+    }
+
     /** Ticks survive a restart, and an amended answer stays one. */
     @Test fun ticksAndAmendsAreKept() {
         val s = fresh()

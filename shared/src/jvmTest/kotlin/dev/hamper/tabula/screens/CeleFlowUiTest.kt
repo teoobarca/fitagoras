@@ -137,7 +137,8 @@ class CeleFlowUiTest {
         setContent {
             TabulaTheme(ThemeMode.Light) {
                 CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false), LocalStore provides store) {
-                    if (!closed) NaCasZFotky(paper, p, store, {}, {}) { closed = true }
+                    val odpoved = androidx.compose.runtime.remember { JednaOdpoved(store, "paper:${paper.id}:${p.n}") { null } }
+                    if (!closed) NaCasZFotky(paper, p, store, odpoved, {}, {}) { closed = true }
                 }
             }
         }

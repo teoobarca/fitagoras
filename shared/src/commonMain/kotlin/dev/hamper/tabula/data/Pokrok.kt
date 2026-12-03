@@ -46,7 +46,10 @@ import dev.hamper.tabula.state.Via
  *  | Čiastočne        | 30–70 %              | 50 %       |
  *  | Nejde ti         | 0–30 %               | 15 %       |
  *  | only his tick    | 50–100 %             | 75 %       |
- *  | nothing yet      | 0–100 %              | 50 %       |
+ *  | nothing yet      | 0–50 %               | 25 %       |
+ *
+ * Nothing yet is at most half: the app claims no more than it has seen (a 0–100 % guess made the estimate of a student
+ * who did nothing look like half the points, and rise without any work).
  */
 
 /** Where a piece of evidence comes from, as the student did it. */
@@ -64,7 +67,7 @@ data class Dokaz(
 
 /** How it goes, with what it is worth of a kind's points: [lo]..[hi], counted as [stred]. */
 enum class Stav(val lo: Double, val stred: Double, val hi: Double) {
-    Ide(0.8, 0.9, 1.0), Ciastocne(0.3, 0.5, 0.7), Nejde(0.0, 0.15, 0.3), Nic(0.0, 0.5, 1.0);
+    Ide(0.8, 0.9, 1.0), Ciastocne(0.3, 0.5, 0.7), Nejde(0.0, 0.15, 0.3), Nic(0.0, 0.25, 0.5);
 }
 
 /** What only his own word gives: half the points at least, all at most. */
@@ -223,7 +226,9 @@ class Zaznam private constructor(val store: Store, val course: Course, private v
                 }
             }
             // the record keeps one mistake per paper problem, the newest: its points belong to the newest attempt that lost some
-            val newestLost = store.attempts.filter { it.key.startsWith("paper:") && !it.ok && it.got == null }.groupBy { it.key }.mapValues { (_, xs) -> xs.maxOf { it.at } }
+            // (and only while no newer answer of it replaced that mistake: a later one has its own share)
+            val newestLost = store.attempts.filter { it.key.startsWith("paper:") }.groupBy { it.key }
+                .mapValues { (_, xs) -> xs.maxBy { it.at }.takeIf { !it.ok && it.got == null }?.at }
             for (a in store.attempts) {
                 if (a.key.startsWith("paper:")) {
                     val s = a.key.split(':')
@@ -246,10 +251,27 @@ class Zaznam private constructor(val store: Store, val course: Course, private v
                 val paper = papierZ(r.paper) ?: continue
                 for ((k, p) in paper.problems.withIndex()) {
                     val got = r.got.getOrNull(k) ?: continue
-                    if (r.nehodnotene.getOrNull(k)?.size == p.checklist.size && got.sum() == 0) continue
-                    val share = (got.sum().toDouble() / p.pts.coerceAtLeast(1)).coerceIn(0.0, 1.0)
-                    val d = Dokaz(r.at, share, share >= CistyOd, Zdroj.NaCas, body = got.sum() to p.pts, kde = paper.name, id = "m:${r.paper}:${r.at}:${p.n}")
-                    for (c in klucePapiera(r.paper, p.n)) add(c, d)
+                    // only the lines he marked count: a part left ungraded says nothing, neither as zero nor as anything
+                    val skip = r.nehodnotene.getOrNull(k).orEmpty()
+                    fun cast(lines: Iterable<Int>, id: String): Dokaz? {
+                        val l = lines.filter { it !in skip && it in p.checklist.indices }.ifEmpty { return null }
+                        val g = l.sumOf { got.getOrNull(it) ?: 0 }; val of = l.sumOf { p.checklist[it].pts }
+                        val share = (g.toDouble() / of.coerceAtLeast(1)).coerceIn(0.0, 1.0)
+                        return Dokaz(r.at, share, share >= CistyOd, Zdroj.NaCas, body = g to of, kde = paper.name, id = id)
+                    }
+                    // a definition or a proof a part asks goes by that part's own lines; the problem's kinds by the lines of
+                    // its other parts (a definition marked right says nothing of the computing next to it)
+                    // (a rubric line says what it checks: its fix, else its part's review)
+                    val castOd = p.units.flatMap { u -> u.checklist.map { u.review } }
+                    val poCastiach = LinkedHashMap<String, MutableList<Int>>()
+                    val ostatne = ArrayList<Int>()
+                    for ((i, line) in p.checklist.withIndex()) {
+                        val ciel = (line.fix ?: castOd.getOrNull(i))?.takeIf(::isTheory)
+                        if (ciel == null) ostatne += i else poCastiach.getOrPut(ciel) { ArrayList() } += i
+                    }
+                    for ((ciel, lines) in poCastiach) cast(lines, "m:${r.paper}:${r.at}:${p.n}:$ciel")?.let { add(ciel, it) }
+                    val d = cast(ostatne.ifEmpty { p.checklist.indices.toList() }, "m:${r.paper}:${r.at}:${p.n}") ?: continue
+                    for (c in klucePapiera(r.paper, p.n)) if (c !in poCastiach) add(c, d)
                 }
             }
             return Zaznam(store, course, m)
@@ -275,7 +297,7 @@ fun coZmeni(p: Pokrok, pise: Boolean = false): String {
     val jeden = if (pise) "Jedno správne napísané" else "Jeden príklad celý správne"
     return when (p.stav) {
         Stav.Nic -> if (pise) "Keď to raz napíšeš, appka povie, ako ti to ide." else "Po jednom príklade appka povie, ako ti to ide."
-        Stav.Ide -> "Ak ďalší nevyjde, bude Čiastočne."
+        Stav.Ide -> if (pise) "Ostane tak, kým to raz nenapíšeš zle." else "Ostane tak, kým ďalší príklad nevyjde."
         Stav.Ciastocne -> if (p.dokazy.firstOrNull()?.podiel?.let { it < ZlyPod } == true) "$jeden a bude Ide ti, ďalší neúspech a bude Nejde ti." else "$jeden a bude Ide ti."
         Stav.Nejde -> "$jeden a bude Ide ti."
     }

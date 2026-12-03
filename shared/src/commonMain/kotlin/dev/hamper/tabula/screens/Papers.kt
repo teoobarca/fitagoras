@@ -398,8 +398,10 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
         var seconds by rememberSaveable(paper.id, p.n) { mutableIntStateOf(total) }
         LaunchedEffect(phase) { while (phase == 1 && seconds > 0) { delay(1000); seconds-- } }
         // the whole problem photographed (screens/CeleRiesenie.kt): graded like a marked test, its points as the paper's lines
+        // one problem, one answer: a photo's verdict and a self-check after it are the same answer, said again
+        val odpoved = remember(paper.id, p.n) { JednaOdpoved(store, "paper:${paper.id}:${p.n}") { null } }
         if (phase == 3) {
-            NaCasZFotky(paper, p, store, onReport, { phase = 2 }, onClose)
+            NaCasZFotky(paper, p, store, odpoved, onReport, { phase = 2 }, onClose)
             return@CompositionLocalProvider
         }
         if (phase == 2) {
@@ -407,7 +409,9 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
                 val got = p.checklist.filterIndexed { k, _ -> k in ticks[0] }.sumOf { it.pts }
                 // a line lost in a part something was said about is a mistake; nothing said about any part records nothing
                 val strateny = p.checklist.indices.any { it !in ticks[0] && it !in nic[0] }
-                if (strateny || nic[0].isEmpty()) store.record("paper:${paper.id}:${p.n}", !strateny, false, Mistake("paper:${paper.id}:${p.n}", "${paper.name}, príklad ${p.n}", "Na papieri $got z ${p.pts} b", "paper:${paper.id}:${p.n}", currentTimeMillis()), got = got.toDouble() / p.pts.coerceAtLeast(1), via = dev.hamper.tabula.state.Via.Self, max = p.pts)
+                if (strateny || nic[0].isEmpty()) odpoved.zapis(!strateny, false, got.toDouble() / p.pts.coerceAtLeast(1), dev.hamper.tabula.state.Via.Self, p.pts) {
+                    Mistake("paper:${paper.id}:${p.n}", "${paper.name}, príklad ${p.n}", "Na papieri $got z ${p.pts} b", "paper:${paper.id}:${p.n}", currentTimeMillis())
+                }
                 onClose()
             }
             return@CompositionLocalProvider
