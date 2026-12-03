@@ -75,7 +75,7 @@ fun prepisTextuZJson(text: String): PrepisTextu? {
         Strana(s.optInt("strana", i + 1), when (s.optString("citatelnost")) { "necitatelne" -> Strana.Citatelnost.NECITATELNE; "ciastocne" -> Strana.Citatelnost.CIASTOCNE; else -> Strana.Citatelnost.OK },
             s.optInt("otocenie", 0), s.optString("problem").takeIf { s.opt("problem") is String && it.isNotBlank() })
     }
-    return PrepisTextu(strany, j.strings("riadky"), j.strings("nejasne"))
+    return PrepisTextu(strany, j.strings("riadky").map { uzavriVzorec(opravTex(it)) }, j.strings("nejasne").map { opravTex(it) })
 }
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -164,7 +164,7 @@ fun teloPosudku(n: Nastavenie, u: UlohaNaPapier, p: PrepisTextu, usilie: String?
 fun posudokZJson(text: String, u: UlohaNaPapier): Posudok? {
     val j = runCatching { JSONObject(text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()) }.getOrNull() ?: return null
     val v = when (j.optString("verdikt")) { "uznal_by" -> Posudok.Verdikt.UZNAL_BY; "s_vyhradou" -> Posudok.Verdikt.S_VYHRADOU; "neuznal_by" -> Posudok.Verdikt.NEUZNAL_BY; else -> return null }
-    val t = j.optString("text").takeIf { it.isNotBlank() } ?: return null
+    val t = opravTex(j.optString("text")).takeIf { it.isNotBlank() } ?: return null
     val b0 = j.optJSONArray("body_splnene")?.let { a -> (0 until a.length()).mapNotNull { (a.opt(it) as? Number)?.toInt()?.minus(1)?.takeIf { i -> i in u.body.indices } } }.orEmpty().toSet()
     // the lesson's list is ticked from a confident judgement only, and a refused paper never counts as complete
     val b = when {

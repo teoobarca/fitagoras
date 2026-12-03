@@ -98,6 +98,38 @@ class CeleShots : Shots() {
         }
     }
 
+    /**
+     * The first real paper (3. 12., the two remainders of a DML test): the judge's summary as the model really sent it,
+     * its TeX's backslashes lost in the JSON (a control character before "equiv", `\":\"` before "pmod"). The screen
+     * draws it as maths.
+     */
+    @Test fun prvyPapier() = shoot("cele-prvy-papier") {
+        val prepis = """{"strany":[{"strana":1,"citatelnost":"ok","otocenie":0,"problem":null}],"riadky":[
+        "a) ${'$'}123^{175}\\bmod 52${'$'}",
+        "${'$'}123^{175}\\equiv 19^{175}\\pmod{52}${'$'}, ${'$'}\\gcd(19,52)=1${'$'}",
+        "${'$'}\\varphi(52)=52\\cdot\\frac{1}{2}\\cdot\\frac{12}{13}=24${'$'}",
+        "${'$'}175\\bmod 24=7${'$'}, ${'$'}19^{175}\\equiv 19^{7}\\pmod{52}${'$'}",
+        "${'$'}19^2=361\\equiv 49${'$'}",
+        "${'$'}19^4=49^2=2401\\equiv 9${'$'}",
+        "${'$'}19^7\\equiv 9\\cdot 49\\cdot 19\\equiv 7\\pmod{52}${'$'}",
+        "b) ${'$'}784^{(123^{175})}\\bmod 53${'$'}, ${'$'}784\\equiv 42\\pmod{53}${'$'}",
+        "${'$'}42^2=1764\\equiv 15${'$'}",
+        "${'$'}42^4=15^2=225\\equiv 13${'$'}",
+        "${'$'}42^7\\equiv 13\\cdot 15\\cdot 42\\equiv 28\\pmod{53}${'$'}"],
+        "nejasne":[],"ine_zadanie":false,
+        "hodnoty":[{"polozka":0,"hodnoty":["24"],"volba":null,"riadok":3},{"polozka":1,"hodnoty":["7"],"volba":null,"riadok":7},{"polozka":2,"hodnoty":["28"],"volba":null,"riadok":11}],
+        "vypocty":[{"riadok":4,"zapis":"175 mod 24 = 7"},{"riadok":5,"zapis":"19^2 ≡ 49 (mod 52)"},{"riadok":6,"zapis":"49^2 ≡ 9 (mod 52)"},{"riadok":7,"zapis":"9*49*19 ≡ 7 (mod 52)"},
+            {"riadok":8,"zapis":"784 ≡ 42 (mod 53)"},{"riadok":9,"zapis":"42^2 ≡ 15 (mod 53)"},{"riadok":10,"zapis":"15^2 ≡ 13 (mod 53)"},{"riadok":11,"zapis":"13*15*42 ≡ 28 (mod 53)"}]}"""
+        val hodnotenie = """{"citatelne":"ano","riadky":[{"riadok":1,"strhy":[]},
+            {"riadok":2,"strhy":[{"kod":"zdovodnenie","kde":[4],"preco":"Pri „${'$'}19^{175}\\equiv 19^{7}${'$'}“ chýba, že podľa Eulerovej vety ${'$'}19^{24}\\equiv 1\\pmod{52}${'$'}."},{"kod":"tc.rovnost","kde":[6],"preco":"V „${'$'}19^4=49^2${'$'}“ má byť prvé ${'$'}=${'$'} znakom ${'$'}\\equiv${'$'}."}]},
+            {"riadok":3,"strhy":[{"kod":"zdovodnenie","kde":[11],"preco":"Chýba, že podľa Fermatovej vety ${'$'}42^{52}\\equiv 1\\pmod{53}${'$'}."}]},
+            {"riadok":4,"strhy":[{"kod":"tc.rovnost","kde":[10],"preco":"V „${'$'}42^4=15^2${'$'}“ má byť prvé ${'$'}=${'$'} znakom ${'$'}\\equiv${'$'}."}]}],
+            "zhrnutie":"Pri skrátení exponentov dopíš, že podľa Eulerovej vety platí ${'$'}19^{24}\u0000equiv 1\":\"pmod{52}${'$'} a podľa Fermatovej vety ${'$'}42^{52}\u0000equiv 1\":[\"pmod{53}\"]${'$'}. V zápisoch „${'$'}19^4 = 49^2${'$'}“ a „${'$'}42^4 = 15^2${'$'}“ nahraď prvé ${'$'}=${'$'} znakom ${'$'}\u0000equiv${'$'}."}"""
+        CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false, prepisCely = prepis, hodnotenieCele = hodnotenie), LocalStore provides Store(MemoryStateFile())) {
+            CelyPriklad(dev.hamper.tabula.data.dml.tcTower(dev.hamper.tabula.data.dml.TcTowerTask(123, 175, 784, 53)), false, frame, "Hotovo", { _, _ -> }, null, {}, {}, otvorFotak = true) { _, _ -> }
+        }
+    }
+
     /** "Zadať výsledky": the guided way, part by part, as before. */
     @Test fun typ() = shoot("cele-typ") {
         ExerciseView(ex, solo = false, frame = frame, doneLabel = "Hotovo", onNew = { _, _ -> }) { _, _ -> }

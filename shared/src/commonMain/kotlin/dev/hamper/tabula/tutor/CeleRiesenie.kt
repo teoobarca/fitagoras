@@ -576,8 +576,8 @@ fun prepisCelyZJson(text: String, u: UlohaCela): PrepisCely? {
             hodnoty[k] = HodnotaStudenta(hv, h.intOrNull("volba"), h.intOrNull("riadok"), vyber, vektory)
         }
     }
-    val vypocty = j.optJSONArray("vypocty")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { it.intOrNull("riadok") to it.optString("zapis") }.filter { it.second.isNotBlank() } }.orEmpty()
-    return PrepisCely(zaklad.strany, riadky.map(::opravTex), zaklad.nejasne, j.optBoolean("ine_zadanie", false), hodnoty, vypocty, oblasti)
+    val vypocty = j.optJSONArray("vypocty")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { it.intOrNull("riadok") to opravTex(it.optString("zapis")) }.filter { it.second.isNotBlank() } }.orEmpty()
+    return PrepisCely(zaklad.strany, riadky.map { uzavriVzorec(opravTex(it)) }, zaklad.nejasne, j.optBoolean("ine_zadanie", false), hodnoty, vypocty, oblasti)
 }
 
 /** The reading as the schema gives it (the harness's records): lines with their regions. */
@@ -740,20 +740,13 @@ fun teloHodnoteniaCeleho(n: Nastavenie, u: UlohaCela, p: PrepisCely, k: Kontrola
 }
 
 /**
- * A model's TeX that went through JSON with one backslash: "\\frac" arrives as a form feed and "frac", "\\times" as
- * a tab (1. 12.: "\u000Bequiv" on a verdict). The control character before letters is put back as its command.
- */
-internal fun opravTex(s: String): String = Regex("[\u0008\u0009\u000B\u000C\u000D](?=[A-Za-z])").replace(s) { m ->
-    when (m.value[0]) { '\u0008' -> "\\b"; '\u0009' -> "\\t"; '\u000B' -> "\\v"; '\u000C' -> "\\f"; else -> "\\r" }
-}.let { t -> Regex("\\$[^$]*\\$").replace(t) { m -> m.value.replace(Regex("\n(?=[a-z])"), "\\\\n") } }
-
-/**
  * A model's sentence as the screen may show it: at most [max] characters, cut after a whole sentence; a text that
- * ran away (1. 12.: one "dobre" of thousands of lines "ot") is dropped. The verdict's points never depend on it.
+ * ran away (1. 12.: one "dobre" of thousands of lines "ot") or that is not drawable as maths and words even after
+ * the repair (tutor/TextModelu.kt) is dropped. The verdict's points never depend on it.
  */
 internal fun kratko(s: String, max: Int): String {
     val t = opravTex(s).trim()
-    if (t.count { it == '\n' } > 3) return ""
+    if (t.count { it == '\n' } > 3 || !jeVysaditelny(t)) return ""
     if (t.length <= max) return t
     val rez = t.substring(0, max)
     val koniec = Regex("""[.!?](?=\s|$)""").findAll(rez).lastOrNull()?.range?.last

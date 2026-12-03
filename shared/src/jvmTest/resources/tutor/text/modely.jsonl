@@ -1,0 +1,526 @@
+{"pole": "zhrnutie", "text": "Pri skrátení exponentov dopíš, že podľa Eulerovej vety platí $19^{24}\u0000equiv 1\":\"pmod{52}$ a podľa Fermatovej vety $42^{52}\u0000equiv 1\":[\"pmod{53}\"]$. V zápisoch „$19^4 = 49^2$“ a „$42^4 = 15^2$“ nahraď prvé $=$ znakom $\u0000equiv$.", "zdroj": "prvy-realny-papier"}
+{"pole": "zhrnutie", "text": "Bod strácaš za rovnosti ako „$3^4=1$“ a „$27=7$“. Tam, kde sa zhodujú len zvyšky modulo $10$, použi $\u0000equiv$ namiesto $=$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Bod strácaš za zápis zlomkov v $\u0000mathbb{Z}_5$: namiesto „$1/2$“ a „$2/3$“ píš $2^{-1}$ a $2\\to 3^{-1}$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Body ťa stál zápis rovnosti namiesto kongruencie: „$660\\cdot x=1$“ prepíš na $660\\cdot x\\\u0000equiv 1\\pmod{667}$ a „$-286=381$“ na $-286\\equiv381\\pmod{667}$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Body ťa stála príliš silná podmienka „všetky prvočinitele $m$ sú väčšie ako $11$“. Odvolaj sa na vetu o existencii inverzie: inverzia existuje práve vtedy, keď $\u0000gcd(660,m)=1$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba overenie, že $\u0000gcd$ každej dvojice modulov delí rozdiel príslušných zvyškov.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba podmienka riešiteľnosti $\u0007gcd(6,5)\\\\mid 9$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba podmienka riešiteľnosti: najväčší spoločný deliteľ $\u0000gcd(6,5)=1$ delí $9$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba posúdenie riešiteľnosti pomocou $\u0000gcd$ modulov.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba vysvetlenie, že $\u001bpi^{-1}(k)$ je pozícia čísla $k$ v zápise pôvodnej permutácie.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba výpočet $\u0000\\gcd(28,90)$ a zdôvodnenie, prečo Eulerovu vetu nemožno použiť.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba výpočet $\u0000gcd(28,90)$ a vysvetlenie, prečo Eulerovu vetu nemožno použiť.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba výpočet $\u0000varphi(21)$ z rozkladu na prvočísla.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba výpočet $\u0010gcd$ rozšíreným Euklidovým algoritmom, ktorý zadanie výslovne žiada.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba výpočet $\u0010lcm$ zo získaného $\u0010gcd$ pomocou vzťahu $|ab|/\u0010gcd(a,b)$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba zdôvodnenie, že $A$ je regulárna práve vtedy, keď $\u0000det A\u0000ne 0$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba zdôvodnenie, že každý štvorec patrí do oboru hodnôt: pre vstup $k=\\tfrac{}{}\u0000$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba zdôvodnenie, že matica je regulárna práve vtedy, keď $\u001cdet A\\ne 0$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba záver dôkazu, že z nájdeného celého $k$ vyplýva $a\u0010mid a$ pre každé $a\u0010in\u0010mathbb{Z}$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "K záveru „Matica $A$ je regulárna“ dopíš, že to vyplýva z $\u0000det A=-24\\ne 0$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Kongruenciu „$78^6\u0000equiv 1\u0000pmod 9$“ nemôžeš použiť na zníženie exponentu, lebo $78$ a $9$ majú spoločného deliteľa $3$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Namiesto porovnania „$5-3=2$“ najprv over riešiteľnosť kongruencie $22x\\temod{30}$: $\u0000gcd(22,30)=2$ nedelí $3$. Už preto sústava nemá riešenie.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Namiesto „$1/3=2$“ napíš $\u0000alpha_2=3^{-1}\u0000cdot 1=2$ v $\u0000mathbb{Z}_5$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Namiesto „$1/3=2$“ napíš, že rovnicu $3\u0005calpha_2=1$ násobíš inverzným prvkom $3^{-1}=2$ v $\u0005cmathbb{Z}_5$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Namiesto „$r_2:3$“ zapíš násobenie druhého riadka inverzným prvkom $3^{-1}$ v $\u0000mathbb{Z}_5$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Namiesto „báza je súbor dimenzie 2“ napíš, že báza má dva vektory, a preto $\u0000dim M=2$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Namiesto „to je jasné“ rozpíš $\u0000alpha x=(\u0000alpha a_1)u+(\u0000alpha a_2)v$, aby bolo vidieť, že násobok patrí do $M$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Namiesto „zvolím $\u0003alpha_3=1$“ použi aj rovnicu pre druhú zložku a dopočítaj $\u0003alpha_2$ a $\u0003alpha_3$ z oboch rovníc.", "zdroj": "cache"}
+{"pole": "preco", "text": "Odpoveď „Ne“ je nesprávna: $M$ je podpriestor $\u001dmathbb{R}^3$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Oprav $3$ na $4$ po úprave „ř2−3ř1“. Potom sa posledný riadok vynuluje, $\u001c$ bude voľná a správna odpoveď je LZ.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Oprav najprv „$121\u0000cdot12=1451$“: po delení $1462$ číslom $12$ je zvyšok $10$, nie $11$. S exponentom $10$ dostaneš výsledok $1$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Oprav pri „$ř_4-ř_1$“ hodnotu $2$ na $4$: štvrtý stĺpec potom nie je hlavný a $\u0000dim M=3$. Štvrtý vektor preto vynechaj z oboch báz a zo súradníc vynechaj poslednú nulu.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Oprav výpočet inverzie „$9^{-1}\u0000equiv 4\\text{ mod }11$“: chyba v ňom viedla k výsledku $36$ namiesto $45$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Oprav znamienko v „$+(-1)\u0000cdot2\u0000cdot2=4$“: súčin je $-4$. Potom vyjde $\u0000det A=3a+18$ a z regularity vylúčiš $a=-6$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Oprav znamienko v „$+(-1)\\tie\\ti2\\tie\\ti2=4$“: súčin je $-4$. Potom dostaneš $\u0007det A=3a+18$ a z podmienky regularity vylúčiš $a=-6$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Po nadpise „Súradnice“ chýba vysvetlenie, že riešiš rovnicu $\u0000alpha_1u+\u0000alpha_2v+\u0000alpha_3e_1+\u0000alpha_4e_2=x$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Podmienka „$\u0000pi(i)\\ne i$“ označuje nepevné body, takže z ich počtu nevyplýva počet inverzií.", "zdroj": "cache"}
+{"pole": "preco", "text": "Podmienka „$\u0000pi(i)\\ne i$“ označuje nepohyblivé pozície nesprávne: inverzia je dvojica $i<j$ s $\u0000pi(i)>\u0000pi(j)$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Počet inverzií ti vyšiel správne, ale podmienkou „$\u0000pi(i)\\ne i$“ počítaš prvky mimo svojich miest. Namiesto toho pri každom prvku spočítaj menšie prvky napravo.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pred GEM chýba vysvetlenie, že hľadáš koeficienty kombinácie $\\alpha_1u+\u0000$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pred použitím Eulerovej vety modulo $11$ chýba overenie, že $\u0000gcd(78,11)=1$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pred „$425^{369^{396}}\u0000equiv 12^7$“ uveď, že $59$ je prvočíslo a nedelí $425$, takže podľa Fermatovej vety stačí exponent modulo $58$. Potom odkáž na zvyšok $7$ z časti a).", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pred „Eulerova věta“ uveď, že $\u0000gcd(3,10)=1$, aby bolo jasné, prečo ju môžeš použiť.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pred „Eulerova věta“ uveď, že $\u0012gcd(20,21)=1$, lebo $20$ a $21$ sú po sebe idúce čísla.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri druhej kongruencii chýba podmienka riešiteľnosti $\u0000gcd(22,30)\u0000mid 3$ aj jej overenie.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pri hľadaní inverzie aj pri redukcii „$-286=381$“ použi znak $\u0000equiv$ namiesto $=$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri kroku „Eulerova věta“ neuvádzaš podmienku $\u001cgcd(3,10)=1$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pri odhade „$<(\u00005cmathrm{IP})\u000020\u00005csqrt{10}$“ dopíš, že rastúca odmocnina zachová ostrú nerovnosť.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri poslednej úprave je v $\u0000mathbb{Z}_5$ zapísaný zlomok „$1/3$“ namiesto inverzného prvku $3^{-1}$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri redukcii „$78^{411}\\equiv 78^1\\pmod{11}$“ neuvádzaš, že z delenia so zvyškom $1$ vyplýva $\u0000\\gcd(78,11)=1$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pri rovnici vysvetli znamienka počtov behov a uveď podmienku s $\u0000gcd$. Záver „Nejméně“ zdôvodni pre všetky $k$ a v odpovedi označ interval od 6. do 15. minúty.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri výpočte $-2\\\u0000cdot 2+8$ si napísal „$12$“, ale správne je $4$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri výpočte označenom „menšie exponenty“ chýba označenie hodnoty $4$ ako $\u0000gcd(-136,-484)$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri výpočte „$2\u0000cdot u=(2,-3,0)$“ si nevynásobil druhú zložku dvomi.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri výpočte „väčšie exponenty“ nie je $16456$ označené ako $\u0000lcm(a,b)$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri úprave na „$(B^{-1})^T\u0000cdot A^{-1}$“ chýba zdôvodnenie pravidlami pre inverziu súčinu a transpozície.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri úprave „$1/4\\cdot\\text{ř}1$“ zapíš v $\u0000mathbb{Z}_7$ priamo násobenie inverzným prvkom $2$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pri „$\u0000operatorname{sgn}\u0000pi=1$“ dopíš, že šesť inverzií je párny počet. Pri inverznej permutácii vysvetli, že jej $k$-ta zložka je pozícia čísla $k$ v zápise $\u0000pi$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri „$425^{369^{396}}\u0000equiv 12^7$“ chýba zdôvodnenie, prečo môžeš exponent nahradiť jeho zvyškom modulo $58$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri „$4^3\u0000\\cdot 2^{-1}$“ chýba vysvetlenie pravidiel pre determinant súčinu a inverznej matice.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pri „$<(\u0000\\text{IP})$“ dopíš, že rastúca odmocnina zachová ostrú nerovnosť.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri „$<(\\mathrm{IP})\\newcommand{}{}\u0000$“ chýba zdôvodnenie, že odmocnina je rastúca.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri „$<(\\u005cmathrm{IP})\u000020\u00005csqrt{10}$“ chýba zdôvodnenie, že odmocnina je rastúca.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pri „Podľa ČVoz“ najprv over, že $\u0000gcd$ každej dvojice modulov delí rozdiel zvyškov. V zápise všetkých riešení nahraď modul $168$ najmenším spoločným násobkom $84$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri „počet nenulových řádků“ nevysvetľuješ, prečo sa tento počet rovná $\\u005cdim M$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Pri „rozdiel zvyškov“ používaš $3$ ako zvyšok $x$, hoci druhá kongruencia ešte nemá tvar $x\u0000equiv r\u0000pmod{n}$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Pri „soubor je LN ⇒ je to báze“ dopíš, že tri lineárne nezávislé vektory tvoria bázu $\\u005cmathbb{R}^3$, lebo jeho dimenzia je tri.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Tvrdenie „hodnoty $f$ jsou čtverce“ ukazuje len jedno zahrnutie. Doplň, že každý štvorec $\u0000$ dostaneš ako hodnotu $f(\u0000)$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Tvrdenie „hodnoty $f$ jsou čtverce“ ukazuje len jedno zahrnutie. Doplň, že každý štvorec $\u0016ell^2$ dostaneš zo vstupu $k=\u0016ell^2$, lebo $f(\u0016ell^2)=\u0016ell^2$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Tvrdenie „na tom nič nezmení“ nezdôvodňuješ: v $\u0000mathbb{Z}_3$ platí $x_4=2x_2$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Tvrdenie „najmenší štvorec $\u0017geq k$ je $1$“ prehliada štvorec $0$, ktorý je prípustný pre $k\\frac\u0017leq 0$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V $\u0000mathbb{Z}_5$ používaš zlomky „$1/\\det B$“ a „$1/2$“ namiesto zápisu inverzie.", "zdroj": "cache"}
+{"pole": "preco", "text": "V $\u0000mathbb{Z}_5$ píšeš zlomok „$1/3$“ namiesto inverzného prvku $3^{-1}=2$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V $\u0000mathbb{Z}_5$ zapisuješ inverzný prvok zlomkom „$1/\\det B$“ a potom „$1/2$“.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "V kroku s „$B^{-1}\u0000cdot(A^T)^{-1}$“ najprv obráť poradie činiteľov pri inverzii súčinu a potom ho obráť znova pri transpozícii.", "zdroj": "cache"}
+{"pole": "preco", "text": "V sústave „$x\u0000equiv 0$, $x\u0000equiv 1$“ chýbajú príslušné moduly $9$ a $11$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "V zozname „$1,4,9,16,\u0017ldots$“ chýba nula, preto je chybný postup pre $k\u0017leq 0$ aj obor hodnôt. Zahrň štvorec $0^2$ a v $H_f$ použi $\u0017mathbb{N}_0$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "V zápise „$(u,v)\u0000in \u0000mathbb{R}^3$“ uveď príslušnosť pre každý vektor zvlášť: $u,v\u0000in \u0000mathbb{R}^3$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$-3\u0000equiv 28\u0000pmod{30}$“ rozdiel oboch strán nie je násobkom $30$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$1/3=2$“ používaš zlomok namiesto inverzného prvku v $\\u005cmathbb{Z}_5$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$121\u0000cdot12=1451$“ je chyba v násobení, z ktorej ti vyšiel zvyšok $11$ namiesto $10$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$2\u00006cdot u=(2,-3,0)$“ si druhú súradnicu nevynásobil dvojkou.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "V zápise „$2\u00006cdot u=(2,-3,0)$“ si nezdvojnásobil druhú súradnicu, takže tvoj protipríklad neplatí. Namiesto skúšania jedného násobku ukáž, že $\u00003b1(au+bv)=(\u00003b1 a)u+(\u00003b1 b)v$ patrí do $M$ pre všetky reálne $\u00003b1,a,b$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$2\u0000cdot u=(2,-3,0)$“ nie je druhá súradnica vynásobená dvomi.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$2\u0000cdot u=(2,-3,0)$“ si druhú súradnicu nevynásobil číslom $2$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$78 = 711 + 1 \\equiv 1\t{\u0000} $“ je nesprávna rovnosť aj nadväzujúca kongruencia modulo $11$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$9\u0000cdot 3=24$“ má byť $27$, preto v závere vyšla nesprávna inverzia.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápise „$9\u0000cdot 3=24$“ má byť $27$, takže správny zvyšok je $7$.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "V zápise „$P(2)=6=0$“ ponechaj $P(2)=6$ a dopíš, že $6\\begin{aligned}[t] &\u0000\\right.$", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápisoch „$20^{12}=1$“ a „$20^{1462}=\u000020^{10}$“ zamieňaš kongruenciu za rovnosť.", "zdroj": "cache"}
+{"pole": "preco", "text": "V zápisoch „$660\u0000cdot x=1$“ a „$-286=381$“ patrí kongruencia modulo $667$, nie rovnosť.", "zdroj": "cache"}
+{"pole": "preco", "text": "V „$+(-1)\u0007cdot2\u0007cdot2=4$“ má byť výsledok $-4$, nie $4$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V „$425^{369^{396}}\\u0000equiv 12^7$“ chýba zdôvodnenie Fermatovou vetou, prečo môžeš exponent nahradiť jeho zvyškom $7$ modulo $58$.", "zdroj": "cache"}
+{"pole": "preco", "text": "V „$425^{369^{396}}\\u0000equiv12^7\\backslash pmod{59}$“ chýba zdôvodnenie, prečo možno exponent nahradiť zvyškom $7$ z časti a).", "zdroj": "cache"}
+{"pole": "preco", "text": "Voľba „zvolím $\u0003alpha_3=1$“ nevyplýva z rovnice pre prvú zložku; rovnica pre druhú zložku zostala nepoužitá.", "zdroj": "cache"}
+{"pole": "preco", "text": "Výpočet končí hodnotou „$5640$“, ale neuvádzaš, že je to $\u0000lcm(120,-282)$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Výpočet „$\u0000varphi(10)=10-2=8$“ je nesprávny: počet prvočíselných deliteľov sa od modulu neodčítava.", "zdroj": "cache"}
+{"pole": "preco", "text": "Výsledok $5640$ nie je označený ako $\u0000lcm(120,-282)$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Z nerovnosti $k^2\u0000\\rmathrel{\u0000} $ neplynie „$f(k)=k^2$“, lebo neukazuje, že $k^2$ je najmenší vyhovujúci štvorec.", "zdroj": "cache"}
+{"pole": "preco", "text": "Z podmienky „$\u0000pi(i) \u0000ne i$“ počet inverzií nevyplýva: tá určuje iba pozície, ktoré permutácia nezachováva.", "zdroj": "cache"}
+{"pole": "preco", "text": "Z podmienky „$\u0000pi(i)\\ne i$“ počet inverzií nevyplýva: počítaš prvky mimo vlastnej pozície, nie dvojice v opačnom poradí.", "zdroj": "cache"}
+{"pole": "preco", "text": "Z podmienky „$\u001bpi(i)\\ne i$“ počet inverzií nevyplýva: počíta nepohyblivé pozície?", "zdroj": "cache"}
+{"pole": "preco", "text": "Z „najviac 3 sú LN“ plynie len $\\u005cdim \u0000le 3$, nie rovnosť.", "zdroj": "cache"}
+{"pole": "zhrnutie", "text": "Za „$2\\mid P(n),\u001b 3\\mid P(n)$“ dopíš, že $2$ a $3$ sú nesúdeliteľné, takže $6\\mid P(n)$ pre každé $n\\in\\mathbb{N}_0$. Pri rozbore uveď, že dosadenie zvyšku za $n$ zachová kongruenciu polynómu.", "zdroj": "cache"}
+{"pole": "preco", "text": "Zápis „$(u,v)\u0000\\subseteq\\mathbb{R}^3$“ označuje súbor vektorov za podmnožinu, hoci súbor nie je množina.", "zdroj": "cache"}
+{"pole": "preco", "text": "Zápis „$(u,v)\\u0000in \u0000mathbb{R}^3$“ označuje dvojicu vektorov za jeden vektor z $\u0000mathbb{R}^3$.", "zdroj": "cache"}
+{"pole": "preco", "text": "Zápisy „$20^{12}=1$“ a „$20^{1462}=\u0000\\text{…}=20^{10}$“ zamieňajú kongruencie modulo $21$ za rovnosti.", "zdroj": "cache"}
+{"pole": "preco", "text": "„To je jasné“ nezdôvodňuje, prečo je $\u001calpha x$ opäť lineárnou kombináciou $u$ a $v$.", "zdroj": "cache"}
+{"pole": "riadok", "text": "$6=2\\cdot3,\\ \\operatorname{gcd}(2,3)=1$ (rôzne prvočísla)", "zdroj": "cache"}
+{"pole": "riadok", "text": "$=(1,6,1\u001bmid 2,0,0)$", "zdroj": "cache"}
+{"pole": "riadok", "text": "$P(n)=2y,\\ 3\\mid 2y,\\ \\operatorname{gcd}(3,2)=1\\Rightarrow 3\\mid y$", "zdroj": "cache"}
+{"pole": "riadok", "text": "$\\Leftrightarrow x\\equiv 1\\ (mod\\ 5)$, lebo $gcd(2,5)=1$", "zdroj": "cache"}
+{"pole": "riadok", "text": "$\\Rightarrow \\mathrm{gcd} = 6$ a $6\\mid108 \\Rightarrow$ řešení existuje", "zdroj": "cache"}
+{"pole": "riadok", "text": "$\\Rightarrow \\mathrm{gcd}=6$ a $6\\mid 108\\Rightarrow$ řešení existuje", "zdroj": "cache"}
+{"pole": "riadok", "text": "$\\mathrm{gcd} = 2 \\Rightarrow 2$ riešenia,", "zdroj": "cache"}
+{"pole": "riadok", "text": "$\\mathrm{gcd} = 2^2 11^0 19^0 = 4$", "zdroj": "cache"}
+{"pole": "riadok", "text": "$\\operatorname{gcd}(20,21)=1 \\Rightarrow$ platí Eulerova věta", "zdroj": "cache"}
+{"pole": "riadok", "text": "$\\operatorname{gcd}(a,b)=2^2\\cdot11^0\\cdot17^0=4$", "zdroj": "cache"}
+{"pole": "riadok", "text": "$gcd = 2^2 11^0 19^0 = 4$", "zdroj": "cache"}
+{"pole": "riadok", "text": "($gcd(4,10)=2$, krátim aj modul)", "zdroj": "cache"}
+{"pole": "riadok", "text": "Vektory do stĺpcov v poradí $x_4,x_1,x_2,", "zdroj": "cache"}
+{"pole": "riadok", "text": "Výsledek: $\\operatorname{gcd}=4$, $\\operatorname{lcm}=16456$", "zdroj": "cache"}
+{"pole": "riadok", "text": "Výsledok: $\\mathrm{gcd} = 4$, $\\mathrm{lcm} = 18392$", "zdroj": "cache"}
+{"pole": "riadok", "text": "Výsledok: $gcd = 4$, $lcm = 18392$", "zdroj": "cache"}
+{"pole": "riadok", "text": "Všechna řešení ($\\mathrm{gcd} = 1$):", "zdroj": "cache"}
+{"pole": "riadok", "text": "x_3$; o riešiteľnosti pre každé $b$ rozhoduje", "zdroj": "cache"}
+{"pole": "preco", "text": "Chýba výpočet $\\gcd(28,90)$ a vysvetlenie, prečo Eulerovu vetu nemožno priamo použiť.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „soubor je LN $\\Rightarrow$ je to báze“ chýba zdôvodnenie cez počet vektorov a dimenziu priestoru.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$\\Leftrightarrow x\\equiv 1\\pmod{5}$“ chýba zdôvodnenie, prečo môžeš krátiť dvojkou bez zmeny modulu.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$5: 1 \\Rightarrow 1$“ chýba $4$, ktoré tiež stojí za $5$ a je menšie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V sústave „$x\\equiv0,\\\\ x\\equiv1$“ chýbajú moduly $9$ a $11$ pri príslušných kongruenciách.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Z „první sloupec je celý nulový“ plynie len $h(A)\\le 2$; chýba zdôvodnenie, že hodnosť je aspoň $2$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „Pre $a\\ne 0$ generuje“ nevysvetľuješ, ako hodnosť rozhoduje o riešiteľnosti pre každé $b$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "V časti „b)“ pred maticou zapíš $\\alpha_1b_1+\\alpha_2b_2+\\alpha_3b_3=(2,4,1)$, aby bolo jasné, že hľadáš súradnice ako koeficienty bázovej kombinácie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V úprave „$r_2\\cdot 1/3$“ je namiesto inverzného prvku v $\\mathbb{Z}_5$ zapísaný zlomok.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „zmenším modulo 21“ vypočítaj z rozkladu $21=3\\cdot 7$ hodnotu $\\varphi(21)=12$ a podľa Eulerovej vety zredukuj exponent modulo $12$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$4\\cdot 71=274$“ je chyba v násobení; správny zvyšok je $35$ modulo $83$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V rovnosti „$10=1\\cdot40+1\\cdot30$“ má byť pri $30$ koeficient $-1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chybný súčin „$121\\cdot12=1451$“ vedie k zvyšku $11$ namiesto $10$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Výpočet „$\\varphi(10)=10-2=8$“ je nesprávny: počet prvočíselných deliteľov sa od $10$ neodčítava.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri prechode na nový modul v „$3+4t\\equiv1$“ a „$11+20u\\equiv5$“ chýba označenie modulu.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Za „$1378\\equiv 28\\pmod{90}$“ dopíš výpočet $\\gcd(28,90)=2$ a uveď, že preto Eulerovu vetu nemôžeš použiť.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Bod ťa stál zápis rovnosti namiesto kongruencie: napríklad „$3^4 = 1$“ oprav na $3^4 \\\\equiv 1 \\\\pmod{10}$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav úpravu „$\\mathrm{ř}3-2\\mathrm{ř}2$“: posledný riadok má byť $(0,0,0,a)$. Tretí hlavný stĺpec teda vznikne len pri $a\\ne 0$, takže súbor generuje práve pre $a\\in\\{1,2\\}$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „Rozklad na prvočísla“ použi rozšírený Euklidov algoritmus a ukáž, ako z neho dostaneš koeficienty $-7$ a $-3$. Pri výpočte $\\operatorname{lcm}$ použi získaný $\\gcd=6$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Kongruencia „$16\\equiv2$“ neplatí modulo $5$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Rovnosť „$2=(-29)\\cdot282+68\\cdot120$“ neplatí, takže uvedené koeficienty nedávajú Bézoutovu rovnosť.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$\\det A=$“ nasledujú matice spojené „$\\sim$“ namiesto determinantov spojených „$=$“.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri výpočte pravej strany „$1-4\\cdot3$“ si vynechal príspevok z úpravy „$-3\\check{r}_4$“.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Kritická hodnota $a=-\\tfrac72$ nie je určená.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav rozklad „$667=3\\cdot229$“ na $667=23\\cdot29$: najmenší vhodný modul je $667$, nie $673$. Bézoutovu rovnosť aj skúšku sprav pre $667$; inverzia je $381$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body si stratil za predpoklad „platí pro všechna $n\\in\\mathbb{N}$“. Namiesto toho predpokladaj platnosť vzorca pre jedno pevné ľubovoľné $n$ a dokáž ju pre $n+1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri použití „Eulerova veta“ chýba podmienka $\\gcd(5,21)=1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$\\overset{ř3\\cdot(-1)}{=}$“ chýba mínus pred determinantom s upraveným tretím riadkom.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „Eulerova věta“ nezdôvodňuješ, že $\\gcd(3,10)=1$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „vydělím obě strany $4$“ zmeň aj modul: dostaneš $x\\equiv 1\\pmod{5}$. V dôkaze úplnosti potom použi moduly $4,3,5$ namiesto $4,3,10$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Píšeš „$6\\in B$“, hoci $6\\notin B$, a preto šestku nesprávne vylučuješ.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Zdôvodni, prečo pri výpočte $P(n)$ modulo $2$ alebo $3$ môžeš $n$ nahradiť jeho zvyškom. Po „$2\\mid P(n),\\ 3\\mid P(n)$“ dopíš, že sú nesúdeliteľné, a preto $6\\mid P(n)$ pre každé $n\\in\\mathbb N_0$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Končíš pri „$2\\mid P(n),\\ 3\\mid P(n)$“ a neuvádzaš, že $6\\mid P(n)$ pre každé $n\\in\\mathbb{N}_0$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$78^{411}\\equiv 0\\pmod 9$“ chýba overenie podmienky Eulerovej vety aj zdôvodnenie deliteľnosťou.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „$\\text{ř}4-\\text{ř}2$“ odčítaj aj posledný prvok: $1-1=0$. Po tejto oprave vyjde determinant $-24$ namiesto $-12$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Krok „zmenším modulo 21“ Eulerova veta nezdôvodňuje: exponent sa podľa nej redukuje modulo $\\varphi(21)$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdenie „$6\\in B$“ je nesprávne, lebo $6$ v zadanej množine $B$ nie je.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$32-28=6$“ má byť rozdiel $4$, takže odvodenie $2\\in S$ neplatí.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Krok „$\\det B=0\\Rightarrow$ soubor je LZ“ nevyplýva z výpočtu: nulový determinant jednej podmatice závislosť nedokazuje.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdením „$\\ell^2\\geq 1$“ vynechávaš štvorec $0^2=0$, ktorý do oboru hodnôt patrí.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „protipříklad: $a=2$, $n=1$“ chýba overenie, že $2^1\\ne 1$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „menšie exponenty“ označ výsledok ako $\\gcd(a,b)=4$ a pri „väčšie exponenty“ ako $\\operatorname{lcm}(a,b)=16456$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Bod ťa stál zápis „$40+3=3$“; pri výpočte $d_2$ napíš $4\\cdot 0+3=3$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Po „vydělím obě strany 4“ zmeň aj modul: tretia kongruencia je ekvivalentná s $x\\equiv 1\\pmod{5}$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Bod strácaš za „$=$“ medzi maticami pri riadkových úpravách; nahraď ho znakom „$\\sim$“.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pred „pre $a\\ne 0$ generuje“ dopíš, že sústava je riešiteľná pre každé $b$ práve vtedy, keď má upravená matica pivot v každom riadku. Pivot v poslednom riadku máš práve pre $a\\ne 0$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chýba podmienka riešiteľnosti: najväčší spoločný deliteľ $\\gcd$ každej dvojice modulov musí deliť rozdiel príslušných zvyškov.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$<\\sqrt{2+4+4}$“ nie je vyznačené, že oba odhady $x_{n-1}<4$ a $x_n<4$ vyplývajú z indukčného predpokladu.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$x\\in A\\cap x\\in B$“ spájaš výroky množinovým prienikom namiesto logickej spojky $\\land$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pod „$S\\subseteq M$ strukturální indukcí“ doplň pred indukčným krokom, že $28=4\\cdot7$ a $32=4\\cdot8$, takže oba počiatočné prvky patria do $M$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápisoch ako „$3x=18=8\\pmod{10}$“ používaš rovnosť namiesto kongruencie.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Medzi „hlavní sloupce 1. a 2.“ a „Báze $M$“ vysvetli, ako z HST a zachovania lineárnych vzťahov vyplýva nezávislosť aj generovanie. Potom zdôvodni „$\\dim M=2$“ tým, že báza má dva vektory.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$2\\cdot(1,-3,0)=(2,-3,0)$“ si nevynásobil druhú súradnicu dvomi.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdenie „$f(k)=1$“ pre všetky $k\\le 1$ neplatí: pre $k\\le 0$ je najmenším prípustným štvorcom $0$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „$99=9\\cdot11$“ zdôvodni nesúdeliteľnosť činiteľov. Pri výpočte zvyškov najprv over podmienku Eulerovej vety pre oba moduly a pri „$78^{411}\\equiv0\\pmod9$“ vysvetli, prečo už $78^2$ delí $9$ bez zvyšku.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V súčine „$+(-1)\\cdot 2\\cdot 2=4$“ má byť výsledok $-4$, nie $4$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pred dosadzovaním uveď a over podmienku riešiteľnosti s $\\gcd$. Pri „Odpoveď: $61$ vajec“ vysvetli, prečo žiadne iné riešenie nepatrí do rozsahu zadania.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "„Nevieme, či $a^{n-1}\\ne 0$“ nie je dôvod zlyhania: z $a\\ne 0$ vyplýva nenulovosť menovateľa.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Bod ťa stál zápis „$(u,v)\\in\\mathbb{R}^3$“; napíš radšej „$u,v\\in\\mathbb{R}^3$“.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Po úprave „$\\ř_3+3\\ř_2$“ má byť pravá časť tretieho riadka $(0,3,1)$, nie „$(0,3,3)$“.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „soubor je LN $\\Rightarrow$ je to báze“ dopíš, že máš tri lineárne nezávislé vektory v priestore dimenzie tri.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav znamienko v „$(-1)\\cdot 2\\cdot 2=4$“: súčin je $-4$. Po oprave vyjde $\\text{det}\\\\ A=3a+18$ a z podmienky regularity vylúčiš $-6$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body si stratil za predpoklad „platí pro všechna $n \\in \\mathbb{N}$“. Zvoľ pevné $n\\ge 2$ a predpokladaj vzorec len pre $k\\in\\{1,\\dots,n\\}$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chýba výpočet $\\operatorname{lcm}$ pomocou už získaného $\\gcd$ podľa vzťahu $\\frac{|ab|}{\\gcd(a,b)}$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chybný súčin „$121\\cdot 12=1451$“ viedol k zvyšku $11$ namiesto $10$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav pravú stranu pri úprave „$\\mathrm{ř}3-2\\mathrm{ř}1$“ z $4$ na $3$ a zopakuj spätné dosadenie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Zápis „$(u,v)\\in\\mathbb{R}^3$“ nesprávne označuje súbor za prvok $\\mathbb{R}^3$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „$B=(u,v,e_1,e_2)$“ vysvetli, že tieto štyri vektory zodpovedajú hlavným stĺpcom, takže sú lineárne nezávislé a tvoria bázu $\\mathbb{R}^4$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „je súbor LN“ a „je LZ“ vysvetli, že pre $a\\neq 0$ sú všetky stĺpce hlavné a riešenie je len triviálne, kým pri $a=0$ voľná premenná umožňuje netriviálne riešenie.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Z rovnosti „$-727=(-49)\\cdot15+8$“ vypíš odpoveď: $q=-49$, $r=8$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „$x\\equiv 26\\pmod 4$“ dopíš medzikrok: z $3x\\equiv26\\pmod 4$ dostaneš po vynásobení tromi $x\\equiv3\\cdot26\\equiv2\\pmod 4$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Po dôkaze chýba záver, že z voľby $k=1$ vyplýva $a\\mid a$ pre každé celé $a$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$7x\\equiv 0\\pmod{18}$“ chýba zdôvodnenie, prečo možno pôvodnú kongruenciu aj s modulom vydeliť tromi.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$V(n)\\Rightarrow V(n+3)$“ nevysvetľuješ, že opakovaním kroku sa z každého základu posúvaš len nahor o $3$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „Podľa ČVoz“ chýba overenie, že $\\\\gcd$ každej dvojice modulov delí rozdiel príslušných zvyškov.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri tvrdení „Podľa ČVoZ má sústava riešenie“ chýba overenie, že $\\\\gcd$ každej dvojice modulov delí rozdiel príslušných zvyškov.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Voľba „$b=(1,0,0)$“ stačí na vyvrátenie generovania pri $a=0$. Pri $a\\neq0$ zdôvodni, že sústava má riešenie pre každé $b$, lebo v každom riadku matice sústavy je vedúci prvok.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdenie „$f(k)=1$“ pre všetky $k\\leq 1$ je nesprávne: pre $k\\leq 0$ je najmenším prípustným štvorcom $0$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body strácaš za vypisovanie a skúšanie kandidátov od „Čísla $\\equiv 5\\ (\\mathrm{mod}\\ 9)$“. Namiesto zoznamu vyjadri $x=3+4t$ a postupne dosadzuj do ďalších kongruencií.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pred dosadením „$x=1+4t$“ dopíš a over podmienku riešiteľnosti s $\\gcd$ pre každú dvojicu modulov.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri odkaze „Podľa ČVoz“ chýba overenie podmienky $\\gcd(m_i,m_j)\\mid(r_i-r_j)$ pre každú dvojicu modulov.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$A$ je regulární pro $a\\ne -1$“ chýba odôvodnenie, že matica $3\\times3$ je regulárna práve pri hodnosti $3$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri redukcii zvyškov v oboch častiach použi $\\equiv$ namiesto $=$: napríklad „$441=35$“ oprav na $441\\equiv35\\pmod{58}$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Po úprave „$\\check r_3+3\\check r_2$“ má byť na konci tretieho riadka $1$, nie $3$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Opakovane píšeš rovnosť namiesto kongruencie, napríklad v zápise „$3\\cdot7=21=1$“.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „$x\\equiv 10/9$“ po overení „$9\\cdot3\\equiv1$“ priamo vynásob obe strany kongruencie číslom $3$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V odpovedi „$x_n<4\\Leftrightarrow n\\geq 4$“ chýba $n=3$, pre ktoré tiež platí $x_3<4$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Predpoklad „platí pro všechna $n \\in \\mathbb{N}$“ zahŕňa aj $V(n+1)$, ktoré máš dokázať.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav „$4096 \\equiv 56$“ na $4096 \\equiv 46 \\pmod{90}$; z tejto chyby vychádza aj nesprávny konečný zvyšok $56$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$x=-26+4k$“ a „$y=26-3k$“ chýba $k\\in\\mathbb{Z}$ aj zdôvodnenie, prečo vzorce dávajú všetky celočíselné riešenia.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdenie „$f(k)\\in\\mathbb{N}$ pre každé $k\\in\\mathbb{Z}$“ neplatí, lebo pre $k\\leq 0$ je $f(k)=0\\notin\\mathbb{N}$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Hodnota „$\\dim S_0=2$“ je správna, ale chýba zdôvodnenie $\\dim S_0=n-h(A)=6-4$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav „$16\\equiv 2\\pmod{5}$“ na „$16\\equiv 1\\pmod{5}$“ a s touto hodnotou prepočítaj $4^3$ aj výsledný determinant.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdenie „$28^{24}\\equiv1\\pmod{90}$“ je nepravdivé; Eulerovu vetu nemožno použiť, lebo $\\gcd(28,90)=2$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$9\\cdot3=24$“ je chyba v násobení, ktorá sa preniesla do výsledku.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „Krok: $V(n)\\Rightarrow V(n+3)$“ nevysvetľuješ, kam sa jeho opakovaním dostaneš z jednotlivých základov.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$2\\cdot u=(2,-3,0)$“ si druhú súradnicu nevynásobil dvoma.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Po overení rovnosti chýba záver, že podľa definície $a\\\\mid a$ pre každé celé $a$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „Tretí riadok patrí vektoru $x_3$“ označ tretí stĺpec za vedľajší a vysvetli, prečo voľná neznáma $\\gamma$ dáva netriviálne riešenie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri prechode na nový modul chýba pri „$3+4t\\equiv 1$“ modul $5$ a pri „$11+20u\\equiv 5$“ modul $9$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Krok „$\\det B = 0 \\Rightarrow$ soubor je LZ“ nestačí, lebo si vynechal štvrtú rovnicu. Pre $a=-7/2$ ukáž netriviálne riešenie všetkých štyroch rovníc.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „$2^2=4$“ dopíš, že pre najväčší spoločný deliteľ vyberáš menšie exponenty. Pri „$2^3\\cdot11^2\\cdot17$“ uveď, že pre najmenší spoločný násobok vyberáš väčšie.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pred „Eulerova veta“ dopíš, že $\\gcd(5,21)=1$, aby bolo jasné, prečo ju môžeš použiť.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Po „soubor je LZ“ pre $a=1$ doplň, že pre $a\\neq 1$ sú všetky stĺpce hlavné, takže sústava má len triviálne riešenie. Potom výslovne napíš, že súbor je LN práve pre $a\\neq 1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „menšie exponenty“ chýba označenie, že $4$ je $\\gcd(a,b)$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$P(2)=6=0$“ má byť $6\\equiv 0\\pmod{3}$, nie $6=0$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise úpravy „$1/4\\\\cdot\\\\text{ř1}$“ je namiesto inverzného prvku $2$ použitý zlomok.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Za chýbajúcu podmienku riešiteľnosti strácaš bod. Za „$\\\\gcd(30,40)=10$“ dopíš, že $10$ delí $260$, takže rovnica má celočíselné riešenie.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „nevyhovujú“ dopíš ku každému vyradenému modulu spoločný prvočíselný deliteľ s $660$. K podmienke „$\\gcd(660,m)=1$“ doplň odkaz na vetu o existencii inverzie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri závere „$a\\ne -6$“ chýba zdôvodnenie, že $A$ je regulárna práve vtedy, keď $\\det A\\ne 0$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Podmienka „všetky prvočinitele $m$ sú väčšie ako $11$“ je postačujúca, ale nie nutná; správne kritérium je $\\gcd(660,m)=1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Kongruencia „$-3\\equiv 28\\pmod{30}$“ neplatí.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri nerovnosti „$<\\sqrt{2+4+4}$“ nevyznačuješ, že oba členy odhaduješ pomocou indukčného predpokladu.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Redukcia exponentu na $3$ stojí na nepravdivej kongruencii „$78^6\\\\equiv 1\\\\pmod 9$“; Eulerova veta tu neplatí.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "„ÁNO“ je nesprávne: z predpokladov nevyplýva platnosť $V(n)$ pre všetky $n\\in\\mathbb{N}_0$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body ťa stáli rovnosti pri prechode na zvyšok. Najprv oprav „$104=20$“ na $104\\equiv20\\pmod{21}$ a rovnako odlíš kongruencie od presných rovností pri mocninách.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pred záverom „$B=(u,v,e_1,e_2)$“ uveď, že prvé štyri stĺpce sú hlavné, takže príslušné štyri vektory sú lineárne nezávislé a tvoria bázu $\\mathbb{R}^4$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$V(n)\\Rightarrow V(n+3)$“ nevysvetľuješ, kam opakovaním kroku dosiahneš z jednotlivých základov.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$3x+4y=0\\Rightarrow(4,-3)$“ chýba zdôvodnenie, prečo sú všetky homogénne riešenia celočíselnými násobkami dvojice $(4,-3)$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "V pravej strane „$1-4\\cdot3$“ zohľadni aj odčítanie trojnásobku štvrtého riadka; tým opravíš partikulárne riešenie aj posun variety.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „Eulerova veta“ chýba podmienka $\\gcd(5,21)=1$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body ťa stálo použitie „malé Fermatovy věty“ pri zloženom module $21$. Použi Eulerovu vetu, vypočítaj $\\varphi(21)=12$ a exponent zredukuj modulo $12$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri prechode z modulu $9$ na $11$ v zápise „$78^{10}\\equiv 1$“ chýba nový modul.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "K výsledku „$x\\equiv 61\\pmod{84}$“ doplň, prečo je sústava riešiteľná: over deliteľnosť rozdielov zvyškov pomocou $\\gcd$ dvojíc modulov.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri úpravách „$ř1\\\\cdot(-1)$“ a „$ř3\\tablecdot(-1)$“ je „$=$“ nesprávne, lebo každá mení znamienko determinantu.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$\\dim M=2$“ chýba vysvetlenie, že uvedená báza má dva vektory.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "„teda platí aj $V(0)$“ nevyplýva z implikácie $V(0)\\Rightarrow V(3)$ a platnosti $V(3)$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri úprave „$\\check r_3+3\\check r_2$“ oprav posledný prvok tretieho riadka z $3$ na $1$ a s touto hodnotou dokonči inverziu.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri prechode na „$4^3 \\cdot 2^{-1}$“ nevysvetľuješ pravidlá pre determinant súčinu a inverzie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chýba výpočet $\\operatorname{lcm}$ pomocou už určeného $\\gcd$ podľa vzorca $|ab|/\\gcd(a,b)$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „$a/a=1$“, ktoré pre $a=0$ nie je definované, použi definíciu deliteľnosti: zvoľ celé $k=1$ a napíš $a=k\\cdot a$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Medzi determinantmi je „$\\sim$“, hoci po tejto riadkovej úprave sú si rovné.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pred „Teda $L = P$“ prepoj oba rozpisy: distributivitou $\\land$ cez $\\lor$ ukáž, že pre každú dvojicu sú podmienky príslušnosti ekvivalentné.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Formuláciou „platí pro všechna $n\\in\\mathbb{N}$“ predpokladáš aj platnosť vzorca pre $n+1$, ktorú máš dokázať.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$819\\equiv 9\\pmod{58}$“ má byť zvyšok $7$, nie $9$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body si stratil za chýbajúci modul $11$ pri prechode na „$78^{10}\\equiv 1$“ a za neuvedené moduly v sústave. V sústave pripíš modul $9$ k prvej kongruencii a modul $11$ k druhej.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chýba záver, že z nájdeného celého $k$ podľa definície vyplýva $a\\mid a$ pre každé celé $a$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "„Nevieme, či $a^{n-1}\\ne 0$“ nie je dôvod zlyhania: $a\\ne 0$ zaručuje nenulový menovateľ.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdenie „$78^6\\equiv1\\pmod{9}$“ neplatí: $78$ a $9$ sú súdeliteľné, takže Eulerova veta redukciu exponentu neumožňuje.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „nevyhovujú“ dopíš ku každému vyradenému modulu spoločný deliteľ s $660$ väčší ako $1$. Podmienku $\\gcd(660,m)=1$ zdôvodni vetou o existencii inverzie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$278\\cdot x=1\\ \\mathrm{mod}\\ 390$“ použi znak kongruencie $\\equiv$ namiesto rovnosti.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chýba podmienka riešiteľnosti: $\\gcd(30,40)=10$ delí $260$, preto celočíselné riešenie existuje.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav „$\\sqrt{16}=4$“ pri výpočte $x_3$ na $\\sqrt{11}<4$. Preto má byť v odpovedi $n\\geq 3$, nie „$n\\geq 4$“, a základné kroky over pre $n=3$ a $n=4$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Tvrdenie „$f(k) \\\\in \\\\mathbb{N}$ pre každé $k \\\\in \\\\mathbb{Z}$“ je nesprávne, lebo pre $k\\le 0$ je $f(k)=0$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri GEM nahraď medzi maticami „$=$“ znakom „$\\sim$“.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$4\\cdot 71=274$“ je chyba v násobení, preto dostávaš nesprávny zvyšok.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$u\\equiv 4/12=1/3\\pmod{7}$“ používaš neceločíselné zlomky namiesto násobenia modulárnou inverziou.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V „$5\\colon 1\\Rightarrow 1$“ chýba $4$, ktorá je tiež menšia než $5$ a stojí za ňou.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Súčin „$121\\cdot12=1451$“ je nesprávny, preto ti pri redukcii exponentu vyšiel zvyšok $11$ namiesto $10$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Predpoklad „platí pro všechna $n\\in\\mathbb{N}$“ zahŕňa aj prípad $n+1$, ktorý máš dokázať.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chýba záver, že z deliteľnosti nesúdeliteľnými číslami $2$ a $3$ plynie $6\\\\mid P(n)$ pre každé $n$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav „$f(2)=a\\in N$“ na „$f(2)=a\\notin N$“; vo vzore potom zostane iba $3$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "V „$5: 1 \\Rightarrow 1$“ započítaj aj $4$. Dostaneš $6$ inverzií, takže znamienko je $1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$-727=(-49)\\cdot15+8$“ sú obe hodnoty, ale chýba ich označenie ako podielu a zvyšku.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V „$10=1\\cdot40+1\\cdot30$“ má byť pri $30$ koeficient $-1$, nie $+1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V kroku „$2x_5=1\\Rightarrow x_5=2$“ má byť $x_5=3$ v $\\mathbb{Z}_5$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri prieniku má byť medzi podmienkami „$x\\in A$“ a „$x\\notin B$“ spojka $\\land$, nie „$\\lor$“.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „platí $V(n)$“ predpokladaj pre pevné $n\\geq 2$, že $V(k)$ platí pre všetky $1\\leq k\\leq n$. Tak zdôvodníš dosadenie za $A_n$ aj $A_{n-1}$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav „$488-480=6$“ na „$488-480=8$“ a prepočítaj prvú kongruenciu. Do sústavy potom dosaď $x\\not\\ne 1\\pmod{21}$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „súbor dimenzie 2“ napíš, že báza má dva vektory, a preto $\\dim M=2$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav pravú stranu pri úprave „$\\mathrm{ř}_3-2\\mathrm{ř}_1$“ z $4$ na $3$; po spätnom dosadení vyjdú súradnice $(3,2,1)$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body ťa stál skok na „$x\\equiv26\\pmod4$“: najprv napíš $3x\\equiv26\\pmod4$ a potom použi inverziu trojky modulo štyri.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Zápis „$((-2,-2,2),(-2,a,1),(2,0,-1))\\in\\mathbb{R}^3$“ označuje celý súbor za jeden vektor z $\\mathbb{R}^3$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V závere uvádzaš „$\\det(A^3B^{-1})=4$“, ale správny výsledok je $2$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri transpozícii súčinu si v „$(B^{-1})^T\\cdot((A^T)^{-1})^T$“ neobrátil poradie činiteľov.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Bod strácaš za „$=$“ medzi maticami pri GEM; nahraď ho znakom „$\\sim$“.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „rovníc je menej ako neznámych“ odčítaj z RHST $h(A)=h(A\\mid b)=4$ a riešiteľnosť zdôvodni Frobeniovou vetou. Dimenziu odvoď ako $6-h(A)=2$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pred „vydelím $a$, $b$ aj modul $2$“ dopíš, že $\\gcd(44,26)=2$ delí $20$, takže kongruencia má riešenie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Z kombinácií plynie $M=\\langle v_1,v_2\\rangle$, nie „$M=(v_1,v_2)$“: súbor vektorov nie je ich lineárny obal.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body ťa stál zápis rovností namiesto kongruencií. Napíš $660\\cdot x\\equiv 1\\pmod{667}$ a „$-286=381$“ oprav na $-286\\equiv381\\pmod{667}$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „nemá riešenie“ dopíš dôvod: $\\gcd(22,30)=2$ nedelí pravú stranu $3$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$x_4 = \\sqrt{(2 + 4 + 3{,}32)}$“ používaš zaokrúhlené $x_3$ ako presnú hodnotu.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav „$819\\equiv 9$“ na „$819\\equiv 7\\pmod{58}$“ a v b) použi exponent $7$ namiesto $9$; správny zvyšok je $46$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Chýba porovnanie hodností $h(A)$ a $h(A\\mid b)$ aj záver o riešiteľnosti podľa Frobeniovej vety.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Z toho, že „$k=0/0$, to nie je definované“, neplynie neexistencia $k$; rovnosť $0=k\\cdot0$ platí pre každé celé $k$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „platí $V(n)$“ predpokladaj $V(k)$ pre všetky $1\\le k\\le n$, kde $n\\ge2$. Pri dosadení totiž používaš aj $V(n-1)$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "V zápise „$-7 = 8\\ (\\mathrm{mod}\\ 15)$“ nahraď $=$ znakom $\\equiv$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Z „$\\det B = 0$“ neplynie závislosť pôvodných vektorov, lebo $B$ nezahŕňa štvrtú rovnicu.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "V zápise „$1-4\\cdot3$“ chýba člen $-3\\cdot3$ zo štvrtého riadka. Doplň ho a prepočítaj prvú súradnicu partikulárneho riešenia.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Výpočet končí hodnotou „$5640$“, ale neoznačuješ ju ako $\\operatorname{lcm}(120,-282)$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „$2^2$“ ukáž výber menších exponentov a pri „$2^3\\cdot 11^2\\cdot 17$“ výber väčších. Prvočíslo, ktoré v rozklade chýba, má exponent $0$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$4096\\equiv56\\pmod{90}$“ má byť zvyšok $46$, nie $56$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri úpravách v $\\mathbb{Z}_7$ zapisuješ delenie zlomkom („$1/4$“, „$1/3$“) namiesto násobenia inverzným prvkom.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$f(2)=a\\in N$“ je chyba: $a\\notin N$, preto $2$ do vzoru nepatrí.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „Potrebujem $\\gcd(660,m)=1$“ chýba odkaz na vetu, podľa ktorej je táto podmienka nutná aj postačujúca.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Namiesto „všetky prvočinitele $m$ sú väčšie ako $11$“ uveď podľa vety o existencii inverzie podmienku $\\gcd(660,m)=1$. Modul $m$ teda nesmie byť deliteľný číslami $2,3,5,11$; prvočiniteľ $7$ neprekáža.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „Podľa ČVoz“ dopíš a over podmienku deliteľnosti rozdielov zvyškov pomocou $\\gcd$. Vo „Všetky riešenia“ použi najmenší spoločný násobok $84$, nie súčin $168$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Po „$V(n+1)$“ dopíš, že podľa princípu matematickej indukcie platí $V(n)$ pre všetky $n\\in\\mathbb{N}$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$78^{411}\\equiv 0$“ chýba modul $9$ a pri „$78^{10}\\equiv 1$“ prechod na modul $11$ nevyznačuješ.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri prechode na „$4^3\\cdot 2^{-1}$“ uveď pravidlá pre determinant súčinu a inverznej matice. Potom zdôvodni „$2^{-1}=3$“ overením súčinu modulo $5$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Po „$1378\\equiv 28\\pmod{90}$“ dopíš $\\gcd(28,90)=2$ a uveď, že preto Eulerovu vetu nemôžeš použiť.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Odpoveď „Ne“ je nesprávna: lineárny obal $M$ je podpriestorom $\\mathbb{R}^3$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „nemá riešenie“ dopíš dôvod: $\\nobreak\\gcd(22,30)=2$ a $2$ nedelí $3$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Rovnosť „$411 = 4110 + 1$“ je nesprávna; zapíš $411 = 41\\cdot 10 + 1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápisoch „$1/2=3$“ a „$2/3=4$“ používaš zlomky namiesto násobenia inverznými prvkami v $\\mathbb{Z}_5$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Rozklad „$667=3\\cdot229$“ je nesprávny, preto si modul $667$ vyradil neprávom.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Z toho, že „IK neprejde“, nevyplýva, že tvrdenie „neplatí pre všetky $n\\\\in\\\\mathbb{N}$“.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápise „$4096 \\equiv 56 \\pmod{90}$“ má byť zvyšok $46$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri závere „nemá riešenie“ chýba overenie podmienky riešiteľnosti: $\\gcd(22,30)=2\\nmid 3$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Rovnosť „$727 = 47\\cdot 15 + 7$“ neplatí; podiel má byť $48$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri krátení si v „$x\\equiv 1\\pmod{10}$“ ponechal modul $10$, hoci sa musí zmenšiť na $5$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V súčine „$121\\cdot12=1451$“ máš chybu, preto ti vyšiel zvyšok $11$ namiesto $10$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V „$(B^{-1})^T\\cdot((A^T)^{-1})^T$“ si pri transpozícii súčinu z riadka 4 neobrátil poradie faktorov.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "V zápise „$1-4\\cdot3$“ doplň aj člen $-3\\cdot3$ za štvrtý riadok. Potom oprav prvú súradnicu partikulárneho riešenia aj vo výslednej variete.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „$x\\equiv 1\\pmod{10}$“ si po krátení štyrmi ponechal modul $10$ namiesto $10/\\gcd(4,10)=5$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Po úprave „$\\check{r}_3+2\\check{r}_1$“ má byť na konci tretieho riadka $3$, nie $1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri „součin $24$“ chýba zdôvodnenie vzťahom $|C\\times D|=|C|\\cdot|D|$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Bod strácaš za zápis zlomkov: namiesto „$1/2$“ napíš $2^{-1}$ a namiesto „$2/3$“ napíš $2\\cdot3^{-1}$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Medzi determinantmi používaš „$\\sim$“, hoci riadkové úpravy v tomto kroku ich hodnotu nemenia.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body ťa stálo použitie rovnosti namiesto kongruencie: „$3^4=1$“ prepíš na „$3^4\\equiv 1\\pmod{10}$“ a rovnako oprav redukcie.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Z toho, že „$\\pi(i)\\ne i$“ pre všetky pozície, nevyplýva počet inverzií.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Body ťa stál zápis „$u\\equiv 4/12=1/3\\pmod 7$“. Namiesto zlomkov použi modulárnu inverziu a zapíš $u\\equiv 5\\pmod 7$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Pri „Sústava je riešiteľná“ dopíš, že všetky štyri pivoty ležia v $A$, takže $h(A)=h(A\\mid b)=4$ a podľa Frobeniovej vety je sústava riešiteľná. Hodnotu „$\\dim S_0=2$“ odôvodni výpočtom $n-h(A)=6-4=2$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V zápisoch „$660\\cdot x=1$“ a „$-286=381$“ patrí namiesto rovnosti kongruencia modulo $667$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Pri použití „Eulerova věta“ chýba zdôvodnenie, že $\\\\gcd(20,21)=1$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "Oprav posledný prvok pri „$\\text{ř}4-\\text{ř}2$“ z $1$ na $0$; táto chyba viedla k výsledku $-12$ namiesto $-24$.", "zdroj": "cache", "ciste": true}
+{"pole": "zhrnutie", "text": "V zápise „$5\\colon 1\\Rightarrow 1$“ doplň aj $4$, ktorá je za $5$ a je menšia. Dostaneš $6$ inverzií, takže znamienko je $+1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "V rovnosti „$10=1\\cdot 40+1\\cdot 30$“ má byť pri $30$ koeficient $-1$.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Z neúspešného pokusu o indukčný krok nevyplýva záver „neplatí pre všetky $n\\in\\mathbb{N}$“.", "zdroj": "cache", "ciste": true}
+{"pole": "preco", "text": "Predpoklad „platí pro všechna $n \\in \\mathbb{N}$“ zahŕňa aj tvrdenie $V(n+1)$, ktoré máš dokázať.", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{ccc|ccc}1&6&1&2&0&0\\\\0&1&4&3&0&1\\\\0&0&3&2&1&2\\end{array}\\right)\\overset{5\\cdot\\text{ř}3}{\\sim}\\left(\\begin{array}{ccc|ccc}1&6&1&2&0&0\\\\0&1&4&3&0&1\\\\0&0&1&3&5&3\\end{array}\\right)\\overset{\\text{ř}2-4\\text{ř}3,\\ \\text{ř}1-\\text{ř}3}{\\sim}\\left(\\begin{array}{ccc|ccc}1&6&0&6&2&4\\\\0&1&0&5&1&3\\\\0&0&1&3&5&3\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow u\\equiv 0\\pmod{5}\\Rightarrow x=11+60v$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$11+12u\\equiv 1\\pmod 5\\Rightarrow 2u\\equiv 0\\pmod 5$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Inverze: $3\\cdot7=21\\equiv 1\\Rightarrow 3^{-1}\\equiv 7\\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "proto $a\\mid a$.", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$r3-5r2$: $(0,0,2-20\\mid3-10,1,-5)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$5^{-1} \\equiv 11 \\pmod{18}$, $5\\cdot11 = 55 \\equiv 1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(44,26) = 2,\\ 2 \\mid 20 \\Rightarrow$ řešení existuje", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "a) $369 = 6\\cdot58 + 21 = 21\\pmod{58}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř}2\\leftrightarrow\\text{ř}3}{\\sim}\\left(\\begin{array}{rrrr|r}2&3&1&4&0\\\\0&-2&-1&-11&0\\\\0&0&0&a&1\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow \\gcd(5,21)=1$, smiem použiť Eulera.", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{ccc|ccc}4&3&4&1&0&0\\\\2&3&4&0&1&0\\\\6&2&3&0&0&1\\end{array}\\right)\\overset{1/4\\cdot\\text{ř}1}{\\sim}\\left(\\begin{array}{ccc|ccc}1&6&1&2&0&0\\\\2&3&4&0&1&0\\\\6&2&3&0&0&1\\end{array}\\right)\\overset{\\text{ř}2-2\\text{ř}1,\\,\\text{ř}3-6\\text{ř}1}{\\sim}\\left(\\begin{array}{ccc|ccc}1&6&1&2&0&0\\\\0&5&2&3&1&0\\\\0&1&4&2&0&1\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$2\\mid 20 \\Rightarrow$ kongruencia má riešenie,", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$u\\equiv 5\\cdot3 = 15\\equiv 6\\pmod{9}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "2) $18x\\equiv 108\\pmod{60}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(15,9)=3\\mid 11-5=6\\Rightarrow$ řešitelná", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$= (12^{58})^k\\cdot12^7 \\equiv 12^7\\pmod{59}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$10\\mid 260\\Rightarrow$ rovnice má řešení (věta", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Leftrightarrow 2x\\equiv 2\\pmod 5\\Leftrightarrow x\\equiv 1\\pmod 5$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "MFV: $12^{58} = 1\\pmod{59}$, $59\\nmid12$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Potrebujem $\\gcd(660, m) = 1$.", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(6,5) = 1$ a $1\\mid 9$ $\\Rightarrow$ řešení existuje", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x\\equiv 5\\pmod{9}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x \\equiv 7\\cdot8 = 56 \\equiv 6 \\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{ccc|c}4&0&2&1\\\\2&0&0&0\\\\1&0&1&0\\end{array}\\right)\\overset{r_1\\leftrightarrow r_3}{\\sim}\\left(\\begin{array}{ccc|c}1&0&1&0\\\\2&0&0&0\\\\4&0&2&1\\end{array}\\right)\\overset{r_2-2r_1,\\ r_3-4r_1}{\\sim}\\left(\\begin{array}{ccc|c}1&0&1&0\\\\0&0&3&0\\\\0&0&3&1\\end{array}\\right)\\overset{r_3-r_2}{\\sim}\\left(\\begin{array}{ccc|c}1&0&1&0\\\\0&0&3&0\\\\0&0&0&1\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$78^{411} = (78^{10})^{41}\\cdot 78 \\equiv 78\\pmod{11}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}1&2&-3\\\\-2&1&a\\\\-3&1&2\\end{pmatrix}\\overset{\\text{ř2+2ř1, ř3+3ř1}}{=}\\begin{pmatrix}1&2&-3\\\\0&5&a-6\\\\0&7&-7\\end{pmatrix}\\overset{\\text{5ř3}}{=}\\begin{pmatrix}1&2&-3\\\\0&5&a-6\\\\0&35&-35\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Pro $n\\equiv 2\\pmod{3}$ je $P(n)\\equiv 2$,", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$6=2\\cdot3,\\ \\gcd(2,3)=1,$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{ccccc|c}1&1&1&0&0&0\\\\5&1&0&6&1&6\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Euler: $21^{28}=1\\pmod{58}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\equiv 56\\cdot76\\cdot76\\cdot76 \\pmod{90}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x\\equiv 0\\pmod 9,\\ x\\equiv 1\\pmod{11}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}1&1&1&0&0&0\\\\2&1&0&1&0&0\\\\1&0&0&0&1&0\\\\-1&-1&0&0&0&1\\end{pmatrix}\\overset{r2-2r1,\\ r3-r1,\\ r4+r1}{\\sim}\\begin{pmatrix}1&1&1&0&0&0\\\\0&-1&-2&1&0&0\\\\0&-1&-1&0&1&0\\\\0&0&1&0&0&1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&-3&2&1\\end{vmatrix}\\overset{\\check{r}4-\\check{r}2}{=}\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&0&2&0\\end{vmatrix}\\overset{\\check{r}4-1/2\\check{r}3}{=}\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&0&0&-2\\end{vmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$21^2=441\\equiv 35\\pmod{58}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$5^8 \\equiv 16\\cdot16 = 256 = 252 + 4 \\equiv 4\\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř}1+\\text{ř}2}{\\sim}\\left(\\begin{array}{rrrr|r}1&0&0&-4&0\\\\0&1&1&0&0\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow 3^{-1} \\equiv 3^{8-1} = 3^{7} \\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}2&3&4&2\\\\0&1&4&1\\\\1&2&0&1\\end{pmatrix}\\overset{\\text{ř}1\\leftrightarrow\\text{ř}3}{\\sim}\\begin{pmatrix}1&2&0&1\\\\0&1&4&1\\\\2&3&4&2\\end{pmatrix}\\overset{\\text{ř}3-2\\text{ř}1}{\\sim}\\begin{pmatrix}1&2&0&1\\\\0&1&4&1\\\\0&4&4&0\\end{pmatrix}\\overset{\\text{ř}3+\\text{ř}2}{\\sim}\\begin{pmatrix}1&2&0&1\\\\0&1&4&1\\\\0&0&3&1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Výsledek: $\\gcd=4$, $\\mathrm{lcm}=16456$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\text{ř}3 - 6\\text{ř}1 = (0,-34,-3\\mid -12,0,1)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x=1+4t$: $4t\\equiv 0\\pmod 6$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}-2&2&4\\\\2&a&-1\\\\4&1&-3\\end{pmatrix}\\overset{\\text{ř}2+\\text{ř}1,\\ \\text{ř}3+2\\text{ř}1}{\\sim}\\begin{pmatrix}-2&2&4\\\\0&a+2&3\\\\0&5&5\\end{pmatrix}\\overset{(1/5)\\text{ř}3}{\\sim}\\begin{pmatrix}-2&2&4\\\\0&a+2&3\\\\0&1&1\\end{pmatrix}\\overset{\\text{ř}2\\leftrightarrow\\text{ř}3}{\\sim}\\begin{pmatrix}-2&2&4\\\\0&1&1\\\\0&a+2&3\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(-136,-484) = 2^{2} = 4$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$= (0, 0, 1\\mid 3, 5, 3)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow 12u\\equiv -10\\equiv 0\\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow\\ \\gcd(282,120)=6$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř1}-6\\text{ř2}}{\\sim}\\left(\\begin{array}{ccc|ccc}1&0&0&4&3&0\\\\0&1&0&2&1&3\\\\0&0&1&0&5&3\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "1) $x\\equiv 3\\pmod{4}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x = 9t$, $t\\in\\mathbb{Z}$: $9t\\equiv 1\\pmod{11}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$20^{2} = 400 = 19\\cdot 21 + 1 \\equiv 1 \\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Kdyby $278\\cdot x\\equiv1\\pmod{390}$, pak", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$3\\cdot 7=21\\equiv 1\\Rightarrow 3^{-1}\\equiv 7\\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$=\\begin{pmatrix}(-1)^{n+1}&0\\\\(n+1)\\cdot(-1)^n&(-1)^{n+1}\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{r3+7r2}{\\sim}\\left(\\begin{array}{rr|r}1&-2&5\\\\0&-3&6\\\\0&0&6\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$6839\\cdot1682 \\equiv (-1)\\cdot2 = -2 \\pmod{120}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{ř4-ř3}{=}\\left(\\begin{array}{rrrr|r}-1&-1&2&-1&4\\\\0&2&2&-3&1\\\\0&0&1&-1&1\\\\0&0&0&0&0\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř}1+2\\text{ř}3,\\,\\text{ř}2+\\text{ř}3}{\\sim}\\left(\\begin{array}{ccc|ccc}1&-2&0&-1&-3&-1\\\\0&1&0&0&-1/2&-1/2\\\\0&0&1&0&-3/2&-1/2\\end{array}\\right)\\overset{\\text{ř}1+2\\text{ř}2}{\\sim}\\left(\\begin{array}{ccc|ccc}1&0&0&-1&-4&-2\\\\0&1&0&0&-1/2&-1/2\\\\0&0&1&0&-3/2&-1/2\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$n \\equiv 1$: $P(1) = 0 \\equiv 0 \\pmod{3}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "b) $425 = 7\\cdot59 + 12 \\Rightarrow 425 \\equiv 12\\pmod{59}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$2\\cdot\\text{ř}1-2\\cdot\\text{ř}2=$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$1682\\equiv 2\\pmod{120}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "a) $369\\equiv 21\\pmod{58}$, $369=6\\cdot58+21$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{ccccc|c}4&3&0&4&2&0\\\\4&4&6&4&1&0\\\\1&6&0&5&1&0\\end{array}\\right)\\overset{r_1\\leftrightarrow r_3}{\\sim}\\left(\\begin{array}{ccccc|c}1&6&0&5&1&0\\\\4&4&6&4&1&0\\\\4&3&0&4&2&0\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\text{ř}2-2\\text{ř}1=(0,-9,2\\mid -4,1,0)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x=3+4t\\colon 3+4t\\equiv 2\\pmod{3}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$2^{-1}\\equiv5\\pmod{9},\\ 2\\cdot5=10\\equiv1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$78=7\\cdot11+1\\equiv1\\pmod{11}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{r4-r2}{=}\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&0&2&0\\end{vmatrix}\\overset{r4-1/2r3}{=}\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&0&0&-2\\end{vmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\varphi(21) = \\varphi(3)\\cdot\\varphi(7) = 2\\cdot 6 = 12$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{cc|cc}-2&1&1&0\\\\3&-1&0&1\\end{array}\\right)\\overset{\\check r_1+\\check r_2}{\\sim}\\left(\\begin{array}{cc|cc}1&0&1&1\\\\3&-1&0&1\\end{array}\\right)\\overset{\\check r_2-3\\check r_1}{\\sim}\\left(\\begin{array}{cc|cc}1&0&1&1\\\\0&-1&-3&-1\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$664=2^3\\cdot83\\Rightarrow 2\\mid664$, nie", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Euler: $21^{28} \\equiv 1 \\pmod{58}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}3&2&1&2\\\\3&-1&1&0\\\\1&-1&-1&-2\\\\0&6&0&4\\end{pmatrix}\\overset{\\text{ř1}↔\\text{ř3}}{\\sim}\\begin{pmatrix}1&-1&-1&-2\\\\3&-1&1&0\\\\3&2&1&2\\\\0&6&0&4\\end{pmatrix}\\overset{\\text{ř2}-3\\text{ř1},\\ \\text{ř3}-3\\text{ř1}}{\\sim}\\begin{pmatrix}1&-1&-1&-2\\\\0&2&4&6\\\\0&5&4&8\\\\0&6&0&4\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "b) $425^{369\\text{\\textasciicircum}396}\\bmod59=16$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(44,26)=2,\\ 2\\mid 20\\Rightarrow$ řešení existuje", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř}3-\\text{ř}2}{\\sim}\\left(\\begin{array}{ccc|c}1&1&2&0\\\\0&1&3&0\\\\0&0&1&0\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow t=5\\pmod{10}$, $t=5+10s$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř2}-2\\text{ř1},\\ \\text{ř3}-\\text{ř1},\\ \\text{ř4}+\\text{ř1}}{\\sim}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$= (0,1,4\\mid 2,0,1)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}1&4&2&1\\\\3&2&1&1\\\\1&2&4&1\\end{pmatrix}\\overset{\\text{ř2−3ř1, ř3−ř1}}{\\sim}\\begin{pmatrix}1&4&2&1\\\\0&0&0&3\\\\0&3&2&0\\end{pmatrix}\\overset{\\text{ř2↔ř3}}{\\sim}\\begin{pmatrix}1&4&2&1\\\\0&3&2&0\\\\0&0&0&3\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}4&0&2\\\\2&0&0\\\\1&0&1\\end{pmatrix}\\overset{ř_1\\leftrightarrow ř_3}{\\sim}\\begin{pmatrix}1&0&1\\\\2&0&0\\\\4&0&2\\end{pmatrix}\\overset{ř_2-2ř_1,\\;ř_3-4ř_1}{\\sim}\\begin{pmatrix}1&0&1\\\\0&0&3\\\\0&0&3\\end{pmatrix}\\overset{ř_3-ř_2}{\\sim}\\begin{pmatrix}1&0&1\\\\0&0&3\\\\0&0&0\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(120, -282) = 2 \\cdot 3 = 6$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$u\\equiv5\\cdot3=15\\equiv6\\pmod{9}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}0&2&1&2\\\\1&2&1&0\\\\2&2&1&a+1\\end{pmatrix}\\overset{r_1\\leftrightarrow r_2}{=}\\begin{pmatrix}1&2&1&0\\\\0&2&1&2\\\\2&2&1&a+1\\end{pmatrix}\\overset{r_3-2r_1}{=}\\begin{pmatrix}1&2&1&0\\\\0&2&1&2\\\\0&1&2&a+1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$h(A)=h(A\\mid b)=4\\Rightarrow$ podľa Frobeniovej", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$5^{-1}\\equiv 3$, $u\\equiv 12\\equiv 5\\pmod 7$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$u\\equiv 4/12=1/3\\pmod{7}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Modulo 9: $78 = 2313$, teda $3 \\mid 78$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(78,11) = 1 \\Rightarrow$ Euler, $\\varphi(11) = 10$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{vmatrix}-1&2&3\\\\a+2&2&2a\\\\-2&3&2\\end{vmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\text{ř1} - 6\\text{ř2} = (1, 0, 0\\mid 4, 3, 0)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\varphi(11)=10$, $411=41\\cdot 10+1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{-\\text{ř}1,\\ (-1/2)\\text{ř}3}{\\sim}\\left(\\begin{array}{ccc|ccc}1&-2&-2&-1&0&0\\\\0&1&-1&0&1&0\\\\0&0&1&0&-3/2&-1/2\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$= +$ ($\\text{ř}2\\leftrightarrow\\text{ř}3$, znamienko sa otočí späť)", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř}1+2\\text{ř}2}{\\sim}\\left(\\begin{array}{ccc|ccc}1&0&0&-1&-4&-2\\\\0&1&0&0&-1/2&-1/2\\\\0&0&1&0&-3/2&-1/2\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\check r_3-2\\check r_2}{\\sim}\\left(\\begin{array}{rrrr|r}-1&-1&2&-1&4\\\\0&2&2&-3&1\\\\0&0&-7&7&-7\\\\0&0&-4&2&-4\\end{array}\\right)\\overset{\\check r_3\\cdot(-1/7),\\;\\check r_4\\cdot(-1/4)}{\\sim}\\left(\\begin{array}{rrrr|r}-1&-1&2&-1&4\\\\0&2&2&-3&1\\\\0&0&1&-1&1\\\\0&0&1&-1/2&1\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$21^4 \\equiv 39\\cdot21 = 819 \\equiv 7\\pmod{58}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř3}\\cdot(-1)}{=}\\begin{pmatrix}1&-2&-3\\\\0&2a+6&5a+6\\\\0&1&4\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\equiv 21^4 \\pmod{58}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Závěr: $6\\mid n^3 - n$ pro každé $n\\in\\mathbb{N}_0$.", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Soustava: $26^{488}\\cdot x \\equiv 4 \\pmod{21}$,", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$=\\text{(IP)} -2(2^{n-1} + (-4)^{n-1})$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Výsledok: $1378^{652}\\equiv46\\pmod{90}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$12^7 \\equiv 53\\cdot 12 = 636 \\equiv 46\\pmod{59}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{vmatrix}0 & -1 & 2 \\\\ 2 & 2 & -1 \\\\ 1 & 2 & a+1\\end{vmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow 26^{488} \\equiv 1 \\pmod{21}$, tedy $1\\cdot x \\equiv 4 \\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "lebo znamienko $\\gcd$ nemení. REA:", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$t \\equiv 5\\pmod{11} \\Rightarrow x \\equiv 45\\pmod{99}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\operatorname{lcm}=|a\\cdot b|/\\gcd=120\\cdot282/2$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{ccc|c}0&3&1&2\\\\1&1&4&4\\\\2&0&0&1\\end{array}\\right)\\overset{r1\\leftrightarrow r2}{\\sim}\\left(\\begin{array}{ccc|c}1&1&4&4\\\\0&3&1&2\\\\2&0&0&1\\end{array}\\right)\\overset{r3-2r1}{\\sim}\\left(\\begin{array}{ccc|c}1&1&4&4\\\\0&3&1&2\\\\0&3&2&3\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\cdot\\begin{pmatrix}-1&0\\\\1&-1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}1&-2&|&5\\\\-2&1&|&-4\\\\2&3&|&-4\\end{pmatrix}\\overset{r2+2r1,\\ r3-2r1}{\\sim}\\begin{pmatrix}1&-2&|&5\\\\0&-3&|&6\\\\0&7&|&-14\\end{pmatrix}\\overset{r2\\cdot(-1/3),\\ r3\\cdot(1/7)}{\\sim}\\begin{pmatrix}1&-2&|&5\\\\0&1&|&-2\\\\0&1&|&-2\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow H_f = \\{\\ell^2 \\mid \\ell \\in \\mathbb{N}_0\\} = \\{0, 1, 4, 9, \\ldots\\}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{cccc|c}0&0&0&a&1\\\\2&3&1&4&0\\\\4&4&1&-3&0\\end{array}\\right)\\overset{\\check r1\\leftrightarrow\\check r2}{\\sim}\\left(\\begin{array}{cccc|c}2&3&1&4&0\\\\0&0&0&a&1\\\\4&4&1&-3&0\\end{array}\\right)\\overset{\\check r3-2\\check r1}{\\sim}\\left(\\begin{array}{cccc|c}2&3&1&4&0\\\\0&0&0&a&1\\\\0&-2&-1&-11&0\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$8^{-1} \\equiv 5 \\pmod{13}$, protože $8\\cdot5 = 40 \\equiv 1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$(2\\cdot r_1 = (6,0,4,6,4,8\\mid 6)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$20 \\equiv 2 \\Rightarrow 2u \\equiv 3\\pmod{9}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$21t\\equiv 5\\pmod{10},\\ 21\\equiv 1\\Rightarrow t\\equiv 5\\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}4&0&2\\\\2&0&0\\\\1&0&1\\end{pmatrix}\\overset{\\text{ř1}↔\\text{ř3}}{\\sim}\\begin{pmatrix}1&0&1\\\\2&0&0\\\\4&0&2\\end{pmatrix}\\overset{\\text{ř2}-2\\text{ř1},\\ \\text{ř3}-4\\text{ř1}}{\\sim}\\begin{pmatrix}1&0&1\\\\0&0&3\\\\0&0&3\\end{pmatrix}\\overset{\\text{ř3}-\\text{ř2}}{\\sim}\\begin{pmatrix}1&0&1\\\\0&0&3\\\\0&0&0\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}1&1&1&0&0&0\\\\2&1&0&1&0&0\\\\1&0&0&0&1&0\\\\-1&-1&0&0&0&1\\end{pmatrix}\\overset{\\text{ř}_2-2\\text{ř}_1,\\,\\text{ř}_3-\\text{ř}_1,\\,\\text{ř}_4+\\text{ř}_1}{\\sim}\\begin{pmatrix}1&1&1&0&0&0\\\\0&-1&-2&1&0&0\\\\0&-1&-1&0&1&0\\\\0&0&1&0&0&1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "3) $x\\equiv 1\\pmod{21}$, $x\\equiv 6\\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř}3-(a+2)\\text{ř}2}{\\sim}\\begin{pmatrix}-2&2&4\\\\0&1&1\\\\0&0&-a+1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\varphi(58)=(2-1)(29-1)=28$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\text{ř}3 - 2\\text{ř}2$:", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{r_2\\leftrightarrow r_3}{\\sim}\\left(\\begin{array}{rrr|r}-1&-1&2&4\\\\0&2&2&1\\\\0&4&-3&-5\\\\0&0&-4&-4\\end{array}\\right)\\overset{r_3-2r_2}{\\sim}\\left(\\begin{array}{rrr|r}-1&-1&2&4\\\\0&2&2&1\\\\0&0&-7&-7\\\\0&0&-4&-4\\end{array}\\right)\\overset{r_3\\cdot(-1/7),\\ r_4\\cdot(-1/4)}{\\sim}\\left(\\begin{array}{rrr|r}-1&-1&2&4\\\\0&2&2&1\\\\0&0&1&1\\\\0&0&1&1\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(a,b)=2^2\\cdot11^0\\cdot17^0=4$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{cccc|c}1&1&1&0&4\\\\2&1&0&1&-1\\\\1&0&0&0&1\\\\-1&-1&0&0&1\\end{array}\\right)\\overset{ř2-2ř1,\\ ř3-ř1,\\ ř4+ř1}{\\sim}\\left(\\begin{array}{cccc|c}1&1&1&0&4\\\\0&-1&-2&1&-9\\\\0&-1&-1&0&-3\\\\0&0&1&0&5\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&-3&2&1\\end{vmatrix}\\overset{ř4-ř2}{=}\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&0&2&1\\end{vmatrix}\\overset{ř4-1/2 ř3}{=}\\begin{vmatrix}-1&0&4&3\\\\0&-3&0&1\\\\0&0&4&4\\\\0&0&0&-1\\end{vmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$58 = 2\\cdot 29,\\ 21 = 3\\cdot 7 \\Rightarrow \\gcd(21,58) = 1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$11+20u\\equiv5\\pmod{9}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{-\\text{ř1},\\,(-1/2)\\text{ř3}}{\\sim}\\left(\\begin{array}{ccc|ccc}1&-2&-2&-1&0&0\\\\0&1&-1&0&1&0\\\\0&0&1&0&-3/2&-1/2\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "proto $\\varphi(10) = 10 - 2 = 8$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "vydelím 2: $9x \\equiv 10 \\pmod{26}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$20^{12} \\equiv 1\\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}-1&0\\\\1\\cdot(-1)^0&-1\\end{pmatrix}=\\begin{pmatrix}-1&0\\\\1&-1\\end{pmatrix}=A$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$18^{-1}\\equiv 60\\pmod{83}$, $18\\cdot 60=1080\\equiv 1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{-ř1,\\,(-1/2)ř3}{\\sim}\\left(\\begin{array}{ccc|ccc}1&-2&-2&-1&0&0\\\\0&1&-1&0&1&0\\\\0&0&1&0&-3/2&-1/2\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$20^{12} \\equiv 1 \\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}-2&2&4\\\\2&a&-1\\\\4&1&-3\\end{pmatrix}\\overset{\\text{ř2+ř1, ř3+2ř1}}{\\sim}\\begin{pmatrix}-2&2&4\\\\0&a+2&3\\\\0&5&5\\end{pmatrix}\\overset{\\text{(1/5) ř3}}{\\sim}\\begin{pmatrix}-2&2&4\\\\0&a+2&3\\\\0&1&1\\end{pmatrix}\\overset{\\text{ř2↔ř3}}{\\sim}\\begin{pmatrix}-2&2&4\\\\0&1&1\\\\0&a+2&3\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$r3 - 5r2$: $(0, 0, 2 - 20 \\mid 3 - 10, 1, -5)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{rr|rr}-2&1&1&0\\\\3&-1&0&1\\end{array}\\right)\\overset{\\text{ř}_1+\\text{ř}_2}{\\sim}\\left(\\begin{array}{rr|rr}1&0&1&1\\\\3&-1&0&1\\end{array}\\right)\\overset{\\text{ř}_2-3\\text{ř}_1}{\\sim}\\left(\\begin{array}{rr|rr}1&0&1&1\\\\0&-1&-3&-1\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Záver: $6\\mid n^3-n$ pre každé $n\\in\\mathbb{N}_0$.", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$-x \\equiv 120 - 64 = 56\\pmod{120}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Leftrightarrow 2x\\equiv 2\\pmod{5}\\Leftrightarrow x\\equiv 1\\pmod{5}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{cccc|c}0&0&0&a&1\\\\2&3&1&4&0\\\\4&4&1&-3&0\\end{array}\\right)\\overset{\\check r_1\\leftrightarrow\\check r_2}{\\sim}\\left(\\begin{array}{cccc|c}2&3&1&4&0\\\\0&0&0&a&1\\\\4&4&1&-3&0\\end{array}\\right)\\overset{\\check r_3-2\\check r_1}{\\sim}\\left(\\begin{array}{cccc|c}2&3&1&4&0\\\\0&0&0&a&1\\\\0&-2&-1&-11&0\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(20,21) = 1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "3) $x\\equiv 4\\pmod{21}$ a $x\\equiv 6\\pmod{10}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x=1+12u$: $12u\\equiv 4\\pmod{7}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x=1+12u\\colon 1+12u\\equiv 5\\pmod{7}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(28,90)=2 \\Rightarrow$ Eulerova věta nelze,", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{\\text{ř3+2ř2}}{\\sim}\\begin{pmatrix}-2&2&-2\\\\0&1&-3\\\\0&0&a-4\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow 20^{12} \\equiv 1 \\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$20^2=400\\equiv 1\\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\Rightarrow 4x\\equiv 4\\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Záver: $6 \\mid n^{3} - n$ pre každé $n \\in \\mathbb{N}_{0}$.", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\equiv 1^{121}\\cdot 20^{10} \\equiv 20^{10} \\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\gcd(84,36)$ Euklidovým algoritmem:", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Eulerova věta $20^{12} \\equiv 1 \\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "ř1 $-\\ $ř3 $=(1,6,0\\mid 2,2,4)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{rrrr|r}1&1&1&0&4\\\\2&1&0&1&-1\\\\1&0&0&0&1\\\\-1&-1&0&0&1\\end{array}\\right)\\overset{r_2-2r_1,\\ r_3-r_1,\\ r_4+r_1}{\\sim}\\left(\\begin{array}{rrrr|r}1&1&1&0&4\\\\0&-1&-2&1&-9\\\\0&-1&-1&0&-3\\\\0&0&1&0&5\\end{array}\\right)\\overset{r_3-r_2}{\\sim}\\left(\\begin{array}{rrrr|r}1&1&1&0&4\\\\0&-1&-2&1&-9\\\\0&0&1&-1&6\\\\0&0&1&0&5\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{rr|r}-2 & 4 & 2 \\\\ 2 & 1 & a \\\\ -2 & 2 & 3\\end{array}\\right) \\overset{\\text{ř}_2+\\text{ř}_1,\\ \\text{ř}_3-\\text{ř}_1}{\\sim} \\left(\\begin{array}{rr|r}-2 & 4 & 2 \\\\ 0 & 5 & a+2 \\\\ 0 & -2 & 1\\end{array}\\right) \\overset{5\\text{ř}_3+2\\text{ř}_2}{\\sim} \\left(\\begin{array}{rr|r}-2 & 4 & 2 \\\\ 0 & 5 & a+2 \\\\ 0 & 0 & 2a+9\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\left(\\begin{array}{cc|c}-2&4&2\\\\2&1&a\\\\-2&2&3\\end{array}\\right)\\overset{r_2+r_1,\\;r_3-r_1}{\\sim}\\left(\\begin{array}{cc|c}-2&4&2\\\\0&5&a+2\\\\0&-2&5\\end{array}\\right)\\overset{5r_3+2r_2}{\\sim}\\left(\\begin{array}{cc|c}-2&4&2\\\\0&5&a+2\\\\0&0&2a+29\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\varphi(21) = (3-1)(7-1) = 12$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}0&3&3\\\\0&1&-1\\\\0&-3&1\\end{pmatrix}\\overset{ř1\\leftrightarrow ř2}{\\sim}\\begin{pmatrix}0&1&-1\\\\0&3&3\\\\0&-3&1\\end{pmatrix}\\overset{ř2-3ř1,\\,ř3+3ř1}{\\sim}\\begin{pmatrix}0&1&-1\\\\0&0&6\\\\0&0&-2\\end{pmatrix}\\overset{3ř3+ř2}{\\sim}\\begin{pmatrix}0&1&-1\\\\0&0&6\\\\0&0&0\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}4&0&2\\\\2&0&0\\\\1&0&1\\end{pmatrix}\\overset{ř1\\leftrightarrow ř3}{\\sim}\\begin{pmatrix}1&0&1\\\\2&0&0\\\\4&0&2\\end{pmatrix}\\overset{ř2-2ř1,\\ ř3-4ř1}{\\sim}\\begin{pmatrix}1&0&1\\\\0&0&3\\\\0&0&3\\end{pmatrix}\\overset{ř3-ř2}{\\sim}\\begin{pmatrix}1&0&1\\\\0&0&3\\\\0&0&0\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$1378 = 15\\cdot90 + 28 \\Rightarrow 1378 \\equiv 28 \\pmod{90}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{r4-r3}{\\sim}\\left(\\begin{array}{rrrr|r}-1&-1&2&-1&4\\\\0&2&2&-3&1\\\\0&0&1&-1&1\\\\0&0&0&0&0\\end{array}\\right)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$26=1\\cdot21+5\\Rightarrow 26\\equiv 5\\pmod{21}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\overset{(1/2)\\text{ř2}}{\\sim}\\begin{pmatrix}1&-1&-1&-2\\\\0&1&2&3\\\\0&5&4&8\\\\0&6&0&4\\end{pmatrix}\\overset{\\text{ř3}-5\\text{ř2},\\;\\text{ř4}-6\\text{ř2}}{\\sim}\\begin{pmatrix}1&-1&-1&-2\\\\0&1&2&3\\\\0&0&-6&-7\\\\0&0&-12&-13\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "odhad: $M=\\{4k\\mid k\\in\\mathbb{Z}\\}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$411 = 41\\cdot10 + 1,\\ 78 \\equiv 1 \\pmod{11}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$r2-4r3=(0,1,4-4\\mid 2,-20,1-12)$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$y=1$: $n(n^{2}+2)=1\\Rightarrow n\\mid 1$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}0&-1&2\\\\2&2&-1\\\\1&2&a+1\\\\2&1&1\\end{pmatrix}\\overset{\\text{ř}1\\leftrightarrow\\text{ř}3}{\\sim}\\begin{pmatrix}1&2&a+1\\\\2&2&-1\\\\0&-1&2\\\\2&1&1\\end{pmatrix}\\overset{\\text{ř}2-2\\text{ř}1,\\ \\text{ř}4-2\\text{ř}1}{\\sim}\\begin{pmatrix}1&2&a+1\\\\0&-2&-2a-3\\\\0&-1&2\\\\0&-3&-2a-1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}1&1&2&4\\\\0&1&1&-1\\\\0&-1&-1&1\\\\0&-2&-2&2\\end{pmatrix}\\overset{\\text{ř}3+\\text{ř}2,\\ \\text{ř}4+2\\text{ř}2}{\\sim}\\begin{pmatrix}1&1&2&4\\\\0&1&1&-1\\\\0&0&0&0\\\\0&0&0&0\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$x\\equiv (-1)\\cdot 2-2\\cdot 27=-56\\pmod{120}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "$\\begin{pmatrix}0&2&1&2\\\\1&2&1&0\\\\2&2&1&a+1\\end{pmatrix}\\overset{\\mathrm{ř}1\\leftrightarrow\\mathrm{ř}2}{\\sim}\\begin{pmatrix}1&2&1&0\\\\0&2&1&2\\\\2&2&1&a+1\\end{pmatrix}\\overset{\\mathrm{ř}3-2\\mathrm{ř}1}{\\sim}\\begin{pmatrix}1&2&1&0\\\\0&2&1&2\\\\0&1&2&a+1\\end{pmatrix}$", "zdroj": "cache", "ciste": true}
+{"pole": "riadok", "text": "Prohodím $\\text{ř2}$ a $\\text{ř3}$ (pivot 1 je pohodlnější).", "zdroj": "cache", "ciste": true}

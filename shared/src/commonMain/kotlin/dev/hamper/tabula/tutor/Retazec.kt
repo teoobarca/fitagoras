@@ -560,10 +560,14 @@ fun teloVysvetlenia(n: Nastavenie, vstup: String, predosle: List<String> = empty
 const val NerozumiemOtazka = "Nerozumiem. Vysvetli to podrobnejšie a jednoduchšie, krok za krokom na tomto mieste postupu (najviac 120 slov). Stále nepočítaj nič nové a neprezraď výsledok úlohy."
 
 /**
- * The model's text as the app can set it: a command the typesetter doesn't know (an arrow, say) is dropped from its
- * formula rather than shown raw (V5 in the harness counts how often the instruction alone isn't enough).
+ * The model's text as the app can set it, the last guard before the screen: what JSON took from its TeX put back
+ * (tutor/TextModelu.kt), a control character or a quote left in a formula dropped, and a command the typesetter
+ * doesn't know (an arrow, say) dropped from its formula rather than shown raw (V5 in the harness counts how often the
+ * instruction alone isn't enough).
  */
-fun vysaditelne(text: String): String = Regex("\\$\\$(.+?)\\$\\$|\\$(.+?)\\$", RegexOption.DOT_MATCHES_ALL).replace(text) { m ->
+fun vysaditelne(text: String): String = Regex("\\$\\$(.+?)\\$\\$|\\$(.+?)\\$", RegexOption.DOT_MATCHES_ALL).replace(
+    opravTex(text, zJson = false).replace(Regex("[\u0000-\u0009\u000B-\u001F]"), "")) { m0 ->
+    val m = if ('"' in m0.value) Regex("\\$\\$(.+?)\\$\\$|\\$(.+?)\\$", RegexOption.DOT_MATCHES_ALL).find(m0.value.replace("\"", ""))!! else m0
     val f = m.groupValues[1].ifEmpty { m.groupValues[2] }
     val bad = dev.hamper.tabula.math.unknownCommands(f)
     if (bad.isEmpty()) m.value else {
