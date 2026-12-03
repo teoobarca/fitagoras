@@ -6,6 +6,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +77,7 @@ fun TestItemsScreen(store: Store, n: Int, kind: String, onClose: () -> Unit, onR
         // from 150 % the count of each item goes under its name, so the name keeps the width
         val big = LocalDensity.current.fontScale >= 1.5f
         // over the column of counts: the pencil's width left free at the end
-        Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 48.dp), verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 96.dp), verticalAlignment = Alignment.Bottom) {
             Text(itemsCount(items), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = c.ink2)
             if (!big) Text("na ${wordLocPl(course.test.word)}", style = MaterialTheme.typography.labelMedium, color = c.ink3)
         }
@@ -88,21 +91,21 @@ fun TestItemsScreen(store: Store, n: Int, kind: String, onClose: () -> Unit, onR
     }
 }
 
-/** One item: the mark of how it goes, its name, its number and state; how often it was asked; the pencil for paper. */
+/**
+ * One item: the mark of how it went on paper (the app's), its name, its number and state, how often it was asked; the
+ * pencil for paper and the student's own tick ("Viem", data/Pokrok.kt). A tap on the state shows what it stands on.
+ */
 @Composable
 private fun ItemRow(route: String, asked: Int, of: Int, cards: List<StudyCard>, store: Store, big: Boolean, onRoute: (String) -> Unit) {
     val c = T.c
-    val w = written(route, store)
+    val p = Zaznam.z(store).kluc(route)
     val known = cardsKnown(cards, store.cards)
-    // the mark says what the words next to it say: how it went on paper; a theorem, read and not written, by its cards
-    val tone = when (w) {
-        Written.Mastered -> Tone.Good
-        Written.Wrong -> Tone.Weak
-        Written.Partly -> Tone.Partly
-        Written.Never -> Tone.Open
-        null -> if (cards.isEmpty() || known == 0) Tone.Open else if (known == cards.size) Tone.Good else Tone.Partly
-    }
-    val state = when (w) { Written.Mastered -> "Ide ti"; Written.Wrong -> "Nejde ti"; Written.Partly -> "Čiastočne"; Written.Never -> "Ešte si nepísal"; null -> null }
+    val theorem = route.startsWith("theorem:")
+    val ticked = p.vlastne.tick != null
+    var why by remember { mutableStateOf(false) }
+    // the mark says how it went on paper; a theorem, read and not written, has only its cards and his tick
+    val tone = if (theorem) (if (cards.isEmpty() || known == 0) Tone.Open else if (known == cards.size) Tone.Good else Tone.Partly) else p.stav.tone()
+    val state = if (theorem) (if (ticked) "Odškrtnuté" else null) else stavRiadku(p, pise = true)
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { onRoute(route) }.heightIn(min = 56.dp).padding(start = 2.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.Top,
@@ -112,21 +115,24 @@ private fun ItemRow(route: String, asked: Int, of: Int, cards: List<StudyCard>, 
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Top) {
                 Rich(itemName(route), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-                if (asked > 0 && !big) { Spacer(Modifier.width(8.dp)); Text("$asked× z $of", style = MaterialTheme.typography.bodyMedium, color = c.ink, softWrap = false) }
+                if (asked > 0 && !big) { Spacer(Modifier.width(8.dp)); Text("$asked× z $of", style = MaterialTheme.typography.bodyMedium, color = c.ink, softWrap = false) }
             }
-            // one line that wraps as words: the state in its colour, then the number and the cards
-            val rest = listOfNotNull((if (big && asked > 0) "$asked×\u00A0z\u00A0$of" else null), itemSource(route), cards.takeIf { it.isNotEmpty() }?.let { "kartičky: viem $known\u00A0z\u00A0${it.size}" })
+            // one line that wraps as words: the state in its colour, the newest writing, then the number and the cards
+            val rest = listOfNotNull((if (big && asked > 0) "$asked×\u00A0z\u00A0$of" else null), naposledy(p), itemSource(route), cards.takeIf { it.isNotEmpty() }?.let { "kartičky: viem $known\u00A0z\u00A0${it.size}" })
             val ink = toneInk(tone)
             Text(androidx.compose.ui.text.buildAnnotatedString {
                 state?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = FontWeight.SemiBold)) { append(it) } }
                 if (rest.isNotEmpty()) append((if (state != null) " · " else "") + rest.joinToString(" · "))
-            }, style = MaterialTheme.typography.bodySmall, color = c.ink2)
+            }, Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClickLabel = "Z čoho to je") { why = true }.padding(vertical = 4.dp),
+                style = MaterialTheme.typography.bodySmall, color = c.ink2)
         }
         // straight to paper, for Pytagoras to read the photo (a theorem is read, not written)
-        if (!route.startsWith("theorem:")) Box(
+        if (!theorem) Box(
             Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button) { onRoute("$route:papier") }.semantics { contentDescription = "Napísať na papier: ${itemName(route).replace("§", "")}" },
             contentAlignment = Alignment.Center,
         ) { Icon24(Res.drawable.ic_write, tint = c.lesson.text, modifier = Modifier.size(22.dp)) }
         else Spacer(Modifier.width(48.dp))
+        TickBox(ticked, itemName(route)) { store.tick(route, !ticked) }
     }
+    if (why) DokazySheet(itemName(route), p, pise = !theorem, onTick = { store.tick(route, !ticked) }) { why = false }
 }

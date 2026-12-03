@@ -761,6 +761,7 @@ val DmlInduction = Topic(
         TemplateInfo("dml-mi-matica", "Mocnina matice", m("Odhad §A^n§ a dôkaz; príklad 1 písomiek 2023 až 2025, 9 až 10 b")),
         TemplateInfo("dml-mi-rek", "Rekurencia silnou indukciou", "Dva predošlé členy; písomky 2022 a 2023"),
         TemplateInfo("dml-mi-postupnost", "Postupnosť s odmocninou", m("Pre ktoré §n§ je §x_n<K§, silná indukcia; písomka 2025 (K)")),
+        TemplateInfo("dml-mi-nerovnost", "Pre ktoré \$n\$ platí nerovnosť", m("§2^n>n^2+c§, §n!>2^n§ a podobné; písomka 2024 (H), Cvičení 4.3 d)")),
         TemplateInfo("dml-mi-suma", "Súčet indukciou", "Cvičení 4.4, písomka 2021"),
         TemplateInfo("dml-mi-del", "Deliteľnosť indukciou", "Cvičení 4.1 a 4.2"),
         TemplateInfo("dml-mi-chyba", "Nájdi chybu v indukcii", "Posúď dôkaz a oprav ho; Cvičení 4.11"),

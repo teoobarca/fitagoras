@@ -225,12 +225,36 @@ class SetsTest {
     }
 
     @Test fun cardinality_answers_by_enumeration() {
-        for (seed in 0 until 300) {
+        val powerKinds = HashSet<String>()
+        for (seed in 0 until 600) {
             val ex = cardinalityExercise(Random(seed))
             val p = Regex("""\|C\\times D\|=(\d+)""").find(ex.prompt)?.groupValues?.get(1)?.toInt()
             val s = Regex("""\|C\|\+\|D\|=(\d+)""").find(ex.prompt)?.groupValues?.get(1)?.toInt()
             val a = ex.parts[0](emptyList()).answer
-            if (s != null && p != null) {
+            if ("množiny \$A\$ a \$B\$ takové" in ex.prompt) {
+                // sizes through a power set and a product: every pair of sizes tried
+                val n = Regex("""=(\d+)\$\?""").find(ex.prompt)!!.groupValues[1].toLong()
+                fun pw(e: Long): Long? = if (e > 62) null else 1L shl e.toInt()
+                val size: (Long, Long) -> Long? = when {
+                    "mathcal{P}(A\\times B)" in ex.prompt -> { x, y -> pw(x * y) }
+                    "mathcal{P}(A)|\\cdot|B|" in ex.prompt -> { x, y -> pw(x)?.let { if (y > Long.MAX_VALUE / maxOf(it, 1)) null else it * y } }
+                    else -> { x, y -> pw(y)?.let { if (x > Long.MAX_VALUE / maxOf(it, 1)) null else it * x } }
+                }
+                val cond: (Long, Long) -> Boolean = when {
+                    "|A|\\neq|B|" in ex.prompt -> { x, y -> x != y }
+                    "|A|<|B|" in ex.prompt -> { x, y -> x < y }
+                    "|A|=|B|" in ex.prompt -> { x, y -> x == y }
+                    "A\\subseteq B" in ex.prompt -> { x, y -> x <= y }
+                    else -> { x, y -> assertTrue(ex.prompt, "|A|>|B|" in ex.prompt); x > y }
+                }
+                val good = (0L..64L).flatMap { x -> (0L..n).filter { y -> size(x, y) == n && cond(x, y) }.map { x to it } }
+                assertEquals(ex.prompt, if (good.isEmpty()) 1 else 0, (a as Answer.Choice).correct)
+                if (good.isNotEmpty()) {
+                    val pair = ex.parts[1](emptyList()).answer as Answer.Numbers
+                    for (x in 0L..12L) for (y in 0L..minOf(n, 200L)) assertEquals("${ex.prompt} ($x,$y)", (x to y) in good, pair.ok!!(listOf(Frac.of(x), Frac.of(y))))
+                } else assertEquals(ex.prompt, 1, ex.parts.size)
+                powerKinds += ex.prompt.substringAfter("že ").substringBefore(" a současně") + (if (good.isEmpty()) " ne" else " áno")
+            } else if (s != null && p != null) {
                 val exists = (0..s).any { it * (s - it) == p }
                 assertEquals(ex.prompt, if (exists) 0 else 1, (a as Answer.Choice).correct)
             } else if (p != null) {
@@ -245,6 +269,8 @@ class SetsTest {
                 assertEquals(if (exists) 0 else 1, (a as Answer.Choice).correct)
             }
         }
+        // the sizes through a power set: each condition with either answer
+        for (c in listOf("\$|A|\\neq|B|\$", "\$|A|=|B|\$", "\$A\\subseteq B\$")) for (v in listOf(" áno", " ne")) assertTrue("$c$v in $powerKinds", "$c$v" in powerKinds)
     }
 
     @Test fun paper_2025_k_counterexamples() {

@@ -93,6 +93,65 @@ class CeleFlowUiTest {
         assertTrue("the mark opens its deduction", shows("Odkiaľ je pravidlo") && shows("Spýtať sa Pytagora") && shows("Pytagoras tam prečítal"))
     }
 
+    /**
+     * Teo, 3. 12.: a point taken for what Pytagoras misread is his to take back, in one tap; the problem stays one answer
+     * in the record, with the point back and marked as his correction, and how the type goes follows at once.
+     */
+    @Test fun aMisreadDeductionIsTakenBackAndTheRecordFollows() = runComposeUiTest {
+        val ex = Generators.getValue("dml-tc-combo")(Random(1))
+        val store = Store(MemoryStateFile())
+        setContent {
+            TabulaTheme(ThemeMode.Light) {
+                CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false), LocalStore provides store) {
+                    ExerciseView(ex, solo = false, frame = Frame(0, 0, {}, {})) { _, _ -> }
+                }
+            }
+        }
+        tap("Odfotiť riešenie")
+        repeat(20) { if (!shows("z 10 b")) { mainClock.advanceTimeBy(500); waitForIdle() } }
+        // recorded with the verdict, before any button: closing the problem now would lose nothing
+        val first = store.attempts.single()
+        assertEquals(0.9, first.got!!, 1e-9)
+        assertEquals(dev.hamper.tabula.state.Via.Photo, first.via)
+        onAllNodes(hasText("Chýba zdôvodnenie kroku") and hasClickAction()).onFirst().performScrollTo().performClick(); waitForIdle()
+        tap("Na papieri to mám, zle prečítané")
+        assertTrue("the verdict says the point is back, as his", shows("si vrátil: zle prečítané") && shows("10"))
+        val a = store.attempts.single()
+        assertEquals(1.0, a.got!!, 1e-9)
+        assertEquals(1, a.fixed)
+        val p = dev.hamper.tabula.data.Zaznam.z(store, dev.hamper.tabula.data.Dml, "dml-pisomka2").kluc("gen:dml-tc-combo")
+        assertEquals(dev.hamper.tabula.data.Stav.Ide, p.stav)
+        assertEquals(1, p.dokazy.single().vratene)
+        // and back: one tap puts the deduction back
+        tap("Strhnúť znova")
+        assertEquals(0.9, store.attempts.single().got!!, 1e-9)
+        assertEquals(0, store.attempts.single().fixed)
+    }
+
+    /** A problem of a real past paper photographed and closed with "Zavrieť": it counts for the kinds of task it was. */
+    @Test fun aPaperProblemPhotographedCountsForItsKindsHoweverItIsLeft() = runComposeUiTest {
+        val paper = paperById("dml-2026-r")
+        val p = paper.problems.first { it.n == 3 }
+        val store = Store(MemoryStateFile())
+        var closed = false
+        setContent {
+            TabulaTheme(ThemeMode.Light) {
+                CompositionLocalProvider(LocalTutor provides UkazkovyTutor("", vyvojar = false), LocalStore provides store) {
+                    val odpoved = androidx.compose.runtime.remember { JednaOdpoved(store, "paper:${paper.id}:${p.n}") { null } }
+                    if (!closed) NaCasZFotky(paper, p, store, odpoved, {}, {}) { closed = true }
+                }
+            }
+        }
+        repeat(20) { if (!shows("Hotovo")) { mainClock.advanceTimeBy(500); waitForIdle() } }
+        onAllNodes(SemanticsMatcher("close") { n -> n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("Zavrieť") } } and hasClickAction()).onFirst().performClick()
+        waitForIdle()
+        assertTrue(closed)
+        assertEquals("paper:dml-2026-r:3", store.attempts.single().key)
+        val e = dev.hamper.tabula.data.testEstimate(store, dev.hamper.tabula.data.Dml, "dml-pisomka2")!!
+        val kinds = e.problems.first { it.n == 3 }.kinds.filter { it.pokrok.dokazy.isNotEmpty() }
+        assertTrue("the paper's problem counts for its kind: ${kinds.map { it.kind.kind }}", kinds.isNotEmpty() && kinds.all { it.pokrok.stav != dev.hamper.tabula.data.Stav.Nic })
+    }
+
     @Test fun typingThePartsStaysTheSecondWay() = runComposeUiTest {
         val ex = Generators.getValue("dml-tc-combo")(Random(1))
         setContent {

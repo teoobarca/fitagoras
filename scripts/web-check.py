@@ -11,7 +11,9 @@
 #   - the progress survives the reload (localStorage);
 #   - a problem offers the photo of the whole solution first (DML and, since 1. 12., LA1); with Pytagoras's offline
 #     stand-in (?tutor=ukazka) the photo gets a verdict with points, its reading collapsed, a mark on the photo opens its
-#     deduction, and "Zadať výsledky" opens the first part with its keypad;
+#     deduction, and "Zadať výsledky" opens the first part with its keypad; the photographed problem changes its part's
+#     state on the test's problem ("Ešte si nepočítal" to "Ide ti", with its points), and a part ticked off there shows
+#     as the student's own mark and stays after a reload;
 #   - a photo taken during the timed test is kept in IndexedDB: a reload brings the run back with it, after the hand-in it
 #     waits for its grading, a reload during the grading opens it again and grades it, leaving leaves nothing behind;
 #   - offline, a second visit opens from the service worker;
@@ -378,6 +380,10 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
     browser = await getattr(p, engine).launch()
     try:
         ctx = await browser.new_context(**p.devices[device])
+        # the congruence system is a part of the test's 3rd problem: nothing solved yet
+        test = await problem3(ctx, url)
+        check(await says(test, PART3_OPEN, 8000), "časť príkladu písomky pred fotkou: „Ešte si nepočítal“")
+        await test.close()
         page = await ctx.new_page()
         await page.goto(url + "?tutor=ukazka#gen:dml-tc-combo", wait_until="commit")
         await ready(page)
@@ -391,7 +397,19 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
         await shot(page, f"{engine}-cele-verdikt")
         await tap_in_list(page, "Ďalší príklad", 1500)
         state = await page.evaluate("localStorage.getItem('fitest.state') || ''")
-        check('"k":"gen:dml-tc-combo"' in state and '"g":0.9' in state, "„Ďalší príklad“ zapíše body z fotky (9 z 10 b)")
+        check('"k":"gen:dml-tc-combo"' in state and '"g":0.9' in state and '"v":"foto"' in state, "verdikt z fotky je zapísaný ako fotka (9 z 10 b)")
+        # the photo counts for its part of the test's problem, and a part ticked off there is his and stays
+        test = await problem3(ctx, url)
+        check(await says(test, PART3_DONE, 8000), "po fotke je časť príkladu písomky „Ide ti“ s bodmi z fotky")
+        # the tick box (screens/Pokrok.kt, TickBox): a checkbox on Android, a button in the web's accessibility tree
+        await tap_in_list(test, re.compile(r"^Viem to sám: Dva zvyšky"), 1200)
+        ticked = await test.evaluate("localStorage.getItem('fitest.state') || ''")
+        check('"ticks":{"kind:' in ticked and await says(test, PART3_TICKED, 3000), "odškrtnutá časť je zapísaná a ukáže sa ako vlastná značka („Odškrtnuté“)")
+        await shot(test, f"{engine}-pokrok-odskrtnute")
+        await test.reload(wait_until="commit")
+        await ready(test)
+        check(await says(test, PART3_TICKED, 8000) and await says(test, PART3_DONE), "po obnovení stránky je odškrtnutie aj stav z fotky stále tam")
+        await test.close()
         # a mark on the photo opens its deduction, on a fresh verdict and last there (the sheet is the page's first
         # window: its buttons are in the tree, nothing after it would be)
         await page.goto("about:blank")
@@ -432,6 +450,23 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
         await ctx.close()
     finally:
         await browser.close()
+
+
+PART3_OPEN = re.compile(r"Kongruencie a sústava naraz[\s\S]{0,240}?Ešte si nepočítal")
+PART3_DONE = re.compile(r"Kongruencie a sústava naraz[\s\S]{0,240}?Ide ti · celý príklad 9 z 10 b, dnes")
+PART3_TICKED = re.compile(r"Dva zvyšky, druhý z prvého[\s\S]{0,240}?Odškrtnuté")
+
+
+async def problem3(ctx, url: str):
+    """The DML test's 3rd problem (the theory of numbers) in a new tab: what it is made of, each part with its state."""
+    page = await ctx.new_page()
+    await page.bring_to_front()
+    await page.goto(url + "#course:dml", wait_until="commit")
+    await ready(page)
+    await not_yet_written(page)
+    await page.evaluate("() => { location.hash = 'priklad:3' }")
+    await says(page, "Z čoho sa skladá", 8000)
+    return page
 
 
 IDB_KEYS = """() => new Promise((ok) => { const r = indexedDB.open("fitagoras"); r.onerror = () => ok(["!"]);
