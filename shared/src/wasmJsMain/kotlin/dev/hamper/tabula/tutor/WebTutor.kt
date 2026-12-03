@@ -34,6 +34,9 @@ import dev.hamper.tabula.web.jsLog
 import dev.hamper.tabula.web.jsOpen
 import dev.hamper.tabula.web.jsOpenNow
 import dev.hamper.tabula.web.jsOpenSoon
+import dev.hamper.tabula.web.jsCutPhoto
+import dev.hamper.tabula.web.jsDropPhotos
+import dev.hamper.tabula.web.jsLoadPhoto
 import dev.hamper.tabula.web.jsPickPhotos
 import dev.hamper.tabula.web.jsReadClipboard
 import kotlinx.browser.localStorage
@@ -157,13 +160,15 @@ object WebTutor : TutorSluzba {
         }
     }
 
-    /** The browser's picker: iOS offers the camera and the library; each page comes back as a JPEG ≤ 2048 px. */
+    /** The browser's picker: iOS offers the camera and the library; each page comes back cut to its page, a JPEG ≤ 2048 px. */
     @Composable
     override fun Fotak(maxStran: Int, onHotovo: (List<ByteArray>) -> Unit, onZavri: () -> Unit) {
         val c = T.c
         val scope = rememberCoroutineScope()
         var strany by remember { mutableStateOf<List<ByteArray>>(emptyList()) }
         var sprava by remember { mutableStateOf<String?>(null) }
+        // one pick at a time: the photos of a pick wait in the browser until each is cut
+        var vybera by remember { mutableStateOf(false) }
         Column(Modifier.fillMaxSize().background(c.bg).verticalScroll(rememberScrollState()).padding(20.dp)) {
             Spacer(Modifier.height(24.dp))
             H1("Odfoť svoje riešenie")
@@ -173,12 +178,23 @@ object WebTutor : TutorSluzba {
             if (strany.isNotEmpty()) { Text("Pridané strany: ${strany.size}", style = MaterialTheme.typography.titleMedium, color = c.ink); Spacer(Modifier.height(12.dp)) }
             if (strany.size < maxStran) Cta(if (strany.isEmpty()) "Odfotiť alebo vybrať fotku" else "Pridať ďalšiu stranu", {
                 // the picker opens inside the tap (a browser ignores a later one), its photos are awaited after it
-                val vyber = jsPickPhotos(maxStran - strany.size)
-                scope.launch {
-                    val b64 = vyber.await<JsString>().toString()
-                    val nove = b64.split(',').filter { it.isNotEmpty() }.map { Base64.Default.decode(it) }
-                    if (nove.isEmpty()) sprava = "Žiadna fotka. Skús znova." else { sprava = null; strany = strany + nove }
-                }
+                if (!vybera) { vybera = true; val vyber = jsPickPhotos(maxStran - strany.size); scope.launch {
+                    try {
+                        val pocet = vyber.await<JsNumber>().toInt()
+                        // each photo decoded alone and cut to its page (tutor/Strana.kt), found on its small copy
+                        val nove = (0 until pocet).mapNotNull { i ->
+                            val n = jsLoadPhoto(i).await<JsString>().toString().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                            val c = n.split(' ')
+                            val w = c[0].toInt(); val h = c[1].toInt(); val px = Base64.Default.decode(c[4])
+                            val argb = IntArray(w * h) { k -> (0xFF shl 24) or ((px[4 * k].toInt() and 255) shl 16) or ((px[4 * k + 1].toInt() and 255) shl 8) or (px[4 * k + 2].toInt() and 255) }
+                            // the whole photo when no page is found: a cut of all of it, straight
+                            val l = maxOf(w, h).toDouble()
+                            val r = (vyrezStrany(argb, w, h) ?: Vyrez(w / 2.0 / l, h / 2.0 / l, w / l, h / l)).rez(c[2].toInt(), c[3].toInt())
+                            jsCutPhoto(r.m[0], r.m[1], r.m[2], r.m[3], r.m[4], r.m[5], r.sirka, r.vyska).takeIf { it.isNotEmpty() }?.let { Base64.Default.decode(it) }
+                        }
+                        if (nove.isEmpty()) sprava = "Žiadna fotka. Skús znova." else { sprava = null; strany = strany + nove }
+                    } finally { jsDropPhotos(); vybera = false }
+                } }
             }, icon = Res.drawable.ic_camera)
             if (strany.isNotEmpty()) { Spacer(Modifier.height(10.dp)); Second("Skontrolovať", { onHotovo(strany) }) }
             sprava?.let { Spacer(Modifier.height(8.dp)); Text(it, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }

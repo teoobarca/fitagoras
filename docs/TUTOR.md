@@ -116,6 +116,32 @@ podiel, `ok` len pri plných bodoch, nikdy „s pomocou“; v písomke body po r
   nezobrazí (na cache 37 z 5 214, inak 282 opravených, 0 pokazených; 37 480 riadkov čítača sa vysadí všetky).
   Parser JSON necháva neznámu escape sekvenciu ako TeX (`\equiv`, `\underline`). `TextModeluTest` na skutočných
   odpovediach.
+- **Skutočná fotka nie je sken** (3.–4. 12., prvé Teove papiere: „Časť papiera sa nedala prečítať“, 6/10 bez
+  značiek; papier na tretine záberu, klávesnica, podložka, pero, papier bokom, nad čiarou iný príklad). Čo čítač
+  naozaj dostane (sonda `scripts/tutor.sh sonda --rozlisenie`, terra low): `detail: high` stiahne obrázok na ~1 830 px
+  dlhšej strany (2 942 tokenov pri 2 048, 3 072 aj 4 096 px), takže papier na tretine fotky má pre čítača ~1 100 px.
+  - **Výrez strany** (`tutor/Strana.kt`, `vyrezStrany`): na kópii 384 px nájde papier (svetlá sivá plocha, ktorá
+    rastie po malých krokoch jasu a leží celá v zábere; čistý štvoruholník sa narovná o svoj uhol), fotka sa pred
+    zmenšením na 2 048 px oreže na papier s okrajom 3 % (`Vyrez.rez`, Android `TutorFotak.naStranu`, web `cutPhoto`).
+    Výrez je to, čo ide čítaču aj čo študent vidí, takže oblasti riadkov netreba prepočítavať. Neistota (papier
+    dotýka okraja záberu, papier na bielom stole, výrez by nechal viac ako 80 %) nechá fotku celú.
+  - **Otočený papier**: čítač hlási `otocenie` každej fotky; keď je fotka otočená, appka ju otočí (`otocJpeg`:
+    Android Bitmap, web a JVM Skia) a prečíta znova, najviac dvakrát (`ohodnotCele`). Študent vidí narovnanú fotku a
+    značky na nej. Lokálny odhad smeru písma (profily atramentu) zlyhal na prvej skutočnej fotke, preto rozhoduje čítač.
+  - **Iný príklad na papieri**: čítač prácu iného príkladu vynechá (riadky, hodnoty, výpočty), sudca za ňu nestrháva.
+  - **Neprečítaná časť** (`HodnotenieCele.castNeprecitana`, `necitaneRiadky`, `neprecitane`): pod číslom „Zatiaľ len
+    z prečítanej časti papiera“, číslo nie je zelené; panel „Časť papiera Pytagoras neprečítal“ s „Odfotiť znova“;
+    neprečítané riadky sú na fotke prerušovaným rámikom s otáznikom (susedné jedným); strhnutie, ktoré môže stáť na
+    neprečítanom, je sivé („Stojí na neprečítanom mieste, nemusí to byť chyba.“). Body sa nemenia.
+  - **Harness**: `cele hodnot|kresli --zdaleka` (rám 12 MP, papier 25–40 %, ±18°, perspektíva, stôl s vecami,
+    nerovné svetlo, menšie písmo), `--vyrez` (cesta appky: výrez, narovnanie), `--otoc`, `--ine`, `--odrez`;
+    `cele skutocna --foto F --ciel C` (skutočná fotka cestou appky), `cele najdi --typ T --text S`.
+  - **Meranie** (3. 12., terra low + sol medium, pred → po): 90 papierov z diaľky: zle prečítané čísla na 19 → 10
+    papieroch, výška strany u čítača 1145 → 1401 px, značky nakreslené 38 → 40 a zadržané 22 → 15 (zlé 0 → 0),
+    zhoda 79 → 77, správny papier stratil body 1 → 2 (dml-tc-slovna-1 číta „≡“ ako „=“ aj na čistom výreze),
+    zlý výsledok za plné body 0 → 0. Otočené (33): narovnané všetky čitateľné fotky, značky 0 → 14. Iný príklad (30):
+    jeho riadky v prepise 112 → 0. Odrezaná strana (27): odrezané písmo označené 11/13 → 10/13, celé písmo omylom
+    označené 7/14 → 2/14. Hľadanie strany offline: z diaľky 285/457 orezaných, strana vždy celá; skeny 2/552.
 - **Fotky v teste na čas prežijú proces** (`FotkyNacviku`, `state/Odkladisko.kt`): s bežiacim testom sú mimo pamäte,
   na Androide súbory v `noBackupFilesDir`, na webe IndexedDB stránky (localStorage drží len pár MB textu). Záznam behu
   (koniec na hodinách steny, odovzdaný) je pri nich, takže Android po zabití procesu vráti test aj s oznámením a web po

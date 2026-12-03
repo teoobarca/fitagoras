@@ -20,6 +20,8 @@ val DmlSets = Topic(
         "dml-mz-zlozenie" to ::composeExercise,
         "dml-mz-injsurj" to { r -> if (r.nextInt(5) < 2) nonlinearExercise(r) else affineExercise(r) },
         "dml-mz-velkosti" to ::cardinalityExercise,
+        // the sizes through a power set and a product alone (a variant of dml-mz-velkosti)
+        "dml-mz-velkosti-mocniny" to { r -> powerProductExercise(powerProductTask(r)) },
         "dml-mz-inkluzia" to ::inclusionExercise,
         "dml-mz-obory" to ::domainRangeExercise,
     ),

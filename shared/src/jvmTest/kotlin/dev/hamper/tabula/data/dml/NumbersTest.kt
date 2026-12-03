@@ -580,4 +580,38 @@ class NumbersTest {
             }
         }
     }
+
+    /* ---- a Diophantine equation with side conditions (dml-tc-ldr-podmienky) ---------------------------------------- */
+
+    /**
+     * Every draw against brute force: the positive solutions by trying every x, the solutions with m | x by trying every
+     * x in a window; the answers the exercise expects are the brute-force ones, and all three situations (no, one,
+     * several positive solutions) and both answers about divisibility come out.
+     */
+    @Test fun ldr_with_conditions_against_brute_force() {
+        val counts = HashSet<Int>(); val divs = HashSet<Boolean>()
+        repeat(600) { seed ->
+            val t = tcLdrCondTask(Random(seed))
+            val (a, b, c, m) = t
+            val pos = (1L..c).filter { x -> c - a * x >= b && (c - a * x) % b == 0L }.map { it to (c - a * it) / b }
+            assertEquals("seed $seed $t", pos, t.positive)
+            val window = -2000L..2000L
+            val divX = window.filter { x -> (c - a * x) % b == 0L && x % m == 0L }
+            val ex = tcLdrCond(t)
+            val parts = ex.parts.map { it(emptyList()) }
+            fun numbers(label: String) = parts.map { it.answer }.filterIsInstance<Answer.Numbers>().firstOrNull { it.labels.first() == label }
+            assertEquals(listOf(Frac.of(b / gcd(a, b)), Frac.of(a / gcd(a, b))), numbers("s")!!.expected)
+            assertEquals(listOf(Frac.of(pos.size.toLong())), numbers("\\text{počet}")!!.expected)
+            val choice = parts.map { it.answer }.filterIsInstance<Answer.Choice>().single()
+            assertEquals("seed $seed $t", if (divX.isEmpty()) 1 else 0, choice.correct)
+            if (divX.isNotEmpty()) {
+                val x1 = divX.filter { it >= 0 }.min()
+                val u = divX.zipWithNext { p, q -> q - p }.distinct().single()
+                assertEquals("seed $seed $t", listOf(Frac.of(x1), Frac.of((c - a * x1) / b), Frac.of(u)), numbers("x_1")!!.expected)
+            } else assertNull(numbers("x_1"))
+            counts += minOf(pos.size, 2); divs += divX.isNotEmpty()
+        }
+        assertEquals(setOf(0, 1, 2), counts)
+        assertEquals(setOf(true, false), divs)
+    }
 }

@@ -431,6 +431,16 @@ async def photo_flow(p, engine: str, device: str, url: str) -> None:
         await tap_in_list(page, "Ďalší príklad", 1500)
         state = await page.evaluate("localStorage.getItem('fitest.state') || ''")
         check('"k":"gen:la1-k3-rank"' in state and '"g":0.83' in state, "odfotené riešenie LA1 dostane body a zapíšu sa (5 z 6 b)")
+        # a sheet photographed sideways (4. 12.): the reader calls it turned, the browser turns the photo (Skia) and it is
+        # read again upright; the stand-in says on the console which photo its second reading got
+        said = []
+        page.on("console", lambda m: said.append(m.text) if "ukazka:" in m.text else None)
+        await page.goto("about:blank")
+        await page.goto(url + "?tutor=ukazka-otocena#gen:dml-tc-combo", wait_until="commit")
+        await ready(page)
+        await tap(page, "Odfotiť riešenie", 2500)
+        check(await says(page, re.compile(r"9 z 10 b"), 10000) and any("otočenej fotky" in t for t in said), f"otočená fotka sa v prehliadači otočí a prečíta znova ({said})")
+        await shot(page, f"{engine}-cele-otocena")
         await page.goto("about:blank")
         await page.goto(url + "?tutor=ukazka#gen:dml-tc-combo", wait_until="commit")
         await ready(page)

@@ -1149,6 +1149,7 @@
        "text": "Určete pro která všechna přirozená čísla $n$ platí následující nerovnost. Vaše tvrzení pak dokažte matematickou indukcí. $\\sum_{i=2}^{n}\\frac{1}{i^2}<\\frac{n-1}{n+1}$. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad.",
        "app": [
         "paper:dml-2024-h:1",
+        "gen:dml-mi-nerovnost",
         "proof:dml-mi-p-nerov"
        ]
       }

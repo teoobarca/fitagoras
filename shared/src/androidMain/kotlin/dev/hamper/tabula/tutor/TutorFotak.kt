@@ -59,6 +59,8 @@ import kotlin.math.max
  * flies into the strip below, the next tap takes the next one, a tapped thumbnail is removed, "Odoslať" sends; pages
  * can come from the gallery too. No cropping (Teo, 18. 11.: the tutor finds its way on a full page). Tap the viewfinder
  * to focus, the flash icon is the torch. A blurred or dark page is refused at once (it would only waste the plan).
+ * Each photo is cut to its page before it shrinks (tutor/Strana.kt: the reader gets at most ~1 800 px of a photo, a page
+ * held from afar fills a third of it), so the strip shows what will be read.
  * Pages stay in memory, never in the gallery; JPEG 85 at most 2048 px, no EXIF (no location).
  */
 @Composable
@@ -188,22 +190,41 @@ private fun Kruh(popis: String, onClick: () -> Unit, content: @Composable () -> 
 /** A picture from the gallery as a page: decoded at most 2048 px, upright by its EXIF, re-encoded without it. */
 private fun zGalerie(ctx: android.content.Context, u: android.net.Uri): Triple<ByteArray, Bitmap, String?> {
     val src = android.graphics.ImageDecoder.createSource(ctx.contentResolver, u)
-    val bmp = android.graphics.ImageDecoder.decodeBitmap(src) { d, info, _ ->
-        val s = minOf(1f, 2048f / max(info.size.width, info.size.height))
+    // decoded at up to twice the size sent (upright: the decoder applies EXIF), so a page cut from it keeps its detail
+    val velka = android.graphics.ImageDecoder.decodeBitmap(src) { d, info, _ ->
+        val s = minOf(1f, 4096f / max(info.size.width, info.size.height))
         d.setTargetSize(max(1, (info.size.width * s).toInt()), max(1, (info.size.height * s).toInt()))
         d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
     }
+    val bmp = naStranu(velka, 0)
     val jpg = ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
     return Triple(jpg, Bitmap.createScaledBitmap(bmp, max(1, bmp.width / 16), max(1, bmp.height / 16), true), kvalita(bmp))
 }
 
-/** The captured frame upright, at most 2048 px, JPEG 85 (no EXIF); a thumbnail; or why it can't be used. */
+/**
+ * [raw] cut to its page and turned straight (tutor/Strana.kt; the whole photo when no page is clearly found), turned
+ * [rot] degrees clockwise to stand upright, at most 2048 px on the longer side.
+ */
+private fun naStranu(raw: Bitmap, rot: Int): Bitmap {
+    val k = minOf(1f, STRANA_NAHLAD.toFloat() / max(raw.width, raw.height))
+    val maly = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postScale(k, k); postRotate(rot.toFloat()) }, true)
+    val px = IntArray(maly.width * maly.height).also { maly.getPixels(it, 0, maly.width, 0, 0, maly.width, maly.height) }
+    val v = vyrezStrany(px, maly.width, maly.height)
+    if (v == null) {
+        val s = minOf(1f, 2048f / max(raw.width, raw.height))
+        return Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postScale(s, s); postRotate(rot.toFloat()) }, true)
+    }
+    val r = v.rez(raw.width, raw.height, rot)
+    val out = Bitmap.createBitmap(r.sirka, r.vyska, Bitmap.Config.ARGB_8888)
+    val m = Matrix().apply { setValues(floatArrayOf(r.m[0].toFloat(), r.m[1].toFloat(), r.m[2].toFloat(), r.m[3].toFloat(), r.m[4].toFloat(), r.m[5].toFloat(), 0f, 0f, 1f)) }
+    android.graphics.Canvas(out).apply { drawColor(android.graphics.Color.GRAY); drawBitmap(raw, m, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) }
+    return out
+}
+
+/** The captured frame cut to its page, upright, at most 2048 px, JPEG 85 (no EXIF); a thumbnail; or why it can't be used. */
 private fun spracuj(image: ImageProxy): Triple<ByteArray, Bitmap, String?> {
     val raw = image.toBitmap()
-    val rot = image.imageInfo.rotationDegrees
-    val s = minOf(1f, 2048f / max(raw.width, raw.height))
-    val m = Matrix().apply { postScale(s, s); postRotate(rot.toFloat()) }
-    val bmp = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true)
+    val bmp = naStranu(raw, image.imageInfo.rotationDegrees)
     val jpg = ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
     val thumb = Bitmap.createScaledBitmap(bmp, max(1, bmp.width / 16), max(1, bmp.height / 16), true)
     return Triple(jpg, thumb, kvalita(bmp))

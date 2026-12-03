@@ -51,11 +51,12 @@ private fun version(): String = document.querySelector("meta[name=fitagoras-vers
  */
 /**
  * `?tutor=ukazka`: Pytagoras without the network, answering from fixed texts (tutor/Ukazka.kt), for the browser check
- * of the photo flow (scripts/web-check.py); nothing is sent anywhere.
+ * of the photo flow (scripts/web-check.py); nothing is sent anywhere. `?tutor=ukazka-otocena`: its first reading calls the
+ * photo turned, so the photo is turned in the browser and read again.
  */
 private val webTutor: dev.hamper.tabula.tutor.TutorSluzba by lazy {
     // only on this machine's own server (the check's): on the public site the address cannot turn the real Pytagoras off
-    if ("tutor=ukazka" in window.location.search && window.location.hostname in setOf("127.0.0.1", "localhost")) dev.hamper.tabula.tutor.UkazkovyTutor("", vyvojar = false) else WebTutor
+    if ("tutor=ukazka" in window.location.search && window.location.hostname in setOf("127.0.0.1", "localhost")) dev.hamper.tabula.tutor.UkazkovyTutor("", vyvojar = false, otocena = "tutor=ukazka-otocena" in window.location.search) else WebTutor
 }
 
 private fun clipKey(): String = document.querySelector("meta[name=fitagoras-clips]")?.getAttribute("content").orEmpty()

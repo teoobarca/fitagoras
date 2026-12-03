@@ -86,6 +86,17 @@ class TextModeluTest {
         println("damaged $poskodene: repaired $opravene, left out $vynechane")
     }
 
+    /**
+     * The same answers as the chat or a deduction's explanation would show them (no JSON of ours around them, only the
+     * last guard): what still would not draw is left out with its sentence, never shown mangled.
+     */
+    @Test fun theLastGuardLeavesNothingMangled() {
+        val zle = vzorky.mapNotNull { v -> val s = vysaditelne(v.text); vada(s)?.let { "$it in „${s.take(160)}“" } }
+        assertTrue(zle.joinToString("\n"), zle.isEmpty())
+        // a whole text stays whole
+        for (v in vzorky.filter { it.ciste && vada(it.text) == null }) assertEquals(v.text, vysaditelne(v.text))
+    }
+
     /** The summary of the first real paper: the congruences of Euler's and Fermat's theorems, as maths. */
     @Test fun theFirstRealSummaryReadsAsMaths() {
         val v = vzorky.first { it.text.startsWith("Pri skrátení exponentov") }

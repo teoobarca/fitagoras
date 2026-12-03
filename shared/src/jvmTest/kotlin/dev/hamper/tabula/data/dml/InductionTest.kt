@@ -316,4 +316,66 @@ class InductionTest {
         }
         assertEquals(setOf(0, 1, 2), verdicts)
     }
+
+    /* ---- for which n an inequality holds (dml-mi-nerovnost) ---------------------------------------------------- */
+
+    /**
+     * Every drawn inequality: brute force over n says it fails for every n of the domain below the threshold and holds
+     * from it on (BigInteger up to 80); the claim as shown evaluates to both sides; every link of the step's chain as
+     * shown holds for n from the threshold on, the IP link being the factor times both sides of V(n).
+     */
+    @Test fun inequality_threshold_and_step_by_brute_force() {
+        fun fact(n: Int): BigInteger = (1..n).fold(BigIntegerOne) { a, k -> a * bigIntegerOf(k.toLong()) }
+        fun big(n: Long) = bigIntegerOf(n)
+        val seen = HashSet<String>()
+        repeat(800) { seed ->
+            val t = miIneqTask(Random(seed))
+            fun L(n: Int): BigInteger = if (t.kind == MiIneqKind.Fact) fact(n) else big(t.b).pow(n)
+            fun R(n: Int): BigInteger = when (t.kind) {
+                MiIneqKind.PowQuad -> big(n.toLong() * n + t.c)
+                MiIneqKind.PowLin -> big(t.a * n + t.c)
+                MiIneqKind.PowCube -> big(n.toLong() * n * n + t.c)
+                MiIneqKind.Fact -> big(t.b).pow(n) + big(t.c)
+            }
+            val first = if (t.zero) 0 else 1
+            for (n in first until t.n0) assertTrue("seed $seed $t: fails at $n", L(n) <= R(n))
+            for (n in t.n0..80) assertTrue("seed $seed $t: holds at $n", L(n) > R(n))
+            fun sub(tex: String, n: Int) = tex.replace("(n+1)!", "(${fact(n + 1)})").replace("n!", "(${fact(n)})")
+            fun evAt(tex: String, n: Int) = ev(sub(tex, n), n.toLong())
+            val claim = miIneqClaim(t)
+            for (n in first..t.n0 + 5) {
+                val (l, r) = claim.split(">")
+                assertEquals("seed $seed: $claim left at $n", Q.of(L(n)), evAt(l, n))
+                assertEquals("seed $seed: $claim right at $n", Q.of(R(n)), evAt(r, n))
+            }
+            val ex = miIneq(t)
+            val chain = ex.solution(emptyList()).steps.flatMap { it.math }.map { it.tex }.single { "stackrel{IP}" in it }
+            val rel = Regex("""\\stackrel\{IP\}\{>\}|\\geq|=""")
+            val sides = chain.split(rel)
+            val ops = rel.findAll(chain).map { it.value }.toList()
+            val factor = if (t.kind == MiIneqKind.Fact) null else Q.of(t.b)
+            // the shown numbers stay within what the little evaluator reads (20! is its largest factorial)
+            for (n in t.n0..minOf(t.n0 + 30, 18)) {
+                val v = sides.map { evAt(it, n) }
+                assertEquals("seed $seed: chain starts at the left side of V(n+1): $chain", Q.of(L(n + 1)), v.first())
+                assertEquals("seed $seed: chain ends at the right side of V(n+1): $chain", Q.of(R(n + 1)), v.last())
+                ops.forEachIndexed { i, op ->
+                    val (x, y) = v[i] to v[i + 1]
+                    val d = (x - y).n.signum()
+                    when (op) {
+                        "=" -> assertEquals("seed $seed n=$n: '${sides[i]}' = '${sides[i + 1]}' in $chain", 0, d)
+                        "\\geq" -> assertTrue("seed $seed n=$n: '${sides[i]}' >= '${sides[i + 1]}' in $chain", d >= 0)
+                        else -> {
+                            val f = factor ?: Q.of(n + 1L)
+                            assertEquals("seed $seed n=$n: IP link starts with the factor times L(n): $chain", f * Q.of(L(n)), x)
+                            assertEquals("seed $seed n=$n: IP link ends with the factor times R(n): $chain", f * Q.of(R(n)), y)
+                        }
+                    }
+                }
+            }
+            seen += "${t.kind}${if (t.zero) 0 else 1}"
+            if (t.kind == MiIneqKind.PowQuad && t.b == 2L && t.c == 2L) { assertEquals(5, t.n0); seen += "2^n>n^2+2" }
+        }
+        assertTrue("every family in both domains, and 2^n > n^2 + 2: $seen", seen.size == 9 && "2^n>n^2+2" in seen)
+    }
 }

@@ -214,24 +214,50 @@ window.fitWeb = (() => {
 
   async function pickText() { const [f] = await choose("application/json,.json", false); return f ? await f.text() : ""; }
 
-  // Photos of paper: the camera or the library (iOS offers both), each as a JPEG of at most 2048 px on the longer
-  // side, upright, without EXIF (a canvas drops it); resolves to the base64 strings joined by ",".
+  // Photos of paper: the camera or the library (iOS offers both), upright, without EXIF (a canvas drops it). pickPhotos
+  // resolves to how many were picked; the app then takes them one by one (a full-size photo is ~50 MB decoded: one at a
+  // time): loadPhoto(i) decodes photo i and resolves to a small copy for finding its page ("width height photo-width
+  // photo-height RGBA-in-base64", "" when the browser cannot decode it), cutPhoto cuts that photo to its page
+  // (tutor/Strana.kt), dropPhotos lets all go.
+  let files = []; let current = null;
+  function dropPhotos() { if (current && current.close) current.close(); current = null; files = []; }
   async function pickPhotos(max) {
-    const files = (await choose("image/*", max > 1)).slice(0, max);
-    const out = [];
-    for (const f of files) {
-      try {
-        const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
-        const k = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
-        const c = document.createElement("canvas");
-        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-        bmp.close && bmp.close();
-        const url = c.toDataURL("image/jpeg", 0.88);
-        out.push(url.slice(url.indexOf(",") + 1));
-      } catch (e) { /* not an image the browser can decode (HEIC on a desktop): skipped */ }
-    }
-    return out.join(",");
+    const f = (await choose("image/*", max > 1)).slice(0, max);
+    dropPhotos(); files = f;
+    return f.length;
+  }
+  async function loadPhoto(i) {
+    if (current && current.close) current.close();
+    current = null;
+    const f = files[i]; if (!f) return "";
+    try {
+      const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+      const k = Math.min(1, 384 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+      const g = c.getContext("2d");
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let bin = "";
+      for (let j = 0; j < d.length; j += 0x8000) bin += String.fromCharCode.apply(null, d.subarray(j, j + 0x8000));
+      current = bmp;
+      return c.width + " " + c.height + " " + bmp.width + " " + bmp.height + " " + btoa(bin);
+    } catch (e) { return ""; /* not an image the browser can decode (HEIC on a desktop): skipped */ }
+  }
+  // The loaded photo as the app sends it: a w × h picture of it drawn through the affine map x' = a·x + b·y + c,
+  // y' = d·x + e·y + f (its page cut out and turned straight, tutor/Strana.kt), JPEG in base64 ("" without a photo).
+  function cutPhoto(a, b, c, d, e, f, w, h) {
+    const bmp = current;
+    if (!bmp) return "";
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(1, w); cv.height = Math.max(1, h);
+    const g = cv.getContext("2d");
+    g.fillStyle = "#808080"; g.fillRect(0, 0, cv.width, cv.height);
+    g.imageSmoothingQuality = "high";
+    g.setTransform(a, d, b, e, c, f);
+    g.drawImage(bmp, 0, 0);
+    const url = cv.toDataURL("image/jpeg", 0.88);
+    return url.slice(url.indexOf(",") + 1);
   }
 
   // ---- sounds --------------------------------------------------------------------------------------------------
@@ -530,6 +556,6 @@ window.fitWeb = (() => {
   const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   return { request, stream, abort: (id) => { const c = running.get(id); if (c) c.abort(); }, random, sha256, uuid, base64urlDecode, decode, encode: encodeURIComponent,
-    ready, failed: (m) => failure(m), clip: clipApi, readClipboard, open, openSoon, openNow, download, pickText, pickPhotos, soundsAt, play, onBack, route, onRoute, decodeRoute, chrome, column, persist, standalone, ios,
+    ready, failed: (m) => failure(m), clip: clipApi, readClipboard, open, openSoon, openNow, download, pickText, pickPhotos, loadPhoto, cutPhoto, dropPhotos, soundsAt, play, onBack, route, onRoute, decodeRoute, chrome, column, persist, standalone, ios,
     keptPut, keptGet, keptKeys, keptDelete };
 })();
