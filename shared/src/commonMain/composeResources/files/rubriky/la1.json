@@ -288,7 +288,7 @@
       "neoverene": true
     },
     "la.mnozina": {
-      "co": "Množina riešení zapísaná ako vektor ($S=\\mathbf{x}$) namiesto množiny ($S=\\{\\mathbf{x}\\}$)",
+      "co": "Riešenie a množina riešení zamenené: množina zapísaná ako vektor ($S=\\mathbf{x}$ namiesto $S=\\{\\mathbf{x}\\}$) alebo naopak",
       "body": 0,
       "druh": "forma",
       "zdroje": [

@@ -34,7 +34,7 @@ class PokrokTest {
         assertTrue("${e.lo} ≤ ${e.est} ≤ ${e.hi}", e.lo <= e.est && e.est <= e.hi)
     }
 
-    /** (a) One congruence problem of a real paper, photographed: 9 of 10 for "=" read in place of his "≡", then corrected. */
+    /** (a) One congruence problem of a real paper, photographed: a point for a justification misread as missing, then corrected. */
     @Test fun hisPhotographedCongruenceCountsAndHisCorrectionIsHis() {
         val shape = testShape(exam)!!.first { it.n == 3 }
         // a real past paper's problem 3 the app has, and the kinds it was
@@ -42,12 +42,14 @@ class PokrokTest {
         val paper = Dml.papers.first { it.id == key.substringBefore(':') }
         val problem = paper.problems.first { it.n == key.substringAfter(':').toInt() }
         val u = ulohaCela("${paper.name}, príklad ${problem.n}", problem, "dml")
-        // his paper: every result right (as the app reads them), and the judge takes a point for "=" instead of "≡"
+        // his paper: every result right (as the app reads them), and the judge takes a point for a justification it did not
+        // read (on a line without a result: "=" for "≡" costs nothing since the calibration, a confirmed result's line keeps half)
         val hodnoty = u.hladane.indices.mapNotNull { i -> u.hladane[i].vzor.copy(riadok = 1).takeIf { u.hladane[i].over(it) == true }?.let { i to it } }.toMap()
         val p = PrepisCely(listOf(Strana(1, Strana.Citatelnost.OK, 0, null)), listOf("x = 3 (mod 7)"), emptyList(), false, hodnoty, emptyList())
-        val judge = SudcaCely("ano", u.riadky.indices.associateWith { i -> if (i == 0) listOf(StrhSudcu("tc.rovnost", listOf(1), "Rovnosť namiesto kongruencie.")) else emptyList() }, "")
+        val i0 = u.riadky.indices.firstOrNull { !u.riadky[it].vysledok } ?: 0
+        val judge = SudcaCely("ano", u.riadky.indices.associateWith { i -> if (i == i0) listOf(StrhSudcu("zdovodnenie", listOf(1), "Chýba zdôvodnenie kroku.")) else emptyList() }, "")
         val h = vyhodnot(u, p, over(u, p), judge)
-        val misread = h.strhy.single { it.strh.id == "tc.rovnost" }
+        val misread = h.strhy.single { it.strh.id == "zdovodnenie" }
         assertTrue("a deduction of the reading is his to take back", h.zrusitelny(misread))
         assertTrue(h.body < h.max)
 

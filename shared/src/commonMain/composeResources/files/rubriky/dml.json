@@ -171,7 +171,7 @@
         },
         {
           "z": "wiki-dml-2021",
-          "opravene": "zlý prepis de Morganovho zákona, s ktorým dôkaz ďalej pokračuje k zlému záveru: 5 z 10 b"
+          "opravene": "zlý prepis de Morganovho zákona, s ktorým dôkaz pokračuje k zlému záveru a „protipríkladu“, ktorý ním nie je: 5 z 10 b za celý príklad („2b správný postup, 3b správné formální úpravy“)"
         }
       ]
     },
@@ -278,7 +278,7 @@
       ]
     },
     "tc.modul-zmena": {
-      "co": "Chýba modul alebo „$=$“ namiesto „$\\equiv$“ tam, kde sa modul v príklade mení (napr. exponent modulo $\\varphi(m)$ vedľa mocniny modulo $m$)",
+      "co": "Modul chýba alebo nie je jasné, ktorý platí, tam, kde sa v príklade mení (napr. exponent počítaný modulo $\\varphi(m)$ vedľa mocniny modulo $m$ bez označenia modulu); „$=$“ pri jasne označenom module je len poznámka",
       "body": 1,
       "druh": "forma",
       "neoverene": true,
@@ -1001,7 +1001,7 @@
           "body": 3
         },
         {
-          "text": "Exponent zmenšený modulo $\\varphi(m)$ a zvyšok",
+          "text": "Exponent zmenšený modulo nájdenej periódy ($\\varphi(m)$ alebo menšej) a zvyšok",
           "body": 2,
           "vysledok": true
         }
