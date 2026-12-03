@@ -484,6 +484,10 @@ async def timed_photo(p, engine: str, device: str, url: str) -> None:
         ctx = await browser.new_context(**p.devices[device])
         page = await ctx.new_page()
         opened = False
+        # the DML paper, with the course chosen first: which course a new student starts in depends on the day and
+        # the hour (after a test's slot the other course comes first), and only the DML paper has photographed problems
+        await page.goto(url + "?tutor=ukazka#course:dml", wait_until="commit")
+        await ready(page)
         for paper in ("dml-2025-k", "slon-2024"):
             await page.goto("about:blank")
             await page.goto(url + f"?tutor=ukazka#mock:{paper}", wait_until="commit")
