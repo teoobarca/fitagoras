@@ -563,21 +563,39 @@ private val vzorecVTexte = Regex("\\$\\$(.+?)\\$\\$|\\$(.+?)\\$", RegexOption.DO
 private val riadiaceZnaky = Regex("[\u0000-\u0009\u000B-\u001F]")
 
 /**
- * The model's text as the app can set it, the last guard before the screen: what JSON took from its TeX put back
- * (tutor/TextModelu.kt), a control character or a quote left in a formula dropped, and a command the typesetter
- * doesn't know (an arrow, say) dropped from its formula rather than shown raw (V5 in the harness counts how often the
- * instruction alone isn't enough).
+ * The model's text as the app can set it, the last guard before the screen (judge, reader, a deduction's explanation,
+ * the chat): what JSON took from its TeX put back (tutor/TextModelu.kt), a control character or a quote left in a
+ * formula dropped, an arrow the typesetter doesn't draw written as ":=" (V5 in the harness counts how often the
+ * instruction alone isn't enough). A sentence with a formula that still would not draw is left out whole: a
+ * formula with a command taken out could say something else ("2⋅3 1" of "2⋅3\\nequiv 1").
  */
-fun vysaditelne(text: String): String = vzorecVTexte.replace(opravTex(text, zJson = false).replace(riadiaceZnaky, "")) { m0 ->
-    // a quote left in a formula goes (a formula of quotes alone goes whole)
-    val m = if ('"' in m0.value) vzorecVTexte.find(m0.value.replace("\"", "")) ?: return@replace m0.value.replace("\"", "").replace("$", "") else m0
-    val f = m.groupValues[1].ifEmpty { m.groupValues[2] }
-    val bad = dev.hamper.tabula.math.unknownCommands(f)
-    if (bad.isEmpty()) m.value else {
-        var g = f.replace("\\leftarrow", ":=").replace("\\gets", ":=").replace("\\Leftarrow", ":=")
-        for (c in dev.hamper.tabula.math.unknownCommands(g).distinct().sortedByDescending { it.length }) g = g.replace(if (c.startsWith("\\")) c else "\\$c", " ")
-        m.value.replace(f, g)
+fun vysaditelne(text: String): String {
+    // a formula cut in two by a reader's line break is closed on its open side (uzavriVzorec)
+    val t = vzorecVTexte.replace(uzavriVzorec(opravTex(text, zJson = false))) { m0 ->
+        // a control character the repair could not place: something of the formula is lost
+        if (riadiaceZnaky.containsMatchIn(m0.value)) return@replace "\u0001" + m0.value.replace(riadiaceZnaky, "") + "\u0002"
+        // a quote left in a formula goes (a formula of quotes alone goes whole)
+        val m = if ('"' in m0.value) vzorecVTexte.find(m0.value.replace("\"", "")) ?: return@replace m0.value.replace("\"", "").replace("$", "") else m0
+        val f = m.groupValues[1].ifEmpty { m.groupValues[2] }
+        if (dev.hamper.tabula.math.unknownCommands(f).isEmpty()) return@replace m.value
+        val g = f.replace("\\leftarrow", ":=").replace("\\gets", ":=")
+        if (dev.hamper.tabula.math.unknownCommands(g).isEmpty()) m.value.replace(f, g) else "\u0001" + m.value + "\u0002"
     }
+        .let { x -> if (x.count { it == '$' } % 2 == 1) x.replace(Regex("\\$(?![^$]*\\$)"), "") else x }
+        .replace(Regex("[\u0000\u0003-\u0009\u000B-\u001F]"), "")
+    if ('\u0001' !in t) return t
+    // each formula marked as not drawable takes its sentence with it (from the end of the sentence before to its own end)
+    val out = StringBuilder(); var at = 0
+    for (m in Regex("\u0001[^\u0002]*\u0002").findAll(t)) {
+        if (m.range.first < at) continue
+        val pred = t.substring(at, m.range.first)
+        val zac = Regex("""(?s).*(?:[.!?](?=\s)|\n)""").find(pred)?.let { it.range.last + 1 } ?: 0
+        out.append(pred, 0, zac)
+        val dalej = Regex("""[.!?](?=\s|$)|\n""").find(t, m.range.last + 1)
+        at = dalej?.range?.last?.plus(1) ?: t.length
+    }
+    out.append(t.substring(at))
+    return out.toString().replace(Regex("[\u0001\u0002]"), "").replace(Regex("[ \t]{2,}"), " ").trim()
 }
 
 suspend fun vysvetli(klient: ResponsesKlient, n: Nastavenie, vstup: String, predosle: List<String> = emptyList(), onText: (String) -> Unit): Odpoved =
