@@ -407,7 +407,7 @@ fun PaperProblemScreen(paper: TestPaper, p: PaperProblem, store: Store, onReport
                 val got = p.checklist.filterIndexed { k, _ -> k in ticks[0] }.sumOf { it.pts }
                 // a line lost in a part something was said about is a mistake; nothing said about any part records nothing
                 val strateny = p.checklist.indices.any { it !in ticks[0] && it !in nic[0] }
-                if (strateny || nic[0].isEmpty()) store.record("paper:${paper.id}:${p.n}", !strateny, false, Mistake("paper:${paper.id}:${p.n}", "${paper.name}, príklad ${p.n}", "Na papieri $got z ${p.pts} b", "paper:${paper.id}:${p.n}", currentTimeMillis()), got = got.toDouble() / p.pts.coerceAtLeast(1))
+                if (strateny || nic[0].isEmpty()) store.record("paper:${paper.id}:${p.n}", !strateny, false, Mistake("paper:${paper.id}:${p.n}", "${paper.name}, príklad ${p.n}", "Na papieri $got z ${p.pts} b", "paper:${paper.id}:${p.n}", currentTimeMillis()), got = got.toDouble() / p.pts.coerceAtLeast(1), via = dev.hamper.tabula.state.Via.Self, max = p.pts)
                 onClose()
             }
             return@CompositionLocalProvider

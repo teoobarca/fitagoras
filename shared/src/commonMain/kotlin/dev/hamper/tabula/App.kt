@@ -274,9 +274,9 @@ private fun Screen(key: Nav, app: AppState, store: Store, clips: ClipHost, onMoc
                 var seed by remember(key) { mutableIntStateOf(Random.nextInt()) }
                 val ex = remember(seed) { Generators.getValue(key.gen)(Random(seed)) }
                 val first = remember(ex) { !store.tried("gen:${ex.template}") }
-                var got by remember(ex) { mutableStateOf<Double?>(null) }
-                ExerciseView(ex, solo = false, frame = Frame(0, 0, { app.pop() }, report, "Zavrieť príklad"), doneLabel = "Hotovo", onNew = { ok, aided -> recordExercise(store, ex, ok, aided, got); seed = Random.nextInt() }, firstTime = first, onScore = { got = it }) { ok, aided ->
-                    recordExercise(store, ex, ok, aided, got); app.pop()
+                // the problem records itself the moment it has a result (screens/Steps.kt, JednaOdpoved)
+                ExerciseView(ex, solo = false, frame = Frame(0, 0, { app.pop() }, report, "Zavrieť príklad"), doneLabel = "Hotovo", onNew = { _, _ -> seed = Random.nextInt() }, firstTime = first) { _, _ ->
+                    app.pop()
                 }
             }
             Nav.Gem -> GemScreen({ app.pop() }, { app.swap(Nav.Paper("sova-2025", 2)) })

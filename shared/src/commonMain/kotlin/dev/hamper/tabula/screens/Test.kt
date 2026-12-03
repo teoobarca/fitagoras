@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -128,8 +130,12 @@ internal fun SittingAsk(course: Course, q: SittingQuestion, onPick: (Term) -> Un
 /** How a part of a problem goes, as its mark and words show it. */
 internal enum class Tone { Weak, Partly, Good, Open, Absent }
 
-/** One part of a problem as its row shows it: [title] short, [state] its words, [items] what it asks from memory. */
-internal class PartRow(val k: KindEstimate, val title: String, val state: String?, val tone: Tone, val route: String?, val items: List<String>, val writes: Boolean)
+/**
+ * One part of a problem as its row shows it: [title] short, [state] its words, [items] what it asks from memory, [last]
+ * the newest solution ("9 z 10 b, dnes"). [tick]: what the student ticks off on this row (a part he computes), null where
+ * he ticks the items instead (definitions, a proof) or there is nothing to tick.
+ */
+internal class PartRow(val k: KindEstimate, val title: String, val state: String?, val tone: Tone, val route: String?, val items: List<String>, val writes: Boolean, val last: String? = null, val tick: String? = null)
 
 /** The rows of a problem's parts: a short name where it tells the parts apart, how each goes, where a tap leads. */
 internal fun partRows(store: Store, course: Course, e: ProblemEstimate): List<PartRow> {
@@ -149,18 +155,34 @@ internal fun partRows(store: Store, course: Course, e: ProblemEstimate): List<Pa
             k.gen != null -> "template:" + k.gen.removePrefix("gen:")
             else -> null
         }
-        val sc = k.score
+        val p = k.pokrok
+        // what is written from memory goes item by item: how many go (measured) and how many he ticked off, apart
+        if (k.items.isNotEmpty()) {
+            val ide = k.items.count { it.second.stav == Stav.Ide }
+            val tick = k.items.count { it.second.stav != Stav.Ide && it.second.vlastne.je }
+            val n = k.items.size
+            val state = when {
+                ide == 0 && tick == 0 -> if (k.items.any { it.second.stav != Stav.Nic }) "Nejde ti" else "Ešte si nepísal"
+                tick == 0 -> "Ide ti $ide z $n"
+                ide == 0 -> "Odškrtnuté $tick z $n"
+                else -> "Ide ti $ide z $n · odškrtnuté $tick"
+            }
+            val tone = when {
+                ide == n -> Tone.Good
+                k.items.any { it.second.stav == Stav.Nejde } && ide + tick == 0 -> Tone.Weak
+                ide + tick > 0 || k.items.any { it.second.stav != Stav.Nic } -> Tone.Partly
+                else -> Tone.Open
+            }
+            return@map PartRow(k, title, state, tone, route, items, writes)
+        }
+        val tickable = k.measured != Measured.NotLectured
         val (state, tone) = when {
             k.measured == Measured.NotLectured -> "Ešte nebolo na prednáške" to Tone.Absent
-            // what the app has to read (a theorem's statement) is not measured, and is not missing either
-            k.measured == Measured.Unmeasured -> (if (items.isEmpty()) "Appka to zatiaľ nemá" else null) to Tone.Absent
-            sc == null -> (if (k.gen != null && !writes) "Ešte si nepočítal" else "Ešte si nepísal") to Tone.Open
-            sc.weak -> "Nejde ti" to Tone.Weak
-            // a kind of several definitions or proofs goes only once each of them was written
-            sc.mean >= 0.8 && k.keys.filter { !it.startsWith("gen:") }.all { key -> store.tried(key) || cardEvidence(store, key).isNotEmpty() } -> "Ide ti" to Tone.Good
-            else -> "Čiastočne" to Tone.Partly
+            // what the app has nothing of and nothing was solved: said so, still his to tick off
+            k.measured == Measured.Unmeasured && !p.nieco -> (if (items.isEmpty()) "Appka to zatiaľ nemá" else null) to Tone.Absent
+            else -> stavRiadku(p, pise = writes) to p.stav.tone()
         }
-        PartRow(k, title, state, tone, route, items, writes)
+        PartRow(k, title, state, tone, route, items, writes, naposledy(p), k.ref.takeIf { tickable && !writes })
     }
 }
 
@@ -224,7 +246,7 @@ fun TestProblemScreen(store: Store, n: Int, onClose: () -> Unit, onRoute: (Strin
             SourceCard(sample.first.name) { ProblemBlocks(sample.second, null) }
         }
         Spacer(Modifier.height(20.dp))
-        Parts(rows, course, cards, n, onRoute)
+        Parts(rows, store, course, cards, n, onRoute)
         Spacer(Modifier.height(10.dp))
         Quiet("Všetky typy príkladov", { onRoute("cvicenia") }, color = c.lesson.text)
         Spacer(Modifier.height(12.dp))
@@ -249,7 +271,7 @@ private const val SmallPart = 0.5
  * the points in one column. The cards of the problem's items close the group written from memory.
  */
 @Composable
-private fun Parts(rows: List<PartRow>, course: Course, cards: Int, n: Int, onRoute: (String) -> Unit) {
+private fun Parts(rows: List<PartRow>, store: Store, course: Course, cards: Int, n: Int, onRoute: (String) -> Unit) {
     val c = T.c
     PartsHead(course)
     val (writes, computes) = rows.partition { it.writes }
@@ -262,10 +284,10 @@ private fun Parts(rows: List<PartRow>, course: Course, cards: Int, n: Int, onRou
         }
         val big = if (g.size > 6) g.filterIndexed { i, r -> i < 5 || r.k.kind.pts >= SmallPart } else g
         val small = g - big.toSet()
-        big.forEach { PartRowView(it, onRoute) }
+        big.forEach { PartRowView(it, store, onRoute) }
         if (small.isNotEmpty()) {
             val sum = small.sumOf { it.k.kind.pts }
-            Unfold("Ďalších ${small.size}, spolu ≈ ${pointsText(sum)} b", "parts-$n-$name", color = c.ink2) { small.forEach { PartRowView(it, onRoute) } }
+            Unfold("Ďalších ${small.size}, spolu ≈ ${pointsText(sum)} b", "parts-$n-$name", color = c.ink2) { small.forEach { PartRowView(it, store, onRoute) } }
         }
         if (g === writes && cards > 0) CardsLink(cards) { onRoute("karticky:priklad:$n") }
     }
@@ -285,12 +307,15 @@ private fun CardsLink(n: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PartRowView(r: PartRow, onRoute: (String) -> Unit) {
+private fun PartRowView(r: PartRow, store: Store, onRoute: (String) -> Unit) {
     val c = T.c
     val on = r.route != null
+    var why by remember { mutableStateOf(false) }
+    // the state opens what it stands on; a part written item by item shows that in its list instead
+    val explains = r.tick != null
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (on) Modifier.clickable(role = Role.Button) { onRoute(r.route!!) } else Modifier)
-            .heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (on) Modifier.clickable(role = Role.Button) { onRoute(r.route!!) } else if (explains) Modifier.clickable(role = Role.Button) { why = true } else Modifier)
+            .heightIn(min = 48.dp).padding(start = 2.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         // the mark sits on the first line of the title, at any font
@@ -298,31 +323,36 @@ private fun PartRowView(r: PartRow, onRoute: (String) -> Unit) {
         val line = with(density) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
         // from 150 % the points open the line under the title, so the title keeps the width
         val big = density.fontScale >= 1.5f
-        val pts = "≈\u00A0${pointsText(r.k.kind.pts)}\u00A0b"
+        val pts = "≈ ${pointsText(r.k.kind.pts)} b"
         Box(Modifier.height(line).width(22.dp), contentAlignment = Alignment.CenterStart) { ToneMark(r.tone) }
         Column(Modifier.weight(1f)) {
             Rich(r.title, style = MaterialTheme.typography.bodyLarge, color = if (on) c.ink else c.ink2)
             // the items by name when two fit, else counted (a definitions row always counts: there are many)
             val what = if (r.items.isEmpty()) null else if (r.items.size <= 2 && r.k.kind.kind != "definition" && density.fontScale < 1.5f) r.items.joinToString(" · ", transform = ::itemName) else itemsCount(r.items)
-            // the state in its colour, then what it asks, one line that wraps as words; item names with math go under it
-            // (the typesetter draws them, a coloured span cannot hold them)
+            // the state in its colour, then the newest solution or what it asks, one line that wraps as words; item names
+            // with math go under it (the typesetter draws them, a coloured span cannot hold them). A tap on it opens what
+            // the state stands on.
             val ink = toneInk(r.tone)
             val math = what != null && ('§' in what || '$' in what)
-            val head = listOfNotNull(if (big) pts else null, r.state, if (math) null else what)
+            val head = listOfNotNull(if (big) pts else null, r.state, r.last, if (math) null else what)
             if (head.isNotEmpty()) Text(androidx.compose.ui.text.buildAnnotatedString {
                 head.forEachIndexed { i, t ->
                     if (i > 0) append(" · ")
                     if (t == r.state) withStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = FontWeight.SemiBold)) { append(t) } else append(t)
                 }
-            }, style = MaterialTheme.typography.bodySmall, color = c.ink2)
+            }, if (explains) Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClickLabel = "Z čoho to je") { why = true }.padding(vertical = 4.dp) else Modifier,
+                style = MaterialTheme.typography.bodySmall, color = c.ink2)
             if (math) Rich(what!!, style = MaterialTheme.typography.bodySmall, color = c.ink2)
         }
         if (!big) {
             Spacer(Modifier.width(8.dp))
             Text(pts, Modifier.widthIn(min = 52.dp), style = MaterialTheme.typography.bodyMedium, color = c.ink, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
-        Box(Modifier.width(22.dp), contentAlignment = Alignment.CenterEnd) { if (on) Icon24(Res.drawable.ic_chevron, tint = c.ink3, modifier = Modifier.size(18.dp)) }
+        // his own tick, apart from the app's mark on the left; a part opened item by item keeps its chevron
+        if (r.tick != null) Box(Modifier.offset(y = (-12).dp)) { TickBox(r.k.ticked, r.title) { store.tick(r.tick, !r.k.ticked) } }
+        else Box(Modifier.width(22.dp), contentAlignment = Alignment.CenterEnd) { if (on) Icon24(Res.drawable.ic_chevron, tint = c.ink3, modifier = Modifier.size(18.dp)) }
     }
+    if (why && r.tick != null) DokazySheet(r.title, r.k.pokrok, r.writes, onTick = { store.tick(r.tick, !r.k.ticked) }) { why = false }
 }
 
 /** "3", "1,5", "0,5": points of a kind, to half a point. */

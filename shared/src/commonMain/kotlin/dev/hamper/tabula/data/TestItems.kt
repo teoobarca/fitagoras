@@ -71,20 +71,6 @@ fun problemCards(p: ProblemShape, course: Course, states: Map<String, CardState>
     return cardsInFull(verbatim, states, today) + cardsInFull(rest, states, today)
 }
 
-/** How a definition or proof went when written from memory: never, the last time wrong, mastered, or in between. */
-enum class Written { Never, Wrong, Partly, Mastered }
-
-fun written(route: String, store: Store): Written? {
-    if (!route.startsWith("concept:") && !route.startsWith("proof:")) return null
-    val h = store.history(route)
-    return when {
-        h.isEmpty() -> Written.Never
-        store.mastered(route) -> Written.Mastered
-        !h.last().ok -> Written.Wrong
-        else -> Written.Partly
-    }
-}
-
 /** How many of an item's cards were last answered "Viem", of how many it has. */
 fun cardsKnown(cards: List<StudyCard>, states: Map<String, CardState>): Int = cards.count { (states[it.id]?.step ?: 0) > 0 }
 

@@ -342,7 +342,7 @@ class CardsTest {
         val c = cards.first { it.ref == "Definice 6.1" }
         store.cardAnswered(c.id, true, LocalDate.of(2026, 11, 28))
         assertTrue("a card is not an attempt", store.attempts.isEmpty())
-        assertTrue("a card never masters its definition", !store.mastered("concept:dml-tc-delitelnost"))
+        assertEquals("a card never measures its definition", Stav.Nic, Zaznam.z(store, Dml, "dml-pisomka2").kluc("concept:dml-tc-delitelnost").stav)
         kotlinx.coroutines.delay(300)
         val again = Store(file)
         assertEquals(store.cards.toMap(), again.cards.toMap())

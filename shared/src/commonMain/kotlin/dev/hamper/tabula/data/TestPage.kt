@@ -142,7 +142,7 @@ val TestTopicsByExam: Map<String, TestTopics> by lazy {
 }
 
 /** How far the student is with a topic: everything it asks done without help, something tried, or nothing yet. */
-enum class TopicState(val label: String) { Done("zvládnuté bez pomoci"), Started("rozrobené"), New("nezačaté") }
+enum class TopicState(val label: String) { Done("ide ti"), Started("rozrobené"), New("nezačaté") }
 
 private val skillById: Map<String, Skill> by lazy { runCatching { CoverageRegister.load().skills.associateBy { it.id } }.getOrDefault(emptyMap()) }
 
@@ -167,9 +167,11 @@ private fun gradedKey(route: String): String? {
 fun topicState(t: TestTopic, store: Store, course: Course = store.course): TopicState {
     val routes = topicRoutes(t, course)
     val keys = routes.mapNotNull(::gradedKey).distinct()
-    // what counts: the definitions, proofs and problem types
-    if (keys.isNotEmpty() && keys.all { store.mastered(it) }) return TopicState.Done
-    return if (keys.any { store.tried(it) }) TopicState.Started else TopicState.New
+    // what counts: the definitions, proofs and problem types, each as data/Pokrok.kt says it goes
+    val z = Zaznam.z(store, course)
+    val ps = keys.map { z.kluc(it) }
+    if (ps.isNotEmpty() && ps.all { it.stav == Stav.Ide }) return TopicState.Done
+    return if (ps.any { it.dokazy.isNotEmpty() }) TopicState.Started else TopicState.New
 }
 
 /** A route of a topic as a tappable label: a definition, a theorem, a proof, a problem type. */
@@ -194,7 +196,8 @@ fun routeState(route: String, store: Store): TopicState? {
     return when (kind) {
         "concept", "proof", "gen" -> {
             val key = if (kind == "gen") "gen:" + (TemplateOf[id] ?: id) else route
-            when { store.mastered(key) -> TopicState.Done; store.tried(key) -> TopicState.Started; else -> TopicState.New }
+            val p = Zaznam.z(store).kluc(key)
+            when { p.stav == Stav.Ide -> TopicState.Done; p.dokazy.isNotEmpty() -> TopicState.Started; else -> TopicState.New }
         }
         // a written paper says its points instead (mockNote): one sitting is not "done without help"
         "mock" -> if (store.mocks.any { it.paper == id }) null else TopicState.New

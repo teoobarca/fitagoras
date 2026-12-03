@@ -75,16 +75,18 @@ fun ExerciseView(
     val tutor = dev.hamper.tabula.tutor.LocalTutor.current
     val maRubriku = remember(ex) { celeRiesenieV(dev.hamper.tabula.data.courseOfRoute("gen:${ex.template}")?.id ?: if (ex.template.startsWith("dml")) "dml" else "la1", ex.template) }
     var typed by remember(nav, ex) { mutableStateOf(!naPapier || tutor == null || !maRubriku || nav?.get("ex.cesta") == "typ" || nav?.get("ex.answers")?.let(::decodeAnswers)?.isNotEmpty() == true) }
+    // the problem's one answer in the record, whichever way it is solved (screens/Steps.kt, JednaOdpoved)
+    val odpoved = rememberOdpoved(ex)
     CompositionLocalProvider(LocalStepNav provides nav) {
-        if (!typed) CelyPriklad(ex, solo, frame, doneLabel, onNew, heading, onScore, onTyped = { typed = true; nav?.put("ex.cesta", "typ") }, onDone = onDone)
-        else ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onScore, onDone)
+        if (!typed) CelyPriklad(ex, solo, frame, doneLabel, onNew, heading, onScore, onTyped = { typed = true; nav?.put("ex.cesta", "typ") }, odpoved = odpoved, onDone = onDone)
+        else ExerciseBody(ex, solo, frame, doneLabel, onNew, firstTime, onKnow, heading, onScore, odpoved, onDone)
     }
 }
 
 @Composable
 private fun ExerciseBody(
     ex: Exercise, solo: Boolean, frame: Frame, doneLabel: String, onNew: ((ok: Boolean, aided: Boolean) -> Unit)?, firstTime: Boolean,
-    onKnow: (() -> Unit)?, heading: String?, onScore: (Double?) -> Unit, onDone: (ok: Boolean, aided: Boolean) -> Unit,
+    onKnow: (() -> Unit)?, heading: String?, onScore0: (Double?) -> Unit, odpoved: JednaOdpoved, onDone: (ok: Boolean, aided: Boolean) -> Unit,
 ) {
     val c = T.c
     val hx = rememberHaptics()
@@ -115,6 +117,14 @@ private fun ExerciseBody(
     // only when it gets done here, not when a finished one is shown again (back to the step)
     val doneBefore = remember(ex) { finished }
     LaunchedEffect(finished) { if (finished && !doneBefore && ex.parts.size > 1) { kotlinx.coroutines.delay(450); hx.stepDone() } }
+    // a scored proof on paper: the share of its points the tutor found (data/Estimate.kt, paperShare)
+    var score by remember(ex) { mutableStateOf<Double?>(null) }
+    val onScore: (Double?) -> Unit = { score = it; onScore0(it) }
+    // recorded as soon as it has a result: every part answered, or "Neviem" (closing the problem after loses nothing)
+    LaunchedEffect(finished, gaveUp, score) {
+        if (doneBefore && !odpoved.zapisana) return@LaunchedEffect
+        if (finished || gaveUp) odpoved.zapis(!wrongEver && !gaveUp, aided || gaveUp, score, dev.hamper.tabula.state.Via.Typed)
+    }
     val current = if (!finished) remember(ex, part) { ex.parts[part](answers.toList()) } else null
     // input state of the current part
     val fields = remember(ex, part) { mutableStateListOf<String>().apply { (current?.answer as? Answer.Numbers)?.labels?.forEach { add("") } } }
@@ -166,7 +176,7 @@ private fun ExerciseBody(
             footer = {
                 when {
                     gaveUp && !finished -> {
-                        Verdict("Pozri si postup a riešenie.", "Neráta sa to ako zvládnuté, príde to znova.", false)
+                        Verdict("Pozri si postup a riešenie.", "Ráta sa to ako nevyriešené.", false)
                         AskTutorLine(miestoTutora)
                         if (onNew != null) ButtonRow {
                             Second("Nové čísla", { onNew(false, true) })
@@ -175,7 +185,7 @@ private fun ExerciseBody(
                     }
                     finished -> {
                         Verdict(if (!wrongEver && !aided) "Celé správne." else if (!wrongEver) "Správne, s pomocou." else "Hotovo, s chybou.",
-                            if (aided) "S nápovedou alebo riešením sa to neráta ako zvládnuté. Príde to znova." else if (wrongEver) "Príde to znova." else "Bez pomoci, takto sa to ráta.", !wrongEver, cheer = !wrongEver && !aided)
+                            if (aided && wrongEver) "Ráta sa to ako nevyriešené." else if (aided || wrongEver) "Ráta sa to ako Čiastočne." else "Bez pomoci: ráta sa to ako Ide ti.", !wrongEver, cheer = !wrongEver && !aided)
                         if (onNew != null) ButtonRow {
                             Second("Nové čísla", { onNew(!wrongEver, aided) })
                             Cta(doneLabel, { onDone(!wrongEver, aided) })

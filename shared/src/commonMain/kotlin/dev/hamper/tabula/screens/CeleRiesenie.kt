@@ -56,12 +56,24 @@ class CeleKontrola {
     var opakovanie by mutableStateOf(false)
     private var spocitane = false
     private var job: Job? = null
+    /** Who records the verdict: called with it once it is there, and again when the student takes a deduction back. */
+    private var poHodnoteni: (HodnotenieCele) -> Unit = {}
     val bezi: Boolean get() = stav != null
+
+    /** "Zle prečítané" on a deduction, or back: the verdict and what it recorded follow at once. */
+    fun prepni(s: StrhNaPapieri) {
+        val h = hodnotenie?.takeIf { !bezi && !it.necitatelne } ?: return
+        val n = h.prepni(s)
+        if (n === h) return
+        hodnotenie = n
+        poHodnoteni(n)
+    }
 
     /** [pisomka]: graded after a timed test is handed in (its own setting, [Nastavenie.pisomka]). */
     fun spusti(sluzba: TutorSluzba, scope: CoroutineScope, uloha: () -> UlohaCela, f: List<ByteArray>, store: dev.hamper.tabula.state.Store?, pisomka: Boolean = false, onHotovo: (HodnotenieCele) -> Unit = {}) {
         job?.cancel()
         if (hodnotenie?.necitatelne == false) opakovanie = true
+        poHodnoteni = onHotovo
         fotky = f; hodnotenie = null; priebezne = null; chyba = null; stav = "Čítam papier"; poPrihlaseni = false
         job = scope.launch {
             try {
@@ -161,7 +173,7 @@ fun CeleStav(k: CeleKontrola, otvorFotak: (() -> Unit)? = null, znova: () -> Uni
         }
         // one place from the first state to the verdict: the photos stay, the marks and the points come onto them
         // no retake while a check runs: it would start a second one over the first
-        k.bezi || h != null -> VerdiktNaPapieri(if (k.bezi) k.priebezne else h, k.fotky, k.stav.takeIf { k.bezi }, k.opakovane, otvorFotak.takeIf { !k.bezi })
+        k.bezi || h != null -> VerdiktNaPapieri(if (k.bezi) k.priebezne else h, k.fotky, k.stav.takeIf { k.bezi }, k.opakovane, otvorFotak.takeIf { !k.bezi }, onPrepni = if (k.bezi) null else k::prepni)
     }
 }
 
@@ -174,7 +186,7 @@ private fun minus(b: Int) = "−$b"
  * the app recomputed, and on demand what Pytagoras read. [h] null or still being found while [stav] says what runs.
  */
 @Composable
-fun VerdiktNaPapieri(h: HodnotenieCele?, fotky: List<ByteArray>, stav: String?, opakovane: Map<String, Int>, otvorFotak: (() -> Unit)? = null) {
+fun VerdiktNaPapieri(h: HodnotenieCele?, fotky: List<ByteArray>, stav: String?, opakovane: Map<String, Int>, otvorFotak: (() -> Unit)? = null, onPrepni: ((StrhNaPapieri) -> Unit)? = null) {
     val c = T.c
     val still = calm()
     var otvorena by remember { mutableStateOf<StrhNaPapieri?>(null) }
@@ -197,6 +209,7 @@ fun VerdiktNaPapieri(h: HodnotenieCele?, fotky: List<ByteArray>, stav: String?, 
                 Spacer(Modifier.height(2.dp))
                 CompositionLocalProvider(LocalNabehSlov provides (zivo && !still)) { Rich(vysaditelne(zobraz), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
             }
+            if (h.vratene > 0) Text("Z toho ${pocet(h.vratene, "bod", "body", "bodov")} si vrátil: zle prečítané.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
             if (h.ciastocne) Text("Časť papiera sa nedala prečítať; hodnotí sa, čo prečítať šlo.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
             Spacer(Modifier.height(14.dp))
         }
@@ -220,7 +233,11 @@ fun VerdiktNaPapieri(h: HodnotenieCele?, fotky: List<ByteArray>, stav: String?, 
                 style = MaterialTheme.typography.bodySmall, color = c.ink3)
         }
     }
-    otvorena?.let { s -> if (h != null) StrhDetail(h, s, cislo(s), opakovane[s.strh.id] ?: 0, onOpytaj = { otvorena = null; opytaj = s }) { otvorena = null } }
+    otvorena?.let { s0 ->
+        // the deduction as the verdict has it now (taken back or not)
+        val s = h?.riadky?.flatMap { it.strhy }?.firstOrNull { it.strh.id == s0.strh.id && it.kde == s0.kde && it.preco == s0.preco } ?: s0
+        if (h != null) StrhDetail(h, s, cislo(s), opakovane[s.strh.id] ?: 0, onOpytaj = { otvorena = null; opytaj = s }, onPrepni = onPrepni?.takeIf { s.zrusil || h.zrusitelny(s) }?.let { f -> { f(s) } }) { otvorena = null }
+    }
     opytaj?.let { s -> if (h != null) TutorPanelDialog({ miestoStrhu(h, s) }, onZavri = { opytaj = null }) }
 }
 
@@ -241,9 +258,13 @@ private fun BodyPoRiadkoch(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, op
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onStrh(s) }.padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
                 CisloZnacky(cislo(s), Modifier.padding(top = 1.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(minus(s.body), style = MaterialTheme.typography.titleSmall, color = c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 24.dp))
+                // taken back by the student: its points shown as his again, the rest of the deduction quiet
+                Text(if (s.zrusil) "+${s.body}" else minus(s.body), style = MaterialTheme.typography.titleSmall, color = if (s.zrusil) c.ink2 else c.badInk, softWrap = false, modifier = Modifier.widthIn(min = 24.dp))
                 Spacer(Modifier.width(4.dp))
-                Column(Modifier.weight(1f)) {
+                if (s.zrusil) Column(Modifier.weight(1f)) {
+                    Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough), color = c.ink2)
+                    Text("Zle prečítané, opravil si ty.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                } else Column(Modifier.weight(1f)) {
                     Rich(s.strh.co, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = c.ink)
                     if (s.preco.isNotBlank()) Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                     opravaAppky(h, s)?.let { Rich(it, style = MaterialTheme.typography.bodyMedium, color = c.ink2) }
@@ -342,7 +363,7 @@ private fun CoPrecital(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, otvorF
 /** One deduction, opened from its mark or its line: points, what, why, what was read there, the rule's source, a question. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKrat: Int, onOpytaj: () -> Unit, onZavri: () -> Unit) {
+private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKrat: Int, onOpytaj: () -> Unit, onPrepni: (() -> Unit)? = null, onZavri: () -> Unit) {
     val c = T.c
     var zdroj by remember { mutableStateOf(false) }
     androidx.compose.material3.ModalBottomSheet(onZavri, sheetState = androidx.compose.material3.rememberModalBottomSheetState(true), containerColor = c.card, contentColor = c.ink, sheetMaxWidth = AppWidth) {
@@ -351,7 +372,19 @@ private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKr
                 if (cislo != null) { CisloZnacky(cislo, Modifier.padding(top = 3.dp)); Spacer(Modifier.width(8.dp)) }
                 Rich(s.strh.co, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = c.ink)
                 Spacer(Modifier.width(10.dp))
-                Text("${minus(s.body)} b", style = MaterialTheme.typography.titleMedium, color = c.badInk, softWrap = false)
+                Text(if (s.zrusil) "+${s.body} b" else "${minus(s.body)} b", style = MaterialTheme.typography.titleMedium, color = if (s.zrusil) c.ink2 else c.badInk, softWrap = false)
+            }
+            // "it is on my paper, it was misread": one tap gives the points back as the student's own correction; what
+            // the app recomputed itself is not his to take back (a retake or the typed value is)
+            if (onPrepni != null) {
+                Spacer(Modifier.height(8.dp))
+                if (s.zrusil) {
+                    Text("Vrátil si to: na papieri to máš, Pytagoras zle prečítal.", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
+                    Quiet("Strhnúť znova", onPrepni, color = c.lesson.text)
+                } else Second("Na papieri to mám, zle prečítané", onPrepni)
+            } else if (!s.zrusil && !h.zrusitelny(s)) {
+                Spacer(Modifier.height(6.dp))
+                Text("Toto prepočítala appka. Ak je na papieri iné číslo, odfoť znova.", style = MaterialTheme.typography.bodySmall, color = c.ink2)
             }
             if (s.preco.isNotBlank()) { Spacer(Modifier.height(6.dp)); Rich(vysaditelne(s.preco), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
             opravaAppky(h, s)?.let { Spacer(Modifier.height(4.dp)); Rich(it, style = MaterialTheme.typography.bodyLarge, color = c.ink) }
@@ -410,7 +443,7 @@ private fun opakovaneSlovom(n: Int) = when (n) { 2 -> "Druhýkrát"; 3 -> "Tret�
 @Composable
 fun CelyPriklad(
     ex: Exercise, solo: Boolean, frame: Frame, doneLabel: String, onNew: ((ok: Boolean, aided: Boolean) -> Unit)?, heading: String?,
-    onScore: (Double?) -> Unit, onTyped: () -> Unit, otvorFotak: Boolean = false, onDone: (ok: Boolean, aided: Boolean) -> Unit,
+    onScore: (Double?) -> Unit, onTyped: () -> Unit, otvorFotak: Boolean = false, odpoved: JednaOdpoved? = null, onDone: (ok: Boolean, aided: Boolean) -> Unit,
 ) {
     val c = T.c
     val sluzba = LocalTutor.current
@@ -420,7 +453,8 @@ fun CelyPriklad(
     val uloha = remember(ex) { lazy { ulohaCela(ex, kurz) } }
     val miesto: () -> MiestoAppky = { miesto(ex, emptyList(), null, null, kurz) }
     val store = LocalStore.current
-    fun spusti(f: List<ByteArray>) { if (sluzba != null) k.spusti(sluzba, scope, { uloha.value }, f, store) { h -> if (!h.necitatelne) onScore(h.body.toDouble() / h.max.coerceAtLeast(1)) } }
+    // the verdict is the problem's answer at once, and again after a deduction taken back (screens/Steps.kt, JednaOdpoved)
+    fun spusti(f: List<ByteArray>) { if (sluzba != null) { val retake = k.hodnotenie?.necitatelne == false || k.opakovanie; k.spusti(sluzba, scope, { uloha.value }, f, store) { h -> if (!h.necitatelne) { onScore(h.body.toDouble() / h.max.coerceAtLeast(1)); odpoved?.zapis(h, retake) } } } }
     val h = k.hodnotenie
     val hotovo = h != null && !h.necitatelne
     CompositionLocalProvider(LocalHue provides c.gem, LocalTutorMiesto provides miesto) {
@@ -643,14 +677,13 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
     val kurz = paperCourse(paper.id).id
     val nazov = "${paper.name}, príklad ${p.n}"
     val uloha = remember(paper.id, p.n) { lazy { ulohaCela(nazov, p, kurz) } }
-    fun spusti(f: List<ByteArray>) { if (sluzba != null) k.spusti(sluzba, scope, { uloha.value }, f, store) }
+    // the problem's one answer, recorded with its verdict and said again after a deduction taken back (JednaOdpoved)
+    val odpoved = remember(paper.id, p.n) { JednaOdpoved(store, "paper:${paper.id}:${p.n}") { k.hodnotenie?.let { h -> dev.hamper.tabula.state.Mistake("paper:${paper.id}:${p.n}", nazov, "Na papieri ${h.body} z ${h.max} b", "paper:${paper.id}:${p.n}", dev.hamper.tabula.compat.currentTimeMillis()) } } }
+    fun spusti(f: List<ByteArray>) { if (sluzba != null) { val retake = k.hodnotenie?.necitatelne == false || k.opakovanie; k.spusti(sluzba, scope, { uloha.value }, f, store) { h -> odpoved.zapis(h, retake) } } }
     val h = k.hodnotenie
     val hotovo = h != null && !h.necitatelne
-    fun zapis(h: HodnotenieCele) = store.record("paper:${paper.id}:${p.n}", h.plne, k.opakovanie,
-        dev.hamper.tabula.state.Mistake("paper:${paper.id}:${p.n}", nazov, "Na papieri ${h.body} z ${h.max} b", "paper:${paper.id}:${p.n}", dev.hamper.tabula.compat.currentTimeMillis()),
-        got = h.body.toDouble() / h.max.coerceAtLeast(1))
     // back keeps a graded paper (as "Hotovo"); before a verdict it goes to the self-check's start, the timer screen
-    dev.hamper.tabula.compat.BackHandler { if (hotovo) { zapis(h!!); onClose() } else onSelf() }
+    dev.hamper.tabula.compat.BackHandler { if (hotovo) onClose() else onSelf() }
     CompositionLocalProvider(LocalTutorMiesto provides { miesto(nazov, p.units.first(), kurz, p.text, p) }) {
         OdfotCele(::spusti, hned = true) { otvor ->
             StepFrame(0, 0, onClose, closeLabel = "Zavrieť príklad", trailing = { ReportButton { onReport("paper:${paper.id}:${p.n}") } },
@@ -659,7 +692,7 @@ fun NaCasZFotky(paper: dev.hamper.tabula.data.TestPaper, p: dev.hamper.tabula.da
                     when {
                         hotovo -> ButtonRow {
                             Second("Odfotiť znova", otvor, icon = Res.drawable.ic_camera)
-                            Cta("Hotovo", { zapis(h!!); onClose() })
+                            Cta("Hotovo", onClose)
                         }
                         k.bezi -> Quiet("Skontrolovať sám", onSelf, color = c.ink2)
                         else -> ButtonRow {

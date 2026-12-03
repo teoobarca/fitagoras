@@ -27,7 +27,7 @@ class EstimateTest {
         attempts += Attempt(typeKey(gen), at, ok, aided)
     }
 
-    private fun estimate(store: Store, course: Course, exam: String) = testEstimate(store, course, t0 + day, testShape(exam))!!
+    private fun estimate(store: Store, course: Course, exam: String) = testEstimate(store, course, exam)!!
 
     private val tests = listOf(Dml to "dml-pisomka2", La1 to "la1-skuska")
 
@@ -45,16 +45,18 @@ class EstimateTest {
     }
 
     @Test
-    fun definitionCardsCountAsTheStudentsWordUntilSomethingIsWritten() {
+    fun definitionCardsAreTheStudentsWordUntilSomethingIsWritten() {
         val s = fresh()
-        val card = CardDeck.all.first { (it.kind == CardKind.Whole || it.kind == CardKind.Fill) && it.link?.startsWith("concept:") == true }
+        val card = CardDeck.all.first { (it.kind == CardKind.Whole || it.kind == CardKind.Fill) && it.link?.startsWith("concept:") == true && it.course == "dml" }
         val key = card.link!!
-        s.cards[card.id] = CardState(2, dev.hamper.tabula.compat.time.LocalDate.parse("2026-12-01"), dev.hamper.tabula.compat.time.LocalDate.parse("2026-11-20"))
-        val known = typeScore(cardEvidence(s, key) + s.history(key))!!.mean
-        assertTrue(known > 0.6 && known < 0.9, "a card marked Viem: $known, never full")
+        itemCards(key, offeredCards(Dml)).forEach { s.cards[it.id] = CardState(2, dev.hamper.tabula.compat.time.LocalDate.parse("2026-12-01"), dev.hamper.tabula.compat.time.LocalDate.parse("2026-11-20")) }
+        val known = Zaznam.z(s, Dml, "dml-pisomka2").kluc(key)
+        assertTrue(known.lenVlastne && known.vlastne.karticky && known.stav == Stav.Nic, "every card marked Viem: his word, not measured")
         repeat(2) { s.attempts += Attempt(key, t0 + it, false, false) }
-        val written = typeScore(cardEvidence(s, key) + s.history(key))!!.mean
-        assertTrue(written < 0.4, "written wrong twice outweighs the card: $written")
+        s.save()
+        val written = Zaznam.z(s, Dml, "dml-pisomka2").kluc(key)
+        assertEquals(Stav.Nejde, written.stav, "written wrong twice: measured, the cards stay his word beside it")
+        assertTrue(written.vlastne.karticky)
     }
 
     @Test
@@ -81,7 +83,7 @@ class EstimateTest {
             // three right answers do not make a full test: the types never tried keep the range open and the number below the top
             assertTrue(e.est < e.total * 0.85, "$exam: ${e.est} of ${e.total} after one problem each")
             assertTrue(!e.sure, "$exam: after the warm-up it is a range (${e.lo}–${e.hi})")
-            assertTrue(e.untriedTypes > 0)
+            assertTrue(e.counted.any { it.untried != null })
             // and not zero either: the untried types count as half of what went well
             assertTrue(e.est > e.total * 0.3, "$exam: ${e.est} of ${e.total}")
         }
@@ -98,8 +100,9 @@ class EstimateTest {
             val warm = fresh().also { w -> warmUp(estimate(w, course, exam)).forEach { w.answer(it.gen, ok = true) } }.let { estimate(it, course, exam) }
             assertTrue(e.est > warm.est, "$exam: ${e.est} after every type twice, ${warm.est} after the warm-up")
             assertTrue(e.hi - e.lo < warm.hi - warm.lo, "$exam: the range narrows (${e.lo}–${e.hi} against ${warm.lo}–${warm.hi})")
-            assertEquals(0, e.untriedTypes)
-            assertTrue(e.est >= e.total * 0.8, "$exam: ${e.est} of ${e.total}")
+            assertTrue(e.counted.all { it.untried == null })
+            // LA1's exam: about a third of it has no problem type in the app, and what nothing measured counts as half
+            assertTrue(e.est >= e.total * (if (exam == "dml-pisomka2") 0.8 else 0.7), "$exam: ${e.est} of ${e.total}")
             // the right answers keep coming: one number in the end
             repeat(6) { keys.forEach { k -> s.attempts += Attempt(k, t0 + s.attempts.size * 60_000L, true, false) } }
             val many = estimate(s, course, exam)
@@ -127,21 +130,18 @@ class EstimateTest {
         warmUp(e0).forEach { s.answer(it.gen, ok = true) }
         val g = warmUp(e0).first().gen
         val before = estimate(s, Dml, "dml-pisomka2").est
-        s.answer(g, ok = false, aided = true); s.answer(g, ok = false)
+        s.answer(g, ok = false, aided = true); s.answer(g, ok = false, aided = true)
         val low = estimate(s, Dml, "dml-pisomka2")
         assertTrue(low.est < before, "two mistakes lower it: ${low.est} < $before")
         assertEquals(typeKey(g), low.problems.first { p -> p.kinds.any { it.gen == g } }.weak?.keys?.first(), "the problem names it as the one that does not go")
-        s.answer(g, ok = true); s.answer(g, ok = true)
+        s.answer(g, ok = true)
         val back = estimate(s, Dml, "dml-pisomka2")
-        assertTrue(back.est > low.est, "two right answers after them raise it: ${back.est} > ${low.est}")
+        assertTrue(back.est > low.est, "one clean solution after them raises it: ${back.est} > ${low.est}")
         assertNull(back.problems.first { p -> p.kinds.any { it.gen == g } }.weak, "and it no longer does not go")
-        // one mistake after many right answers does not throw a type away
-        repeat(4) { s.answer(g, ok = true) }
-        val good = typeScore(s.history(typeKey(g)))!!.mean
-        s.answer(g, ok = false)
-        val slip = typeScore(s.history(typeKey(g)))!!.mean
-        assertTrue(slip > 0.5 && slip < good, "one slip: $slip, before $good")
-        assertTrue(!typeScore(s.history(typeKey(g)))!!.weak, "one slip after many right answers is not \"Nejde ti\"")
+        // one mistake after a clean solution does not throw a type away
+        s.answer(g, ok = false, aided = true)
+        val k = estimate(s, Dml, "dml-pisomka2").problems.flatMap { it.kinds }.first { it.gen == g }
+        assertEquals(Stav.Ciastocne, k.pokrok.stav, "one slip after a clean one is not \"Nejde ti\"")
     }
 
     @Test
@@ -150,7 +150,7 @@ class EstimateTest {
         warmUp(estimate(s, Dml, "dml-pisomka2")).forEach { s.answer(it.gen, ok = true) }
         val e = estimate(s, Dml, "dml-pisomka2")
         val next = assertNotNull(nextType(e))
-        assertTrue(e.counted.flatMap { it.kinds }.first { it.gen == next.gen }.score == null, "after the warm-up the next is a type never tried: ${next.name}")
+        assertTrue(e.counted.flatMap { it.kinds }.first { it.gen == next.gen }.pokrok.stav == Stav.Nic, "after the warm-up the next is a type never tried: ${next.name}")
         val again = assertNotNull(nextType(e, skip = typeKey(next.gen)))
         assertTrue(typeKey(again.gen) != typeKey(next.gen))
         // a type that went wrong costs the most points of its problem
@@ -166,20 +166,23 @@ class EstimateTest {
         val s = fresh()
         warmUp(estimate(s, Dml, "dml-pisomka2")).forEach { s.answer(it.gen, ok = true) }
         val before = estimate(s, Dml, "dml-pisomka2")
-        val paper = Dml.papersFor(Dml.exams.first { it.id == "dml-pisomka2" }).first { !it.generated }
-        // a paper with new numbers is not the test's problem by problem (LA1 assembles it by chapter): it does not count
-        val generated = Dml.generatedPaper(3)
-        s.attempts += Attempt("paper:${generated.id}:1", t0, false, false, got = 0.0)
-        assertEquals(before.counted.first { it.n == 1 }.mean, estimate(s, Dml, "dml-pisomka2").counted.first { it.n == 1 }.mean)
-        s.attempts += Attempt("paper:${paper.id}:1", t0, false, false, got = 0.2)
+        val paper = Dml.papersFor(Dml.exams.first { it.id == "dml-pisomka2" }).first { !it.generated && testShape("dml-pisomka2")!!.first { s -> s.n == 1 }.papers.keys.any { k -> k.startsWith(it.id + ":") } }
+        s.attempts += Attempt("paper:${paper.id}:1", t0 + day, false, false, got = 0.2)
         val after = estimate(s, Dml, "dml-pisomka2")
         assertTrue(after.counted.first { it.n == 1 }.mean!! < before.counted.first { it.n == 1 }.mean!!, "2 of 10 on paper pulls problem 1 down")
+        // a paper with new numbers counts too, for its problem's type
+        val generated = Dml.generatedPaper(3)
+        val t = generated.problems.first().ex?.template
+        if (t != null) {
+            s.attempts += Attempt("paper:${generated.id}:${generated.problems.first().n}", t0 + 2 * day, true, false, got = 1.0)
+            assertTrue(Zaznam.z(s, Dml, "dml-pisomka2").kluc(typeKey(t)).dokazy.any { it.kde != null }, "a problem with new numbers counts for $t")
+        }
         // a record of 1.6.17 kept no share, its mistake says it: 0 of 10 is 0, not half
         val old = fresh()
-        warmUp(estimate(old, Dml, "dml-pisomka2")).forEach { old.answer(it.gen, ok = true) }
-        old.attempts += Attempt("paper:${paper.id}:2", t0, false, false)
-        old.mistakes += dev.hamper.tabula.state.Mistake("paper:${paper.id}:2", "Príklad 2", "Na papieri 0 z 10 b", "paper:${paper.id}:2", t0)
-        org.junit.Assert.assertEquals(0.0, paperEvidence(old, Dml, "dml-pisomka2", 2).single().first, 1e-9)
+        old.attempts += Attempt("paper:${paper.id}:1", t0, false, false)
+        old.mistakes += dev.hamper.tabula.state.Mistake("paper:${paper.id}:1", "Príklad 1", "Na papieri 0 z 10 b", "paper:${paper.id}:1", t0)
+        val k = estimate(old, Dml, "dml-pisomka2").problems.first { it.n == 1 }.kinds.first { it.pokrok.dokazy.isNotEmpty() }
+        org.junit.Assert.assertEquals(0.0, k.pokrok.dokazy.single().podiel, 1e-9)
     }
 
     @Test

@@ -43,9 +43,33 @@ import dev.hamper.tabula.res.*
 /** Options in a stable shuffled order per item, so the right one isn't always first. Two-option pairs keep their order. */
 fun order(id: String, n: Int): List<Int> = if (n < 3) (0 until n).toList() else (0 until n).shuffled(Random(id.hashCode()))
 
-/** [got]: the share of a scored proof's points the tutor found on the paper (data/Estimate.kt, paperShare), else null. */
-fun recordExercise(store: Store, ex: Exercise, ok: Boolean, aided: Boolean, got: Double? = null) {
-    store.record("gen:${ex.template}", ok, aided, Mistake("gen:${ex.template}", ex.label, "Chyba v príklade: ${ex.src}", "gen:${ex.template}", currentTimeMillis()), got)
+/**
+ * One problem on screen is one answer in the record (data/Pokrok.kt): written the moment it has a result (every part
+ * answered, "Neviem", a graded photo), whichever way the screen is left after, and said again in place when the result
+ * changes (a retake, a deduction taken back, the parts typed after the photo), never added twice.
+ */
+class JednaOdpoved(private val store: Store?, private val key: String, private val mistake: () -> Mistake?) {
+    private var a: dev.hamper.tabula.state.Attempt? = null
+    val zapisana get() = a != null
+
+    fun zapis(ok: Boolean, aided: Boolean, got: Double?, via: String, max: Int? = null, fixed: Int = 0) {
+        val s = store ?: return
+        val old = a
+        a = if (old == null) s.record(key, ok, aided, mistake(), got, via, max, fixed) else s.amend(old, ok, aided, got, via, max, fixed) ?: old
+    }
+
+    /** A graded photo of the whole problem: its points, the ones the student took back, a retake as with help. */
+    fun zapis(h: dev.hamper.tabula.tutor.HodnotenieCele, retake: Boolean) {
+        if (h.necitatelne) return
+        zapis(h.plne, retake, h.body.toDouble() / h.max.coerceAtLeast(1), dev.hamper.tabula.state.Via.Photo, h.max, h.vratene)
+    }
+}
+
+/** The answer of one generated problem ([JednaOdpoved]), kept for as long as the problem is on screen. */
+@Composable
+fun rememberOdpoved(ex: Exercise): JednaOdpoved {
+    val store = dev.hamper.tabula.state.LocalStore.current
+    return remember(ex, store) { JednaOdpoved(store, "gen:${ex.template}") { Mistake("gen:${ex.template}", ex.label, "Chyba v príklade: ${ex.src}", "gen:${ex.template}", currentTimeMillis()) } }
 }
 
 /* ---- Definition in three layers, then from memory ------------------------------------------------------------- */
