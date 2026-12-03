@@ -171,6 +171,11 @@ class CeleRiesenieTest {
         // the wrong value carried into a later step of a chain (16 ≡ 1, written 2; then 4^3 from the 2)
         val vStrede = Pocty.postupne(listOf(1 to "4^2 ≡ 16 ≡ 2 (mod 5)", 2 to "4^3 ≡ 4^2*4 ≡ 2*4 ≡ 8 ≡ 3 (mod 5)"))
         assertTrue(!vStrede[0].ok && !vStrede[0].nasleduje && vStrede[1].nasleduje)
+        // a slip of its own that a substitution would happen to explain: the 2 in 3·2 is the base, not the earlier 2
+        val nahoda = Pocty.postupne(listOf(1 to "4^2 ≡ 16 ≡ 2 (mod 5)", 2 to "2^3 ≡ 2^2*2 ≡ 3*2 ≡ 1 (mod 5)"))
+        assertTrue(!nahoda[1].ok && !nahoda[1].nasleduje)
+        // a misread modulus 0 is not arithmetic the app can redo, and does not stop the grading
+        assertTrue(Pocty.postupne(listOf(1 to "26 ≡ 4 (mod 0)")).isEmpty())
 
         // the verdict: the judge names the slip on line 1; carried on, nothing else is taken; a second slip is the app's
         val u = ulohaCela(Generators["dml-tc-pow"]!!(Random(1)), "dml")
@@ -186,8 +191,8 @@ class CeleRiesenieTest {
     @Test fun theAppRecomputesArithmetic() {
         val ok = listOf("1001 = 3*247 + 260", "26^488 ≡ 4 (mod 21)", "gcd(18, 60) = 6", "phi(21) = 12", "5*17 ≡ 1 (mod 21)", "lcm(65, 91) = 455",
             "2^10 = 1024", "160 mod 7 = 6", "-2^2 = -4", "(-2)^2 = 4", "-2^2 ≡ 1 (mod 5)", "-559 ≡ 427 (mod 986)", "$26^{488}\\equiv 4\\pmod{21}$".removeSurrounding("$"), "3·5 = 15 = 10 + 5")
-        val zle = listOf("1001 = 3*247 + 261", "26^488 ≡ 5 (mod 21)", "gcd(18, 60) = 3", "phi(21) = 20", "5*17 ≡ 2 (mod 21)", "26^488 ≡ 26^5 (mod 21)")
-        val nie = listOf("x ≡ 106 (mod 210)", "4/3 ≡ 3 (mod 5)", "a = q*b + r", "3x ≡ 9 (mod 15)", "7 ≡ 2", "0 = 6", "0 ≡ 3 (mod 5)")
+        val zle = listOf("28 ≡ 0 (mod 13)", "12 = 0", "1001 = 3*247 + 261", "26^488 ≡ 5 (mod 21)", "gcd(18, 60) = 3", "phi(21) = 20", "5*17 ≡ 2 (mod 21)", "26^488 ≡ 26^5 (mod 21)")
+        val nie = listOf("x ≡ 106 (mod 210)", "4/3 ≡ 3 (mod 5)", "a = q*b + r", "3x ≡ 9 (mod 15)", "7 ≡ 2", "0 = 6", "0 ≡ 3 (mod 5)", "5 ≡ 1 (mod 0)")
         ok.forEach { assertEquals(it, true, Pocty.over(it)) }
         zle.forEach { assertEquals(it, false, Pocty.over(it)) }
         nie.forEach { assertEquals(it, null, Pocty.over(it)) }

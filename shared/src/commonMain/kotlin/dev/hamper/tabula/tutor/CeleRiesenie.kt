@@ -338,10 +338,12 @@ object Pocty {
         val rel = if ('≡' in z) '≡' else '='
         if (rel == '≡' && m == null) return null
         if (rel == '=' && m != null) return null
+        if (m == 0L) return null
         val strany = z.split(rel).map { it.trim() }
         if (strany.size < 2 || strany.any { it.isEmpty() }) return null
         // "0 = 6" read off a row of a matrix says the system has no solution; it is not a computation to recompute
-        if (strany.size == 2 && strany.all { Regex("-?\\d+").matches(it) } && strany.any { it.trimStart('-').all { c -> c == '0' } }) return null
+        // ("28 ≡ 0 (mod 13)" with the 0 on the right is, and stays checked)
+        if (strany.size == 2 && strany.all { Regex("-?\\d+").matches(it) } && strany[0].trimStart('-').all { it == '0' }) return null
         Rozbor(strany.map { hodnota(it, m) }, strany, rel, m)
     }.getOrNull()
 
@@ -361,9 +363,14 @@ object Pocty {
     fun postupne(vypocty: List<Pair<Int?, String>>): List<KontrolaPoctu> {
         val zamena = ArrayList<Pair<Long, Long>>()
         fun rovne(r: Rozbor, a: Long, b: Long) = if (r.m != null) mod(a - b, r.m) == 0L else a == b
+        // a number standing as a value, not an exponent (^2, ^(2), ^ 2)
+        val cislo = Regex("""(?<![0-9^])(?<!\^\()(?<!\^ )\d+(?![0-9])""")
+        fun pocet(st: String, w: Long) = cislo.findAll(st).count { it.value.toLong() == w }
         fun dosadena(r: Rozbor, k: Int, zz: List<Pair<Long, Long>>): Long? {
-            var st = r.strany[k]
-            for ((w, t) in zz) st = Regex("(?<![0-9^])$w(?![0-9])").replace(st, t.toString())
+            val mapa = zz.toMap()
+            // the wrong value is carried in only where it is new in that step: a 2 already in "2^2*2" is the base, not the slip's 2
+            if (mapa.keys.none { w -> pocet(r.strany[k], w) > pocet(r.strany[k - 1], w) }) return null
+            val st = cislo.replace(r.strany[k]) { x -> mapa[x.value.toLong()]?.toString() ?: x.value }
             return if (st == r.strany[k]) null else runCatching { hodnota(st, r.m) }.getOrNull()
         }
         return vypocty.mapNotNull { (riadok, z) ->
@@ -989,7 +996,8 @@ suspend fun <V, T> sNahradou(volby: List<V>, predDalsou: () -> Unit = {}, f: sus
         if (i > 0) predDalsou()
         try { return sOpakovanim(predDalsou) { f(v) } } catch (e: TutorChyba) {
             if (e.druh == TutorChyba.Druh.ODPOJENE || e.druh == TutorChyba.Druh.OFFLINE) throw e
-            posledna = e
+            // a spent limit is what the student can act on; a later model's own error does not hide it
+            if (posledna?.druh != TutorChyba.Druh.LIMIT) posledna = e
         }
     }
     throw posledna ?: TutorChyba(TutorChyba.Druh.NEPODPOROVANE, "no_model", "Účet neponúka žiadny model, ktorý Pytagoras pozná")
