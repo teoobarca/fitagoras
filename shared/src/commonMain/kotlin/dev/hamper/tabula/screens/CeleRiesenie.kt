@@ -205,7 +205,9 @@ fun VerdiktNaPapieri(h: HodnotenieCele?, fotky: List<ByteArray>, stav: String?, 
                 Text("z ${h.max} b", style = MaterialTheme.typography.titleLarge, color = c.ink2, modifier = Modifier.padding(bottom = 6.dp))
             }
             val zobraz = plynulo(h!!.zhrnutie, zivo, h.faza == Faza.HOTOVO)
-            if (zobraz.isNotBlank()) {
+            // Pytagoras's summary speaks of what cost the points: once the student took one back it may speak of that
+            // one, so it gives way to the line saying so (the deductions that stand are each listed below)
+            if (zobraz.isNotBlank() && h.vratene == 0) {
                 Spacer(Modifier.height(2.dp))
                 CompositionLocalProvider(LocalNabehSlov provides (zivo && !still)) { Rich(vysaditelne(zobraz), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
             }
@@ -365,9 +367,18 @@ private fun CoPrecital(h: HodnotenieCele, cislo: (StrhNaPapieri) -> Int?, otvorF
 @Composable
 private fun StrhDetail(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKrat: Int, onOpytaj: () -> Unit, onPrepni: (() -> Unit)? = null, onZavri: () -> Unit) {
     val c = T.c
-    var zdroj by remember { mutableStateOf(false) }
     androidx.compose.material3.ModalBottomSheet(onZavri, sheetState = androidx.compose.material3.rememberModalBottomSheetState(true), containerColor = c.card, contentColor = c.ink, sheetMaxWidth = AppWidth) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+        StrhDetailObsah(h, s, cislo, kolkyKrat, onOpytaj, onPrepni, Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding())
+    }
+}
+
+/** What [StrhDetail] shows (also for a screenshot, which has no sheet). */
+@Composable
+fun StrhDetailObsah(h: HodnotenieCele, s: StrhNaPapieri, cislo: Int?, kolkyKrat: Int, onOpytaj: () -> Unit, onPrepni: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val c = T.c
+    var zdroj by remember { mutableStateOf(false) }
+    run {
+        Column(modifier) {
             Row(verticalAlignment = Alignment.Top) {
                 if (cislo != null) { CisloZnacky(cislo, Modifier.padding(top = 3.dp)); Spacer(Modifier.width(8.dp)) }
                 Rich(s.strh.co, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = c.ink)

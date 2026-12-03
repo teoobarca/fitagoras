@@ -229,10 +229,13 @@ class Zaznam private constructor(val store: Store, val course: Course, private v
                     val s = a.key.split(':')
                     val n = s.getOrNull(2)?.toIntOrNull() ?: continue
                     val id = s[1]
-                    // a problem of 1.6.x kept no share: its mistake says it, else half
-                    val stary = if (a.got != null || a.ok || newestLost[a.key] != a.at) null
-                        else store.mistakes.lastOrNull { it.key == a.key }?.let { mm -> PaperGot.find(mm.detail)?.groupValues?.let { (_, g, of) -> (g.toDouble() / of.toDouble().coerceAtLeast(1.0)).coerceIn(0.0, 1.0) } } ?: 0.5
-                    val d = dokaz(if (stary != null) a.copy(got = stary) else a, papierZ(id)?.name)
+                    // a problem of 1.6.x kept no share: its mistake says it, else half (points then unknown)
+                    val zChyby = if (a.got != null || a.ok || newestLost[a.key] != a.at) null
+                        else store.mistakes.lastOrNull { it.key == a.key }?.let { mm -> PaperGot.find(mm.detail)?.groupValues?.let { (_, g, of) -> (g.toDouble() / of.toDouble().coerceAtLeast(1.0)).coerceIn(0.0, 1.0) } }
+                    val stary = if (a.got != null || a.ok || newestLost[a.key] != a.at) null else zChyby ?: 0.5
+                    // points out of the problem's own (an older record kept the share only): "9 z 10 b", not "s chybou"
+                    val pts = if (a.max == null && (a.got != null || zChyby != null)) papierZ(id)?.problems?.firstOrNull { it.n == n }?.pts else null
+                    val d = dokaz(a.copy(got = stary ?: a.got, max = a.max ?: pts), papierZ(id)?.name)
                     for (c in klucePapiera(id, n)) add(c, d)
                 } else if (a.key.startsWith("gen:") || a.key.startsWith("concept:") || a.key.startsWith("proof:")) {
                     add(if (a.key.startsWith("gen:")) typeKey(a.key) else a.key, dokaz(a))

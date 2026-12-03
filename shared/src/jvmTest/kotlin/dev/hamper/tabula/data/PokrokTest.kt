@@ -171,12 +171,25 @@ class PokrokTest {
         val p1 = e.problems.first { it.n == 1 }.kinds.first { k -> k.pokrok.dokazy.any { it.kde != null } }
         assertEquals("1.6.x paper: its points from the mistake", 0.3, p1.pokrok.dokazy.first().podiel, 1e-9)
         assertTrue("a 3 of 10 is not 'Ide ti'", p1.pokrok.stav == Stav.Nejde || p1.pokrok.stav == Stav.Ciastocne)
+        assertEquals("its points said as points", 3 to 10, p1.pokrok.dokazy.first().body)
         // written back and read again: nothing lost, nothing changed
         s.save()
         Thread.sleep(300)
         val again = Store(MemoryStateFile(file.read()))
         assertEquals(s.attempts.toList(), again.attempts.toList())
         assertEquals(estimate(s).est, estimate(again).est)
+    }
+
+    /** A paper problem photographed before this change (the share kept, not the points nor the way): his 9 of 10 counts as such. */
+    @Test fun aPhotographedPaperProblemOfTheLastVersionCounts() {
+        val s = fresh()
+        val shape = testShape(exam)!!.first { it.n == 3 }
+        val (key, kinds) = shape.papers.entries.first { (k, _) -> Dml.papers.any { !it.generated && it.id == k.substringBefore(':') } }
+        val pts = Dml.papers.first { it.id == key.substringBefore(':') }.problems.first { it.n == key.substringAfter(':').toInt() }.pts
+        s.attempts += Attempt("paper:$key", t0, false, false, got = 0.9)
+        val k = estimate(s).problems.first { it.n == 3 }.kinds.first { it.kind.kind == kinds.first().first }
+        assertEquals(Stav.Ide, k.pokrok.stav)
+        assertEquals(kotlin.math.round(0.9 * pts).toInt() to pts, k.pokrok.dokazy.single().body)
     }
 
     /** Ticks survive a restart, and an amended answer stays one. */

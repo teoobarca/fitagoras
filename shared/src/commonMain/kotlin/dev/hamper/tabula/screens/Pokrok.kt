@@ -79,9 +79,18 @@ fun TickBox(on: Boolean, what: String, onToggle: () -> Unit) {
 @Composable
 fun DokazySheet(title: String, p: Pokrok, pise: Boolean, onTick: (() -> Unit)?, onClose: () -> Unit) {
     val c = T.c
-    val ticked = p.vlastne.tick != null
     androidx.compose.material3.ModalBottomSheet(onClose, sheetState = androidx.compose.material3.rememberModalBottomSheetState(true), containerColor = c.card, contentColor = c.ink, sheetMaxWidth = AppWidth) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+        DokazyObsah(title, p, pise, onTick, Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding())
+    }
+}
+
+/** What [DokazySheet] shows. */
+@Composable
+fun DokazyObsah(title: String, p: Pokrok, pise: Boolean, onTick: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val c = T.c
+    val ticked = p.vlastne.tick != null
+    run {
+        Column(modifier) {
             Rich(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = c.ink)
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
