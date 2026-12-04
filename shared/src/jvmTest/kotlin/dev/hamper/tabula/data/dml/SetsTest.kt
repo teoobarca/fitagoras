@@ -1,6 +1,7 @@
 package dev.hamper.tabula.data.dml
 
 import dev.hamper.tabula.data.Answer
+import dev.hamper.tabula.data.Exercise
 import dev.hamper.tabula.la.Frac
 import dev.hamper.tabula.la.q
 import org.junit.Assert.assertEquals
@@ -30,6 +31,7 @@ class SetsTest {
         "(C - B) & (C - A) = C - (A | B)" to true, "(C - B) | (C - A) = C - (A | B)" to false, "~X * ~Y <= ~(X * Y)" to true,
         "(X - Y) * (X - Z) = (X - Z) * (X - Y)" to false, "(A & B & ~C) <= (A | B) - C" to true,
         "(A * B) & (A * ~(C & D)) = A * ((B - C) | (B - D))" to true, "(X - W) - (Z - Y) = (X - Z) - (W - Y)" to false,
+        "(X | Y) & Z <= (Y & Z) | X" to true, "(X | Y) - Z = (X - Z) | Y" to false,
     )
 
     @Test fun identities_as_the_textbook_decides_them() {
@@ -226,8 +228,7 @@ class SetsTest {
 
     @Test fun cardinality_answers_by_enumeration() {
         val powerKinds = HashSet<String>()
-        for (seed in 0 until 600) {
-            val ex = cardinalityExercise(Random(seed))
+        for (seed in 0 until 600) for (ex in listOf(cardinalityExercise(Random(seed)), powerProductExercise(powerProductTask(Random(seed))))) {
             val p = Regex("""\|C\\times D\|=(\d+)""").find(ex.prompt)?.groupValues?.get(1)?.toInt()
             val s = Regex("""\|C\|\+\|D\|=(\d+)""").find(ex.prompt)?.groupValues?.get(1)?.toInt()
             val a = ex.parts[0](emptyList()).answer
@@ -271,6 +272,32 @@ class SetsTest {
         }
         // the sizes through a power set: each condition with either answer
         for (c in listOf("\$|A|\\neq|B|\$", "\$|A|=|B|\$", "\$A\\subseteq B\$")) for (v in listOf(" áno", " ne")) assertTrue("$c$v in $powerKinds", "$c$v" in powerKinds)
+    }
+
+    /**
+     * The test's templates draw what the papers drew: dml-mz-velkosti only the papers' three kinds in their sizes, read
+     * off the prompt, with the papers' own numbers among the draws; every drawn set relation has a proof or a
+     * counterexample to write (a generated paper's part c).
+     */
+    @Test fun test_templates_draw_only_what_the_papers_drew() {
+        fun num(ex: Exercise, re: String) = Regex(re).find(ex.prompt)?.groupValues?.get(1)?.toInt()
+        val seen = HashSet<String>()
+        for (seed in 0 until 20_000) {
+            val ex = cardinalityExercise(Random(seed))
+            val s = num(ex, """\|C\|\+\|D\|=(\d+)"""); val p = num(ex, """\|C\\times D\|=(\d+)"""); val k = num(ex, """právě \$(\d+)\$""")
+            val kind = when {
+                s != null && p != null -> "sum $s $p".also { assertTrue(ex.prompt, s <= 15 && p <= 70) }              // 2025 K: 7, 16; 2024 J: 14, 13
+                p != null && "C\\subseteq D" in ex.prompt -> "sub $p".also { assertTrue(ex.prompt, p <= 50) }       // 2023 A: 36
+                k != null && "mathcal{P}(A)" in ex.prompt -> "pow $k".also { assertTrue(ex.prompt, k <= 64) }        // 2023 D: 7
+                else -> error("$seed: no paper's kind: ${ex.prompt}")
+            }
+            seen += kind
+        }
+        for (paper in listOf("sum 7 16", "sum 14 13", "sub 36", "pow 7")) assertTrue("$paper is drawn", paper in seen)
+        for (seed in 0 until 2000) {
+            val ex = identityExercise(Random(seed))
+            assertTrue("$seed: ${ex.prompt}", ex.parts.any { it(emptyList()).answer is Answer.Paper })
+        }
     }
 
     @Test fun paper_2025_k_counterexamples() {

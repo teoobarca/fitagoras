@@ -20,7 +20,8 @@ val DmlSets = Topic(
         "dml-mz-zlozenie" to ::composeExercise,
         "dml-mz-injsurj" to { r -> if (r.nextInt(5) < 2) nonlinearExercise(r) else affineExercise(r) },
         "dml-mz-velkosti" to ::cardinalityExercise,
-        // the sizes through a power set and a product alone (a variant of dml-mz-velkosti)
+        // the sizes through a power set and a product at once: harder than any paper, so not among the test's templates
+        // and not drawn by dml-mz-velkosti
         "dml-mz-velkosti-mocniny" to { r -> powerProductExercise(powerProductTask(r)) },
         "dml-mz-inkluzia" to ::inclusionExercise,
         "dml-mz-obory" to ::domainRangeExercise,
@@ -28,7 +29,7 @@ val DmlSets = Topic(
     templates = listOf(
         TemplateInfo("dml-mz-rovnost", "Množinová identita", "Dôkaz cez formuly alebo protipríklad; písomky 2021 až 2025"),
         TemplateInfo("dml-mz-injsurj", "Injektivita a surjektivita", "Lineárne aj nelineárne, dôkaz z definície na papier; písomky 2024 a 2025"),
-        TemplateInfo("dml-mz-velkosti", "Existujú také množiny?", "\$|C\\times D|$, \$|\\mathcal{P}(A)|$; písomky 2023 a 2025"),
+        TemplateInfo("dml-mz-velkosti", "Existujú také množiny?", "\$|C\\times D|$, \$|\\mathcal{P}(A)|$; písomky 2023 až 2025"),
         TemplateInfo("dml-mz-zlozenie", "Zloženie a inverzia", "Konečné zobrazenia"),
         TemplateInfo("dml-mz-sipky", "Obraz a vzor", "Injektívne, surjektívne, \$f[M]$, \$f^{-1}[N]$"),
         TemplateInfo("dml-mz-mnoziny", "Výpočet množiny", "Operácie na konkrétnych množinách"),

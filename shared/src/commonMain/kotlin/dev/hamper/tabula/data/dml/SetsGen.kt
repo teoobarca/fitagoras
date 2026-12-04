@@ -19,7 +19,10 @@ private fun mm(s: String) = m(s)
 
 /* ---- 1. Does the identity always hold? ---------------------------------------------------------------------------- */
 
-/** An identity from a past test or a cvičení; [key] names the step that closes the proof when it holds. */
+/**
+ * An identity from a past test or a cvičení; [key] names the step that closes the proof when it holds. Every one is
+ * defined: a test's relation always has a proof or a counterexample to write (Cvičení 5.5 c, not defined, is no paper's).
+ */
 data class PoolIdentity(val s: String, val src: String, val key: String)
 
 val IdentityPool: List<PoolIdentity> = listOf(
@@ -40,10 +43,11 @@ val IdentityPool: List<PoolIdentity> = listOf(
     PoolIdentity("(X & Y) | (Y - X) = X", "Cvičení 5.4 e", ""),
     PoolIdentity("X * (Y | Z) = (X * Y) | (X * Z)", "Cvičení 5.5 a", "Distributivita §\\wedge§ cez §\\vee§ pre §u\\in X§."),
     PoolIdentity("X * (Y - Z) = (X * Y) - (X * Z)", "Cvičení 5.5 b", "De Morgan a distributivita; disjunkcia s §u\\in X\\wedge u\\notin X§ je §\\bot§."),
-    PoolIdentity("X - (Y * Z) = (X - Y) * (X - Z)", "Cvičení 5.5 c", ""),
     PoolIdentity("~(X * Y) = ~X * ~Y", "Cvičení 5.5 f", ""),
     PoolIdentity("(C - B) & (C - A) = C - (A | B)", "Písomka 4. 12. 2025 (variant E), c1", "De Morgan: §x\\notin A\\wedge x\\notin B\\Leftrightarrow\\neg(x\\in A\\vee x\\in B)§."),
     PoolIdentity("(C - B) | (C - A) = C - (A | B)", "Písomka 4. 12. 2025 (variant E), c2", ""),
+    PoolIdentity("(X | Y) & Z <= (Y & Z) | X", "Písomka 2024 (variant J), 2c1", "Distributivita: §(x\\in X\\vee x\\in Y)\\wedge x\\in Z§ je §(x\\in X\\wedge x\\in Z)\\vee(x\\in Y\\wedge x\\in Z)§; z prvej časti plynie §x\\in X§, druhá je priamo na pravej strane."),
+    PoolIdentity("(X | Y) - Z = (X - Z) | Y", "Písomka 2024 (variant J), 2c2", ""),
     PoolIdentity("~X * ~Y <= ~(X * Y)", "Písomka 2024 (variant N), 2c", "Z §(u\\notin X\\wedge v\\notin Y)§ plynie §(u\\notin X\\vee v\\notin Y)§, to je De Morgan pre §\\neg(u\\in X\\wedge v\\in Y)§."),
     PoolIdentity("(X - Y) * (X - Z) = (X - Z) * (X - Y)", "Písomka 6. 12. 2023 (variant A), 2c", ""),
     PoolIdentity("(A & B & ~C) <= (A | B) - C", "Písomka 8. 12. 2023 (variant D), 3c", "Z §x\\in A§ plynie §(x\\in A\\vee x\\in B)§."),
@@ -445,14 +449,19 @@ enum class AffShape(val k: Int, val l: Int, val real: Boolean) { Z1(1, 1, false)
 fun spaceTex(real: Boolean, n: Int) = (if (real) "\\mathbb{R}" else "\\mathbb{Z}") + (if (n > 1) "^{$n}" else "")
 
 fun drawAffine(r: Random, shape: AffShape): Affine {
+    // Z^2 → Z^2: half of them a bijection in the size of 2024 H, 2c, (2m-3n+3, 5m-7n+2): det ±1, every coefficient
+    // nonzero and some of them 4 to 7; the other half drawn below like the rest
+    if (shape == AffShape.Z22 && r.nextBoolean()) while (true) {
+        val m = List(2) { List(2) { r.pick(-7, 7).toLong() } }
+        if (m.flatten().any { it == 0L } || m.flatten().all { abs(it) < 4 } || abs(det(m)) != 1L) continue
+        return Affine(m, List(2) { r.pick(-3, 3).toLong() }, false)
+    }
     while (true) {
         val m = List(shape.l) { List(shape.k) { r.pick(-3, 3).toLong() } }
         val c = List(shape.l) { r.pick(-3, 3).toLong() }
         if (m.any { row -> row.all { it == 0L } }) continue
         if ((0 until shape.k).any { j -> m.all { it[j] == 0L } }) continue
         val f = Affine(m, c, shape.real)
-        // a mix: for Z^2 → Z^2 half of them bijective (det ±1), as the 2025 sample
-        if (shape == AffShape.Z22 && r.nextBoolean() && abs(det(m)) != 1L) continue
         if (shape == AffShape.Z1 && r.nextBoolean() && abs(m[0][0]) != 1L) continue
         if (shape == AffShape.Z21 && r.nextBoolean() && f.minorsGcd() != 1L) continue
         if (shape == AffShape.R32 && r.nextInt(3) == 0 && f.rank != 1) continue
@@ -601,7 +610,7 @@ fun affineExercise(r: Random, shape: AffShape = AffShape.entries.random(r)): Exe
     val sol = InjSurjPostup.solve { injectivity(f, InjSurjPostup[0]); surjectivity(f, InjSurjPostup[1]) }
     parts += injSurjPaper(sol, inj, sur)
     val src = when (shape) {
-        AffShape.Z22 -> "Šablóna z písomky 4. 12. 2025 (vzor), príklad 2b"
+        AffShape.Z22 -> if (abs(det(f.m)) == 1L) "Šablóna z písomky 2024 (variant H), príklad 2c" else "Cvičení 5.10 d"
         AffShape.R32 -> "Šablóna z písomky 6. 12. 2024 (variant R), príklad 2c"
         AffShape.Z21 -> "Cvičení 5.10 e, g"
         AffShape.Z1 -> "Cvičení 5.9 a, c"
@@ -626,23 +635,24 @@ fun factorPairs(p: Int): List<Pair<Int, Int>> = (1..p).filter { p % it == 0 && i
 fun factorPairLines(p: Int): List<Formula> = factorPairs(p).map { Formula("${it.first}\\cdot ${it.second}=$p,\\quad ${it.first}+${it.second}=${it.first + it.second}") }
 
 /**
- * The type's draws: two in five the sizes through a power set and a product with a condition on |A|, |B| (below),
- * the rest the three kinds of the past papers.
+ * The type's draws: only the three kinds of the past papers, in the papers' sizes. The power set and the product at
+ * once (below) is harder than any paper and lives under its own id, dml-mz-velkosti-mocniny.
  */
-fun cardinalityExercise(r: Random): Exercise = if (r.nextInt(5) < 2) powerProductExercise(powerProductTask(r)) else cardinalityPaperKind(r)
+fun cardinalityExercise(r: Random): Exercise = cardinalityPaperKind(r)
 
-/** The three kinds of the past papers, drawn as before: a generated paper keeps the same problem for the same seed. */
+/** The three kinds of the past papers: a generated paper draws the same kind for the same seed. */
 fun cardinalityPaperKind(r: Random): Exercise = when (r.nextInt(3)) {
     0 -> {
-        // |C| + |D| = s and |C × D| = p (Písomka 5. 12. 2025 (variant K), 2b)
-        val s = r.pick(5, 12)
+        // |C| + |D| = s and |C × D| = p (Písomka 5. 12. 2025 (variant K), 2b: 7 and 16; 2024 (variant J), 2b: 14 and 13)
+        val s = r.pick(5, 14)
         val pairs = (1 until s).map { it to s - it }
-        val p = if (r.nextBoolean()) pairs.filter { it.first <= it.second }.random(r).let { it.first * it.second } else r.pick(2, s * s / 4 + 3)
+        // a product drawn freely reaches past the largest c·d with c + d = s (s²/4), as the 16 of 2025 K does for s = 7
+        val p = if (r.nextBoolean()) pairs.filter { it.first <= it.second }.random(r).let { it.first * it.second } else r.pick(2, s * s / 4 + s + 3)
         val sol = pairs.filter { it.first * it.second == p && it.first <= it.second }
         val yes = sol.isNotEmpty()
         val divisors = factorPairs(p)
         Exercise(
-            "dml-mz-velkosti", "Existujú také množiny?", "Šablóna z písomky 5. 12. 2025 (variant K), príklad 2b; Tvrzení 5.2",
+            "dml-mz-velkosti", "Existujú také množiny?", "Šablóna z písomiek 5. 12. 2025 (variant K), príklad 2b, a 2024 (variant J), príklad 2b; Tvrzení 5.2",
             mm("Existují množiny §C§ a §D§ takové, že §|C|+|D|=$s§ a současně platí §|C\\times D|=$p§?"),
             parts = listOf({ _ -> Part("Odpoveď:", Answer.Choice(listOf("Áno", "Nie"), if (yes) 0 else 1,
                 mm(if (yes) "Áno, napr. §|C|=${sol[0].first}§ a §|D|=${sol[0].second}§." else "Nie, žiadne dve čísla so súčtom §$s§ nemajú súčin §$p§."),
@@ -792,7 +802,7 @@ private fun PowerProductTask.sizeTex(a: Long, b: Long): String = when (form) {
     else -> "$a\\cdot " + Terms.pow(2L, b.toInt()) + "=${size(a, b)}"
 }
 
-/** Sizes through a power set and a product (Písomky 5. 12. 2025 (variant K), 2b, and 8. 12. 2023 (variant D), 3b). */
+/** Sizes through a power set and a product at once (a harder variant of 5. 12. 2025 (variant K), 2b, and 8. 12. 2023 (variant D), 3b). */
 val PowerProductPostup = postup(
     "Prelož na čísla" to "§|\\mathcal{P}(X)|=2^{|X|}§ a §|X\\times Y|=|X|\\cdot|Y|§: rovnica pre §a=|A|§ a §b=|B|§.",
     "Všetky dvojice" to "Vypíš všetky dvojice §(a,b)§, ktoré rovnicu spĺňajú, a pri každej over podmienku.",
@@ -863,7 +873,8 @@ fun powerProductExercise(t: PowerProductTask): Exercise {
         }
     }
     return Exercise(
-        "dml-mz-velkosti", "Existujú také množiny?", "Šablóna z písomiek 5. 12. 2025 (variant K), príklad 2b, a 8. 12. 2023 (variant D), príklad 3b; Tvrzení 5.2",
+        // the template stays dml-mz-velkosti: the same rubric grades it; the label says it is harder than the papers
+        "dml-mz-velkosti", "Existujú také množiny?", "Obmena písomiek 5. 12. 2025 (variant K) a 8. 12. 2023 (variant D): potenčná množina a súčin naraz, ťažšie než na písomkách; Tvrzení 5.2",
         mm("Existují množiny §A§ a §B§ takové, že §$cond§ a současně platí §$eq§? Svou odpověď zdůvodněte (tj. nalezněte konkrétní příklad či dokažte, že takové množiny neexistují)."),
         parts = parts,
         postup = PowerProductPostup,

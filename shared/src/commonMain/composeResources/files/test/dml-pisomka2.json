@@ -608,7 +608,9 @@
    "what": "Doplňujúca otázka „existujú…?“ (zloženie, veľkosti množín) a injektivita a surjektivita z definície",
    "why": "doplňujúca otázka 8 z 10, z toho „existujú?“ 7; injektivita a surjektivita z definície 5 z 10",
    "app": [
-    "gen:dml-mz-zlozenie",
+    "proof:dml-mz-p-sklad-inj",
+    "proof:dml-mz-p-id",
+    "proof:dml-mz-p-sklad-g",
     "gen:dml-mz-velkosti",
     "gen:dml-mz-injsurj",
     "paper:dml-2024-r:2",
@@ -848,7 +850,7 @@
        "text": "b) Existují zobrazení $f:B\\to C$, $g:A\\to B$ taková, že obě $f,g$ jsou injektivní, ale $f\\circ g$ není? Svou odpověď zdůvodněte (tj. nalezněte konkrétní příklad, či dokažte, že taková zobrazení neexistují).",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-zlozenie"
+        "proof:dml-mz-p-sklad-inj"
        ]
       },
       {
@@ -932,7 +934,7 @@
        "text": "b) Existují zobrazení $f$ a $g$ taková, že $f\\circ g$ i $g\\circ f$ jsou definované a $f\\circ g$ je identické zobrazení zatímco $g\\circ f$ není identické zobrazení? Svou odpověď zdůvodněte.",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-zlozenie"
+        "proof:dml-mz-p-id"
        ]
       },
       {
@@ -1264,7 +1266,7 @@
        "text": "b) Existují $f:B\\to C$, $g:A\\to B$ taková, že $f\\circ g$ je injektivní, ale jedno z $f,g$ není? (Najděte příklad, nebo dokažte, že z injektivity $f\\circ g$ vždy plyne injektivita $f$ i $g$.)",
        "app": [
         "paper:dml-2025-e:2",
-        "gen:dml-mz-zlozenie"
+        "proof:dml-mz-p-sklad-g"
        ]
       },
       {
