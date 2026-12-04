@@ -6,9 +6,9 @@ import dev.hamper.tabula.data.dml.numbers.*
 import kotlin.random.Random
 
 /*
- * A linear Diophantine equation with side conditions (Cvičení 6.8 with the conditions of Cvičení 6.10 and 6.11): all
- * solutions, then those with x and y positive (an interval of the parameter, empty, one or several) and those with x
- * divisible by a small m (a linear congruence for the parameter, Věty 6.13 and 6.17, maybe without a solution).
+ * A linear Diophantine equation with side conditions: all solutions, then those with x and y positive (as Cvičení 6.8,
+ * 6.10 and 6.11 ask; an interval of the parameter, empty, one or several) and those with x divisible by a small m, which
+ * no exercise asks and the app adds (a linear congruence for the parameter, Věty 6.13 and 6.17, maybe without a solution).
  * Everything is computed from the REA's particular solution as the textbook gets it; NumbersLdrCondTest checks every
  * answer against brute force.
  */
@@ -189,7 +189,7 @@ fun tcLdrCond(task: TcLdrCondTask): Exercise {
         }
     }
     return Exercise(
-        "dml-tc-ldr-podmienky", "Diofantická rovnica s podmienkami", "Šablóna Cvičení 6.8, 6.10 a 6.11; Věty 6.7, 6.8, 6.17",
+        "dml-tc-ldr-podmienky", "Diofantická rovnica s podmienkami", "Kladné riešenia podľa Cvičení 6.8, 6.10 a 6.11, deliteľnosť x pridáva aplikácia; Věty 6.7, 6.8, 6.17",
         tx("Řešte diofantickou rovnici §$a\\cdot x+$b\\cdot y=$c§. Dále určete všechna její řešení, ve kterých jsou §x§ i §y§ kladná, a všechna její řešení, ve kterých je §x§ dělitelné číslem §$m§."),
         parts = parts,
         postup = TcLdrCondPostup,

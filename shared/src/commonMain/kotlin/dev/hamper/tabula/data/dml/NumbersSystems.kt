@@ -353,7 +353,7 @@ fun tcWord(t: TcWordTask): Exercise {
     )
 }
 
-/* ---- 2. The solutions of a system in an interval (rozstřel 2026; test 6. 12. 2023 A) --------------------------- */
+/* ---- 2. The solutions of a system in an interval (rozstřel 29. 1. 2026) ------------------------------------------ */
 
 /** Solutions of a system in an interval (Věty 6.13, 6.17, 6.20). */
 val TcIntervalPostup = postup(
@@ -454,7 +454,7 @@ fun tcInterval(task: TcIntervalTask): Exercise {
         }, aim = 3, hint = tx("Prvé riešenie aspoň §$lo§ dostaneš, keď k §x_0§ pripočítaš (alebo odčítaš) správny násobok §M§.")) }
     }
     return Exercise(
-        "dml-tc-interval", "Sústava a riešenia v intervale", "Šablóna rozstrelu 29. 1. 2026 a testu 6. 12. 2023 (variant A); Věty 6.13, 6.17, 6.20",
+        "dml-tc-interval", "Sústava a riešenia v intervale", "Šablóna rozstrelu 29. 1. 2026; Věty 6.13, 6.17, 6.20",
         tx("Najděte všechna řešení soustavy kongruencí v intervalu §\\langle $lo,$hi\\rangle§: §$sys§. Má soustava v tomto intervalu právě jedno řešení?"),
         parts = parts,
         postup = TcIntervalPostup,

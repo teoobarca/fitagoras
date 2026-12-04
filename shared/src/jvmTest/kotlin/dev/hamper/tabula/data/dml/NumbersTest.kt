@@ -312,6 +312,48 @@ class NumbersTest {
         }
     }
 
+    /**
+     * The templates offered as the test's problem 3 draw only the size the papers had (2023 D to 2026 Ř): 2000 draws
+     * each against the papers' ranges, every inverse by its own Euclid in at most 5 divisions (the papers need at most
+     * 3 in a system, 6 anywhere), and every paper's own numbers inside the generator's support.
+     */
+    @Test fun test_templates_draw_the_size_of_the_papers() {
+        fun divisions(a: Long, m: Long): Int { var x = m; var y = md(a, m); var k = 0; while (y != 0L) { val t = x % y; x = y; y = t; k++ }; return k }
+        fun phiB(m: Long) = (1..m).count { bruteGcd(it, m) == 1L }.toLong()
+        fun prime(p: Long) = p > 1 && (2 until p).none { p % it == 0L }
+        /** a x ≡ b (mod m) solvable, and its inverse after cancelling the gcd takes at most 5 divisions. */
+        fun easy(a: Long, b: Long, m: Long): Boolean {
+            val g = bruteGcd(a, m); val n = m / g
+            return (0 until m).any { md(a * it - b, m) == 0L } && (n == 1L || divisions(a / g, n) <= 5)
+        }
+        repeat(2000) { seed ->
+            val r = Random(seed)
+            tcTowerTask(r).let { (a, n, c, p) ->
+                val mm = p - 1
+                assertTrue("tower $a^$n mod $mm, $c mod $p", prime(p) && p in 37..61 && a in 100..999 && c in 100..999 &&
+                    md(a, mm) in 2..7 && md(c, p) in 2..7 && n % phiB(mm) in 1..7 && bi(a).modPow(bi(n), bi(mm)).toLong() in 2..7)
+            }
+            tcPowTask(r).let { (b, n, m) ->
+                assertTrue("pow $b^$n mod $m", m in 9..110 && bruteGcd(b, m) == 1L && md(b, m) in 2..13 && n % phiB(m) in 1..7)
+            }
+            tcComboTask(r).let { t ->
+                val a2 = if (t.power) bi(t.base).modPow(bi(t.exp), bi(t.m2)).toLong() else t.a2v
+                assertTrue("combo $t", easy(t.a1v, t.b1, t.m1) && easy(a2, t.b2, t.m2))
+                val n1 = t.m1 / bruteGcd(t.a1v, t.m1); val n2 = t.m2 / bruteGcd(a2, t.m2); val g = bruteGcd(n1, n2)
+                assertTrue("combo $t system", n1 / g * n2 <= 500 && divisions(n1 / g, n2 / g) <= 5 &&
+                    (0 until n1 / g * n2).any { x -> md(t.a1v * x - t.b1, t.m1) == 0L && md(a2 * x - t.b2, t.m2) == 0L })
+            }
+            tcLkonTask(r).let { t -> assertTrue("lkon $t", t.m in 12..250 && easy(t.a, t.b, t.m)) }
+            tcInvTask(r).let { t -> if (!t.bound && bruteGcd(t.a, t.m) == 1L) assertTrue("inv $t", divisions(t.a, t.m) <= 5) }
+        }
+        // the papers' own numbers (NumbersPapers.kt): too rare for a seed to hit, so they must pass the generator's own filter
+        listOf(TcTowerTask(425, 181, 862, 43), TcTowerTask(463, 221, 947, 47), TcTowerTask(667, 325, 917, 61))
+            .forEach { assertTrue("tower paper $it", tcTowerFits(it)) }
+        assertTrue("pow paper 2024 J", tcPowFits(TcPowTask(3, 6624125, 110)))
+        assertTrue("lkon paper 2024 J", tcLkonFits(TcLkonTask(308, 231, 121)))
+        assertTrue("combo paper 2023 A", tcComboFits(TcComboTask(6, 36, 195, 5, 4, 91)))
+    }
+
     /** Independent repeated multiplication, including non-units and prime-power factors, plus common wrong methods. */
     @Test fun power_via_crt_against_brute_force() {
         fun brute(a: Long, n: Long, m: Long): Long {

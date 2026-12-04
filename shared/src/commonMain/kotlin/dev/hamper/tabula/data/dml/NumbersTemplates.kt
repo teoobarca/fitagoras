@@ -120,6 +120,12 @@ const val TcSmallPower = 7
 /** The most 1-bits a binary-method exponent is drawn with: the product of the rows stays one line on a phone (644 has 3). */
 private const val TcMaxBits = 4
 
+/** The most divisions the REA of an inverse may take in a test template: the tests need at most 3 in a system, 6 anywhere. */
+const val TcMaxInverseSteps = 5
+
+/** The divisions of the REA on m and a mod m that gives a^{-1} in Z_m, the last one with remainder 0; 0 when m <= 1. */
+fun tcInverseSteps(a: Long, m: Long): Int = if (m <= 1L) 0 else rea(m, md(a, m)).rows.size - 2
+
 /**
  * The rows of the 1-bits of [e] multiplied, the largest power first, reduced after every product (Příklad 6.16):
  * 3^{644} = 3^{512}·3^{128}·3^{4} ≡ 111·396·81 ≡ 96·81 ≡ 36 (mod 645).
@@ -381,7 +387,7 @@ fun tcInvTask(r: Random): TcInvTask {
         val m = r.rl(30, 400); val a = r.rl(2, m - 2)
         val coprime = gcd(a, m) == 1L
         if (!coprime && r.nextInt(3) != 0) continue
-        if (coprime && rea(m, a).rows.size < 6) continue
+        if (coprime && rea(m, a).rows.size !in 6..7) continue // 4 or 5 divisions, as the tests' inverses (420^{-1} mod 431: 4)
         return TcInvTask(a, m, false)
     }
 }
@@ -445,7 +451,7 @@ fun tcInv(task: TcInvTask): Exercise {
     val primes = factor(a).map { it.first }
     val primesTex = primes.joinToString(",\\ ")
     return Exercise(
-        "dml-tc-inv-min", "Najmenší modul s inverziou", "Šablóna testov 6. 12. 2024 (variant N) a 4. 12. 2025 (variant E), príklad 3",
+        "dml-tc-inv-min", "Najmenší modul s inverziou", "Šablóna testov 2024 (variant N) a 4. 12. 2025 (variant E), príklad 3",
         tx("Co musí celé číslo §m\\geq $lo§ splňovat, aby číslo §a=$a§ mělo v §\\mathbb{Z}_m§ multiplikativní inverzi? Nalezněte nejmenší modul §m\\geq $lo§, který toto splňuje, a v něm §$a^{-1}§ vypočítejte. Své kroky poctivě zdůvodňujte."),
         parts = listOf(
             { _ -> Part(tx("Podmienka na §m§:"), Answer.Choice(listOf(
@@ -502,23 +508,39 @@ private fun squaresFormula(b: Long, e: Long, m: Long) =
 
 data class TcPowTask(val base: Long, val n: Long, val m: Long)
 
+/** The largest base after reduction: the tests reduce to 3, 5, 3 and 7 (13 in one transcription). */
+private const val TcPowBase = 13L
+
+/**
+ * The size of the tests' power (2024 J: 3^6624125 mod 110): a modulus 9 to 110, the base coprime to it and reduced to
+ * 2 to [TcPowBase], the exponent below 10^7 leaving at most [TcSmallPower] after Euler; with [big] it
+ * leaves more, up to 40 with at most [TcMaxBits] ones. [tcPowTask] keeps only such draws.
+ */
+fun tcPowFits(t: TcPowTask, big: Boolean = false): Boolean {
+    val (b, n, m) = t
+    if (m !in 9L..110L || gcd(b, m) != 1L || md(b, m) !in 2L..TcPowBase || n !in 50L..10_000_000L) return false
+    val e = n % phi(m)
+    return if (big) e in TcSmallPower + 1L..40L && e.countOneBits() <= TcMaxBits else e in 1L..TcSmallPower.toLong()
+}
+
 /**
  * The base is coprime to m. The exponent leaves at most [TcSmallPower] after Euler, as on the tests (K 2025: 7^5 and
  * 2^7); with [big] more, as the proseminars and Cvičení 6.22 (6^12 mod 19, 7^17 mod 23), computed by the binary method
  * (dml-tc-pow-binary, practised after the lesson that teaches it). A base sharing a factor with m is dml-tc-binary.
+ * The test's exponent may have up to seven digits (2024 J); the binary one stays below 2000.
  */
 fun tcPowTask(r: Random, big: Boolean = false): TcPowTask {
     while (true) {
-        val m = r.rl(9, 99)
-        val b0 = r.rl(2, m - 1)
+        val m = r.rl(9, 110)
+        val b0 = r.rl(2, minOf(TcPowBase, m - 1))
         val ph = phi(m)
         if (gcd(b0, m) != 1L || ph < 4) continue
         val base = if (r.nextBoolean()) b0 + m * r.rl(1, 30) else b0
         if (big && ph - 1 <= TcSmallPower) continue
         val e = if (big) r.rl(TcSmallPower + 1L, minOf(ph - 1, 40L)) else r.rl(1, minOf(TcSmallPower.toLong(), ph - 1))
-        if (e.countOneBits() > TcMaxBits) continue
-        val n = ph * r.rl(maxOf(1L, 100L / ph), 2000L / ph) + e
-        return TcPowTask(base, n, m)
+        val top = if (big) 2000L else pow(10, r.r(3, 7))
+        val t = TcPowTask(base, ph * r.rl(maxOf(1L, 100L / ph), top / ph) + e, m)
+        if (tcPowFits(t, big)) return t
     }
 }
 
@@ -656,23 +678,37 @@ fun tcBinary(task: TcBinaryTask): Exercise {
 
 data class TcTowerTask(val a: Long, val n: Long, val c: Long, val p: Long)
 
-/** Both small powers need at most [TcSmallPower] factors, as on the tests (K 2025: 7^5 mod 60, then 2^7 mod 61). */
+/** The tests' primes: 43 (2023 D), 47 (2024 R), 61 (2024 H, 2025 K). */
+private val TcTowerPrimes = (37L..61L).filter(::isPrime)
+
+/** The largest base of either part after reduction; the tests have 5, 3, 7 in a) and 2, 7, 2 in b). */
+private const val TcTowerBase = 7L
+
+/**
+ * The size of the tests' problem: three-digit bases and exponent, a prime 37 to 61, both bases reduced to 2 to
+ * [TcTowerBase], and both small powers of at most [TcSmallPower] factors (K 2025: 7^5 mod 60, then 2^7 mod 61).
+ * [tcTowerTask] keeps only such draws.
+ */
+fun tcTowerFits(t: TcTowerTask): Boolean {
+    val (a, n, c, p) = t
+    val mm = p - 1
+    if (p !in TcTowerPrimes || a !in 100L..999L || c !in 100L..999L || n !in 100L..999L) return false
+    val am = md(a, mm)
+    if (am !in 2L..TcTowerBase || gcd(am, mm) != 1L || md(c, p) !in 2L..TcTowerBase) return false
+    if (n % phi(mm) !in 1L..TcSmallPower.toLong()) return false
+    return powMod(a, n, mm) in 2L..TcSmallPower.toLong()
+}
+
 fun tcTowerTask(r: Random): TcTowerTask {
-    val primes = (37L..103L).filter(::isPrime)
     while (true) {
-        val p = primes.random(r); val mm = p - 1
-        val a0 = r.rl(2, mm - 1)
-        if (gcd(a0, mm) != 1L) continue
-        val a = a0 + mm * r.rl(2, 900 / mm)
+        val p = TcTowerPrimes.random(r); val mm = p - 1
+        val a = r.rl(2, TcTowerBase) + mm * r.rl(1, 999 / mm)
         val ph = phi(mm)
         val e = r.rl(1, minOf(TcSmallPower.toLong(), ph - 1))
         val n = ph * r.rl(maxOf(1L, 100L / ph), 400L / ph) + e
-        val c0 = r.rl(2, p - 1)
-        val c = c0 + p * r.rl(2, 900 / p)
-        if (a >= 1000 || c >= 1000 || a < 100 || c < 100) continue
-        val r1 = powMod(a, n, mm)
-        if (r1 <= 1L || r1 > TcSmallPower) continue
-        return TcTowerTask(a, n, c, p)
+        val c = r.rl(2, TcTowerBase) + p * r.rl(1, 999 / p)
+        val t = TcTowerTask(a, n, c, p)
+        if (tcTowerFits(t)) return t
     }
 }
 
@@ -728,16 +764,27 @@ fun tcTower(task: TcTowerTask): Exercise {
 
 data class TcLkonTask(val a: Long, val b: Long, val m: Long)
 
+/**
+ * As on the test (2024 J: 308x ≡ 231 (mod 121), gcd 11, 11 solutions): it has a solution, and the inverse after
+ * cancelling takes at most [TcMaxInverseSteps] divisions of the REA. [tcLkonTask] keeps only such draws.
+ */
+fun tcLkonFits(t: TcLkonTask): Boolean {
+    val s = lkon(t.a, t.b, t.m) ?: return false
+    return tcInverseSteps(t.a / s.g, s.n) <= TcMaxInverseSteps
+}
+
+/** Coefficient and right side may exceed the modulus, as on the test; the right side is never a multiple of it. */
 fun tcLkonTask(r: Random): TcLkonTask {
     while (true) {
-        val g = listOf(1L, 2L, 3L, 3L, 4L, 5L, 6L, 7L).random(r)
+        val g = listOf(1L, 2L, 3L, 3L, 4L, 5L, 6L, 7L, 11L).random(r)
         val n = r.rl(5, 60); val m = g * n
         if (m !in 12..250) continue
         val a1 = r.rl(2, n + 20)
         if (gcd(a1, n) != 1L || gcd(g * a1, m) != g) continue
-        val a = g * a1
-        val b = if (g > 1 && r.nextInt(5) == 0) g * r.rl(1, n - 1) + r.rl(1, g - 1) else g * r.rl(1, n - 1)
-        return TcLkonTask(a, b, m)
+        val b1 = r.rl(1, n + 20)
+        if (b1 % n == 0L) continue
+        val t = TcLkonTask(g * a1, g * b1, m)
+        if (tcLkonFits(t)) return t
     }
 }
 
@@ -914,6 +961,20 @@ data class TcComboTask(val a1v: Long, val b1: Long, val m1: Long, val a2v: Long,
     val a2 get() = if (power) "$base^{$exp}" else "$a2v"
 }
 
+/**
+ * The size of the tests' system (2023 A, 2024 F, 2026 Ř): both congruences and the system solvable, the system's
+ * modulus at most 500 (455 in 2023 A), and every inverse the solution needs found by the REA in at most
+ * [TcMaxInverseSteps] divisions (the tests need at most 3). [tcComboTask] keeps only such draws.
+ */
+fun tcComboFits(t: TcComboTask): Boolean {
+    val s1 = lkon(t.a1v, t.b1, t.m1) ?: return false
+    val s2 = lkon(t.a2v, t.b2, t.m2) ?: return false
+    val (u, v) = if (t.powerFirst && t.power) s2 to s1 else s1 to s2
+    val g = gcd(u.n, v.n)
+    if (lcm(u.n, v.n) > 500 || crt(listOf(u.x0 to u.n, v.x0 to v.n)) == null) return false
+    return listOf(t.a1v / s1.g to s1.n, t.a2v / s2.g to s2.n, u.n / g to v.n / g).all { (a, m) -> tcInverseSteps(a, m) <= TcMaxInverseSteps }
+}
+
 fun tcComboTask(r: Random): TcComboTask {
     while (true) {
         // first: g1 x-coefficient factor shared with the modulus, as 6x ≡ 36 (mod 195)
@@ -922,7 +983,7 @@ fun tcComboTask(r: Random): TcComboTask {
         if (gcd(u, n1) != 1L || gcd(u * g1, m1) != g1 || m1 > 300) continue
         val m2 = r.rl(7, 99)
         val l = lcm(n1, m2)
-        if (l > 2000 || l == n1 * m2 && r.nextBoolean()) continue
+        if (l > 500 || l == n1 * m2 && r.nextBoolean()) continue
         val x = r.rl(1, l - 1)
         val a1v = u * g1; val b1 = md(a1v * x, m1)
         // second: a power as the coefficient (Cvičení 6.28) or a plain one
@@ -933,7 +994,8 @@ fun tcComboTask(r: Random): TcComboTask {
         if (gcd(a2v, m2) != 1L || a2v <= 1L) continue
         if (power && gcd(c, m2) != 1L) continue
         val b2 = md(a2v * x, m2)
-        return TcComboTask(a1v, b1, m1, a2v, b2, m2, if (power) c else 0, if (power) e else 0)
+        val t = TcComboTask(a1v, b1, m1, a2v, b2, m2, if (power) c else 0, if (power) e else 0)
+        if (tcComboFits(t)) return t
     }
 }
 
@@ -1056,13 +1118,13 @@ val TcTemplateList = listOf(
     TemplateInfo("dml-tc-rozklad", "gcd a lcm z rozkladov", "Menší a väčší exponent; Pozorování 6.1"),
     TemplateInfo("dml-tc-rea", "gcd, Bézout, lcm", "REA tabuľkou; Cvičení 6.5"),
     TemplateInfo("dml-tc-ldr", "Diofantická rovnica", "Riešiteľnosť a všetky riešenia"),
-    TemplateInfo("dml-tc-ldr-podmienky", "Diofantická rovnica s podmienkami", "Kladné riešenia, \$x\$ deliteľné daným číslom; Cvičení 6.8 až 6.11"),
+    TemplateInfo("dml-tc-ldr-podmienky", "Diofantická rovnica s podmienkami", "Kladné riešenia (Cvičení 6.8, 6.10, 6.11); \$x\$ deliteľné daným číslom pridáva aplikácia"),
     TemplateInfo("dml-tc-slovna-ldr", "Slovná diofantická rovnica", "Nákup, mince, presýpacie hodiny; Cvičení 6.9 až 6.11"),
     TemplateInfo("dml-tc-redukcia", "Redukcia výrazu modulo m", "Zvyšky aj záporné, opačný prvok; Příklad 6.10"),
     TemplateInfo("dml-tc-inv-min", "Najmenší modul s inverziou", "Príklad 3 z testov 2024 a 2025"),
     TemplateInfo("dml-tc-inv", "Inverzia v $\\mathbb{Z}_m$", "REA na m a a"),
     TemplateInfo("dml-tc-inv-euler", "Inverzia cez Eulerovu vetu", "\$a^{\\varphi(m)-1}\$; Tvrzení 6.7 a 6.11"),
-    TemplateInfo("dml-tc-tower", "Dva zvyšky, druhý z prvého", "Príklad 3 z testov 2023 až 2025"),
+    TemplateInfo("dml-tc-tower", "Dva zvyšky, druhý z prvého", "Písomky 2023 až 2025"),
     TemplateInfo("dml-tc-pow", "Veľká mocnina modulo m", "Fermat, Euler; malá zvyšná mocnina ako na písomkách"),
     TemplateInfo("dml-tc-pow-binary", "Euler, potom binárne mocnenie", "Zvyšný exponent nad 7; Cvičení 6.22, proseminár"),
     TemplateInfo("dml-tc-pow-crt", "Veľká mocnina cez ČVOZ", "Rozklad modulu, Eulerova veta a sústava; Cvičení 6.25"),
