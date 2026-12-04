@@ -29,14 +29,16 @@ class Topic(
 
 /**
  * A past paper of a course, assembled from its topics: [problems] says which topic writes problem n, worth how many
- * points (the order on the paper differs between years).
+ * points (the order on the paper differs between years). [retake]: a retake ("opravná"), as the analysis marks it
+ * (files/test/<exam>.json, "retake": true): harder and of its own style (Teo, 4. 12.: the retakes are harder), so it
+ * is kept apart: never a sample, a default or a count of what the regular test looks like.
  */
-data class PaperSpec(val id: String, val name: String, val src: String, val problems: List<Pair<String, Int>>, val exam: String? = null)
+data class PaperSpec(val id: String, val name: String, val src: String, val problems: List<Pair<String, Int>>, val exam: String? = null, val retake: Boolean = false)
 
 /** The papers a course has, each problem taken from the topic that owns it; a missing one is left out (tests catch it). */
 fun assemblePapers(specs: List<PaperSpec>, topics: List<Topic>): List<TestPaper> = specs.mapNotNull { spec ->
     val ps = spec.problems.mapIndexedNotNull { i, (topic, _) -> topics.firstOrNull { it.id == topic }?.paperProblems?.get(spec.id)?.copy(n = i + 1) }
-    if (ps.size == spec.problems.size) TestPaper(spec.id, spec.name, spec.src, ps, exam = spec.exam) else null
+    if (ps.size == spec.problems.size) TestPaper(spec.id, spec.name, spec.src, ps, exam = spec.exam, retake = spec.retake) else null
 }
 
 /** A paper with new numbers: one problem per topic that has a generator, in the course's topic order. */

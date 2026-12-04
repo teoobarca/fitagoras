@@ -3,7 +3,7 @@
  "generated": "2026-11-19",
  "page": {
   "title": "Čo býva na 2. písomke",
-  "sub": "Z desiatich písomiek od roku 2023 (aj z opravnej v januári 2026), zo stránky predmetu a z prednášok. Variant písomky je písmeno na hárku (E, K…)."
+  "sub": "Z deviatich písomiek z riadnych termínov od roku 2023, zo stránky predmetu a z prednášok; opravnú z januára 2026 (ťažšiu, v inom štýle) nepočíta. Variant písomky je písmeno na hárku (E, K…)."
  },
  "this_year": {
   "terms": [
@@ -35,7 +35,7 @@
    10
   ],
   "notes": [
-   "Po jednom príklade z indukcie, z množín a zobrazení a z teórie čísel; v 2025 po 10 b, v 2024 (varianty R a F) 9 + 10 + 11 b. Opravná písomka 5. 1. 2026 (Ř) mala ten istý tvar, 3 × 10 b na 75 minút.",
+   "Po jednom príklade z indukcie, z množín a zobrazení a z teórie čísel; v 2025 po 10 b, v 2024 (varianty R a F) 9 + 10 + 11 b. Opravná písomka 5. 1. 2026 (Ř) mala ten istý tvar, 3 × 10 b na 75 minút, ale je ťažšia a v inom štýle; počty, body a ukážky v appke ju nezahŕňajú.",
    "Poradie býva indukcia, množiny, čísla; 8. 12. 2023 (variant D) bola podľa neistého priradenia obrázkov v prepise teória čísel 2. a množiny 3.",
    "Hlavička podľa prepisu: „Postupujte metodicky, neopomeňte žádný logický krok a své řešení vysvětlujte a odpovědi i výsledky řádně označte.“",
    "Pri indukcii (2025): „Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad.“ Pri množinách: definovať „korektně, i se správnou volbou dotčených množin“, identitu dokázať „bez Vennova diagramu“ a o protipríklade ukázať, „že se o protipříklad skutečně jedná“.",
@@ -376,14 +376,16 @@
  "definitions_by_concept_2023_2025": [
   {
    "app": "concept:dml-mz-injsurj",
-   "count": 6,
+   "count": 5,
    "tests": [
-    "dml-2026-r",
     "dml-2025-k",
     "dml-2024-r",
     "dml-2024-f",
     "dml-2024-h",
     "dml-2024-n"
+   ],
+   "retakes": [
+    "dml-2026-r"
    ]
   },
   {
@@ -555,21 +557,20 @@
   {
    "step": 1,
    "what": "Indukcia: odhad $\\mathbf A^n$ z prvých mocnín a dôkaz so základným krokom, indukčným krokom a vyznačeným IP",
-   "why": "5 z 10 písomiek je mocnina matice; zadanie chce vidieť indukčný krok a kde je IP; silná indukcia 4× (K 2025, A 2023, F 2024, opravná Ř 2026)",
+   "why": "5 z 9 písomiek je mocnina matice; zadanie chce vidieť indukčný krok a kde je IP; silná indukcia 3× (K 2025, A 2023, F 2024)",
    "app": [
     "paper:dml-2025-e:1",
     "gen:dml-mi-matica",
     "paper:dml-2024-r:1",
     "paper:dml-2025-k:1",
     "gen:dml-mi-rek",
-    "paper:dml-2024-f:1",
-    "paper:dml-2026-r:1"
+    "paper:dml-2024-f:1"
    ]
   },
   {
    "step": 2,
    "what": "Definície z množín a zobrazení doslova a s množinami: zloženie, identita, zobrazenie, mocnina, injektivita, surjektivita, inklúzia, rozdiel, súčin",
-   "why": "2 až 4 definície v každej z 10 písomiek; prosté a na 6×, zloženie 3×",
+   "why": "2 až 4 definície v každej z 9 písomiek; prosté a na 5×, zloženie 3×",
    "app": [
     "concept:dml-mz-slozeni",
     "concept:dml-mz-idzobr",
@@ -584,7 +585,7 @@
   {
    "step": 3,
    "what": "Množinová rovnosť cez formuly pre ľubovoľné $x$; keď neplatí, protipríklad s vypočítanými oboma stranami",
-   "why": "5 z 10 písomiek; Vennov diagram body nedostane",
+   "why": "5 z 9 písomiek; Vennov diagram body nedostane",
    "app": [
     "paper:dml-2025-e:2",
     "gen:dml-mz-rovnost"
@@ -593,7 +594,7 @@
   {
    "step": 4,
    "what": "Teória čísel: dva zvyšky (Eulerova veta, potom malá Fermatova) a najmenší modul, v ktorom má číslo inverziu",
-   "why": "dva zvyšky 4×, sústava kongruencií 3× (A 2023, F 2024, opravná Ř 2026), inverzia 2× z 10; veľká mocnina a lineárna kongruencia raz (J 2024)",
+   "why": "dva zvyšky 4×, sústava kongruencií 2× (A 2023, F 2024), inverzia 2× z 9; veľká mocnina a lineárna kongruencia raz (J 2024)",
    "app": [
     "paper:dml-2025-k:3",
     "gen:dml-tc-tower",
@@ -606,7 +607,7 @@
   {
    "step": 5,
    "what": "Doplňujúca otázka „existujú…?“ (zloženie, veľkosti množín) a injektivita a surjektivita z definície",
-   "why": "doplňujúca otázka 8 z 10, z toho „existujú?“ 7; injektivita a surjektivita z definície 5 z 10",
+   "why": "doplňujúca otázka 8 z 9, z toho „existujú?“ 7; injektivita a surjektivita z definície 4 z 9",
    "app": [
     "proof:dml-mz-p-sklad-inj",
     "proof:dml-mz-p-id",
@@ -621,9 +622,8 @@
   {
    "step": 6,
    "what": "Jedna celá písomka na čas",
-   "why": "Nácvik má 9 písomiek z rokov 2023 až 2026 (aj opravnú z januára 2026) a nové čísla; kým nebude odprednášaná teória čísel, nácvik jej príklad vynechá a čas skráti",
+   "why": "Nácvik má 8 písomiek z riadnych termínov 2023 až 2025 a nové čísla (opravná z januára 2026 je v zozname zvlášť, ťažšia); kým nebude odprednášaná teória čísel, nácvik jej príklad vynechá a čas skráti",
    "app": [
-    "mock:dml-2026-r",
     "mock:dml-2025-k",
     "mock:dml-2025-e",
     "mock:dml-2024-r",
@@ -644,6 +644,7 @@
    "slot": "po 15:00",
    "variant": "Ř",
    "format": "2023+ (opravná)",
+   "retake": true,
    "total": 30,
    "app_paper": "dml-2026-r",
    "verified": "foto (tri listy, 75 minút, Σ /30)",

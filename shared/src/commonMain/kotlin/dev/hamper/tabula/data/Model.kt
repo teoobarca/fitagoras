@@ -445,4 +445,4 @@ fun paperProblem(n: Int, title: String, minutes: Int, parts: List<PaperPart>, dr
 data class Rubric(val text: String, val pts: Int, val fix: String? = null)
 /** [exam]: the Exam id this paper is a past version of; null = the course's first exam the app prepares for. */
 /** [missing]: problems left out until their lecture (Shown.offered), named for the note on the paper. */
-data class TestPaper(val id: String, val name: String, val src: String, val problems: List<PaperProblem>, val generated: Boolean = false, val exam: String? = null, val missing: List<PaperProblem> = emptyList())
+data class TestPaper(val id: String, val name: String, val src: String, val problems: List<PaperProblem>, val generated: Boolean = false, val exam: String? = null, val missing: List<PaperProblem> = emptyList(), val retake: Boolean = false)

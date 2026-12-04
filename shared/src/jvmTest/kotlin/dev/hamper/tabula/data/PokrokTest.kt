@@ -38,7 +38,7 @@ class PokrokTest {
     @Test fun hisPhotographedCongruenceCountsAndHisCorrectionIsHis() {
         val shape = testShape(exam)!!.first { it.n == 3 }
         // a real past paper's problem 3 the app has, and the kinds it was
-        val (key, kinds) = shape.papers.entries.first { (k, _) -> Dml.papers.any { !it.generated && it.id == k.substringBefore(':') } }
+        val (key, kinds) = shape.papers.entries.first { (k, _) -> Dml.papers.any { !it.generated && !it.retake && it.id == k.substringBefore(':') } }
         val paper = Dml.papers.first { it.id == key.substringBefore(':') }
         val problem = paper.problems.first { it.n == key.substringAfter(':').toInt() }
         val u = ulohaCela("${paper.name}, príklad ${problem.n}", problem, "dml")
@@ -156,7 +156,7 @@ class PokrokTest {
         // per problem: one clean answer of its main type (1.6.x needed two for "mastered"; one is enough now)
         types.forEachIndexed { i, g -> attempts.put(dev.hamper.tabula.compat.json.JSONObject().put("k", typeKey(g)).put("t", t0 + i).put("ok", true).put("aided", false)) }
         // and a problem of a real paper written before shares were kept: its mistake says 3 of 10
-        val paper = testShape(exam)!!.first { it.n == 1 }.papers.keys.first { k -> Dml.papers.any { !it.generated && it.id == k.substringBefore(':') } }
+        val paper = testShape(exam)!!.first { it.n == 1 }.papers.keys.first { k -> Dml.papers.any { !it.generated && !it.retake && it.id == k.substringBefore(':') } }
         attempts.put(dev.hamper.tabula.compat.json.JSONObject().put("k", "paper:$paper").put("t", t0 + 100).put("ok", false).put("aided", false))
         val doc = dev.hamper.tabula.compat.json.JSONObject().put("v", 2).put("attempts", attempts)
             .put("mistakes", dev.hamper.tabula.compat.json.JSONArray().put(dev.hamper.tabula.compat.json.JSONObject().put("k", "paper:$paper").put("title", "x").put("detail", "Na papieri 3 z 10 b").put("route", "paper:$paper").put("t", t0 + 100)))
@@ -186,7 +186,7 @@ class PokrokTest {
     @Test fun aPhotographedPaperProblemOfTheLastVersionCounts() {
         val s = fresh()
         val shape = testShape(exam)!!.first { it.n == 3 }
-        val (key, kinds) = shape.papers.entries.first { (k, _) -> Dml.papers.any { !it.generated && it.id == k.substringBefore(':') } }
+        val (key, kinds) = shape.papers.entries.first { (k, _) -> Dml.papers.any { !it.generated && !it.retake && it.id == k.substringBefore(':') } }
         val pts = Dml.papers.first { it.id == key.substringBefore(':') }.problems.first { it.n == key.substringAfter(':').toInt() }.pts
         s.attempts += Attempt("paper:$key", t0, false, false, got = 0.9)
         val k = estimate(s).problems.first { it.n == 3 }.kinds.first { it.kind.kind == kinds.first().first }
@@ -217,7 +217,7 @@ class PokrokTest {
     /** A problem of 1.6.x and a newer answer of it: the newer one's mistake does not lend its points to the old one. */
     @Test fun anOldPaperAnswerKeepsItsOwnPoints() {
         val s = fresh()
-        val key = testShape(exam)!!.first { it.n == 1 }.papers.keys.first { k -> Dml.papers.any { !it.generated && it.id == k.substringBefore(':') } }
+        val key = testShape(exam)!!.first { it.n == 1 }.papers.keys.first { k -> Dml.papers.any { !it.generated && !it.retake && it.id == k.substringBefore(':') } }
         s.attempts += Attempt("paper:$key", t0, false, false)
         s.attempts += Attempt("paper:$key", t0 + 1000, false, false, got = 0.9, via = Via.Photo, max = 10)
         s.mistakes += dev.hamper.tabula.state.Mistake("paper:$key", "x", "Na papieri 9 z 10 b", "paper:$key", t0 + 1000)

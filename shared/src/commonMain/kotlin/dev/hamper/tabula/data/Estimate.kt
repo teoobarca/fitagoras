@@ -50,10 +50,11 @@ private fun texFix(s: String) = s.replace(Regex("""\\mathbb ([A-Z])"""), "\\\\ma
 /** The problems of an exam's page (files/test/<exam>.json) with what each kind of task was worth. */
 fun parseTestShape(json: String): List<ProblemShape> {
     val o = JSONObject(json)
-    val f = o.getJSONObject("format_now")
-    val since = f.getInt("since")
     val names = o.getJSONObject("kinds")
-    val tests = o.optJSONArray("tests").objects().filter { it.optString("format").startsWith("$since") }
+    // what the problem is made of and worth: regular terms only (a retake is harder, its own style); a retake's problems
+    // still say which kinds they are, so writing one in the app counts as before
+    val tests = regularTests(o)
+    val all = formatTests(o)
     return o.getJSONArray("positions").objects().map { pos ->
         val n = pos.getInt("pos")
         val points = pos.getInt("points")
@@ -62,9 +63,11 @@ fun parseTestShape(json: String): List<ProblemShape> {
         // a paper that put its problems in another order (DML 2023 D: numbers 2nd, sets 3rd) counts by the topic the
         // position mostly has, where the analysis names one
         val topic = at.mapNotNull { it.optString("topic").ifBlank { null } }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
-        val seenT = if (topic == null) atT else tests.mapNotNull { t -> t.optJSONArray("problems").objects().firstOrNull { p -> p.optString("topic") == topic }?.let { t to it } }
+        fun seenIn(ts: List<JSONObject>) = if (topic == null) ts.mapNotNull { t -> t.optJSONArray("problems").objects().firstOrNull { p -> p.optInt("pos", p.optInt("n")) == n }?.let { t to it } }
+            else ts.mapNotNull { t -> t.optJSONArray("problems").objects().firstOrNull { p -> p.optString("topic") == topic }?.let { t to it } }
+        val seenT = seenIn(tests)
         val seen = seenT.map { it.second }
-        val papers = seenT.associate { (t, p) -> "${t.getString("id")}:${p.optInt("n", p.optInt("pos"))}" to p.optJSONArray("parts").objects().map { it.optString("kind") to it.optJSONArray("app").strings() } }
+        val papers = seenIn(all).associate { (t, p) -> "${t.getString("id")}:${p.optInt("n", p.optInt("pos"))}" to p.optJSONArray("parts").objects().map { it.optString("kind") to it.optJSONArray("app").strings() } }
         val pts = LinkedHashMap<String, Double>()
         val count = LinkedHashMap<String, Int>()
         val routes = LinkedHashMap<String, LinkedHashSet<String>>()

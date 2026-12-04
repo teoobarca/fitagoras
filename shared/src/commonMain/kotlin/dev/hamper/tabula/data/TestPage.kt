@@ -54,6 +54,21 @@ class TestPageData(
 private fun JSONArray?.strings() = if (this == null) emptyList() else (0 until length()).map { getString(it) }
 private fun JSONArray?.objects() = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
 
+/** A paper the analysis marks as a retake ("retake": true; DML's opravná of 5. 1. 2026): harder, of its own style. */
+internal fun JSONObject.isRetake(): Boolean = optBoolean("retake", false)
+
+/** The analysis's tests in today's format, the retakes included (what the app's paper problems count for, data/Pokrok.kt). */
+internal fun formatTests(o: JSONObject): List<JSONObject> {
+    val since = o.getJSONObject("format_now").getInt("since")
+    return o.optJSONArray("tests").objects().filter { it.optString("format").startsWith("$since") }
+}
+
+/** The tests in today's format from regular terms: every count, average, range and sample of the page is over these. */
+internal fun regularTests(o: JSONObject): List<JSONObject> = formatTests(o).filterNot { it.isRetake() }
+
+/** The ids of the analysis's retakes. */
+internal fun retakeIds(o: JSONObject): Set<String> = o.optJSONArray("tests").objects().filter { it.isRetake() }.map { it.getString("id") }.toSet()
+
 private val pages = HashMap<String, TestPageData?>()
 
 /** The page of an exam (files/test/<exam id>.json), or null when the exam has none. */
@@ -71,8 +86,10 @@ fun parseTestPage(json: String): TestPageData {
     val page = o.optJSONObject("page")
     val kinds = o.getJSONObject("kinds")
     val since = f.getInt("since")
-    // the tests in today's format (LA1 since 2023: three problems, 7 + 12 + 11; DML since 2023: induction, sets and maps, numbers)
-    val tests = o.optJSONArray("tests").objects().filter { it.optString("format").startsWith("$since") }
+    // the tests in today's format (LA1 since 2023: three problems, 7 + 12 + 11; DML since 2023: induction, sets and maps,
+    // numbers), regular terms only: a retake counts in nothing that says what the test looks like
+    val tests = regularTests(o)
+    val retakes = retakeIds(o)
     // each part with its test and the problem it is in ("pos" in the LA1 analyses, "n" in DML's)
     val placed = tests.flatMap { t -> t.optJSONArray("problems").objects().flatMap { p -> p.optJSONArray("parts").objects().map { Triple(t, it, p.optInt("pos", p.optInt("n"))) } } }
     val parts = placed.map { it.first to it.second }
@@ -82,7 +99,7 @@ fun parseTestPage(json: String): TestPageData {
     fun appOf(kind: String): List<String> = parts.firstOrNull { it.second.optString("kind") == kind }?.second?.optJSONArray("app").strings()
     val proofKinds = parts.filter { isProof(it.second) }.map { it.second.optString("kind") }.toSet()
     val positions = o.getJSONArray("positions").objects().map { pos ->
-        val seen = pos.getJSONArray("seen").objects()
+        val seen = pos.getJSONArray("seen").objects().filter { it.optString("test") !in retakes }
         val seenKinds = seen.map { it.getJSONArray("kinds").strings() }
         val ks = seenKinds.flatten().distinct().filter { it != "definition" && it !in proofKinds }
         fun row(key: String, count: Int) = pos.optJSONObject(key)?.let { r -> TestPageData.Row(r.getString("row"), r.getString("group"), count, seen.size) }
@@ -97,10 +114,12 @@ fun parseTestPage(json: String): TestPageData {
             other = row("other", seenKinds.count { s -> s.any { it in ks } }),
         )
     }
+    // counted over the regular tests that asked it; one only a retake asked stays, at the end, with no count
     val defs = o.getJSONArray("definitions_by_concept_2023_2025").objects().map { d ->
         val route = d.getString("app")
-        TestPageData.Seen(route, d.getInt("count"), tests.size, listOf(route), d.optJSONArray("tests").strings(), d.optJSONArray("pos").let { a -> if (a == null) emptySet() else (0 until a.length()).map { a.getInt(it) }.toSet() })
-    }
+        val ts = d.optJSONArray("tests").strings().filter { it !in retakes }
+        TestPageData.Seen(route, ts.size, tests.size, listOf(route), ts, d.optJSONArray("pos").let { a -> if (a == null) emptySet() else (0 until a.length()).map { a.getInt(it) }.toSet() })
+    }.sortedByDescending { it.count }
     // the proofs asked, each with the test it was in
     val proofs = placed.filter { isProof(it.second) }.mapNotNull { (t, part, n) ->
         part.optJSONArray("app").strings().firstOrNull { it.startsWith("proof:") }?.let { Triple(it, t.getString("id"), n) }

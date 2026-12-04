@@ -22,12 +22,13 @@ val DmlTopics: List<Topic> = listOf(DmlInduction, DmlSets, DmlNumbers)
  * Past 2nd tests (fit-wiki, transcribed in the course sources outside the repository, zdroje/testy-dml-2.md, check images when unsure):
  * which topic writes which problem and its points. 2023: points of problems 1 and 2 are unreadable or not given,
  * 10 each is our estimate (the paper has 30 in all). 2024 F prints 9 and 4 + 6, so problem 3 has the remaining 11;
- * J and H show no points past problem 1, 9/10/11 as on R. The opravná 2026 (Ř) is the same paper: 75 min, 3 × 10.
+ * J and H show no points past problem 1, 9/10/11 as on R. The opravná 2026 (Ř) has the same form (75 min, 3 × 10) but
+ * is a retake: harder and of its own style, kept apart from what the regular test looks like ([PaperSpec.retake]).
  */
 val DmlPaperSpecs: List<PaperSpec> = listOf(
     PaperSpec("dml-2025-e", "Písomka 4. 12. 2025 (variant E)", "Zadanie z fit-wiki", listOf("dml-mi" to 10, "dml-mz" to 10, "dml-tc" to 10)),
     PaperSpec("dml-2025-k", "Písomka 5. 12. 2025 (variant K)", "Zadanie z fit-wiki", listOf("dml-mi" to 10, "dml-mz" to 10, "dml-tc" to 10)),
-    PaperSpec("dml-2026-r", "Opravná písomka 5. 1. 2026 (variant Ř)", "Zadanie z fit-wiki, overené podľa fotky; opravná zápočtová písomka v tom istom tvare (75 minút, 3 × 10 b)", listOf("dml-mi" to 10, "dml-mz" to 10, "dml-tc" to 10)),
+    PaperSpec("dml-2026-r", "Opravná písomka 5. 1. 2026 (variant Ř) · ťažšia", "Opravná, nie riadny termín: ťažšia a v inom štýle, do počtov ani ukážok sa neráta. Zadanie z fit-wiki, overené podľa fotky", listOf("dml-mi" to 10, "dml-mz" to 10, "dml-tc" to 10), retake = true),
     PaperSpec("dml-2024-r", "Písomka 6. 12. 2024 (variant R)", "Zadanie z fit-wiki", listOf("dml-mi" to 9, "dml-mz" to 10, "dml-tc" to 11)),
     PaperSpec("dml-2024-f", "Písomka 6. 12. 2024 (variant F)", "Zadanie z fit-wiki, overené podľa fotky; body príkladu 3 dopočítané do 30", listOf("dml-mi" to 9, "dml-mz" to 10, "dml-tc" to 11)),
     PaperSpec("dml-2024-j", "Písomka 5. 12. 2024 (variant J)", "Zadanie z fit-wiki, overené podľa fotky; príklady 2 a 3 sú výrezy na hárku príkladu 1, ich body (10 a 11) sú odhad podľa variantu R", listOf("dml-mi" to 9, "dml-mz" to 10, "dml-tc" to 11)),

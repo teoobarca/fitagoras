@@ -471,7 +471,8 @@ fun PapersScreen(store: Store, onClose: () -> Unit, onPage: (() -> Unit)? = null
             Spacer(Modifier.height(14.dp))
             // the page about the test: what each problem usually asks, where points are lost, one evening's order
             if (onPage != null) testPage(course.test.id)?.let { page -> PaperRow(page.title, pageBlurb(page, course.test.word, types = true), null, onPage) }
-            for (p in course.papersFor(course.test).mapNotNull(shown::offered)) PaperRow(p.name, missingNote(p) ?: p.src, store.mocks.lastOrNull { it.paper == p.id }) { onOpen(p.id) }
+            // a retake (harder, its own style) last, under its label
+            for (p in course.papersFor(course.test).mapNotNull(shown::offered).sortedBy { it.retake }) PaperRow(p.name, missingNote(p) ?: p.src, store.mocks.lastOrNull { it.paper == p.id }) { onOpen(p.id) }
             val seed = (currentTimeMillis() % 100000).toInt()
             course.generatedPaper(seed).takeIf { it.problems.isNotEmpty() }?.let(shown::offered)?.let { g -> PaperRow("Nové čísla", missingNote(g) ?: course.generatedNote, null) { onOpen(g.id) } }
             Spacer(Modifier.height(12.dp))

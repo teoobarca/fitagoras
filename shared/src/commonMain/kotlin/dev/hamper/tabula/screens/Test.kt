@@ -56,10 +56,13 @@ class TestProblem(
 private val PaperDate = Regex("""(\d{1,2})\. (\d{1,2})\. (\d{4})""")
 private fun paperDate(p: TestPaper) = PaperDate.find(p.name)?.groupValues?.let { (_, d, m, y) -> y.toInt() * 10000 + m.toInt() * 100 + d.toInt() } ?: 0
 
-/** The real papers of the current exam the app offers, newest first (no generated sets, no sample from another school). */
+/**
+ * The real papers of the current exam the app offers, newest first (no generated sets, no sample from another school,
+ * no retake: harder than the regular test, it is never the sample or the default, only a row in the list of papers).
+ */
 fun realPapers(course: Course): List<TestPaper> {
     val shown = course.shown()
-    return course.papersFor(course.test).filter { !it.generated && "marast" !in it.id }.mapNotNull(shown::offered).sortedByDescending(::paperDate)
+    return course.papersFor(course.test).filter { !it.generated && !it.retake && "marast" !in it.id }.mapNotNull(shown::offered).sortedByDescending(::paperDate)
 }
 
 private fun genKey(route: String) = "gen:" + route.removePrefix("gen:").let { TemplateOf[it] ?: it }
