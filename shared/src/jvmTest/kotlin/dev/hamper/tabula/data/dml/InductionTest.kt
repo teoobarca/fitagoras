@@ -221,7 +221,10 @@ class InductionTest {
         assertEquals(setOf(JORDAN, RANK_ONE, THREE), drawn.map { paperShape(it) }.toSet())
     }
 
-    /** Problem 1 of the generated paper draws only the kinds problem 1 of the papers 2023 to 2026 had, and each of them. */
+    /**
+     * Problem 1 of the generated paper draws only the kinds problem 1 of the regular papers 2023 to 2025 had, and each of
+     * them (the recurrence inequality of the retake, 5. 1. 2026 Ř, is no draw).
+     */
     @Test fun the_generated_paper_draws_only_what_problem_1_of_the_papers_was() {
         val kinds = setOf("dml-mi-matica", "dml-mi-rek", "dml-mi-postupnost")
         val drawn = (0 until 500).map { seed -> miGeneratedProblem(Random(seed)).drill ?: "none" }

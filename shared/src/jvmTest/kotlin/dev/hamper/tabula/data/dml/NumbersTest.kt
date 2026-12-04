@@ -313,9 +313,10 @@ class NumbersTest {
     }
 
     /**
-     * The templates offered as the test's problem 3 draw only the size the papers had (2023 D to 2026 Ř): 2000 draws
-     * each against the papers' ranges, every inverse by its own Euclid in at most 5 divisions (the papers need at most
-     * 3 in a system, 6 anywhere), and every paper's own numbers inside the generator's support.
+     * The templates offered as the test's problem 3 draw only the size the regular papers had (2023 D to 2025 K; the
+     * retake, 2026 Ř, sets no bound): 2000 draws each against the papers' ranges, every inverse by its own Euclid in at
+     * most 5 divisions (the papers need at most 3 in a system, 6 anywhere), and every paper's own numbers inside the
+     * generator's support.
      */
     @Test fun test_templates_draw_the_size_of_the_papers() {
         fun divisions(a: Long, m: Long): Int { var x = m; var y = md(a, m); var k = 0; while (y != 0L) { val t = x % y; x = y; y = t; k++ }; return k }

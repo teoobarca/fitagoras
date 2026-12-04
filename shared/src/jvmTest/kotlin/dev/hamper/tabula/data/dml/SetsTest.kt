@@ -298,6 +298,18 @@ class SetsTest {
             val ex = identityExercise(Random(seed))
             assertTrue("$seed: ${ex.prompt}", ex.parts.any { it(emptyList()).answer is Answer.Paper })
         }
+        // part c of a generated paper: a map only of the regular papers' shapes, ℤ² → ℤ² (2024 H) or ℝ³ → ℝ² (2024 R); the
+        // ℤ² → ℤ of the retake (5. 1. 2026, Ř) is never drawn
+        val z21 = Regex("""\\mathbb\{Z\}\^\{?2\}?\s*\\to\s*\\mathbb\{Z\}(?!\^)""")
+        assertTrue("the check sees a map ℤ² → ℤ", (0 until 20).any { z21.containsMatchIn(affineExercise(Random(it), AffShape.Z21).prompt) })
+        val shapes = HashSet<String>()
+        for (seed in 0 until 3000) {
+            val text = setsGeneratedProblem(Random(seed)).text
+            assertFalse("$seed: a map only the retake had: $text", z21.containsMatchIn(text))
+            if ("\\mathbb{Z}^{2}" in text || "\\mathbb Z^2" in text) shapes += "Z22"
+            if ("\\mathbb{R}^{3}" in text) shapes += "R32"
+        }
+        assertEquals("both regular shapes are drawn", setOf("Z22", "R32"), shapes)
     }
 
     @Test fun paper_2025_k_counterexamples() {

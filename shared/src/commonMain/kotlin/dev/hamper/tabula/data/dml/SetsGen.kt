@@ -896,7 +896,9 @@ fun setsGeneratedProblem(r: Random): PaperProblem {
     val defs = DefinitionAsks.random(r)
     val card = cardinalityPaperKind(r)
     // the same draws as before the maps that are not linear came: a saved mock result is graded against the same problem
-    val third = if (r.nextBoolean()) identityExercise(r) else affineExercise(r, listOf(AffShape.Z22, AffShape.R32, AffShape.Z21).random(r))
+    // a map ℤ² → ℤ was only on the retake (5. 1. 2026, Ř), never on a regular paper: drawn as ℤ² → ℤ² (2024 H) or ℝ³ → ℝ²
+    // (2024 R) instead, one more draw only where ℤ² → ℤ used to be, so every other seed keeps its problem
+    val third = if (r.nextBoolean()) identityExercise(r) else affineExercise(r, listOf(AffShape.Z22, AffShape.R32, AffShape.Z21).random(r).let { if (it == AffShape.Z21) listOf(AffShape.Z22, AffShape.R32).random(r) else it })
     val text = "a) $defs b) ${card.prompt.replace('$', '§')} c) ${third.prompt.replace('$', '§')}" +
         "" // each drill's prompt ends with the test's own instruction (InjSurjAsk, IdentityAsk)
     return PaperProblem(

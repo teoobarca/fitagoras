@@ -763,9 +763,10 @@ val MiGenerators: Map<String, (Random) -> Exercise> = mapOf(
 /* ---- 5. Problem 1 of a generated paper, 10 points ------------------------------------------------------------------ */
 
 /**
- * Only the kinds problem 1 of the papers 2023 to 2026 had and a generator draws, about as often as they came: a matrix
+ * Only the kinds problem 1 of the regular papers 2023 to 2025 had and a generator draws, about as often as they came: a matrix
  * power 5 of 8 (2023 D, 2024 J, N, R, 2025 E), a two-step recurrence 2 of 8 (2023 A, 2024 F), the sequence with a root
- * 1 of 8 (2025 K). The sum inequality of 2024 H and the recurrence inequality of 2026 Ř have no generator.
+ * 1 of 8 (2025 K). The sum inequality of 2024 H has no generator; the recurrence inequality of the retake (2026 Ř) is
+ * no regular paper's and no draw.
  */
 fun miGeneratedProblem(r: Random): PaperProblem {
     val roll = r.nextInt(8)
