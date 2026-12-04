@@ -221,6 +221,14 @@ class InductionTest {
         assertEquals(setOf(JORDAN, RANK_ONE, THREE), drawn.map { paperShape(it) }.toSet())
     }
 
+    /** Problem 1 of the generated paper draws only the kinds problem 1 of the papers 2023 to 2026 had, and each of them. */
+    @Test fun the_generated_paper_draws_only_what_problem_1_of_the_papers_was() {
+        val kinds = setOf("dml-mi-matica", "dml-mi-rek", "dml-mi-postupnost")
+        val drawn = (0 until 500).map { seed -> miGeneratedProblem(Random(seed)).drill ?: "none" }
+        for ((seed, d) in drawn.withIndex()) assertTrue("seed $seed: $d was no problem 1 of a paper", d in kinds)
+        assertEquals(kinds, drawn.toSet())
+    }
+
     @Test fun the_past_papers_matrices_by_hand() {
         val e = listOf(listOf(-1L, 3L), listOf(0L, -1L))
         for (n in 1..9) {
@@ -236,8 +244,8 @@ class InductionTest {
     /* ---- recurrences ------------------------------------------------------------------------------------------ */
 
     @Test fun recurrences_hold_and_the_closed_form_is_shown_right() {
-        repeat(400) { seed ->
-            val rc = miDrawRec(Random(seed))
+        /** The sequence computed from A_1, A_2 by the recurrence against every form of the closed formula shown. */
+        fun holds(rc: MiRecForm, seed: Int) {
             val a = arrayListOf(0L, rc.closed(1), rc.closed(2))
             while (a.size <= 14) a += rc.p * a[a.size - 1] + rc.q * a[a.size - 2]
             for (n in 1..13) {
@@ -245,9 +253,21 @@ class InductionTest {
                 assertEquals("seed $seed: ${rc.closedTex(1)} at $n", Q.of(a[n + 1]), ev(rc.closedTex(1), n.toLong()))
                 if (n >= 2) assertEquals("seed $seed: ${rc.closedTex(-1)} at $n", Q.of(a[n - 1]), ev(rc.closedTex(-1), n.toLong()))
             }
+            for (n in 1..2) assertEquals("seed $seed: ${rc.valueTex(n)}", Q.of(a[n]), ev(rc.valueTex(n), 0))
+        }
+        val doubles = HashSet<MiRecDouble>()
+        repeat(400) { seed ->
+            val rc = miDrawRec(Random(seed))
+            holds(rc, seed)
             // the identity the step rests on: p·r + q = r² for both bases
             assertEquals(rc.r1 * rc.r1, rc.p * rc.r1 + rc.q); assertEquals(rc.r2 * rc.r2, rc.p * rc.r2 + rc.q)
+            val rd = miDrawRecDouble(Random(seed))
+            holds(rd, seed)
+            doubles += rd
         }
+        // 2024 (F): F_{n+2} = 4F_{n+1} - 4F_n, F_1 = 2, F_2 = 12, F_n = 2^n(2n-1) is a draw of the double root
+        val f = MiRecDouble(2, 2, -1)
+        assertTrue(f.p == 4L && f.q == -4L && f.closed(1) == 2L && f.closed(2) == 12L && f in doubles)
         // 2023 (A), 2022: the papers' sequences
         val a = arrayListOf(0L, -1L, 7L); while (a.size < 20) a += a[a.size - 1] + 6 * a[a.size - 2]
         for (n in 1..19) assertEquals(miIpow(3, n - 1) + miIpow(-2, n), a[n])

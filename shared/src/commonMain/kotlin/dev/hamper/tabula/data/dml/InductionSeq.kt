@@ -69,6 +69,26 @@ fun miSeqTask(r: Random): MiSeqTask {
     }
 }
 
+private fun seqAnswerTex(t: MiSeqTask) =
+    if (t.from == 1) "x_n<${t.k}\\ \\text{pre všetky}\\ n\\in\\mathbb{N}" else "x_n<${t.k}\\ \\Leftrightarrow\\ n\\geq ${t.from}"
+
+/**
+ * The rubric of the proof on paper, the same for the exercise and problem 1 of a generated paper: the lines and points
+ * of the test of 5. 12. 2025 (K) in Induction.kt with this task's numbers (answer 2, base cases 2, the IP 2, the
+ * estimate 3, conclusion 1).
+ */
+internal fun miSeqRubric(t: MiSeqTask, drill: String? = "dml-mi-postupnost"): List<Rubric> = listOf(
+    "Prvé členy spočítané a odpoveď §${seqAnswerTex(t)}§" + (if (t.from > 1) ", aj prečo pre §n<${t.from}§ nie" else "") to 2,
+    "Dva základné kroky, §n=${t.from}§ a §n=${t.from + 1}§, lebo krok siaha dva členy späť" to 2,
+    "IP pre všetky §j\\in\\{${t.from},\\dots,n\\}§, nielen pre §n§" to 2,
+    "Odhad §x_{n+1}<\\sqrt{${t.step}}<${t.k}§ s vyznačeným IP a rastúcou odmocninou" to 3,
+    "Záver podľa silného princípu MI" to 1,
+).map { (s, p) -> Rubric(tx(s), p, drill) }
+
+/** What a generated paper shows as the result. */
+internal fun miSeqAnswer(t: MiSeqTask): String =
+    tx("§${seqAnswerTex(t)}§" + (if (t.from > 1) "; pre §n<${t.from}§ je §x_n\\geq ${t.k}§ (prvé členy)." else "."))
+
 private fun xTex(t: MiSeqTask) = "x_{n+2}=\\sqrt{" + Terms.sum("${t.a}", Terms.times(t.b, "x_n"), Terms.times(t.d, "x_{n+1}")) + "}"
 
 fun miSeq(t: MiSeqTask): Exercise {
@@ -91,14 +111,7 @@ fun miSeq(t: MiSeqTask): Exercise {
         3 -> listOf("x_3=\\sqrt{$sq3}<\\sqrt{$kk}=$k", "x_4=\\sqrt{" + Terms.sum("$a", Terms.times(b, "$c2"), Terms.times(d, "x_3")) + "}<\\sqrt{" + Terms.sum("$a", Terms.times(b, "$c2"), Terms.times(d, "$k")) + "}=\\sqrt{${a + b * c2 + d * k}}<$k")
         else -> listOf("x_4=\\sqrt{${a + b * c2 + d * root(sq3)}}<\\sqrt{$kk}=$k", "x_5=\\sqrt{" + Terms.sum("$a", Terms.times(b, x3Tex), Terms.times(d, "x_4")) + "}<\\sqrt{" + Terms.sum("$a", Terms.times(b, x3Tex), Terms.times(d, "$k")) + "}=\\sqrt{${a + b * root(sq3) + d * k}}<$k")
     }
-    val answerTex = if (from == 1) "x_n<$k\\ \\text{pre všetky}\\ n\\in\\mathbb{N}" else "x_n<$k\\ \\Leftrightarrow\\ n\\geq $from"
-    val look = listOf(
-        "Prvé členy spočítané a odpoveď §$answerTex§" + (if (from > 1) ", aj prečo pre §n<$from§ nie" else ""),
-        "Dva základné kroky, §n=$from§ a §n=${from + 1}§, lebo krok siaha dva členy späť",
-        "IP pre všetky §j\\in\\{$from,\\dots,n\\}§, nielen pre §n§",
-        "Odhad §x_{n+1}<\\sqrt{${t.step}}<$k§ s vyznačeným IP a rastúcou odmocninou",
-        "Záver podľa silného princípu MI",
-    )
+    val answerTex = seqAnswerTex(t)
     // what a wrong n_0 says about the terms
     fun termWhy(n: Int): String = when (n) {
         1 -> "§x_1=$c1§"; 2 -> "§x_2=$c2§"
@@ -114,8 +127,7 @@ fun miSeq(t: MiSeqTask): Exercise {
             Formula("x_{n+1}=\\sqrt{" + Terms.sum("$a", Terms.times(b, "x_{n-1}"), Terms.times(d, "x_n")) + "}\\stackrel{IP}{<}$stepTex<\\sqrt{$kk}=$k", tx("Odmocnina je rastúca, preto z menšieho výrazu pod ňou je menšia aj ona; §${t.step}<$kk§.")))
         end(tx("Podľa silného princípu MI platí §x_n<$k§ pre všetky §n\\geq $from§" + (if (from > 1) "; pre §n<$from§ je §x_n\\geq $k§ podľa prvých členov." else ".")))
     }
-    // scored as the test of 5. 12. 2025 (K) in Induction.kt: answer 2, base cases 2, the IP 2, the estimate 3, conclusion 1
-    val rubric = look.zip(listOf(2, 2, 2, 3, 1)).map { (t, p) -> Rubric(tx(t), p, "dml-mi-postupnost") }
+    val rubric = miSeqRubric(t)
     return Exercise(
         "dml-mi-postupnost", "Postupnosť s odmocninou", "Šablóna písomky 5. 12. 2025 (variant K), príklad 1",
         tx("Mějme posloupnost reálných čísel definovanou předpisem §x_1=$c1§, §x_2=$c2§ a §$rec§ pro všechna §n\\in\\mathbb{N}§. Zjistěte, pro která §n\\in\\mathbb{N}§ platí §x_n<$k§. Své tvrzení dokažte matematickou indukcí. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."),

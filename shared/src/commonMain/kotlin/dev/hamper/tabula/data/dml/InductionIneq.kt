@@ -6,9 +6,11 @@ import dev.hamper.tabula.data.*
 import kotlin.random.Random
 
 /*
- * "Určete pro která všechna přirozená čísla n platí následující nerovnost. Vaše tvrzení pak dokažte matematickou
- * indukcí" (test 5. 12. 2024, variant H, problem 1; Cvičení 4.3 d) with a power or a factorial instead of the sum: the
- * first values show where the inequality starts to hold, weak induction proves it from there. Only families whose step
+ * For which n an inequality of the textbook's shapes holds (Cvičení 4.3 b) n! against a power, d) a power against a
+ * polynomial), asked in the words of the tests ("Určete pro která všechna přirozená čísla n platí následující
+ * nerovnost. Vaše tvrzení pak dokažte matematickou indukcí"): the first values show where the inequality starts to
+ * hold, weak induction proves it from there. No paper drew these shapes: the tests asked it of a sum (5. 12. 2024,
+ * variant H, Σ 1/i² < (n−1)/(n+1)) and of a recurrence (5. 1. 2026, Ř), neither drawn here. Only families whose step
  * closes by one clean estimate valid for every n from the threshold are drawn:
  *   b^n > n^2 + c    (b = 2, 3)   b·(n^2 + c) = (n+1)^2 + c + R(n), R(n) ≥ 0 for every n ≥ 0
  *   2^n > a·n + c                 2(an + c) = a(n+1) + c + a(n-1) + c, which is ≥ a(n+1) + c for n ≥ 1
@@ -20,7 +22,7 @@ import kotlin.random.Random
 
 private fun tx(s: String) = s.replace('§', '$')
 
-/** For which n an inequality holds, then weak induction from the threshold (test 2024 H, problem 1; Cvičení 4.3 d). */
+/** For which n an inequality holds, then weak induction from the threshold (Cvičení 4.3 b) and d)). */
 val MiIneqPostup = postup(
     "Prvé hodnoty a odhad" to "Dosaď malé §n§ a nájdi, od ktorého §n_0§ nerovnosť platí; odhad zapíš ako §V(n)§ pre §n\\geq n_0§.",
     "Základný krok (ZK)" to "Over §V(n_0)§: obe strany zvlášť ako čísla.",
@@ -165,7 +167,7 @@ fun miIneq(t: MiIneqTask): Exercise {
         "Odhad §${t.leftTex("n+1")}>\\dots\\geq ${t.rightTex("n+1")}§ s vyznačeným IP a zdôvodneným zvyškom",
         "Záver podľa slabého princípu MI",
     )
-    // scored like the test of 5. 12. 2024 (H) in Induction.kt, scaled to 10: the step with the IP marked carries the most
+    // split like the rubric of the sum inequality of 5. 12. 2024 (H) in Induction.kt, scaled to 10: the step with the IP marked carries the most
     val rubric = look.zip(listOf(2, 1, 2, 4, 1)).map { (s, p) -> Rubric(tx(s), p, "dml-mi-nerovnost") }
     val (first, zk, ik, end) = MiIneqPostup
     val sol = MiIneqPostup.solve {
@@ -187,7 +189,7 @@ fun miIneq(t: MiIneqTask): Exercise {
     val order = listOf(0, 1, 2).shuffled(Random(t.hashCode()))
     val opts = listOf(ipOpt, algebraOpt, unfoldOpt).let { o -> order.map { tx("§${o[it]}§") } }
     return Exercise(
-        "dml-mi-nerovnost", tx("Pre ktoré §n§ platí nerovnosť"), "Šablóna písomky 5. 12. 2024 (variant H), príklad 1; Cvičení 4.3 d)",
+        "dml-mi-nerovnost", tx("Pre ktoré §n§ platí nerovnosť"), "Skriptá, Cvičení 4.3 b) a d)",
         tx(if (t.zero) "Určete pro která všechna čísla §n\\in\\mathbb{N}_0§ platí následující nerovnost. Vaše tvrzení pak dokažte matematickou indukcí. §$claim§. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."
             else "Určete pro která všechna přirozená čísla §n§ platí následující nerovnost. Vaše tvrzení pak dokažte matematickou indukcí. §$claim§. Nezapomeňte uvést, jak vypadá Váš indukční krok, a kde využíváte indukční předpoklad."),
         parts = listOf(

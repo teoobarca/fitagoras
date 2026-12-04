@@ -10,8 +10,9 @@ import dev.hamper.tabula.compat.JMath
 /*
  * Generators of Matematická indukce (BI-DML, 2nd test). Every claim is drawn so that it is true, and true is checked
  * here by computing both sides exactly for the first values of n; nothing a student is told is typed by hand.
- * Shapes: sums and divisibility as in Cvičení 4.1, 4.2 and 4.4 of the textbook, matrix powers only of the shapes the
- * 2nd tests of 2023 to 2025 had, a two-step recurrence as the tests of 2022 and 2023.
+ * Shapes: sums as in Cvičení 4.4 and divisibility of sums of powers as in Cvičení 4.1 of the textbook, matrix powers
+ * only of the shapes the 2nd tests of 2023 to 2025 had, a two-step recurrence as the tests of 2022, 2023 (A) and
+ * 2024 (F).
  */
 
 private fun Random.pickOf(vararg xs: Int) = xs[nextInt(xs.size)]
@@ -369,7 +370,7 @@ internal fun miDiv(r: Random): Pair<Exercise, String> {
     )
     val sol = miDivSolution(dv)
     return Exercise(
-        "dml-mi-del", "Deliteľnosť indukciou", "Skriptá, Cvičenie 4.1 a 4.2",
+        "dml-mi-del", "Deliteľnosť indukciou", "Skriptá, Cvičenie 4.1",
         m("""Dokažte matematickou indukcí, že §$t§ je dělitelné §$d§ pro všechna §n\in\mathbb{N}§."""),
         parts = listOf(
             { _ -> Part(m("Základný krok: koľko je §$t§ pre §n=1§?"), Answer.Numbers(listOf("T(1)"), null, listOf(t1v.q()), m("§$t1v§"),
@@ -494,7 +495,7 @@ private fun rankOne(r: Random): MiMatFamily? {
     if (t !in listOf(-3L, -2L, -1L, 2L, 3L, 4L)) return null
     val a = listOf(listOf(u[0] * w[0], u[0] * w[1]), listOf(u[1] * w[0], u[1] * w[1]))
     // every entry non-zero and small, as (1 -2; -1 2) of 2023 D
-    if (a.flatten().any { it == 0L || kotlin.math.abs(it) > 4 }) return null
+    if (a.flatten().any { it == 0L || kotlin.math.abs(it) > 3 }) return null
     val at = miPmatL(a)
     val right = MiMatForm({ v -> miPow(t, lower(v)).let { if (it == "1") at else "$it$at" } }, { n -> a.map { row -> row.map { it * miIpow(t, n - 1) } } })
     val wrong = listOf(
@@ -604,13 +605,15 @@ internal fun miMatrix(r: Random, kind: Int = r.nextInt(MiMatrixKinds)): Pair<Exe
 
 /* ---- 4. A two-step recurrence, strong induction -------------------------------------------------------------------- */
 
-internal data class MiRec(val r1: Long, val r2: Long, val d1: Int, val d2: Int) {
-    val p get() = r1 + r2
-    val q get() = -r1 * r2
-    fun closed(n: Long): Long = miIpow(r1, (n - d1).toInt()) + miIpow(r2, (n - d2).toInt())
-    fun closedTex(shift: Int = 0) = miPow(r1, miLin(1, (shift - d1).toLong())) + "+" + miPow(r2, miLin(1, (shift - d2).toLong()))
-    /** The formula at a number: "4+7", "4^{2}+(-3)^{1}" never, the exponent 1 and 0 written out as the number. */
-    fun valueTex(n: Int) = Terms.sum(Terms.pow(r1, n - d1), Terms.pow(r2, n - d2))
+/** A_{n+2} = p·A_{n+1} + q·A_n with its closed form: two different roots ([MiRec]) or a double one ([MiRecDouble]). */
+internal sealed interface MiRecForm {
+    val p: Long
+    val q: Long
+    fun closed(n: Long): Long
+    /** The closed form with n + [shift] in place of n. */
+    fun closedTex(shift: Int = 0): String
+    /** The formula at a number, for the base cases. */
+    fun valueTex(n: Int): String
     /** A_1, A_2 from the formula, then the recurrence. */
     fun seq(upto: Int): List<Long> { val a = arrayListOf(0L, closed(1), closed(2)); while (a.size <= upto) a += p * a[a.size - 1] + q * a[a.size - 2]; return a }
     fun recTex(): String {
@@ -618,6 +621,26 @@ internal data class MiRec(val r1: Long, val r2: Long, val d1: Int, val d2: Int) 
         val t2 = when (q) { 1L -> "A_n"; -1L -> "-A_n"; else -> "${q}A_n" }
         return "A_{n+2}=" + if (p == 0L) t2 else t1 + plusTerm(t2)
     }
+}
+
+/** Roots r1 ≠ r2: A_n = r1^{n-d1} + r2^{n-d2} (tests 2022, 2023 A). */
+internal data class MiRec(val r1: Long, val r2: Long, val d1: Int, val d2: Int) : MiRecForm {
+    override val p get() = r1 + r2
+    override val q get() = -r1 * r2
+    override fun closed(n: Long): Long = miIpow(r1, (n - d1).toInt()) + miIpow(r2, (n - d2).toInt())
+    override fun closedTex(shift: Int) = miPow(r1, miLin(1, (shift - d1).toLong())) + "+" + miPow(r2, miLin(1, (shift - d2).toLong()))
+    /** "4+7", "4^{2}+(-3)^{1}" never, the exponent 1 and 0 written out as the number. */
+    override fun valueTex(n: Int) = Terms.sum(Terms.pow(r1, n - d1), Terms.pow(r2, n - d2))
+}
+
+/** A double root r: A_n = r^n(αn + β), p = 2r, q = -r² (test 6. 12. 2024, variant F: F_n = 2^n(2n-1)). */
+internal data class MiRecDouble(val r: Long, val al: Long, val be: Long) : MiRecForm {
+    override val p get() = 2 * r
+    override val q get() = -r * r
+    override fun closed(n: Long): Long = miIpow(r, n.toInt()) * (al * n + be)
+    override fun closedTex(shift: Int) = miPow(r, miLin(1, shift.toLong())) + "(" + miLin(al, al * shift + be) + ")"
+    /** "2\cdot(2\cdot 1-1)", "2^{2}\cdot(2\cdot 2-1)" as the paper's solution writes it. */
+    override fun valueTex(n: Int) = Terms.pow(r, n) + "\\cdot(" + (if (al == 1L) "$n" else "$al\\cdot $n") + Terms.plus(be) + ")"
 }
 
 /** The coefficient in front of a term, through the shared formatter: "" for 1, "-" for -1, "3" else. */
@@ -633,10 +656,21 @@ internal fun miDrawRec(r: Random): MiRec {
     }
 }
 
+/** r ∈ {2, 3}, small α > 0 and β ≠ 0 whose n+1 and n-1 forms keep a constant term (no "(2n)"), A_2 ≠ 0 at most 60. */
+internal fun miDrawRecDouble(r: Random): MiRecDouble {
+    while (true) {
+        val rd = MiRecDouble(r.pickOf(2, 3).toLong(), r.pickOf(1, 2, 3).toLong(), r.pick(-3, 3).toLong())
+        if (rd.be == 0L || rd.be == rd.al || rd.be == -rd.al) continue
+        if (rd.closed(2) == 0L || kotlin.math.abs(rd.closed(2)) > 60) continue
+        return rd
+    }
+}
+
 fun miRecExercise(r: Random): Exercise = miRec(r).first
 
 internal fun miRec(r: Random): Pair<Exercise, String> {
-    val rc = miDrawRec(r)
+    // two different roots as 2022 and 2023 A, a double root as 2024 F: one of the three papers
+    val rc: MiRecForm = if (r.nextInt(3) == 0) miDrawRecDouble(r) else miDrawRec(r)
     val a1 = rc.closed(1); val a2 = rc.closed(2); val a3 = rc.p * a2 + rc.q * a1
     val text = "Mějme nekonečnou posloupnost §(A_1,A_2,A_3,\\dots)§, jejíž členy pro každé §n\\in\\mathbb{N}§ splňují vztah §${rc.recTex()}§ a dále platí §A_1=$a1§, §A_2=$a2§. Dokažte matematickou indukcí, že pro každé §n\\in\\mathbb{N}§ platí §A_n=${rc.closedTex()}§."
     val three = "§n=1,2,3§, lebo bez §A_3§ krok nezačne"
@@ -650,10 +684,11 @@ internal fun miRec(r: Random): Pair<Exercise, String> {
         "Slabá by stačila, §A_{n+1}§ závisí len od §A_n§." to "Nie, rekurencia siaha dva členy späť. Na §A_{n-1}§ by slabá indukcia nemala predpoklad.",
         "Lebo vzorec obsahuje dve mocniny." to "Počet mocnín nerozhoduje. Rozhoduje, koľko predošlých členov potrebuje rekurencia.",
     )
-    val e1 = miLin(1, (-1 - rc.d1).toLong()); val e2 = miLin(1, (-1 - rc.d2).toLong())
     val sol = miRecSolution(rc)
+    val src = if (rc is MiRecDouble) "Písomka 6. 12. 2024 (variant F), príklad 1"
+        else "Písomka 25. 11. 2022, príklad 4; písomka 6. 12. 2023 (variant A), príklad 1; Skriptá, Cvičení 4.6"
     return Exercise(
-        "dml-mi-rek", "Rekurencia silnou indukciou", "Písomka 25. 11. 2022, príklad 4; písomka 6. 12. 2023 (variant A), príklad 1; Skriptá, Cvičení 4.6",
+        "dml-mi-rek", "Rekurencia silnou indukciou", src,
         m(text),
         parts = listOf(
             { _ -> Part(m("Z rekurencie spočítaj §A_3§."), Answer.Numbers(listOf("A_3"), null, listOf(a3.q()), m("§A_3=$a3§"),
@@ -670,7 +705,7 @@ internal fun miRec(r: Random): Pair<Exercise, String> {
                 hint = m("§A_{n+1}§ rozpíš rekurenciou. Pre ktoré predošlé členy potom potrebuješ IP?"), aim = 2) },
             miPaperPart(sol, miRecRubric(10), "Na papier: celý dôkaz silnou indukciou, so základnými krokmi a vyznačeným IP.",
                 "Celý dôkaz má ZK pre §n=1§ aj §n=2§, silný IP, krok s vyznačeným IP a záver. IP platí pre všetky §k\\in\\{1,\\dots,n\\}§, §n\\geq 2§; v kroku §A_{n+1}§ rozpíšeš rekurenciou a IP použiješ na §A_n§ aj §A_{n-1}§. Za ZK a záver bez kroku dáva zoznam len 3 z 10 b.",
-                "§A_{n+1}=${cf(rc.p)}A_n${plusTerm(cf(rc.q) + "A_{n-1}")}§; na oba členy dosaď vzorec z IP a vytkni nižšie mocniny."),
+                "§A_{n+1}=${cf(rc.p)}A_n${plusTerm(cf(rc.q) + "A_{n-1}")}§; na oba členy dosaď vzorec z IP a " + (if (rc is MiRecDouble) "vytkni §${miPow(rc.r, "n+1")}§." else "vytkni nižšie mocniny.")),
         ),
         postup = MiStrongPostup,
         solution = { sol },
@@ -679,10 +714,8 @@ internal fun miRec(r: Random): Pair<Exercise, String> {
 }
 
 /** The solution of a two-step recurrence by strong induction, the same for the generator and the lesson's worked example (Zásada 13); [L] the sequence's letter. */
-internal fun miRecSolution(rc: MiRec, L: String = "A"): Solution {
+internal fun miRecSolution(rc: MiRecForm, L: String = "A"): Solution {
     val a1 = rc.closed(1); val a2 = rc.closed(2)
-    val e1 = miLin(1, (-1 - rc.d1).toLong()); val e2 = miLin(1, (-1 - rc.d2).toLong())
-    val pr1 = rc.p * rc.r1 + rc.q; val pr2 = rc.p * rc.r2 + rc.q
     val (claimAim, zk, ik, end) = MiStrongPostup
     return MiStrongPostup.solve {
         claimAim("Dokazujem silnou indukciou výrok §V(n)§ pre všetky §n\\in\\mathbb{N}§.", "${L}_n=${rc.closedTex()}")
@@ -691,10 +724,24 @@ internal fun miRecSolution(rc: MiRec, L: String = "A"): Solution {
         ik("Nech §n\\geq 2§ je pevné ľubovoľné a §V(k)§ platí pre všetky §k\\in\\{1,\\dots,n\\}§ (IP). §${L}_{n+1}§ rozpíšem rekurenciou a na oba členy použijem IP.",
             Formula("${L}_{n+1}=${cf(rc.p)}${L}_n" + plusTerm(cf(rc.q) + "${L}_{n-1}"), "Rekurencia platí, lebo §n-1\\geq 1§."),
             Formula("\\stackrel{IP}{=}${cf(rc.p)}\\big(${rc.closedTex()}\\big)" + plusTerm("${cf(rc.q)}\\big(${rc.closedTex(-1)}\\big)"), "IP pre §k=n§ aj §k=n-1§, oba sú v §\\{1,\\dots,n\\}§."))
-        ik("Vytknem nižšiu mocninu každého základu a dopočítam zátvorky.",
-            Formula("=" + miPow(rc.r1, e1) + "\\big(${rc.p}\\cdot ${Terms.paren(rc.r1)}${plusTerm("${rc.q}")}\\big)+" + miPow(rc.r2, e2) + "\\big(${rc.p}\\cdot ${Terms.paren(rc.r2)}${plusTerm("${rc.q}")}\\big)"),
-            Formula("=" + miTimes(pr1, miPow(rc.r1, e1)) + plusTerm(miTimes(pr2, miPow(rc.r2, e2))), "§$pr1=${miPow(rc.r1, "2")}§ a §$pr2=${miPow(rc.r2, "2")}§."),
-            Formula("=" + rc.closedTex(1), "To je pravá strana §V(n+1)§."))
+        when (rc) {
+            is MiRec -> {
+                val e1 = miLin(1, (-1 - rc.d1).toLong()); val e2 = miLin(1, (-1 - rc.d2).toLong())
+                val pr1 = rc.p * rc.r1 + rc.q; val pr2 = rc.p * rc.r2 + rc.q
+                ik("Vytknem nižšiu mocninu každého základu a dopočítam zátvorky.",
+                    Formula("=" + miPow(rc.r1, e1) + "\\big(${rc.p}\\cdot ${Terms.paren(rc.r1)}${plusTerm("${rc.q}")}\\big)+" + miPow(rc.r2, e2) + "\\big(${rc.p}\\cdot ${Terms.paren(rc.r2)}${plusTerm("${rc.q}")}\\big)"),
+                    Formula("=" + miTimes(pr1, miPow(rc.r1, e1)) + plusTerm(miTimes(pr2, miPow(rc.r2, e2))), "§$pr1=${miPow(rc.r1, "2")}§ a §$pr2=${miPow(rc.r2, "2")}§."),
+                    Formula("=" + rc.closedTex(1), "To je pravá strana §V(n+1)§."))
+            }
+            // p·r^n = 2·r^{n+1} and q·r^{n-1} = -r^{n+1}, as the paper 2024 F: 4·2^n(2n-1) - 4·2^{n-1}(2n-3) = 2^{n+1}(2(2n-1) - (2n-3))
+            is MiRecDouble -> {
+                val top = miPow(rc.r, "n+1")
+                ik("Vytknem §$top§ a dopočítam zátvorku.",
+                    Formula("=$top\\big(2(${miLin(rc.al, rc.be)})-(${miLin(rc.al, rc.be - rc.al)})\\big)",
+                        "§${rc.p}\\cdot ${miPow(rc.r, "n")}=2\\cdot $top§ a §${rc.q}\\cdot ${miPow(rc.r, "n-1")}=-$top§."),
+                    Formula("=" + rc.closedTex(1), "To je pravá strana §V(n+1)§."))
+            }
+        }
         end("Podľa silného princípu MI platí §${L}_n=${rc.closedTex()}§ pre všetky §n\\in\\mathbb{N}§.")
     }
 }
@@ -715,22 +762,19 @@ val MiGenerators: Map<String, (Random) -> Exercise> = mapOf(
 
 /* ---- 5. Problem 1 of a generated paper, 10 points ------------------------------------------------------------------ */
 
-/** Mostly the matrix power (problem 1 of every paper 2023 to 2025), sometimes a recurrence, a sum or divisibility. */
+/**
+ * Only the kinds problem 1 of the papers 2023 to 2026 had and a generator draws, about as often as they came: a matrix
+ * power 5 of 8 (2023 D, 2024 J, N, R, 2025 E), a two-step recurrence 2 of 8 (2023 A, 2024 F), the sequence with a root
+ * 1 of 8 (2025 K). The sum inequality of 2024 H and the recurrence inequality of 2026 Ř have no generator.
+ */
 fun miGeneratedProblem(r: Random): PaperProblem {
-    val roll = r.nextInt(10)
-    val (gen, built) = when {
-        roll < 6 -> "dml-mi-matica" to miMatrix(r)
-        roll < 8 -> "dml-mi-rek" to miRec(r)
-        roll < 9 -> "dml-mi-suma" to miSum(r)
-        else -> "dml-mi-del" to miDiv(r)
+    val roll = r.nextInt(8)
+    // the drill, the exercise with its result, and the same rubric as the exercise's proof on paper
+    val (gen, built, checks) = when {
+        roll < 5 -> Triple("dml-mi-matica", miMatrix(r), miMatrixRubric(10, "dml-mi-matica"))
+        roll < 7 -> Triple("dml-mi-rek", miRec(r), miRecRubric(10, "dml-mi-rek"))
+        else -> miSeqTask(r).let { t -> Triple("dml-mi-postupnost", miSeq(t) to miSeqAnswer(t), miSeqRubric(t)) }
     }
     val (ex, answer) = built
-    // the same rubric as the exercise's proof on paper
-    val checks = when (gen) {
-        "dml-mi-matica" -> miMatrixRubric(10, gen)
-        "dml-mi-rek" -> miRecRubric(10, gen)
-        "dml-mi-suma" -> miSumRubric(gen)
-        else -> miDivRubric(gen)
-    }
     return PaperProblem(1, 10, ex.label, ex.prompt, 25, checks, answer, gen, ex.solution(emptyList()), ex = ex)
 }
