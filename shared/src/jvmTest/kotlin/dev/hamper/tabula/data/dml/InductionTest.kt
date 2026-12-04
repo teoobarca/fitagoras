@@ -149,7 +149,7 @@ class InductionTest {
     /* ---- matrix powers ---------------------------------------------------------------------------------------- */
 
     @Test fun matrix_guesses_match_powers_and_wrong_guesses_fail() {
-        for (kind in 0..3) repeat(150) { seed ->
+        for (kind in 0 until MiMatrixKinds) repeat(150) { seed ->
             val f = miDrawMatrix(Random(seed * 7 + kind), kind)
             for (n in 1..7) {
                 val p = q(miMatPow(f.a, n))
@@ -172,6 +172,53 @@ class InductionTest {
                 for (n in 1..5) assertEquals("kind $kind seed $seed: wrong guess as shown vs as computed", q(w.at(n)), evMat(w.tex("n"), n.toLong()))
             }
         }
+    }
+
+    /**
+     * The shape of a matrix as problem 1 of the 2nd test had it, read from its entries alone: [JORDAN] ±1 twice on the
+     * diagonal and one entry off it, [RANK_ONE] four non-zero entries with A² = cA, [THREE] the 3×3 with 1, c, 1 on the
+     * diagonal and one corner entry; null for anything no paper had (different diagonal entries, larger entries, ...).
+     */
+    private fun paperShape(a: MiMat): String? {
+        if (a.flatten().any { kotlin.math.abs(it) > 5 }) return null
+        if (a.size == 2) {
+            val (p, q) = a[0]; val (r, s) = a[1]
+            if (p == s && kotlin.math.abs(p) == 1L && (q == 0L) != (r == 0L)) return JORDAN
+            if (listOf(p, q, r, s).none { it == 0L } && p * s == q * r && p + s !in listOf(0L, 1L)) return RANK_ONE
+            return null
+        }
+        if (a.size == 3 && a[0][0] == 1L && a[2][2] == 1L && a[1][1] !in listOf(0L, 1L)) {
+            val corners = listOf(a[0][2], a[2][0])
+            val rest = listOf(a[0][1], a[1][0], a[1][2], a[2][1])
+            if (rest.all { it == 0L } && corners.count { it != 0L } == 1) return THREE
+        }
+        return null
+    }
+
+    /** Problem 1 of every past paper in the app's data that is a matrix power, and the sample page of 2025. */
+    private val paperMatrices: Map<String, MiMat> = mapOf(
+        "2025 E" to listOf(listOf(-1L, 3L), listOf(0L, -1L)),
+        "2024 J" to listOf(listOf(-1L, 0L), listOf(5L, -1L)),
+        "2023 D" to listOf(listOf(1L, -2L), listOf(-1L, 2L)),
+        "2024 R = N" to listOf(listOf(1L, 0L, 1L), listOf(0L, 3L, 0L), listOf(0L, 0L, 1L)),
+        "2025 sample" to listOf(listOf(1L, 0L, 0L), listOf(0L, 2L, 0L), listOf(1L, 0L, 1L)),
+    )
+
+    @Test fun the_matrix_template_draws_what_the_papers_drew_and_each_paper_is_a_draw() {
+        val drawn = HashSet<MiMat>()
+        for (kind in 0 until MiMatrixKinds) repeat(1500) { seed ->
+            val a = miDrawMatrix(Random(seed * 31 + kind), kind).a
+            assertTrue("kind $kind seed $seed: $a is no shape of the papers", paperShape(a) != null)
+            drawn += a
+        }
+        // the default draw, as "Nové čísla" and the generated paper call it
+        repeat(1500) { seed -> assertTrue(paperShape(miDrawMatrix(Random(seed)).a) != null) }
+        for ((paper, a) in paperMatrices) {
+            assertTrue("$paper has no shape", paperShape(a) != null)
+            assertTrue("$paper ($a) is never drawn", a in drawn)
+        }
+        // all three shapes are drawn, not just allowed
+        assertEquals(setOf(JORDAN, RANK_ONE, THREE), drawn.map { paperShape(it) }.toSet())
     }
 
     @Test fun the_past_papers_matrices_by_hand() {
@@ -379,3 +426,7 @@ class InductionTest {
         assertTrue("every family in both domains, and 2^n > n^2 + 2: $seen", seen.size == 9 && "2^n>n^2+2" in seen)
     }
 }
+
+private const val JORDAN = "equal diagonal"
+private const val RANK_ONE = "A^2 = cA"
+private const val THREE = "3x3"

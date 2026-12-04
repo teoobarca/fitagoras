@@ -10,8 +10,8 @@ import dev.hamper.tabula.compat.JMath
 /*
  * Generators of Matematická indukce (BI-DML, 2nd test). Every claim is drawn so that it is true, and true is checked
  * here by computing both sides exactly for the first values of n; nothing a student is told is typed by hand.
- * Shapes: sums and divisibility as in Cvičení 4.1, 4.2 and 4.4 of the textbook, matrix powers as the 2nd tests of
- * 2023 to 2025, a two-step recurrence as the tests of 2022 and 2023.
+ * Shapes: sums and divisibility as in Cvičení 4.1, 4.2 and 4.4 of the textbook, matrix powers only of the shapes the
+ * 2nd tests of 2023 to 2025 had, a two-step recurrence as the tests of 2022 and 2023.
  */
 
 private fun Random.pickOf(vararg xs: Int) = xs[nextInt(xs.size)]
@@ -451,8 +451,16 @@ private fun mul(x: String, k: Long): String = when {
     else -> "$x\\cdot ${Terms.paren(k)}"
 }
 
+/*
+ * Problem 1 of the 2nd test draws only the shapes its papers had, with new numbers and signs (zdroje/testy-dml-2.md):
+ * equal diagonal ±1 and one entry off it (2025 E, 2024 J; Cvičení 4.9 a)), a matrix with A² = cA (2023 D), and the 3×3
+ * with one corner entry next to 1s and one diagonal entry that multiplies (2024 R = N, the 2025 sample page). No paper
+ * had different numbers on the diagonal (a difference of powers above it) or a power that needs a recurrence or a sum.
+ */
+
 private fun jordan(r: Random): MiMatFamily {
-    val a = r.pickOf(-2, -1, 1, 2, 3).toLong(); val b = r.pickOf(-3, -2, -1, 1, 2, 3, 4).toLong()
+    // the papers have -1 on the diagonal (a sign that alternates), the textbook 1; never a growing power times n
+    val a = r.pickOf(-1, -1, 1).toLong(); val b = r.pickOf(-5, -4, -3, -2, 2, 3, 4, 5).toLong()
     return miJordan(a, b, r.nextBoolean())
 }
 
@@ -476,7 +484,7 @@ internal fun miJordan(a: Long, b: Long, low: Boolean): MiMatFamily {
     return MiMatFamily(
         if (low) listOf(listOf(a, 0), listOf(b, a)) else listOf(listOf(a, b), listOf(0, a)), right, wrong,
         listOf(miPmat(place(mul(x, a), Terms.sum(mul(x, b), mul(if (y.startsWith("-") || Terms.compound(y)) "($y)" else y, a)))), right.tex("n+1")),
-        "Test 4. 12. 2025 (variant E), príklad 1; Cvičenie 4.9 a)",
+        "Testy 4. 12. 2025 (variant E) a 5. 12. 2024 (variant J), príklad 1; Cvičení 4.9 a)",
     )
 }
 
@@ -485,7 +493,8 @@ private fun rankOne(r: Random): MiMatFamily? {
     val t = u[0] * w[0] + u[1] * w[1]
     if (t !in listOf(-3L, -2L, -1L, 2L, 3L, 4L)) return null
     val a = listOf(listOf(u[0] * w[0], u[0] * w[1]), listOf(u[1] * w[0], u[1] * w[1]))
-    if (a.flatten().count { it != 0L } < 3) return null
+    // every entry non-zero and small, as (1 -2; -1 2) of 2023 D
+    if (a.flatten().any { it == 0L || kotlin.math.abs(it) > 4 }) return null
     val at = miPmatL(a)
     val right = MiMatForm({ v -> miPow(t, lower(v)).let { if (it == "1") at else "$it$at" } }, { n -> a.map { row -> row.map { it * miIpow(t, n - 1) } } })
     val wrong = listOf(
@@ -496,26 +505,6 @@ private fun rankOne(r: Random): MiMatFamily? {
     return MiMatFamily(a, right, wrong,
         listOf("${miPow(t, "n-1")}A^2", "${miPow(t, "n-1")}\\cdot ${if (t < 0) "($t)" else "$t"}A", right.tex("n+1")),
         "Písomka 8. 12. 2023 (variant D), príklad 1; Skriptá, Cvičení 4.18 b)",
-    )
-}
-
-private fun triangular(r: Random): MiMatFamily? {
-    val a = r.pickOf(-2, -1, 1, 2, 3).toLong(); val c = r.pickOf(-2, -1, 1, 2, 3).toLong()
-    if (a == c) return null
-    val k = r.pickOf(-2, -1, 1, 2).toLong(); val b = k * (a - c)
-    if (kotlin.math.abs(b) > 6) return null
-    fun off(v: String): String { val inner = miPow(a, v) + "-" + miPow(c, v); return when (k) { 1L -> inner; -1L -> "-($inner)"; else -> "$k($inner)" } }
-    fun mat(d1: String, o: String, d2: String) = miPmat(listOf(listOf(d1, o), listOf("0", d2)))
-    val right = MiMatForm({ v -> mat(miPow(a, v), off(v), miPow(c, v)) }, { n -> listOf(listOf(miIpow(a, n), k * (miIpow(a, n) - miIpow(c, n))), listOf(0L, miIpow(c, n))) })
-    val wrong = listOf(
-        MiMatForm({ v -> mat(miPow(a, v), miPow(b, v), miPow(c, v)) }, { n -> listOf(listOf(miIpow(a, n), miIpow(b, n)), listOf(0L, miIpow(c, n))) }) to "Matica sa neumocňuje po prvkoch.",
-        MiMatForm({ v -> mat(miPow(a, v), miLin(b, 0, v).let { if (v == "n") it else miTimes(b, "(n+1)") }, miPow(c, v)) }, { n -> listOf(listOf(miIpow(a, n), b * n), listOf(0L, miIpow(c, n))) }) to "Prvok vpravo hore nerastie lineárne, keď sú na diagonále rôzne čísla.",
-        MiMatForm({ v -> mat(miPow(a, v), miTimes(b, miPow(a, lower(v))), miPow(c, v)) }, { n -> listOf(listOf(miIpow(a, n), b * miIpow(a, n - 1)), listOf(0L, miIpow(c, n))) }) to "Pri násobení prispieva do prvku vpravo hore aj §$c§ z diagonály, nielen §$a§.",
-    )
-    val x = miPow(a, "n"); val y = off("n"); val z = miPow(c, "n")
-    return MiMatFamily(listOf(listOf(a, b), listOf(0, c)), right, wrong,
-        listOf(mat(mul(x, a), Terms.sum(mul(x, b), mul("($y)", c)), mul(z, c)), right.tex("n+1")),
-        "Šablóna testov 2023 až 2025, príklad 1",
     )
 }
 
@@ -537,21 +526,25 @@ private fun threeByThree(r: Random): MiMatFamily {
     )
 }
 
-internal fun miDrawMatrix(r: Random, kind: Int = r.nextInt(4)): MiMatFamily {
+/** The shapes of problem 1: 0 equal diagonal, 1 A² = cA, 2 the 3×3. */
+internal const val MiMatrixKinds = 3
+
+internal fun miDrawMatrix(r: Random, kind: Int = r.nextInt(MiMatrixKinds)): MiMatFamily {
     while (true) {
-        val fam = when (kind) { 0 -> jordan(r); 1 -> rankOne(r); 2 -> triangular(r); else -> threeByThree(r) } ?: continue
+        val fam = when (kind) { 0 -> jordan(r); 1 -> rankOne(r); else -> threeByThree(r) } ?: continue
         // the guess is right for n = 1..8, and every wrong guess fails for some n in 1..4
         if ((1..8).any { miMatPow(fam.a, it) != fam.right.at(it) }) error("matrix family is wrong: ${fam.a}")
+        // two wrong guesses that read the same are one option (with 1 in the corner, 1^n and 1 are both "1")
         val bad = fam.wrong.filter { (w, _) -> (1..4).any { miMatPow(fam.a, it) != w.at(it) } }
-        val distinct = (listOf(fam.right.tex("n")) + bad.map { it.first.tex("n") }).distinct()
-        if (bad.size < 2 || distinct.size != bad.size + 1) continue
+            .distinctBy { it.first.tex("n") }.filter { it.first.tex("n") != fam.right.tex("n") }
+        if (bad.size < 2) continue
         return MiMatFamily(fam.a, fam.right, bad.shuffled(r).take(3), fam.middle, fam.src)
     }
 }
 
-fun miMatrixExercise(r: Random, kind: Int = r.nextInt(4)): Exercise = miMatrix(r, kind).first
+fun miMatrixExercise(r: Random, kind: Int = r.nextInt(MiMatrixKinds)): Exercise = miMatrix(r, kind).first
 
-internal fun miMatrix(r: Random, kind: Int = r.nextInt(4)): Pair<Exercise, String> {
+internal fun miMatrix(r: Random, kind: Int = r.nextInt(MiMatrixKinds)): Pair<Exercise, String> {
     val f = miDrawMatrix(r, kind)
     val sz = f.a.size
     val a2 = miMatPow(f.a, 2); val a3 = miMatPow(f.a, 3)
