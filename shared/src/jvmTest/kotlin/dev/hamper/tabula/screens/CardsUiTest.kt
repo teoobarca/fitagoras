@@ -127,7 +127,9 @@ class CardsUiTest {
         val round = dev.hamper.tabula.screens.cardRound(store.course, "priklad:2", store.cards, LocalDate.now())
         assertTrue("a round of its cards", app.stack.last() == Nav.Cards("priklad:2") && shows("kartička\u00A01\u00A0z\u00A0${round.size}"))
         // what the papers linked in this problem, by their own data, not the app's lists
-        val asked = shape.asked.keys.filter { it.startsWith("concept:") || it.startsWith("theorem:") || it.startsWith("proof:") }.toSet()
+        // a proof the papers ask is learnt on its theorem's cards
+        val asked = shape.asked.keys.filter { it.startsWith("concept:") || it.startsWith("theorem:") || it.startsWith("proof:") }
+            .flatMap { k -> listOfNotNull(k, dev.hamper.tabula.data.ProofById[k.removePrefix("proof:")]?.takeIf { k.startsWith("proof:") }?.let { p -> dev.hamper.tabula.data.theoremOf(p) }?.let { "theorem:${it.id}" }) }.toSet()
         assertTrue("only cards of items asked in problem 2", round.isNotEmpty() && round.all { it.link in asked })
         val verbatim = round.indexOfLast { it.kind == dev.hamper.tabula.data.CardKind.Whole || it.kind == dev.hamper.tabula.data.CardKind.Fill }
         val other = round.indexOfFirst { it.kind != dev.hamper.tabula.data.CardKind.Whole && it.kind != dev.hamper.tabula.data.CardKind.Fill }
