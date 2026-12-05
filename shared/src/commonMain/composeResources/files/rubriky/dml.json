@@ -2018,6 +2018,65 @@
           ]
         }
       ]
+    },
+    "dml-rel-vlastnosti": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Vlastnosti z (RE), (SY), (TR), (AN), (AS), (IR), ktoré $R$ má",
+          "body": 4,
+          "vysledok": true
+        },
+        {
+          "text": "Každá vlastnosť, ktorá neplatí, doložená dvojicami z $R$ (protipríklad); platná overená podľa definície",
+          "body": 2
+        }
+      ],
+      "strhy": [],
+      "otazky": true
+    },
+    "dml-rel-ekvivalencia": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Či $R$ je ekvivalencia: porušená vlastnosť doložená dvojicami z $R$, alebo overené (RE), (SY), (TR)",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Ak je ekvivalencia: počet tried rozkladu $X/R$ a trieda prvku zo zadania; ak nie je: všetky chýbajúce z (RE), (SY), (TR)",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [],
+      "otazky": true
+    },
+    "dml-rel-usporiadanie": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Relácia pokrytia $\\prec_r$, teda hrany Hasseho diagramu",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Minimálne a maximálne prvky",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Najmenší a najväčší prvok, alebo že neexistuje",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [],
+      "otazky": true,
+      "zavery": true
     }
   },
   "temy": {

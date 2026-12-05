@@ -55,7 +55,8 @@ Príklad písomky (`PaperProblem`) sa boduje riadkami svojho `checklist`; katal�
    overuje na každom type a každej písomke oboch kurzov.
 
 Fotka celého riešenia sa ponúka len typu s vlastnou rubrikou (`celeRiesenieV`); typ bez nej sa píše po častiach,
-lebo bez rubriky a bez hodnôt, ktoré appka prepočíta, by fotka mohla dostať plné body so zlým výsledkom. V LA1 bez
+lebo bez rubriky a bez hodnôt, ktoré appka prepočíta, by fotka mohla dostať plné body so zlým výsledkom. V DML je bez
+rubriky len otázka rozstřelu (ktoré uzávery relácie sú ekvivalencia či usporiadanie): tá sa odklikáva, nepíše. V LA1 bez
 rubriky (1. 12.) ostávajú krátke drily (počítanie po zložkách, počty a výpisy prvkov a podpriestorov v
 $\mathbb{Z}_p^n$, štandardná báza, súčin ako kombinácia stĺpcov, počet regulárnych matíc, body priamky, ako vyzerá
 obal) a šesť typov, ktoré rubriku ešte len dostanú: iná báza, báza zo súradníc, súradnice kombinácie, súbor so

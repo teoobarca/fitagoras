@@ -22,6 +22,9 @@ class RubrikyTest {
         "dml-mi-matica", "dml-mi-rek", "dml-mi-postupnost", "dml-mz-injsurj", "dml-mz-rovnost", "dml-mz-velkosti",
     )
 
+    /** Types that are only a question of the exam's rozstřel (ticked in MARAST): which closures are an equivalence or an order. */
+    private val dmlQuizOnly = setOf("dml-rel-uzavery")
+
     @Test fun everyDeductionStandsOnItsSource() = listOf("dml", "la1").forEach { kurz ->
         val r = Rubriky.kurzu(kurz) ?: return@forEach
         val course = Courses.first { it.id == kurz }
@@ -48,8 +51,14 @@ class RubrikyTest {
         val bad = ArrayList<String>()
         val dml = Rubriky.kurzu("dml")!!
         for (id in dmlTest2) if (dml.typ(id) == null) bad += "$id: no rubric"
-        // every DML problem type the app generates is graded by its own rubric, not the general deductions alone
-        for (id in DmlGenerators.keys) if (dml.typ(id) == null) bad += "$id: a DML type without its rubric"
+        // every DML problem type the app generates is graded by its own rubric, not the general deductions alone; a
+        // question of the exam's rozstřel is ticked on a screen, never written out, so it has none and stays typed
+        // (screens/CeleRiesenie.kt, celeRiesenieV): only ticked options, never a number or a proof on paper
+        for (id in dmlQuizOnly) if ((0 until 20).any { seed -> Generators.getValue(id)(Random(seed)).let { ex -> val ans = ArrayList<Any>()
+                ex.parts.any { b -> val a = b(ans).answer; ans.add(if (a is Answer.Choice) a.correct else emptySet<Int>()); a !is Answer.Choice && a !is Answer.Pick } } })
+            bad += "$id: not only ticked options, so not a rozstřel question"
+        for (id in DmlGenerators.keys - dmlQuizOnly) if (dml.typ(id) == null) bad += "$id: a DML type without its rubric"
+        for (id in dmlQuizOnly) if (dml.typ(id) != null) bad += "$id: a rozstřel question with a rubric"
         for (r in listOfNotNull(dml, Rubriky.kurzu("la1"))) for (t in r.typy.values) {
             if (t.typ !in Generators) { bad += "${t.typ}: no such generator"; continue }
             if (t.bodyZ.isEmpty() && !t.odhad) bad += "${t.typ}: points need a paper or the estimate flag"
