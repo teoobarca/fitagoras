@@ -98,7 +98,7 @@ private val DerivedPool = listOf(
 )
 
 val ClosuresPostup = postup(
-    "Vypočítaj relácie" to "Pre každú zo štyroch relácií vypíš jej dvojice. Najprv relácia v zátvorke, potom uzáver: §^+§ pridá cesty v nej, §^*§ navyše diagonálu.",
+    "Vypočítaj relácie" to "Pre každú zo štyroch relácií vypíš jej dvojice. V §S^+§ je §(x,y)§, ak v §S§ vedie z §x§ do §y§ cesta dĺžky aspoň 1; §S^*§ má navyše diagonálu.",
     "Over vlastnosti" to "Ekvivalencia: (RE), (SY), (TR). Čiastočné usporiadanie: (RE), (AN), (TR). Ak jedna z nich neplatí, odpoveď je nie.",
 )
 
@@ -153,12 +153,12 @@ fun closuresExercise(t: ClosuresTask): Exercise {
         solution = {
             val (compute, check) = ClosuresPostup
             ClosuresPostup.solve {
-                compute(mm("Dvojice každej relácie: najprv relácia v zátvorke, potom uzáver po cestách v nej."),
+                compute(mm("Dvojice každej relácie; pri uzávere najprv relácia, na ktorú sa vzťahuje, potom cesty v nej."),
                     t.options.indices.map { Formula("${DerivedPool[t.options[it]].tex}=${relTex(t.rels[it])}") })
                 for (k in t.options.indices) check(mm(t.reason(k)))
             }
         },
-        hint = mm(if (t.order) "Čiastočné usporiadanie je reflexívne, antisymetrické a tranzitívne. Hľadaj pri každej relácii chýbajúcu slučku, dvojicu rôznych prvkov oboma smermi alebo dvojice §(x,y),(y,z)§ bez §(x,z)§." else "Ekvivalencia je reflexívna, symetrická a tranzitívna. Hľadaj pri každej relácii chýbajúcu slučku, dvojicu bez opačnej alebo dvojice §(x,y),(y,z)§ bez §(x,z)§."),
+        hint = mm(if (t.order) "Čiastočné usporiadanie je reflexívne, antisymetrické a tranzitívne. Hľadaj pri každej relácii chýbajúcu slučku, dvojice §(x,y),(y,x)§ s §x\\neq y§ alebo dvojice §(x,y),(y,z)§ bez §(x,z)§." else "Ekvivalencia je reflexívna, symetrická a tranzitívna. Hľadaj pri každej relácii chýbajúcu slučku, dvojicu bez opačnej alebo dvojice §(x,y),(y,z)§ bez §(x,z)§."),
     )
 }
 
@@ -419,6 +419,6 @@ fun orderExercise(t: OrderTask): Exercise {
                 extremes(mm("$leastWhy $greatestWhy"))
             }
         },
-        hint = mm("Hasseho diagram kreslí reláciu pokrytia: pre §x\\prec_r z§ vedie hrana z §x§ dole do §z§ hore."),
+        hint = mm("Hasseho diagram kreslí reláciu pokrytia: pre §x\\prec_r z§ spája hrana §x§ dole so §z§ hore."),
     )
 }

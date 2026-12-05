@@ -253,15 +253,15 @@ val NotYetLectured: Set<String> = setOf(
 // (Dombek left them for his next lecture, 1:38:21).
 // Spěvák (2, 10. prednáška, 2. 12.) from 6:15 equivalence and its set form, classes (Věta 7.3, proved), partitions,
 // equivalences ↔ partitions (Věta 7.4, proved), X/R and representatives, ℤ mod m, ⌊x⌋, logical equivalence of the
-// formulas in A and B (16 classes), then from 42:46 orders: partial and strict order, Tvrzení 7.2 and 7.3 (51:49 to
-// 54:33), ≤ and |x| ≤ |y|, divisibility on ℕ (not ℤ), reduction and covering relation (Věta 7.5 stated, ℤ and ℝ), Hasse
-// diagrams (divisibility on {1,…,12}, P({a,b,c})), least, minimal, greatest, maximal (72:41: confusing them costs the
-// answer), Tvrzení 7.5 stated, (ℕ₀, |) and ℕ∖{1}, gcd as the greatest common divisor in |, comparable and linear, the
-// direct product and the lexicographic order, both partial orders and the lexicographic one linear over linear orders
-// (87:16 to 91:21); Schedule.kt marks that lecture REL2 and REL3. Not lectured anywhere: operations with equivalences
-// (Věta 7.2), the general construction of the smallest equivalence containing R (Poznámka 7.10; Dombek built one
-// example), arithmetic on the classes of ℤ (Definice 7.15 to Důsledek 7.1), the covering relation of divisibility
-// through prime quotients (Poznámka 7.14), supremum and infimum; the textbook's cards of them stay skipped
+// formulas in A and B (16 classes), then from 42:46 orders: partial and strict order, its properties (45:37), Tvrzení
+// 7.3 (51:49, 52:33), Tvrzení 7.2 (53:44), ≤ and |x| ≤ |y|, divisibility on ℕ (not ℤ), reduction and covering relation
+// (Věta 7.5 stated, ℤ and ℝ), Hasse diagrams (divisibility on {1,…,12}, P({a,b,c})), least, minimal, greatest, maximal
+// (72:41: confusing them costs the answer), Tvrzení 7.5 stated, (ℕ₀, |) and ℕ∖{1}, gcd as the greatest common divisor
+// in |, comparable and linear, the direct product (a partial order, 89:06) and the lexicographic order (linear over
+// linear orders 90:59); Schedule.kt marks that lecture REL2 and REL3. Not lectured anywhere: operations with
+// equivalences (Věta 7.2), the general construction of the smallest equivalence containing R (Poznámka 7.10; Dombek
+// built one example), arithmetic on the classes of ℤ (Definice 7.15 to Důsledek 7.1), the covering relation of
+// divisibility through prime quotients (Poznámka 7.14), supremum and infimum; the textbook's cards of them stay skipped
 // (files/cards/dml-7.json).
 // Combinatorics is announced for 7. to 10. 12.
 val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-12-05T09:00")
