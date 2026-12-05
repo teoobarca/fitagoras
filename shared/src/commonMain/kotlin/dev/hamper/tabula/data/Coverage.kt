@@ -315,12 +315,14 @@ class CoverageCheck(
         }
     }
 
-    fun inScope(course: String, lecture: String): Boolean = scope[course].orEmpty().any { code -> lecture == code || (code.none(Char::isDigit) && lecture.trimEnd(Char::isDigit) == code) }
+    /** A part of a chapter ("S6:diagonalizacia") is in scope with its chapter. */
+    fun inScope(course: String, lecture: String): Boolean = lecture.substringBefore(':').let { l -> scope[course].orEmpty().any { code -> l == code || (code.none(Char::isDigit) && l.trimEnd(Char::isDigit) == code) } }
 
-    fun lectured(course: String, lecture: String): Boolean = courses[course]?.firstLectureEnd(lecture)?.let { it <= checkedAt } ?: false
+    /** Through the app's gate: a part of a chapter that waits ([PendingParts]) is not lectured yet. */
+    fun lectured(course: String, lecture: String): Boolean = courses[course]?.lectured(lecture, checkedAt) ?: false
 
     /** Does any lecture of the course name this code (S2, MI3, TČ4; a family like MI)? A typo would stay pending forever. */
-    fun knownLecture(course: String, lecture: String): Boolean = courses[course]?.firstLectureEnd(lecture) != null
+    fun knownLecture(course: String, lecture: String): Boolean = courses[course]?.firstLectureEnd(lecture.substringBefore(':')) != null && (':' !in lecture || lecture in PendingParts)
 
     private fun validate(id: String, e: CoverageException, errors: MutableList<String>) {
         if (e.owner.isBlank() || e.reason.isBlank()) errors += "$id: výnimka bez vlastníka alebo dôvodu"
@@ -444,8 +446,8 @@ fun recordingSpan(anchor: String): IntRange? {
 /** Answer kinds that hold a whole list the student writes and that is judged for completeness: Answer.Vectors with an open count. */
 val EnumerateAnswers = setOf("Enumerate")
 
-/** What the current tests need: LA1 chapters 2 to 4 (2nd test and exam), DML induction, sets and maps, number theory. */
-val CoverageScope: Map<String, Set<String>> = mapOf("la1" to setOf("S2", "S3", "S4", "S5"), "dml" to setOf("MI", "MZ", "TČ"))
+/** What the current tests need: LA1 chapters 2 to 6 (2nd test and exam), DML induction, sets and maps, number theory. */
+val CoverageScope: Map<String, Set<String>> = mapOf("la1" to setOf("S2", "S3", "S4", "S5", "S6"), "dml" to setOf("MI", "MZ", "TČ"))
 
 /** The report as lines, one per gap first, then the counts per course: tests and exams apart from practice sources. */
 fun CoverageReport.lines(): List<String> = buildList {
