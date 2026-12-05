@@ -10,7 +10,8 @@ import kotlin.random.Random
  * inversions, sign, inverse and composition of a permutation (MARAST 13876, 13920; Proseminář 4 22/23); the summands of
  * the definition (skúšky 6. 1. 2025, 14. 1. 2026, 11. 1. 2024, 19. 1. 2026; MARAST 13919, 13922); the determinant by
  * GEM over R and Z_p (Postup 5.29; MARAST 13877, 13931, 13938, skúška 27. 1. 2025) and regularity (Věta 5.24); the
- * determinant of a product, inverse, transpose and multiple (skúšky 6. 1. 2025 až 2. 2. 2026, otázka za Důsledkom 5.27).
+ * determinant of a product, inverse, transpose and multiple (skúšky 6. 1. 2025 až 2. 2. 2026, otázka za Důsledkom 5.27);
+ * the expansion along a row or a column (Věta 5.34; MARAST 13956, Příklad 5.37).
  */
 
 private fun Random.perm(n: Int): Perm = (1..n).shuffled(this)
@@ -627,6 +628,88 @@ fun k5ParameterExercise(r: Random): Exercise {
     }
 }
 
+/* ---- 6. expansion along a row or a column (Věta 5.34; MARAST 13956, Příklad 5.37, prednášky 1. a 2. 12.) -------- */
+
+val RozvojPostup = postup(
+    "Riadok alebo stĺpec" to "Rozvíjaj podľa riadku či stĺpca zo zadania; nulový prvok dá nulový sčítanec, ten netreba počítať.",
+    "Znamienka" to "Pri prvku §a_{ik}§ je znamienko §(-1)^{i+k}§: v ľavom hornom rohu plus, ďalej sa striedajú ako na šachovnici.",
+    "Menšie determinanty" to "§\\det\\mathbf{A}(i,k)§ je determinant matice bez §i§-tého riadku a §k§-tého stĺpca (Poznámka 5.32).",
+    "Sčítaj" to "Determinant je súčet sčítancov §(-1)^{i+k}a_{ik}\\det\\mathbf{A}(i,k)§ (Věta 5.34, pre riadok Poznámka 5.35).",
+)
+
+private val Ordinal = listOf("prvního", "druhého", "třetího", "čtvrtého")
+
+/** The matrix without row [i] and column [k] (0-based): §\mathbf{A}(i+1,k+1)§ of Poznámka 5.32. */
+internal fun Mat.minor(i: Int, k: Int): Mat = Mat(rows.filterIndexed { r, _ -> r != i }.map { row -> row.filterIndexed { c, _ -> c != k } })
+
+/** A determinant written with bars, as on paper. */
+internal fun Mat.vtex(): String = tex().replace("pmatrix", "vmatrix")
+
+/** (-1)^{i+k} for 1-based i and k. */
+private fun expSign(i: Int, k: Int) = if ((i + k) % 2 == 0) Frac.ONE else -Frac.ONE
+
+/** One nonzero summand of the expansion: 1-based [i], [k], the entry, the minor and its determinant. */
+private class Summand(val i: Int, val k: Int, val a: Frac, val minor: Mat, val det: Frac) {
+    val sign get() = expSign(i, k)
+    val value get() = sign * a * det
+}
+
+fun k5RozvojExercise(r: Random): Exercise {
+    while (true) {
+        val n = r.pick(3, 4)
+        val byRow = r.nextBoolean()
+        val line = r.nextInt(n)
+        // 3×3 as MARAST 13956 (one zero in the row), 4×4 as Příklad 5.37 and the lectures (two zeros in the line)
+        val lo = if (n == 3) -4 else -3; val hi = 4
+        val rows = MutableList(n) { MutableList(n) { if (n == 4 && r.nextInt(4) == 0) 0 else r.pick(lo, hi) } }
+        val zeroAt = (0 until n).shuffled(r).take(n - 2).toSet()
+        for (j in 0 until n) { val v = if (j in zeroAt) 0 else r.nonzero(lo, hi); if (byRow) rows[line][j] = v else rows[j][line] = v }
+        val a = Field.R.mat(rows)
+        val cells = (0 until n).map { j -> if (byRow) line to j else j to line }
+        val terms = cells.filter { (i, k) -> !a[i, k].isZero }.map { (i, k) -> a.minor(i, k).let { m -> Summand(i + 1, k + 1, a[i, k], m, Field.R.detByDefinition(m)) } }
+        val det = Field.R.detByDefinition(a)
+        check(terms.fold(Frac.ZERO) { acc, t -> acc + t.value } == det) { "Věta 5.34 does not hold on ${a.tex()}" }
+        if (terms.any { kotlin.math.abs(it.det.num) > 60 } || kotlin.math.abs(det.num) > 150) continue
+        // the usual mistakes must give another number, so that they can be told apart from the right one
+        val unsigned = terms.fold(Frac.ZERO) { acc, t -> acc + t.a * t.det }
+        if (unsigned == det || det.isZero) continue
+        val where = if (byRow) "řádku" else "sloupce"
+        val text = "Pomocí rozvoje podle ${Ordinal[line]} $where vypočítejte determinant matice \$\\mathbf{A}=${a.tex()}\\in\\mathbb{R}^{$n,$n}$."
+        val minorLabels = terms.map { "\\det\\mathbf{A}(${it.i},${it.k})" }
+        val minors = terms.map { it.det }
+        return Exercise(
+            "la1-k5-rozvoj", "Rozvoj determinantu", "Věta 5.34; šablóna podľa MARAST 13956, Příkladu 5.37 a prednášok 1. a 2. 12., nové čísla",
+            text,
+            parts = listOf(
+                { _ -> Part("Determinanty menších matíc pri nenulových prvkoch ${if (byRow) "riadku" else "stĺpca"}:", Answer.Numbers(minorLabels, null, minors,
+                    terms.joinToString(", ") { "\$\\det\\mathbf{A}(${it.i},${it.k})=${it.det.tex(true)}$" }, diagnose = diagnosis(Field.R, minors, listOf(
+                        minors.map { -it } to "Znamienka patria k sčítancom, nie k determinantom menších matíc. Tu chceme samotné §\\det\\mathbf{A}(i,k)§.",
+                    )) { "§\\mathbf{A}(i,k)§ vznikne z §\\mathbf{A}§ vynechaním §i§-tého riadku a §k§-tého stĺpca (Poznámka 5.32); jej determinant spočítaj krížom alebo Sarrusom." }),
+                    hint = "Pri každom nenulovom prvku §a_{ik}§ vynechaj jeho riadok a stĺpec a spočítaj determinant toho, čo ostane.", aim = 2) },
+                { _ -> Part("\$\\det\\mathbf{A}=$", Answer.Numbers(listOf("\\det\\mathbf{A}"), null, listOf(det), "\$\\det\\mathbf{A}=${det.tex(true)}$", diagnose = diagnosis(Field.R, listOf(det), listOf(
+                    listOf(unsigned) to "Chýbajú znamienka §(-1)^{i+k}§: sčítanec je §(-1)^{i+k}a_{ik}\\det\\mathbf{A}(i,k)§ (Věta 5.34).",
+                    listOf(-det) to "Znamienka sú naopak: pri §a_{11}§ je plus, §(-1)^{1+1}=1§, a ďalej sa striedajú.",
+                )) { "Sčítaj §(-1)^{i+k}a_{ik}\\det\\mathbf{A}(i,k)§ cez nenulové prvky ${if (byRow) "riadku" else "stĺpca"} (Věta 5.34)." }),
+                    hint = "Každý sčítanec je znamienko §(-1)^{i+k}§ krát prvok krát determinant menšej matice.", aim = 3) },
+            ),
+            postup = RozvojPostup,
+            solution = {
+                val (pick, signs, small, sum) = RozvojPostup
+                RozvojPostup.solve {
+                    val zeros = cells.filter { (i, k) -> a[i, k].isZero }.joinToString(", ") { (i, k) -> "§a_{${i + 1}${k + 1}}§" }
+                    pick("Rozvíjam podľa ${line + 1}. ${if (byRow) "riadku" else "stĺpca"}; ${if (zeros.contains(',')) "prvky $zeros sú nulové, ich sčítance sú nulové" else "prvok $zeros je nulový, jeho sčítanec je nulový"}.",
+                        "\\det\\mathbf{A}=" + terms.joinToString("+") { t -> "(-1)^{${t.i}+${t.k}}\\cdot " + (if (t.a == Frac.ONE) "" else "${parens(t.a)}\\cdot") + "\\det\\mathbf{A}(${t.i},${t.k})" })
+                    signs("Znamienka: " + terms.joinToString(", ") { t -> "§(-1)^{${t.i}+${t.k}}=${signTex(t.sign.num.toInt())}§" } + ".",
+                        "\\det\\mathbf{A}=" + terms.mapIndexed { idx, t -> val c = t.sign * t.a; (if (idx > 0 && c > Frac.ZERO) "+" else "") + factorTex(c) + t.minor.vtex() }.joinToString(""))
+                    small("Determinanty menších matíc ${if (n == 3) "krížom" else "Sarrusovým pravidlom"}.", terms.map { t -> Formula("\\det\\mathbf{A}(${t.i},${t.k})=${t.minor.vtex()}=${t.det.tex(true)}") })
+                    sum("Sčítam sčítance.", "\\det\\mathbf{A}=" + terms.mapIndexed { idx, t -> val c = t.sign * t.a; (if (idx > 0 && c > Frac.ZERO) "+" else "") + factorTex(c) + parens(t.det) }.joinToString("") + "=${det.tex(true)}")
+                }
+            },
+            hint = "Sčítance §(-1)^{i+k}a_{ik}\\det\\mathbf{A}(i,k)§ cez riadok či stĺpec zo zadania; nulové prvky vynechaj.",
+        )
+    }
+}
+
 /* ---- the determinant on a generated exam ---------------------------------------------------------------------- */
 
 /**
@@ -672,6 +755,7 @@ internal val K5Generators: Map<String, (Random) -> Exercise> = mapOf(
     "la1-k5-det" to ::k5DetExercise,
     "la1-k5-pravidla" to ::k5PravidlaExercise,
     "la1-k5-parameter" to ::k5ParameterExercise,
+    "la1-k5-rozvoj" to ::k5RozvojExercise,
 )
 
 internal val K5Templates = listOf(
@@ -679,5 +763,6 @@ internal val K5Templates = listOf(
     TemplateInfo("la1-k5-scitanec", "Sčítance z definície determinantu", "Permutácia súčinu, znamienko, počet sčítancov, determinant z definície; skúška"),
     TemplateInfo("la1-k5-det", "Determinant cez GEM", "Postup 5.29 nad §\\mathbb{R}§ a §\\mathbb{Z}_p§ a regularita; skúška"),
     TemplateInfo("la1-k5-parameter", "Determinant s parametrom", "Matica §3\\times 3§ nad §\\mathbb{R}§ s parametrom §a§: Sarrus a regularita; skúška"),
+    TemplateInfo("la1-k5-rozvoj", "Rozvoj determinantu", "Rozvoj podľa riadku či stĺpca (Věta 5.34), §3\\times 3§ a §4\\times 4§ nad §\\mathbb{R}§; MARAST"),
     TemplateInfo("la1-k5-pravidla", "Determinant súčinu, inverzie a násobku", "§\\det(\\alpha\\mathbf{A}^{-1})§, §\\det(\\alpha\\mathbf{A}^T\\mathbf{A})§ nad §\\mathbb{Z}_p§ a §\\mathbb{R}§; skúška, 2 až 3 b"),
 )

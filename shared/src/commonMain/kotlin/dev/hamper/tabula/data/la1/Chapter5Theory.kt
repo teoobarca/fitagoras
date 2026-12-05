@@ -4,9 +4,10 @@ import dev.hamper.tabula.data.*
 import dev.hamper.tabula.data.dsl.*
 
 /*
- * Kapitola 5 "Determinant matice" (chap-06.woo), as far as the lectures got by 27. 11. 2026: permutations and their sign,
- * the definition of the determinant, its behaviour under GEM, regularity, product, inverse and transpose. Expansion along
- * a column (Věta 5.34), the adjugate and Cramer's rule are not lectured yet (data/Courses.kt, LecturesCheckedAt).
+ * Kapitola 5 "Determinant matice" (chap-06.woo), as the lectures took it by 2. 12. 2026: permutations and their sign,
+ * the definition of the determinant, its behaviour under GEM, regularity, product, inverse and transpose, and the expansion
+ * along a row or a column (Věta 5.34, lectured 1. and 2. 12. as a tool, its wording not required). The adjugate and
+ * Cramer's rule are in the textbook's appendix and were lectured nowhere (data/Courses.kt, LecturesCheckedAt).
  * Numbering: one counter per chapter (kurz/la1/cisla.tsv). \mA of the source is written \mathbf{A}, \N is \mathbb{N}.
  */
 
@@ -348,4 +349,31 @@ internal val k5tTranspozicia = Theorem(
     short = "o determinante transpozície",
 )
 
-internal val K5Theorems = listOf(k5tSlozenie, k5tInverznaPermutacia, k5tJednoduche, k5tZakladne, k5tGem, k5tPostup, k5tRegularita, k5tLemaSucin, k5tSucin, k5tInverzia, k5tTranspozicia)
+internal val k5Poznamka532 = Quote("Skriptá, Poznámka 5.32",
+    listOf(p("""Mějme matici §\mathbf{A}\in T^{n,n}§, kde §n\geq 2§, a §k,\ell\in\hat{n}§. Symbolem §\mathbf{A}(k,\ell)\in T^{n-1,n-1}§ označujeme matici, která vznikne z §\mathbf{A}§ vynecháním §k§-tého řádku a §\ell§-tého sloupce.""")))
+
+internal val k5Poznamka535 = Quote("Skriptá, Poznámka 5.35",
+    listOf(p("""Jelikož §\det \mathbf{A} = \det \mathbf{A}^T§, platí i obdobná věta o rozvoji podle §k§-tého řádku.""")))
+
+internal val k5Poznamka536 = Quote("Skriptá, Poznámka 5.36",
+    listOf(
+        p("""Výpočet se použitím věty o rozvoji nemusí ve srovnání s výpočtem z definice vůbec zjednodušit: složitost zůstává §O(n!)§."""),
+        p("""Věta o rozvoji výpočet zjednodušuje zejména v případech, kdy je v jednom řádku či sloupci hodně nul, případně v případech, kdy lze v matici více nul snadno vytvořit pomocí úprav GEM."""),
+    ))
+
+internal val k5tRozvoj = Theorem(
+    "la1-k5-t-rozvoj",
+    "Rozvoj determinantu podľa stĺpca",
+    "Skriptá, Věta 5.34",
+    wording(
+        listOf(p("""Mějme matici §\mathbf{A}\in T^{n,n}§, kde §n\geq 2§, a §k\in\hat{n}§. Potom platí:""")),
+        listOf(b("""\det \mathbf{A} = \sum_{i=1}^{n}(-1)^{i+k}a_{ik}\det \mathbf{A}(i,k).""")),
+    ),
+    "Determinant §n\\times n§ je súčet cez prvky jedného stĺpca, podľa Poznámky 5.35 aj riadku: prvok krát znamienko §(-1)^{i+k}§ krát determinant matice bez jeho riadku a stĺpca. Oplatí sa pri riadku či stĺpci s nulami, nulové prvky dajú nulový sčítanec.",
+    noProof("""Skriptá ju dokazujú cez Větu 5.19 a prehodenia riadkov a stĺpcov. Na prednáškach je to nástroj na výpočet, dôkaz ani znenie na skúške nechcú. Kleprlík: „Dokonce tady jsme zatím nechtěli ani formulaci tenhle z té věty.“ Krásenský: „A u ní my po vás nebudeme chtít ani to, abyste ji uměli formulovat, na tož dokázat.“""", "Kleprlík, 10. prednáška (1:22:18); Krásenský, 10. prednáška (1:35:44)"),
+    note = "Kleprlík (1. 12.) a Klouda (2. 12.) ju prebrali na matici §4\\times 4§ s nulami; Krásenský (4. 12.): charakteristický polynóm sa „většinou“ počíta „pomocí rozvoje podle nějakého řádku nebo sloupce“. Na skúške ju nikto nechce sformulovať, ale ušetrí čas pri determinante §\\det(\\mathbf{A}-\\lambda\\mathbf{E})§.",
+    short = "o rozvoji determinantu",
+    remarks = listOf(k5Poznamka532, k5Poznamka535, k5Poznamka536),
+)
+
+internal val K5Theorems = listOf(k5tSlozenie, k5tInverznaPermutacia, k5tJednoduche, k5tZakladne, k5tGem, k5tPostup, k5tRegularita, k5tLemaSucin, k5tSucin, k5tInverzia, k5tTranspozicia, k5tRozvoj)
