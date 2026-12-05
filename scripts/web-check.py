@@ -314,7 +314,10 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(await has(cards, "Kartičky", 4000), "úvod ponúka kartičky")
         await tap(cards, "Kartičky", 1500)
         check(await has(cards, "Začať", 4000) and await has(cards, topic, 2000), "kartičky z úvodu otvoria začiatok s „Na dnes“ a témami")
-        check(await says(cards, re.compile(r"2\. príklad: Množiny"), 2000), "„Na písomku“ je po príkladoch písomky")
+        # the round before the test is offered only until the test is over (Store.testOver); after it the start has
+        # today's round and the topics, so on a later day this walk checks that the group is gone, not that it is there
+        before_test = await says(cards, re.compile(r"2\. príklad: Množiny"), 2000)
+        check(before_test or not await says(cards, re.compile(r"Na písomku"), 500), "„Na písomku“ je po príkladoch písomky, po písomke sa neponúka")
         await shot(cards, f"{engine}-5-karticky-zaciatok")
         await tap(cards, "Začať", 1500)
         check(await has(cards, "Zavrieť kartičky", 4000), "„Začať“ otvorí kartičky na dnes")
@@ -322,9 +325,10 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         await tap_in_list(cards, topic, 1500)  # with every lectured chapter listed, a topic can sit below the fold
         check(await has(cards, "Zavrieť kartičky", 4000) and await card_turn(cards) is not None, "téma sa otvorí celá")
         await tap(cards, "Zavrieť kartičky", 1200)
-        await tap_in_list(cards, "2. príklad: Množiny", 1500)
-        check(await has(cards, "Zavrieť kartičky", 4000) and await card_turn(cards) is not None, "kartičky 2. príkladu sa otvoria")
-        await tap(cards, "Zavrieť kartičky", 1200)
+        if before_test:
+            await tap_in_list(cards, "2. príklad: Množiny", 1500)
+            check(await has(cards, "Zavrieť kartičky", 4000) and await card_turn(cards) is not None, "kartičky 2. príkladu sa otvoria")
+            await tap(cards, "Zavrieť kartičky", 1200)
         await cards.evaluate("() => { location.hash = 'karticky:test' }")
         turn = await card_turn(cards, 6000)
         check(await has(cards, "Zavrieť kartičky", 6000) and turn is not None, "kartičky na písomku sa otvoria")
