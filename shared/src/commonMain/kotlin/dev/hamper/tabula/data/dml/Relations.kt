@@ -38,7 +38,7 @@ private fun mm(s: String) = m(s)
 
 /* ---- relations on {0, …, n-1}, shown as a, b, c, … ------------------------------------------------------------- */
 
-internal typealias PairRel = Set<Pair<Int, Int>>
+typealias PairRel = Set<Pair<Int, Int>>
 
 internal val RelNames = listOf("a", "b", "c", "d", "e", "f")
 
@@ -98,12 +98,12 @@ private val DerivedPool = listOf(
 )
 
 val ClosuresPostup = postup(
-    "Vypočítaj relácie" to "Pre každú zo štyroch relácií vypíš jej dvojice: uzáver §^+§ pridáva cesty, §^*§ navyše diagonálu.",
-    "Over vlastnosti" to "Ekvivalencia: (RE), (SY), (TR). Čiastočné usporiadanie: (RE), (AN), (TR). Jedna porušená vlastnosť stačí na nie.",
+    "Vypočítaj relácie" to "Pre každú zo štyroch relácií vypíš jej dvojice. Najprv relácia v zátvorke, potom uzáver: §^+§ pridá cesty v nej, §^*§ navyše diagonálu.",
+    "Over vlastnosti" to "Ekvivalencia: (RE), (SY), (TR). Čiastočné usporiadanie: (RE), (AN), (TR). Ak jedna z nich neplatí, odpoveď je nie.",
 )
 
 /** The rozstřel's question: [order] false asks for equivalences, true for partial orders. */
-internal class ClosuresTask(val n: Int, val r: PairRel, val order: Boolean, val options: List<Int>) {
+class ClosuresTask(val n: Int, val r: PairRel, val order: Boolean, val options: List<Int>) {
     val rels: List<PairRel> = options.map { DerivedPool[it].of(r, n) }
     val good: Set<Int> = rels.indices.filter { if (order) isOrder(rels[it], n) else isEquivalence(rels[it], n) }.toSet()
     /** Why relation [k] is or is not what is asked. */
@@ -119,7 +119,7 @@ internal class ClosuresTask(val n: Int, val r: PairRel, val order: Boolean, val 
     }
 }
 
-internal fun closuresTask(rnd: Random): ClosuresTask {
+fun closuresTask(rnd: Random): ClosuresTask {
     while (true) {
         val n = rnd.pick(3, 4)
         val k = if (n == 3) rnd.pick(1, 2) else rnd.pick(2, 3)
@@ -136,7 +136,7 @@ internal fun closuresTask(rnd: Random): ClosuresTask {
 
 fun closuresExercise(rnd: Random): Exercise = closuresExercise(closuresTask(rnd))
 
-internal fun closuresExercise(t: ClosuresTask): Exercise {
+fun closuresExercise(t: ClosuresTask): Exercise {
     val x = elemsTex(0 until t.n, RelNames)
     val what = if (t.order) "čiastočné usporiadania" else "ekvivalencie"
     val opts = t.options.map { mm("§${DerivedPool[it].tex}§") }
@@ -153,12 +153,12 @@ internal fun closuresExercise(t: ClosuresTask): Exercise {
         solution = {
             val (compute, check) = ClosuresPostup
             ClosuresPostup.solve {
-                compute(mm("Dvojice každej relácie, uzáver počítaný po cestách v §R§ (Definícia 7.9)."),
+                compute(mm("Dvojice každej relácie: najprv relácia v zátvorke, potom uzáver po cestách v nej."),
                     t.options.indices.map { Formula("${DerivedPool[t.options[it]].tex}=${relTex(t.rels[it])}") })
                 for (k in t.options.indices) check(mm(t.reason(k)))
             }
         },
-        hint = mm(if (t.order) "Čiastočné usporiadanie je reflexívne, antisymetrické a tranzitívne. Hľadaj pri každej relácii chýbajúcu slučku, dvojicu oboma smermi alebo nedotiahnutú cestu." else "Ekvivalencia je reflexívna, symetrická a tranzitívna. Hľadaj pri každej relácii chýbajúcu slučku, chýbajúcu opačnú dvojicu alebo nedotiahnutú cestu."),
+        hint = mm(if (t.order) "Čiastočné usporiadanie je reflexívne, antisymetrické a tranzitívne. Hľadaj pri každej relácii chýbajúcu slučku, dvojicu rôznych prvkov oboma smermi alebo dvojice §(x,y),(y,z)§ bez §(x,z)§." else "Ekvivalencia je reflexívna, symetrická a tranzitívna. Hľadaj pri každej relácii chýbajúcu slučku, dvojicu bez opačnej alebo dvojice §(x,y),(y,z)§ bez §(x,z)§."),
     )
 }
 
@@ -172,7 +172,7 @@ val PropertiesPostup = postup(
     "Cesty dĺžky 2" to "(TR): z §xRy§ a §yRz§ musí byť §xRz§; prejdi všetky nadväzujúce dvojice.",
 )
 
-internal class PropertiesTask(val n: Int, val r: PairRel) {
+class PropertiesTask(val n: Int, val r: PairRel) {
     val holds: Set<Int> = listOf(isRe(r, n), isSy(r), isTr(r), isAn(r), isAs(r), isIr(r)).withIndex().filter { it.value }.map { it.index }.toSet()
     fun reason(k: Int): String {
         val names = RelNames
@@ -190,7 +190,7 @@ internal class PropertiesTask(val n: Int, val r: PairRel) {
     }
 }
 
-internal fun propertiesTask(rnd: Random): PropertiesTask {
+fun propertiesTask(rnd: Random): PropertiesTask {
     val n = rnd.pick(3, 4)
     val pairs = (0 until n).flatMap { x -> (0 until n).map { x to it } }
     fun dag(): PairRel { val p = (0 until n).shuffled(rnd); return (0 until n).flatMap { i -> (i + 1 until n).map { p[i] to p[it] } }.filter { rnd.nextInt(3) == 0 }.toSet() }
@@ -210,7 +210,7 @@ internal fun propertiesTask(rnd: Random): PropertiesTask {
 
 fun propertiesExercise(rnd: Random): Exercise = propertiesExercise(propertiesTask(rnd))
 
-internal fun propertiesExercise(t: PropertiesTask): Exercise {
+fun propertiesExercise(t: PropertiesTask): Exercise {
     val x = elemsTex(0 until t.n, RelNames)
     val opts = PropNames.map { mm(it) }
     return Exercise(
@@ -239,11 +239,11 @@ internal fun propertiesExercise(t: PropertiesTask): Exercise {
 
 // one postup for both branches: a second one for "not an equivalence" would tell the answer before the first part
 val EquivalencePostup = postup(
-    "Ekvivalencia?" to "Over (RE), (SY) a (TR); jedna porušená vlastnosť stačí na nie.",
-    "Triedy alebo chýbajúce vlastnosti" to "Ekvivalencia: prvky navzájom v relácii tvoria triedu, triedy tvoria rozklad §X/R§. Inak vymenuj, ktoré z (RE), (SY), (TR) chýbajú.",
+    "Ekvivalencia?" to "Over (RE), (SY) a (TR); ak jedna z nich neplatí, §R§ nie je ekvivalencia.",
+    "Triedy alebo chýbajúce vlastnosti" to "Ekvivalencia: triedu §[a]_R§ tvoria všetky prvky v relácii s §a§; pokračuj prvkom mimo nájdených tried. Inak vymenuj, ktoré z (RE), (SY), (TR) chýbajú.",
 )
 
-internal class EquivalenceTask(val n: Int, val r: PairRel, val a: Int) {
+class EquivalenceTask(val n: Int, val r: PairRel, val a: Int) {
     val names = (1..n).map { "$it" }
     val equiv = isEquivalence(r, n)
     val classes: List<Set<Int>> = (0 until n).map { y -> r.filter { it.second == y }.map { it.first }.toSet() }.distinct()
@@ -252,7 +252,7 @@ internal class EquivalenceTask(val n: Int, val r: PairRel, val a: Int) {
     fun failReason(k: Int) = when (k) { 0 -> noRe(r, n, names); 1 -> noSy(r, names); else -> noTr(r, names) }
 }
 
-internal fun equivalenceTask(rnd: Random): EquivalenceTask {
+fun equivalenceTask(rnd: Random): EquivalenceTask {
     while (true) {
         val n = rnd.pick(4, 5)
         val blocks = rnd.pick(2, 3)
@@ -272,21 +272,21 @@ internal fun equivalenceTask(rnd: Random): EquivalenceTask {
 
 fun equivalenceExercise(rnd: Random): Exercise = equivalenceExercise(equivalenceTask(rnd))
 
-internal fun equivalenceExercise(t: EquivalenceTask): Exercise {
+fun equivalenceExercise(t: EquivalenceTask): Exercise {
     val names = t.names
     val x = elemsTex(0 until t.n, names)
     val verdict = if (t.equiv) "§R§ je ekvivalencia: je reflexívna, symetrická aj tranzitívna."
         else "§R§ nie je ekvivalencia. " + t.fails.joinToString("; ") { k -> listOf("nie je reflexívna", "nie je symetrická", "nie je tranzitívna")[k].let { w -> if (k == t.fails.first()) w.replaceFirstChar { it.uppercase() } else w } + ", " + t.failReason(k) } + "."
     val parts = ArrayList<(List<Any>) -> Part>()
     parts += { _ -> Part(mm("Je §R§ ekvivalencia na §X§?"), Answer.Choice(listOf("Áno", "Nie"), if (t.equiv) 0 else 1, mm(verdict),
-        mapOf((if (t.equiv) 1 else 0) to mm(if (t.equiv) "Skús nájsť chýbajúcu slučku, chýbajúcu opačnú dvojicu alebo nedotiahnutú cestu: žiadna nie je. $verdict" else verdict))),
-        hint = mm("Ekvivalencia je reflexívna, symetrická a tranzitívna. Hľadaj chýbajúcu slučku, chýbajúcu opačnú dvojicu a nedotiahnutú cestu."), aim = 0) }
+        mapOf((if (t.equiv) 1 else 0) to mm(if (t.equiv) "Skús nájsť chýbajúcu slučku, dvojicu bez opačnej alebo dvojice §(x,y),(y,z)§ bez §(x,z)§: nič také nie je. $verdict" else verdict))),
+        hint = mm("Ekvivalencia je reflexívna, symetrická a tranzitívna. Hľadaj chýbajúcu slučku, dvojicu bez opačnej a dvojice §(x,y),(y,z)§ bez §(x,z)§."), aim = 0) }
     // the classes are only drawn for an equivalence: without a loop a "class" may be empty
     val classesTex = if (t.equiv) "X/R=\\{" + t.classes.sortedBy { it.min() }.joinToString(",") { elemsTex(it, names) } + "\\}" else ""
     if (t.equiv) {
-        parts += { _ -> Part(mm("Koľko tried má rozklad §X/R§?"), Answer.Numbers(listOf("|X/R|"), null, listOf(Frac.of(t.classes.size.toLong())), mm("§$classesTex§"),
+        parts += { _ -> Part(mm("Koľko tried má faktorová množina §X/R§?"), Answer.Numbers(listOf("|X/R|"), null, listOf(Frac.of(t.classes.size.toLong())), mm("§$classesTex§"),
             diagnose = { g -> mm("Triedy sú §" + t.classes.sortedBy { it.min() }.joinToString(",\\ ") { elemsTex(it, names) } + "§: prvky v relácii navzájom tvoria jednu triedu.") }),
-            hint = mm("Prvky, ktoré sú navzájom v relácii, tvoria jednu triedu. Začni od §1§ a zober všetko, s čím je v relácii."), aim = 1) }
+            hint = mm("Triedu prvku tvoria všetky prvky v relácii s ním. Začni od §1§, potom pokračuj prvkom, ktorý ešte nie je v žiadnej triede."), aim = 1) }
         val aTex = names[t.a]
         parts += { _ -> Part(mm("Ktoré prvky tvoria triedu §[$aTex]_R§?"), Answer.Pick(names.map { mm("§$it§") }, 1..t.n, { it == t.classOfA }, { s ->
             val miss = t.classOfA.firstOrNull { it !in s }; val extra = s.firstOrNull { it !in t.classOfA }
@@ -302,8 +302,8 @@ internal fun equivalenceExercise(t: EquivalenceTask): Exercise {
             val wrong = (0..2).firstOrNull { (it in s) != (it in t.fails) }
             mm(when {
                 wrong == null -> "Správne. $verdict"
-                wrong in t.fails -> "Chýba aj ${listOf("(RE)", "(SY)", "(TR)")[wrong]}: ${t.failReason(wrong)}."
-                else -> "${listOf("(RE)", "(SY)", "(TR)")[wrong]} §R§ má, tá nechýba."
+                wrong in t.fails -> "Chýba ${listOf("(RE)", "(SY)", "(TR)")[wrong]}: ${t.failReason(wrong)}."
+                else -> "§R§ má vlastnosť ${listOf("(RE)", "(SY)", "(TR)")[wrong]}, tá nechýba."
             })
         }), hint = mm("Pri každej z troch vlastností hľadaj jednu dvojicu, ktorá ju porušuje."), aim = 1) }
     }
@@ -317,7 +317,7 @@ internal fun equivalenceExercise(t: EquivalenceTask): Exercise {
             val tags = listOf("(RE)", "(SY)", "(TR)")
             EquivalencePostup.solve {
                 check(mm(verdict))
-                if (t.equiv) classes(mm("Prvky navzájom v relácii tvoria jednu triedu; triedy sú disjunktné a spolu tvoria rozklad §X/R§."),
+                if (t.equiv) classes(mm("Triedu prvku tvoria všetky prvky v relácii s ním; triedy sú disjunktné a §X/R§ je rozklad §X§."),
                     Formula(classesTex), Formula("[${names[t.a]}]_R=${elemsTex(t.classOfA, names)}"))
                 else classes(mm(if (t.fails.size == 1) "Chýba len ${tags[t.fails.single()]}." else "Chýbajú " + t.fails.sorted().map { tags[it] }.let { l -> l.dropLast(1).joinToString(", ") + " a " + l.last() } + "."))
             }
@@ -329,12 +329,12 @@ internal fun equivalenceExercise(t: EquivalenceTask): Exercise {
 /* ---- 4. A partial order (Δ_X ∪ G)^+: the covering relation, minimal, maximal, least, greatest ------------------- */
 
 val OrderPostup = postup(
-    "Relácia pokrytia" to "Z ostrého usporiadania §\\prec§ odober dvojice, medzi ktoré sa dá vložiť ďalší prvok: §\\prec_r=\\prec\\setminus\\prec^2§. To sú hrany Hasseho diagramu.",
-    "Minimálne a maximálne" to "Minimálny: nikto pod ním. Maximálny: nikto nad ním.",
-    "Najmenší a najväčší" to "Najmenší je pod všetkými ostatnými, najväčší nad všetkými. Nemusí existovať.",
+    "Relácia pokrytia" to "Z ostrého usporiadania §\\prec§ odober dvojice §(x,z)§, pre ktoré existuje §y§ s §x\\prec y\\prec z§: §\\prec_r=\\prec\\setminus\\prec^2§. To sú hrany Hasseho diagramu.",
+    "Minimálne a maximálne" to "Minimálny §a§: neexistuje §x§ s §x\\prec a§. Maximálny §b§: neexistuje §x§ s §b\\prec x§.",
+    "Najmenší a najväčší" to "Najmenší §a§: §a\\preceq x§ pre každé §x\\in X§; najväčší §b§: §x\\preceq b§ pre každé §x\\in X§. Nemusia existovať.",
 )
 
-internal class OrderTask(val n: Int, val gen: PairRel) {
+class OrderTask(val n: Int, val gen: PairRel) {
     val order: PairRel = rStar(gen, n)
     val strict: PairRel = order.filter { it.first != it.second }.toSet()
     val cover: PairRel = strict - rComp(strict, strict)
@@ -344,7 +344,7 @@ internal class OrderTask(val n: Int, val gen: PairRel) {
     val greatest: Int? = (0 until n).firstOrNull { b -> (0 until n).all { (it to b) in order } }
 }
 
-internal fun orderTask(rnd: Random): OrderTask {
+fun orderTask(rnd: Random): OrderTask {
     while (true) {
         val n = rnd.pick(5, 6)
         val p = (0 until n).shuffled(rnd)
@@ -358,7 +358,7 @@ internal fun orderTask(rnd: Random): OrderTask {
 
 fun orderExercise(rnd: Random): Exercise = orderExercise(orderTask(rnd))
 
-internal fun orderExercise(t: OrderTask): Exercise {
+fun orderExercise(t: OrderTask): Exercise {
     val names = RelNames
     val x = elemsTex(0 until t.n, names)
     val strictList = t.strict.sortedWith(compareBy({ it.first }, { it.second }))
@@ -386,7 +386,7 @@ internal fun orderExercise(t: OrderTask): Exercise {
     val coverTex = relTex(t.cover)
     return Exercise(
         "dml-rel-usporiadanie", "Hasseho diagram a význačné prvky", "Definice 7.18, 7.19 a 7.20",
-        mm("Na množine §X=$x§ je čiastočné usporiadanie §§R=(\\Delta_X\\cup${relTex(t.gen)})^+.§§"),
+        mm("Na množine §X=$x§ je čiastočné usporiadanie §R=(\\Delta_X\\cup G)^+§, kde §§G=${relTex(t.gen)}.§§"),
         parts = listOf(
             { _ -> Part(mm("Ktoré dvojice ostrého usporiadania §\\prec\\,=R\\setminus\\Delta_X§ tvoria reláciu pokrytia, teda hrany Hasseho diagramu?"),
                 Answer.Pick(pairOpts, 1..pairOpts.size, { it == goodCover }, { s ->
@@ -398,27 +398,27 @@ internal fun orderExercise(t: OrderTask): Exercise {
                     })
                 }), hint = mm("Dvojica §(x,z)§ do pokrytia nepatrí, ak existuje §y§ s §x\\prec y\\prec z§."), aim = 0) },
             { _ -> Part(mm("Ktoré prvky sú minimálne?"), Answer.Pick(elems, 1..t.n, { it == t.minimal }, elemWhy(t.minimal, "minimálny", minWhy)),
-                hint = mm("Minimálny prvok: žiadne §x§ s §x\\prec a§. V Hasseho diagrame z neho nevedie žiadna hrana nadol."), aim = 1) },
+                hint = mm("Prvok §a§ je minimálny, ak neexistuje §x\\in X§ s §x\\prec a§. V Hasseho diagrame z neho nevedie žiadna hrana nadol."), aim = 1) },
             { _ -> Part(mm("Ktoré prvky sú maximálne?"), Answer.Pick(elems, 1..t.n, { it == t.maximal }, elemWhy(t.maximal, "maximálny", maxWhy)),
-                hint = mm("Maximálny prvok: žiadne §x§ s §b\\prec x§. V Hasseho diagrame z neho nevedie žiadna hrana nahor."), aim = 1) },
+                hint = mm("Prvok §b§ je maximálny, ak neexistuje §x\\in X§ s §b\\prec x§. V Hasseho diagrame z neho nevedie žiadna hrana nahor."), aim = 1) },
             { _ -> Part(mm("Ktorý prvok je najmenší?"), Answer.Choice(elems + none, leastIdx, mm(leastWhy),
                 (0..t.n).filter { it != leastIdx }.associateWith { k -> mm(if (k == t.n) leastWhy else "§${names[k]}§ nie je pod všetkými prvkami. $leastWhy") }),
-                hint = mm("Najmenší prvok je v relácii s každým prvkom §X§ ako ten menší. Ak je minimálnych prvkov viac, najmenší neexistuje."), aim = 2) },
+                hint = mm("Prvok §a§ je najmenší, ak §a\\preceq x§ pre každé §x\\in X§. Ak je minimálnych prvkov viac, najmenší neexistuje."), aim = 2) },
             { _ -> Part(mm("Ktorý prvok je najväčší?"), Answer.Choice(elems + none, greatestIdx, mm(greatestWhy),
                 (0..t.n).filter { it != greatestIdx }.associateWith { k -> mm(if (k == t.n) greatestWhy else "§${names[k]}§ nie je nad všetkými prvkami. $greatestWhy") }),
-                hint = mm("Najväčší prvok je v relácii s každým prvkom §X§ ako ten väčší. Ak je maximálnych prvkov viac, najväčší neexistuje."), aim = 2) },
+                hint = mm("Prvok §b§ je najväčší, ak §x\\preceq b§ pre každé §x\\in X§. Ak je maximálnych prvkov viac, najväčší neexistuje."), aim = 2) },
         ),
         postup = OrderPostup,
         solution = {
             val (cover, minmax, extremes) = OrderPostup
             OrderPostup.solve {
-                cover(mm("Ostré usporiadanie §\\prec§ sú dvojice §R§ bez diagonály (Definícia 7.17). Z neho odoberiem §\\prec^2§ (Definícia 7.18)."),
+                cover(mm("Ostré usporiadanie §\\prec§ dostanem z §R§ odobratím diagonály §\\Delta_X§ (Definícia 7.17). Z neho odoberiem §\\prec^2§ (Definícia 7.18)."),
                     Formula("\\prec\\,=${relTex(t.strict)}"), Formula("\\prec_r\\,=$coverTex"))
-                minmax(mm("Pod minimálnym prvkom nie je nič, nad maximálnym nič (Definícia 7.20)."),
+                minmax(mm("Minimálny prvok nemá pod sebou žiadny prvok, maximálny nad sebou žiadny (Definícia 7.20)."),
                     Formula("\\min(X)=${elemsTex(t.minimal, names)}"), Formula("\\max(X)=${elemsTex(t.maximal, names)}"))
                 extremes(mm("$leastWhy $greatestWhy"))
             }
         },
-        hint = mm("Hasseho diagram kreslí reláciu pokrytia; minimá sú dole, maximá hore."),
+        hint = mm("Hasseho diagram kreslí reláciu pokrytia: pre §x\\prec_r z§ vedie hrana z §x§ dole do §z§ hore."),
     )
 }

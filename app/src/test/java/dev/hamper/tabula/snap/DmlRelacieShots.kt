@@ -54,14 +54,23 @@ class DmlRelacieShots : Shots() {
     @Test fun vlastnosti() { question("vlastnosti-1-otazka", properties); solution("vlastnosti-2-riesenie", properties) }
     @Test fun ekvivalencia() { question("ekvivalencia-1-otazka", equivalence); solution("ekvivalencia-2-riesenie", equivalence); solution("ekvivalencia-3-riesenie-nie", notEquivalence) }
     @Test fun usporiadanie() { question("usporiadanie-1-otazka", order); solution("usporiadanie-2-riesenie", order) }
+}
 
-    @Test fun karticky() {
-        val ids = listOf("dml-7-ekv-rozklad-dopln", "dml-7-usporadani-znenie", "dml-7-pokryti-priklad", "dml-7-hasse-cesta", "dml-7-minimalny-najmensi", "dml-7-otazka-7-11")
+/**
+ * A few of the chapter's cards, front and back, light and dark: two cards a class, since Robolectric's captures came out
+ * empty after about eight in one process (the snap task forks a JVM per class).
+ */
+abstract class DmlRelacieKarty(private val ids: List<String>) : Shots() {
+    @Test fun karty() {
         val looks = listOf(Look(false, Narrow.first, 1100, 1f), Look(true, Narrow.first, 1100, 1f))
         for (id in ids) {
             val card = CardDeck.all.first { it.id == id }
-            shoot("karta-$id-predok", looks) { CardView(card, false, {}) }
+            // a whole-statement card's front is only its title (the dark one reads as an empty screen to shoot)
+            if (!id.endsWith("-znenie")) shoot("karta-$id-predok", looks) { CardView(card, false, {}) }
             shoot("karta-$id-rub", looks) { CardView(card, true, {}) }
         }
     }
 }
+class DmlRelacieKarty1 : DmlRelacieKarty(listOf("dml-7-ekv-rozklad-dopln", "dml-7-usporadani-znenie"))
+class DmlRelacieKarty2 : DmlRelacieKarty(listOf("dml-7-pokryti-priklad", "dml-7-hasse-cesta"))
+class DmlRelacieKarty3 : DmlRelacieKarty(listOf("dml-7-minimalny-najmensi", "dml-7-otazka-7-11"))
