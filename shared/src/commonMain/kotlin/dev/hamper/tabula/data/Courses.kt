@@ -244,8 +244,8 @@ val NotYetLectured: Set<String> = setOf(
 // la1-k5-regularita are built from these lectures. Expansion along a row or a column (Věta 5.34): Kleprlík (1, 10.
 // prednáška, 1. 12.) from 1:20:16 to 1:29:56, "zatím nechtěli ani formulaci" (1:22:18); Klouda (2, 10. prednáška, 2. 12.)
 // from 14:22 to 34:34 on the slides' 4×4 (det = 10), and he closed the chapter there: "Takže to byl determinant. A jak
-// slyšíte, víc tam to není" (35:28). The adjugate and Cramer's rule (5.39 to 5.45) were lectured nowhere (Klouda 24:02:
-// "my to ani nezavádíme"); the textbook puts them in an appendix that "nebude vyžadována". la1-k5-rozvoj is built from
+// slyšíte, víc tam to není" (35:28). The adjugate and Cramer's rule (5.39 to 5.45) are in no caption of 1., 2. or 4. 12.;
+// the textbook puts them in an appendix that "nebude vyžadována". la1-k5-rozvoj is built from
 // these lectures.
 // Kapitola 6 (vlastné čísla, S6): Kleprlík (1, 1. 12.) only motivated it (1:30:30 to 1:35:03, no definition). Klouda (2,
 // 2. 12.) from 35:49: the definition over C with x ≠ θ (57:09, 1:22:06), the spectrum, the eigen-subspace (1:25:29), the
@@ -255,7 +255,7 @@ val NotYetLectured: Set<String> = setOf(
 // characteristic polynomial of degree n (54:18 to 1:00:44), the eigen-subspace (1:04:39), Postup 6.14 and 6.15 with both
 // multiplicities, ν_g = n − h(A − λE) (1:12:06), 1 ≤ ν_g ≤ ν_a ≤ n stated without proof (1:14:15), the rotation with σ =
 // {i, −i}, the fundamental theorem of algebra, σ ≠ ∅ and Σ ν_a = n (1:25:16 to 1:29:54); similarity and diagonalisability
-// only named at the end, "na poslední přednášce" (1:34:30). So the topic la1-k6 is built from these lectures up to Věta
+// only defined in closing (similarity 1:34:30, diagonalisable 1:35:17), the topic itself "na poslední přednášce" (1:35:06). So the topic la1-k6 is built from these lectures up to Věta
 // 6.22; similarity, diagonalisability and everything from Definice 6.25 on are pending: their exam parts carry
 // "lecture": "S6:diagonalizacia" ([PendingParts]).
 // Kapitola 4: Klouda (2, 8. prednáška, 18. 11.) finished it; Kleprlík and Krásenský lectured varieties on 24. and 27. 11.

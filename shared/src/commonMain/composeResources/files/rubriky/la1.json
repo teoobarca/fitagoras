@@ -2245,7 +2245,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Vlastné čísla: korene charakteristického polynómu, pri zadanom spektre hodnosť $\\mathbf{B}-\\lambda\\mathbf{E}$",
+          "text": "Vlastné čísla: korene charakteristického polynómu; pri $\\sigma(\\mathbf{B})\\subseteq$ zo zadania hodnosť $\\mathbf{B}-\\lambda\\mathbf{E}$",
           "body": 2,
           "vysledok": true
         },
@@ -2255,7 +2255,7 @@
           "vysledok": true
         },
         {
-          "text": "Násobnosti vlastných čísel",
+          "text": "Násobnosti vlastných čísel, ktoré zadanie pýta",
           "body": 2,
           "vysledok": true
         }

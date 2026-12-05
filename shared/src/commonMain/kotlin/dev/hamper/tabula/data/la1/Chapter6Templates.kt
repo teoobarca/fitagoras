@@ -286,7 +286,7 @@ internal fun k6VlastneExercise(e: EigenCase): Exercise {
                     (if (n % 2 == 1) coef.map { -it } else null) to "To je §\\det(\\lambda\\mathbf{E}-\\mathbf{B})§. Charakteristický polynóm je §\\det(\\mathbf{B}-\\lambda\\mathbf{E})§ a pri §n=3§ má pri §\\lambda^3§ koeficient §-1§ (Tvrzení 6.8).",
                 )) { "Od diagonály odčítaj §\\lambda§ a spočítaj determinant; pri §\\lambda^{$n}§ musí vyjsť §(-1)^{$n}§ (Tvrzení 6.8)." }),
                     hint = "§p_\\mathbf{B}(\\lambda)=\\det(\\mathbf{B}-\\lambda\\mathbf{E})§: rozvíjaj podľa riadku či stĺpca s nulami a roznásob.", aim = 0) },
-                { _ -> Part("Vlastné čísla, každé toľkokrát, aká je jeho algebraická násobnosť:", Answer.Numbers(List(n) { "\\lambda_{${it + 1}}" }, null, eig,
+                { _ -> Part("Vlastné čísla od najmenšieho, každé toľkokrát, aká je jeho algebraická násobnosť:", Answer.Numbers(List(n) { "\\lambda_{${it + 1}}" }, null, eig,
                     "\$\\sigma(\\mathbf{B})=${spectrumTex(spectrum)}$, " + e.roots.joinToString(", ") { (l, k) -> "\$\\nu_a(${l.tex(true)})=$k$" },
                     diagnose = { given ->
                         val g = given.sortedBy { it.num.toDouble() / it.den }
@@ -468,7 +468,7 @@ fun k6VektorExercise(r: Random): Exercise {
                     3 to "§\\mathbf{B}\\mathbf{$eig}=${timesTex(c.lambda, "\\mathbf{$eig}")}§ a §\\mathbf{$eig}\\neq\\theta§, takže §\\mathbf{$eig}§ vlastný je (Definice 6.3).".replace('§', '$'),
                 )), hint = "Vlastný je nenulový vektor, ktorý sa násobením maticou len vynásobí číslom.", aim = 1) },
             { _ -> Part("Ktorému vlastnému číslu ten vlastný vektor prislúcha?", Answer.Numbers(listOf("\\lambda"), null, listOf(c.lambda), "\$\\lambda=$lt$",
-                diagnose = { "Porovnaj §\\mathbf{B}\\mathbf{$eig}§ s §\\mathbf{$eig}§ v nenulovej zložke: §\\lambda§ je podiel, rovnaký vo všetkých zložkách." }),
+                diagnose = { "Porovnaj §\\mathbf{B}\\mathbf{$eig}§ s §\\mathbf{$eig}§ v nenulovej zložke: §\\lambda§ je ich podiel a v ostatných nenulových zložkách vyjde rovnaký." }),
                 hint = "§\\lambda§ je číslo, ktorým sa vlastný vektor násobením maticou vynásobí.", aim = 2) },
         ),
         postup = VektorPostup,
@@ -573,11 +573,16 @@ internal fun k6GeneratedProblem(r: Random): PaperProblem {
     val bases = e.spectrum.joinToString("; ") { l -> "§\\lambda=${l.tex(true)}§: " + eigenBasis(e.a, l).joinToString(", ") { "§${it.tex()}§" } }
     val rubric = if (e.given == null) listOf(
         Rubric("Charakteristický polynóm §\\det(\\mathbf{B}-\\lambda\\mathbf{E})§ (rozvoj, Sarrus či krížom)".replace('§', '$'), 2, "la1-k6-vlastne"),
-        Rubric("Vlastné čísla ako jeho korene s algebraickými násobnosťami", 2, "la1-k6-vlastne"),
+        Rubric("Vlastné čísla ako jeho korene", 2, "la1-k6-vlastne"),
         Rubric("Bázy vlastných podpriestorov z §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ pre každé vlastné číslo".replace('§', '$'), 3, "la1-k6-vlastne"),
+    ) else if (e.within) listOf(
+        // 14. 1. 2026 asks only the bases (and the diagonalisation, which waits)
+        Rubric("Ktoré z čísel zo zadania sú vlastné: hodnosť §\\mathbf{B}-\\lambda\\mathbf{E}§".replace('§', '$'), 2, "la1-k6-vlastne"),
+        Rubric("Bázy vlastných podpriestorov z §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ pre každé vlastné číslo".replace('§', '$'), 5, "la1-k6-vlastne"),
     ) else listOf(
-        Rubric((if (e.within) "Ktoré z čísel zo zadania sú vlastné: hodnosť §\\mathbf{B}-\\lambda\\mathbf{E}§" else "Spektrum zo zadania použité, charakteristický polynóm netreba").replace('§', '$'), 1, "la1-k6-vlastne"),
-        Rubric("Bázy vlastných podpriestorov z §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ pre každé vlastné číslo".replace('§', '$'), 4, "la1-k6-vlastne"),
+        // 15. 1. 2025 asks the bases with ν_g (A) and ν_a without the characteristic polynomial (D)
+        Rubric("Bázy vlastných podpriestorov z §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ pre každé vlastné číslo".replace('§', '$'), 3, "la1-k6-vlastne"),
+        Rubric("Geometrické násobnosti: dimenzie vlastných podpriestorov", 2, "la1-k6-vlastne"),
         Rubric("Algebraické násobnosti zo súčtu geometrických (Věta 6.11 a 6.22)", 2, "la1-k6-vlastne"),
     )
     val answer = "§\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}§, " + e.roots.joinToString(", ") { (l, k) -> "§\\nu_a(${l.tex(true)})=$k§" } + "; bázy: $bases."

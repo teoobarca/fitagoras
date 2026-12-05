@@ -4,7 +4,7 @@ import dev.hamper.tabula.data.*
 import dev.hamper.tabula.data.dsl.*
 
 /*
- * Kapitola 6 "Vlastní čísla a diagonalizovatelnost" (chap-07.woo), as far as the lectures got by 4. 12. 2026: Definice
+ * Kapitola 6 "Vlastní čísla a vlastní vektory" (chap-07.woo), as far as the lectures got by 4. 12. 2026: Definice
  * 6.3 to Věta 6.22. Klouda (2. 12.) and Krásenský (4. 12.) lectured it; similarity and diagonalisability (Definice 6.25
  * on) come at the last lecture. Numbering: one counter per chapter (kurz/la1/cisla.tsv). \mA of the source is written
  * \mathbf{A}, \CC is \mathbb{C}, \vx is \mathbf{x}.
