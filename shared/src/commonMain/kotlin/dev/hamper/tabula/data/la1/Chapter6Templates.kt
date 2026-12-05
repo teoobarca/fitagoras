@@ -259,7 +259,7 @@ internal fun k6VlastneExercise(e: EigenCase): Exercise {
     val nuG = bases.map { it.size }
     val matTex = "\\mathbf{B}=${a.tex()}\\in\\mathbb{C}^{$n,$n}"
     val basesPart: (List<Any>) -> Part = { _ ->
-        Part("Bázy vlastných podpriestorov, všetky vektory spolu:", Answer.Vectors(cells(n), null, 1..n, entry = "vektor",
+        Part("Bázy vlastných podpriestorov, všetky vektory spolu (stačia zložky z \$\\mathbb{R}$):", Answer.Vectors(cells(n), null, 1..n, entry = "vektor",
             check = { en -> judgeEigenBases(a, spectrum, en) }, example = bases.flatten().map { listOf(it) }),
             hint = "Pre každé vlastné číslo §\\lambda§ vyrieš §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ a napíš bázu riešení.", aim = if (e.given == null) 2 else 1)
     }
