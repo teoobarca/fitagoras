@@ -50,6 +50,14 @@ HEARD = {
 }
 
 
+# DML: topics a lecture went through beyond its plan cell, read from its recording. (parallel, teaching week) -> codes.
+HEARD_DML = {
+    # Spěvák, 2. 12.: after equivalences and partitions (REL2) the whole of orders (REL3, planned for 9. 12.): partial
+    # and strict order, the covering relation, Hasse diagrams, least/minimal/greatest/maximal, linear, product orders
+    ("2", 11): ["REL2", "REL3"],
+}
+
+
 def reached_codes(parallel, week):
     """Slide sets a past LA1 lecture went through: from where the previous one stopped to where this one did."""
     marks = REACHED.get(parallel, [])
@@ -115,7 +123,7 @@ def main(plans: Path):
                 label, topic = m.group(1), m.group(2)
                 d = SEMESTER_START + timedelta(days=7 * (week - 1) + wd)
                 got = reached_codes(p, week) if course == "BI-LA1" else None
-                heard = HEARD.get((p, week)) if course == "BI-LA1" else None
+                heard = (HEARD if course == "BI-LA1" else HEARD_DML).get((p, week))
                 cs = ", ".join(f'"{x}"' for x in (got[0] if got else heard or codes(course, label, topic, plan)))
                 mark = f'"{got[1]}"' if got else "null"
                 out.append(f"            Lecture(\"{label}\", {week}, LocalDate.parse(\"{d}\"), listOf({cs}), reached = {mark}),")
