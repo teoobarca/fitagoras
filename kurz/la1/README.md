@@ -36,8 +36,8 @@ Citácie a surové zdroje: [kurz/README.md](../README.md). Čísla tvrdení: [ci
 | 2 | [kap2-zakladni-pojmy.md](kap2-zakladni-pojmy.md) | `chap-03.woo` | 2, S2 | staré súbory kapitoly 2 (`Lessons.kt` …) | všetky paralelky (P3 až P6) |
 | 3 | [kap3-hodnost-regularita.md](kap3-hodnost-regularita.md) | `chap-04.woo` | 3, S3 | `la1-k3` | všetky paralelky (P6 až P8) |
 | 4 | [kap4-frobenius.md](kap4-frobenius.md) | `chap-05.woo` | 4, S4 | `la1-k4` | Kleprlík takmer celá (P8, bez sústavy k variete); Krásenský a Klouda len Frobeniova veta, časť o riešiteľnosti; Klouda P8 je 18. 11. |
-| 5 | [kap5-determinant.md](kap5-determinant.md) | `chap-06.woo` | 5, S5 | `la1-k5` | k 28. 11.: Klouda (P9) a Krásenský (P10) po determinant transpozície, bez rozvoja; Kleprlík (P9) po definíciu a 2×2 |
-| 6 | (vlastné čísla) | `chap-07.woo` | 6, S6 | | nie |
+| 5 | [kap5-determinant.md](kap5-determinant.md) | `chap-06.woo` | 5, S5 | `la1-k5` | k 4. 12. celá vrátane rozvoja (Kleprlík P10 1. 12., Klouda P10 2. 12.; Krásenský ho pripomína 4. 12.) |
+| 6 | (vlastné čísla) | `chap-07.woo` | 6, S6 | `la1-k6` po Větu 6.22; podobnosť a diagonalizácia čakajú (`PendingParts`) | k 4. 12.: Klouda (P10) a Krásenský (P11) vlastné čísla a vektory; diagonalizácia na poslednej prednáške |
 
 ## Paralelky
 
