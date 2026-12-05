@@ -120,6 +120,8 @@ private val Syms = mapOf(
     "rightarrow" to ("→" to Cls.Rel), "leftrightarrow" to ("↔" to Cls.Rel), "colon" to (":" to Cls.Punct), "lt" to ("<" to Cls.Rel), "gt" to (">" to Cls.Rel),
     "lfloor" to ("⌊" to Cls.Open), "rfloor" to ("⌋" to Cls.Close), "lceil" to ("⌈" to Cls.Open), "rceil" to ("⌉" to Cls.Close),
     "triangleq" to ("≜" to Cls.Rel), "models" to ("⊨" to Cls.Rel),
+    // orders (BI-DML kapitola 7): ⪯ and ≺ of a partial order and its strict order, the arrows of Definice 7.19 and Věta 7.5
+    "preceq" to ("⪯" to Cls.Rel), "prec" to ("≺" to Cls.Rel), "rightsquigarrow" to ("⇝" to Cls.Rel), "rightleftarrows" to ("⇄" to Cls.Rel),
 )
 
 /** Delimiters the renderer draws (\left, \big): anything else would come out blank. */
