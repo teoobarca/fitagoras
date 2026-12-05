@@ -123,6 +123,18 @@
     "wiki-lin-2019": {
       "nazov": "fit-wiki, opravený 2. test BI-LIN (predchodca LA1) 2018/19",
       "wiki": "škola:předměty:bi-lin:lin_test_2019-04-29"
+    },
+    "kleprlik-01-12": {
+      "nazov": "Kleprlík, prednáška 1. 12. 2026",
+      "rec": "3675636166@sirius.fit.cvut.cz"
+    },
+    "klouda-02-12": {
+      "nazov": "Klouda, prednáška 2. 12. 2026",
+      "rec": "3675636334@sirius.fit.cvut.cz"
+    },
+    "krasensky-04-12": {
+      "nazov": "Krásenský, prednáška 4. 12. 2026",
+      "rec": "3675636468@sirius.fit.cvut.cz"
     }
   },
   "strhy": {
@@ -577,6 +589,90 @@
           "z": "krasensky-27-11",
           "t": "0:42:11",
           "citat": "Pak musíte napsat, co je to permutace. A pak musíte definovat znamenko, což jsme ještě pořád neudělali. Ale k tomu bychom definovali znamenko, potřebujeme definovat inverzi. Takže za tuhle definici je hodně bodů."
+        }
+      ],
+      "neoverene": true
+    },
+    "la.vlastne-nenulovy": {
+      "co": "V definícii vlastného čísla chýba, že vektor $\\mathbf{x}$ je nenulový",
+      "cela": true,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "skripta",
+          "veta": "la1-k6-vlastne-cislo"
+        },
+        {
+          "z": "klouda-02-12",
+          "t": "0:57:28",
+          "citat": "S tímhle bojujeme zase v písemkách."
+        },
+        {
+          "z": "krasensky-04-12",
+          "t": "0:35:18",
+          "citat": "A když na to zapomenete, tak ono to může působit, že jste jako zapomněli tady na tři symboly dohromady v té definici, ale ona ta definice, když na tu nenulovost zapomenete, se stává úplně bezcenou."
+        }
+      ],
+      "neoverene": true
+    },
+    "la.vlastne-teleso": {
+      "co": "Vlastné číslo definované nad všeobecným telesom alebo nad $\\mathbb{R}$, nie nad $\\mathbb{C}$",
+      "body": 1,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "krasensky-04-12",
+          "t": "0:29:25",
+          "citat": "Takže tady nám dost záleží na tom, abyste, když třeba budete psát ty definice, tak abyste tam opravdu napsali ty komplexní čísla a ne obecné těleso nebo reálná čísla."
+        }
+      ],
+      "neoverene": true
+    },
+    "la.vlastne-lambda": {
+      "co": "V definícii vlastného čísla požiadavka $\\lambda\\neq 0$",
+      "body": 1,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "krasensky-04-12",
+          "t": "0:34:50",
+          "citat": "Pak tam zase studenti často píšou, že lambda má být nenulové nebo něco takového. Ne. Nula klidně může být vlastním číslem."
+        }
+      ],
+      "neoverene": true
+    },
+    "la.polynom-rovnica": {
+      "co": "Charakteristický polynóm napísaný ako rovnica $\\det(\\mathbf{A}-z\\mathbf{E})=0$",
+      "body": 1,
+      "druh": "chyba",
+      "zdroje": [
+        {
+          "z": "klouda-02-12",
+          "t": "1:28:20",
+          "citat": "Řeknete, že polinom je determinant A minus Z E se rovná nule."
+        },
+        {
+          "z": "klouda-02-12",
+          "t": "1:28:26",
+          "citat": "To není polinom. To je rovnice s polinomem."
+        }
+      ],
+      "neoverene": true
+    },
+    "la.polynom-premenna": {
+      "co": "V definícii charakteristického polynómu chýba premenná: $p_\\mathbf{A}(z)$, $z\\in\\mathbb{C}$",
+      "body": 1,
+      "druh": "forma",
+      "zdroje": [
+        {
+          "z": "klouda-02-12",
+          "t": "1:27:53",
+          "citat": "A další oblíbená věc je, že tady nepíšete proměnu."
+        },
+        {
+          "z": "klouda-02-12",
+          "t": "1:28:05",
+          "citat": "Tady píšete proměnu, tady byste jí měl psát taky."
         }
       ],
       "neoverene": true
@@ -2110,6 +2206,143 @@
           ]
         }
       ]
+    },
+    "la1-k5-rozvoj": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Determinanty menších matíc pri nenulových prvkoch riadku či stĺpca",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Súčet sčítancov $(-1)^{i+k}a_{ik}\\det\\mathbf{A}(i,k)$, determinant",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.sarrus",
+        "la.bez-postupu"
+      ],
+      "gem": false,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k6-vlastne": {
+      "body": 7,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Vlastné čísla: korene charakteristického polynómu, pri zadanom spektre hodnosť $\\mathbf{B}-\\lambda\\mathbf{E}$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Bázy vlastných podpriestorov z $(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta$",
+          "body": 3,
+          "vysledok": true
+        },
+        {
+          "text": "Násobnosti vlastných čísel",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.sarrus"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k6-vektor": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Súčiny $\\mathbf{B}\\mathbf{x}$ a $\\mathbf{B}\\mathbf{y}$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Ktorý vektor je vlastný a jeho vlastné číslo",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.bez-postupu"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k6-cislo": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "$\\det(\\mathbf{B}-\\alpha\\mathbf{E})$ a $\\det(\\mathbf{B}-\\beta\\mathbf{E})$",
+          "body": 3,
+          "vysledok": true
+        },
+        {
+          "text": "Záver: vlastné je číslo s nulovým determinantom (Věta 6.9)",
+          "body": 1,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.sarrus",
+        "la.det-uprava",
+        "la.bez-postupu"
+      ],
+      "zavery": true,
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
     }
   },
   "temy": {
@@ -2122,7 +2355,12 @@
         "la.priklad",
         "la.schody",
         "la.soubor-prvok",
-        "la.dim-soubor"
+        "la.dim-soubor",
+        "la.vlastne-nenulovy",
+        "la.vlastne-teleso",
+        "la.vlastne-lambda",
+        "la.polynom-rovnica",
+        "la.polynom-premenna"
       ]
     }
   }
