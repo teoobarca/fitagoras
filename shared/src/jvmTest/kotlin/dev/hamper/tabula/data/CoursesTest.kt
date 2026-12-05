@@ -58,7 +58,8 @@ class CoursesTest {
         }
         for ((c, t) in topics) {
             val taught = t.lessons.flatMap { it.steps }.filterIsInstance<Step.Def>().map { it.concept }.toSet()
-            for (k in t.concepts) assertTrue("${k.id} is taught in a lesson of its topic", k.id in taught)
+            // A topic without lessons (LA1 kapitola 6: practice only) offers its definitions as cards and concept practice.
+            if (t.lessons.isNotEmpty()) for (k in t.concepts) assertTrue("${k.id} is taught in a lesson of its topic", k.id in taught)
             t.checkpoints.forEach { cp -> assertTrue("${cp.after}", c.lessons.any { it.id == cp.after }) }
             t.planPapers.forEach { r -> val (_, paper, n) = r.split(':'); assertTrue(r, c.papers.any { it.id == paper && it.problems.size >= n.toInt() }) }
         }

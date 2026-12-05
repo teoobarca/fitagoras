@@ -323,14 +323,15 @@ class CardsTest {
         assertTrue(cards.filter { it.course == "dml" }.all { cardForExam(it, dml.exams.first { e -> e.id == "dml-pisomka1" }) == (it.chapter in 2..3) })
         assertEquals("dml-pisomka2", dml.testAt(LocalDateTime.of(2026, 11, 28, 12, 0)).id)
         // LA1: every card is of a chapter some parallel has lectured by now (the determinant from the plan's lecture of
-        // 20. 11. on), and the exam takes those of chapters 3 to 5
+        // 20. 11. on, the eigenvalues from 2. 12. on), and the exam takes those of chapters 3 to 6
         val la1 = courseById("la1")
-        val now = LocalDateTime.of(2026, 11, 28, 12, 0)
+        val now = LocalDateTime.of(2026, 12, 5, 12, 0)
         assertEquals(cards.count { it.course == "la1" }, offeredCards(la1, now).size)
         assertTrue(offeredCards(la1, LocalDateTime.of(2026, 11, 19, 12, 0)).none { it.chapter == 5 })
+        assertTrue(offeredCards(la1, LocalDateTime.of(2026, 11, 28, 12, 0)).none { it.chapter == 6 })
         val exam = la1.testAt(now)
         assertEquals("la1-skuska", exam.id)
-        assertEquals(setOf(3, 4, 5), cards.filter { it.course == "la1" && cardForExam(it, exam) }.map { it.chapter }.toSet())
+        assertEquals(setOf(3, 4, 5, 6), cards.filter { it.course == "la1" && cardForExam(it, exam) }.map { it.chapter }.toSet())
     }
 
     /** Card answers are kept with the record, an old record without them loads, and they never count as answers. */

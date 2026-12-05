@@ -133,7 +133,7 @@ private fun at(s: String) = LocalDateTime.parse(s)
 val La1ExamSpecs: List<PaperSpec> = emptyList()
 
 /** LA1 content after kapitola 2 (which predates topics and lives in Lessons.kt, Concepts.kt, ...), in schedule order. */
-val La1Topics: List<Topic> = listOf(dev.hamper.tabula.data.la1.La1Chapter3, dev.hamper.tabula.data.la1.La1Chapter4, dev.hamper.tabula.data.la1.La1Chapter5)
+val La1Topics: List<Topic> = listOf(dev.hamper.tabula.data.la1.La1Chapter3, dev.hamper.tabula.data.la1.La1Chapter4, dev.hamper.tabula.data.la1.La1Chapter5, dev.hamper.tabula.data.la1.La1Chapter6)
 
 val La1: Course = Course(
     id = "la1", code = "BI-LA1", short = "LA1", name = "Lineárna algebra 1",
@@ -233,7 +233,7 @@ val NotYetLectured: Set<String> = setOf(
     // anywhere yet: a power through a factorisation of the modulus and the Chinese theorem (Cvičení 6.25). Spěvák
     // (paralelka 2) announced the binary method for 25. 11. (8. prednáška, 1:35:29); not checked yet.
 )
-// LA1, checked 28. 11. 2026 against the captions. Kapitola 5 (determinant, S5): Kleprlík (paralelka 1, 9. prednáška,
+// LA1, checked 5. 12. 2026 against the captions. Kapitola 5 (determinant, S5): Kleprlík (paralelka 1, 9. prednáška,
 // 24. 11.) went on with varieties, then from 1:05:32 the motivation, permutations, inversions and sign, transpositions, the
 // definition and the 2×2 rule (det((1,2),(3,4)) = -2), "příště si dokopíme ten determinant". Klouda (2, 9. prednáška,
 // 25. 11.; the recording has gaps) went from 7:13 through permutations, the definition, 2×2 and Sarrus with a warning for
@@ -241,10 +241,37 @@ val NotYetLectured: Set<String> = setOf(
 // the slides' 4×4 (det = 10), det(AB), det A⁻¹ and det Aᵀ stated; expansion "necháme na příště". Krásenský (3, 10.
 // prednáška, 27. 11.) finished varieties by 14:42, then the same up to det Aᵀ, with Věta 5.24 proved; expansion along a
 // column only named ("nebudeme po vás chtít ani to, abyste ji uměli formulovat"). So la1-k5-definicia, la1-k5-gem and
-// la1-k5-regularita are built from these lectures. Not lectured anywhere yet: expansion (Věta 5.34), the adjugate and
-// Cramer's rule (5.39 to 5.45); they have no lesson, only coverage exceptions due after the lectures of 1., 2. and 4. 12.
+// la1-k5-regularita are built from these lectures. Expansion along a row or a column (Věta 5.34): Kleprlík (1, 10.
+// prednáška, 1. 12.) from 1:20:16 to 1:29:56, "zatím nechtěli ani formulaci" (1:22:18); Klouda (2, 10. prednáška, 2. 12.)
+// from 14:22 to 34:34 on the slides' 4×4 (det = 10), and he closed the chapter there: "Takže to byl determinant. A jak
+// slyšíte, víc tam to není" (35:28). The adjugate and Cramer's rule (5.39 to 5.45) were lectured nowhere (Klouda 24:02:
+// "my to ani nezavádíme"); the textbook puts them in an appendix that "nebude vyžadována". la1-k5-rozvoj is built from
+// these lectures.
+// Kapitola 6 (vlastné čísla, S6): Kleprlík (1, 1. 12.) only motivated it (1:30:30 to 1:35:03, no definition). Klouda (2,
+// 2. 12.) from 35:49: the definition over C with x ≠ θ (57:09, 1:22:06), the spectrum, the eigen-subspace (1:25:29), the
+// characteristic polynomial with its usual mistakes on papers (1:26:32 to 1:28:35), spectrum = its roots (1:28:39, the
+// chain of equivalences on the board), the fundamental theorem of algebra (1:30:07). Krásenský (3, 11. prednáška, 4. 12.):
+// the definition over C (29:25) with x ≠ θ (34:50), Věta 6.9 proved by the chain of equivalences (41:37 to 51:34), the
+// characteristic polynomial of degree n (54:18 to 1:00:44), the eigen-subspace (1:04:39), Postup 6.14 and 6.15 with both
+// multiplicities, ν_g = n − h(A − λE) (1:12:06), 1 ≤ ν_g ≤ ν_a ≤ n stated without proof (1:14:15), the rotation with σ =
+// {i, −i}, the fundamental theorem of algebra, σ ≠ ∅ and Σ ν_a = n (1:25:16 to 1:29:54); similarity and diagonalisability
+// only named at the end, "na poslední přednášce" (1:34:30). So the topic la1-k6 is built from these lectures up to Věta
+// 6.22; similarity, diagonalisability and everything from Definice 6.25 on are pending: their exam parts carry
+// "lecture": "S6:diagonalizacia" ([PendingParts]).
 // Kapitola 4: Klouda (2, 8. prednáška, 18. 11.) finished it; Kleprlík and Krásenský lectured varieties on 24. and 27. 11.
-val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-11-28T12:00")
+val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-12-05T12:00")
+
+/**
+ * Parts of a lectured chapter that no lecture has reached yet, as an exam part's "lecture" names them
+ * ("S6:diagonalizacia": similarity and diagonalisability, Definice 6.25 on, after Krásenský's "na poslední přednášce").
+ * The schedule has one code a chapter, so its first lecture would open the whole chapter; these stay pending until a
+ * checked lecture covers them. Integrator-owned: remove an entry once the captions show the lecture.
+ */
+val PendingParts: Set<String> = setOf("S6:diagonalizacia")
+
+/** Has a checked lecture covered [code] ("S5", or a part of a chapter like "S6:diagonalizacia") by [at]? */
+fun Course.lectured(code: String, at: LocalDateTime = LecturesCheckedAt): Boolean =
+    code !in PendingParts && firstLectureEnd(code.substringBefore(':'))?.let { it <= at } == true
 
 /** The end of the first lecture, in any parallel, that covers [code] (MI2, TČ3, S4; a family like MI matches MI1). */
 fun Course.firstLectureEnd(code: String): LocalDateTime? = schedule.parallels.flatMap { p ->

@@ -282,6 +282,12 @@ val La1RefNames: List<RefName> = listOf(
         p("""Ve zjednodušeném zápisu pro §i < j§ dostaneme:"""),
         b("""\tau_{ij}=(1,2,\dots, i-1,j,i+1,\dots, j-1, i, j+1, \dots , n)."""),
     )),
+    RefName("veta", "6.20", "o rozklade komplexného polynómu", "O rozkladu komplexního polynomu", listOf(
+        p("""Pro každý komplexní polynom §p: \mathbb{C} \to \mathbb{C}§ stupně §n\in\mathbb{N}§ existuje §k\leq n§ vzájemně různých komplexních čísel §\lambda_1, \ldots, \lambda_k \in \mathbb{C}§ a §k§ přirozených čísel §\ell_1, \ldots, \ell_k \in \mathbb{N}§ splňujících"""),
+        b("""p(z) = \alpha_n \prod_{j = 1}^k (z - \lambda_j)^{\ell_j},"""),
+        p("""kde §\alpha_n§ je koeficient u mocniny §\lambda^n§ v polynomu §p§ a §\ell_1+\ell_2+\cdots+\ell_k = n§."""),
+        p("""Čísla §\lambda_1, \ldots, \lambda_k§ jsou právě všechny kořeny polynomu §p§."""),
+    )),
 )
 
 /**
@@ -304,4 +310,7 @@ val La1RemarkTitles: Map<String, RemarkTitle> = mapOf(
     "4.19" to RemarkTitle("o názvoch špeciálnych variet", "O názvech některých speciálních variet"),
     "4.31" to RemarkTitle("o (ne)parametrickom vyjadrení variety", "O (ne)parametrickém vyjádření variety"),
     "5.20" to RemarkTitle("o analógii pre stĺpce", "O analogii tvrzení o determinantu pro sloupce"),
+    "5.32" to RemarkTitle("o značení podmatice", "Značení speciální podmatice"),
+    "5.35" to RemarkTitle("o rozvoji podľa riadku", "O rozvoji podle řádku"),
+    "5.36" to RemarkTitle("o rozumnom rozvoji", "Dělejte rozvoj determinantu chytře"),
 )

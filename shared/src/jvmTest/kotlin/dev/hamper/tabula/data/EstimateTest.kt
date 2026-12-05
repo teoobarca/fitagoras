@@ -84,8 +84,10 @@ class EstimateTest {
             assertTrue(e.est < e.total * 0.85, "$exam: ${e.est} of ${e.total} after one problem each")
             assertTrue(!e.sure, "$exam: after the warm-up it is a range (${e.lo}–${e.hi})")
             assertTrue(e.counted.any { it.untried != null })
-            // and not zero either: the untried types count as half of what went well
-            assertTrue(e.est > e.total * 0.3, "$exam: ${e.est} of ${e.total}")
+            // and not zero either: an untried type counts a quarter (stred 0.25), so the number stays above that floor. Not
+            // more: a problem of definitions and proofs written from memory (LA1 príklad 4 since kapitola 6) gets its warm-up
+            // on a small computed type, and the rest of it stays untried
+            assertTrue(e.est > e.total * 0.25, "$exam: ${e.est} of ${e.total}")
         }
     }
 
@@ -192,5 +194,12 @@ class EstimateTest {
         val s = fresh()
         estimate(s, Dml, "dml-pisomka2").counted.forEach { p -> p.kinds.firstNotNullOfOrNull { it.gen }?.let { s.answer(it, ok = true) } }
         assertTrue(estimate(s, Dml, "dml-pisomka2").ready)
+    }
+    @Test fun la1_exam_measures_eigenvalues_and_waits_for_diagonalisation() {
+        val ks = estimate(fresh(), La1, "la1-skuska").problems.flatMap { it.kinds }
+        // the eigenvalue kinds have their generators now; a kind asked only on parts after Definice 6.25 waits
+        for (kind in listOf("eigen", "is-eigenvector", "is-eigenvalue")) assertTrue(ks.filter { it.kind.kind == kind }.all { it.measured == Measured.Type }, kind)
+        val diag = ks.filter { it.kind.kind == "diag" }
+        assertTrue(diag.isNotEmpty() && diag.all { it.measured == Measured.NotLectured }, "diag waits")
     }
 }

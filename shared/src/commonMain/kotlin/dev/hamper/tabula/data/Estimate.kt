@@ -21,8 +21,9 @@ import kotlin.math.roundToInt
 /**
  * One kind of task of a test problem: [pts] the points it was worth on average per paper, [count] of [of] papers had it;
  * [asked]: each place in the app a part of this kind linked to, and on how many papers. [awaits]: the lecture codes of
- * its parts that link nowhere because their chapter has not been lectured ("lecture": "S6" on a part, LA1's eigenvalues):
- * until a lecture of it is checked ([LecturesCheckedAt]) the kind says so instead of "the app does not have it".
+ * its parts that link nowhere because their chapter or part of it has not been lectured ("lecture": "S6:diagonalizacia" on a
+ * part, LA1's similarity, [PendingParts]): until a lecture of it is checked ([Course.lectured]) the kind says so instead of
+ * "the app does not have it".
  */
 class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>, val asked: Map<String, Int> = emptyMap(), val awaits: Set<String> = emptySet())
 
@@ -195,7 +196,7 @@ fun testEstimate(store: Store, course: Course = store.course, examId: String = c
             val gens = offered.filter { it.startsWith("gen:") && it.removePrefix("gen:") in Generators }
             val keys = (gens.map(::typeKey) + offered.mapNotNull(::theoryKey)).distinct()
             // a chapter no checked lecture has reached yet: nothing of it is in the app, and that is why
-            val waits = routes.isEmpty() && k.awaits.any { code -> course.firstLectureEnd(code)?.let { it <= LecturesCheckedAt } != true }
+            val waits = routes.isEmpty() && k.awaits.any { code -> !course.lectured(code) }
             val measured = when { keys.isNotEmpty() -> Measured.Type; routes.isNotEmpty() && offered.isEmpty() || waits -> Measured.NotLectured; else -> Measured.Unmeasured }
             val gen = gens.firstOrNull()
             val ref = kindRef(examId, s.n, k.kind)

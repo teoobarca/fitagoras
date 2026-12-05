@@ -258,3 +258,53 @@
 5.47	Theorem	veta-skladani-permutaci	O znaménku složení permutací	2249
 5.48	Example	priklad-vypocet-znamenka-vzorcem		2298
 5.49	Corollary	dusledek-znamenko-inverzni-permutace	O vztahu znaménka permutace a její inverze	2316
+6.1	Example	priklad-skalovani-dva-smery	Škálování ve směru os	93
+6.2	Example	priklad-zrcadleni-y-x		179
+6.3	Definition	dfn-vlastni-cislo-matice	Vlastní číslo a vlastní vektor	282
+6.4	Warning	varovani-vlastni-vektor-nenulovost	Dávejte pozor	306
+6.5	Remark	poznamka-puvod-jmena-eigen	O původu jména	343
+6.6	Definition	dfn-eigen-podprostor	Vlastní podprostor příslušející vlastnímu číslu	382
+6.7	Definition	def-char-poly	Charakteristický polynom	412
+6.8	Proposition	tvrz-charakteristicky-polynom-je-polynom	O funkci $p_\mA$	430
+6.9	Theorem	veta-spektrum-jsou-koreny	O vztahu spektra a charakteristického polynomu	460
+6.10	Definition	dfn-geometricka-asobnost-matice	Algebraická/geometrická násobnost vlastního čísla	503
+6.11	Theorem	veta-vztah-geometricke-algebraicke-nasobnosti	O vztahu geometrické a algebraické násobnosti	556
+6.12	Example	priklad-skalovani-rovnomerne	Škálování	578
+6.13	Example	priklad-zkoseni	Zkosení	663
+6.14	Procedure	algo-eigen-values	Výpočet vlastních čísel matice $\mA$ a jejich algebraických násobností	757
+6.15	Procedure	algo-eigen-vector	Výpočet vlastních vektorů matice $\mA$ a geometrických násobností	779
+6.16	Example	priklad-vlastni-cisla-jednotkove-matice		796
+6.17	Example	priklad-diagonalni-matice		824
+6.18	Example	priklad-spektrum-matice-poprve		874
+6.19	Theorem	veta-komplexni-polynomy	Základní věta algebry	979
+6.20	Theorem	veta-komplexni-polynomy-podruhe	O rozkladu komplexního polynomu	1003
+6.21	Example	priklad-rozklad-polynomu		1026
+6.22	Theorem	veta-existence-vl-cisel-v-C	O existenci vlastních čísel a jejich algebraické násobnosti	1066
+6.23	Remark	poznamka-komplexni-realne-matice	O reálných a komplexních maticích	1090
+6.24	Example	priklad-spektrum-matice-rotace		1104
+6.25	Definition	dfn-podobnost	Podobnost matic	1210
+6.26	Remark	poznamka-ekvivalence-definic-podobnosti	O ekvivalentním vyjádření definice podobnosti	1235
+6.27	Theorem	veta-podobnost	O vlastnostech relace podobnosti	1253
+6.28	Theorem	veta-determinant-podobnych-matic	O determinantu podobných matic	1277
+6.29	Theorem	veta-podobne-matice-stejne-vlastnosti	O vlastnostech podobných matic	1300
+6.30	Example	priklad-nepodobnost-matic		1372
+6.31	Example	priklad-podobnost		1431
+6.32	Proposition	tvrz-podobnost-castecne-diagonalni	O částečné diagonalizaci	1519
+6.33	Definition	dfn-diagonalizovatelna-matice	Diagonalizovatelná matice	1622
+6.34	Observation	pozor-vlastnosti-diagonalni-matice	O vlastnostech diagonalizovatelné matice	1635
+6.35	Lemma	lemma-nezavislost-vl-vektoru	O LN vlastních vektorů	1673
+6.36	Corollary	dusledek-diagonalizovatelnost-maximum-vlastnich-cisel	O diagonalizovatelnosti matice $n\times n$ s $n$ vlastními čísly	1748
+6.37	Theorem	veta-diagonalizovatelnost	O diagonalizovatelnosti	1777
+6.38	Theorem	veta-diagonalizovatelnost-v-C	O diagonalizovatelnosti komplexních matic	1872
+6.39	Corollary	dusledek-jednoducha-diagonalizovatelnost	O diagonalizovatelnosti matice s jednoduchými kořeny	1889
+6.40	Remark	poznamka-mocnina-diagonalizovatelne-matice	Mocnina diagonalizovatelné matice	1918
+6.41	Remark	poznamka-diagonalizovatelnost	O maticích zaručujících diagonalizaci	1962
+6.42	Example	priklad-diagonalizovatelnost-matic		2034
+6.43	Example	priklad-nediagonalizovatelnost-matice		2106
+6.44	Example	priklad-podobnost-revisited		2186
+6.45	Remark	poznamka-matice-spolecnice	Matice společnice	2290
+6.46	Remark	poznamka-Jordanuv-tvar	Jordanův kanonický tvar	2351
+6.47	Remark	poznamka-SVD	'"Singular value decomposition".emphasize (SVD)'	2451
+6.48	Remark	poznamka-vlastni-cisla-konecne-teleso	O matici bez vlastních čísel	2478
+6.49	Definition	dfn-symetricka-matice	Symetrická matice	2522
+6.50	Theorem	spektrum-symetricke-matice	O spektru symetrické matice	2533
