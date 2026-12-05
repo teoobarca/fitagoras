@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import dev.hamper.tabula.math.layoutOffset
 import kotlinx.coroutines.flow.first
 
 /*
@@ -164,10 +165,11 @@ fun Modifier.nabehKonca(dlzka: Int, layout: () -> TextLayoutResult?): Modifier {
             val od = od0.coerceAtMost(n)
             val po = (vsetky.getOrNull(i + 1)?.first ?: n).coerceIn(od, n)
             if (po <= od) return@forEachIndexed
-            val prvy = l.getLineForOffset(od); val posledny = l.getLineForOffset(po - 1)
+            // a formula in the words counts as one character in some layouts (math/LayoutOffset.kt)
+            val prvy = l.getLineForOffset(l.layoutOffset(od)); val posledny = l.getLineForOffset(l.layoutOffset(po - 1))
             for (ln in prvy..posledny) {
-                val x0 = if (ln == prvy) l.getHorizontalPosition(od, true) else l.getLineLeft(ln)
-                val x1 = if (ln == posledny) maxOf(l.getHorizontalPosition(po, true), l.getLineRight(ln).takeIf { po >= n } ?: 0f) else l.getLineRight(ln)
+                val x0 = if (ln == prvy) l.getHorizontalPosition(l.layoutOffset(od), true) else l.getLineLeft(ln)
+                val x1 = if (ln == posledny) maxOf(l.getHorizontalPosition(l.layoutOffset(po), true), l.getLineRight(ln).takeIf { po >= n } ?: 0f) else l.getLineRight(ln)
                 val top = l.getLineTop(ln)
                 drawRect(Color.Black.copy(alpha = skry), Offset(minOf(x0, x1) - 1f, top), Size(kotlin.math.abs(x1 - x0) + 2f, l.getLineBottom(ln) - top), blendMode = BlendMode.DstOut)
             }

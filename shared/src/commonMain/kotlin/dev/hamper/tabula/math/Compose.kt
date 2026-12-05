@@ -494,13 +494,15 @@ private fun RichLine(
     val line = Color(LocalMathInks.current.mark)
     val m = if (keys.isEmpty() && refs.isEmpty() && holes.isEmpty()) modifier else modifier.drawBehind {
         val l = layout ?: return@drawBehind
+        // the ranges count a formula as its spoken words, the layout may count it as one character (math/LayoutOffset.kt)
+        fun o(i: Int) = l.layoutOffset(i)
         // blanks: a soft patch over the words' height, the same patch fainter once they are filled in (as math/Engine.kt HoleBox)
         for ((r, shown) in holes) {
             if (r.last >= l.layoutInput.text.length) continue
-            val a = l.getLineForOffset(r.first); val b = l.getLineForOffset(r.last)
+            val a = l.getLineForOffset(o(r.first)); val b = l.getLineForOffset(o(r.last))
             for (ln in a..b) {
-                val x0 = if (ln == a) l.getHorizontalPosition(r.first, true) else l.getLineLeft(ln)
-                val x1 = if (ln == b) l.getHorizontalPosition(r.last + 1, true) else l.getLineRight(ln)
+                val x0 = if (ln == a) l.getHorizontalPosition(o(r.first), true) else l.getLineLeft(ln)
+                val x1 = if (ln == b) l.getHorizontalPosition(o(r.last + 1), true) else l.getLineRight(ln)
                 val base = l.getLineBaseline(ln)
                 drawRoundRect(if (shown) holeInk.first.copy(alpha = holeInk.first.alpha * .4f) else holeInk.first, Offset(minOf(x0, x1) - px * .08f, base - px * .86f), Size(kotlin.math.abs(x1 - x0) + px * .16f, px * 1.12f), CornerRadius(px * .18f))
             }
@@ -508,12 +510,12 @@ private fun RichLine(
         // references: the same light dots as a tappable symbol (MarkBox), under the letters' descent
         for (r in refs) {
             if (r.last >= l.layoutInput.text.length) continue
-            val a = l.getLineForOffset(r.first); val b = l.getLineForOffset(r.last)
+            val a = l.getLineForOffset(o(r.first)); val b = l.getLineForOffset(o(r.last))
             val th = maxOf(1.6f, px * .05f)
             val pitch = th * 2.4f
             for (ln in a..b) {
-                val x0 = if (ln == a) l.getHorizontalPosition(r.first, true) else l.getLineLeft(ln)
-                val x1 = if (ln == b) l.getHorizontalPosition(r.last + 1, true) else l.getLineRight(ln)
+                val x0 = if (ln == a) l.getHorizontalPosition(o(r.first), true) else l.getLineLeft(ln)
+                val x1 = if (ln == b) l.getHorizontalPosition(o(r.last + 1), true) else l.getLineRight(ln)
                 val y = l.getLineBaseline(ln) + px * .17f + th / 2
                 val w = kotlin.math.abs(x1 - x0)
                 val n = maxOf(3, ((w - px * .08f) / pitch).toInt() + 1)
@@ -525,10 +527,10 @@ private fun RichLine(
             if (r.last >= l.layoutInput.text.length) continue
             // a key word inside a blank stays hidden with it: its marker would show where it is
             if (holes.any { (h, shown) -> !shown && h.first <= r.last && r.first <= h.last }) continue
-            val a = l.getLineForOffset(r.first); val b = l.getLineForOffset(r.last)
+            val a = l.getLineForOffset(o(r.first)); val b = l.getLineForOffset(o(r.last))
             for (line in a..b) {
-                val x0 = if (line == a) l.getHorizontalPosition(r.first, true) else l.getLineLeft(line)
-                val x1 = if (line == b) l.getHorizontalPosition(r.last + 1, true) else l.getLineRight(line)
+                val x0 = if (line == a) l.getHorizontalPosition(o(r.first), true) else l.getLineLeft(line)
+                val x1 = if (line == b) l.getHorizontalPosition(o(r.last + 1), true) else l.getLineRight(line)
                 val base = l.getLineBaseline(line)
                 drawRoundRect(marker, Offset(minOf(x0, x1) - px * .06f, base - px * .3f), Size(kotlin.math.abs(x1 - x0) + px * .12f, px * .42f), CornerRadius(px * .08f))
             }
