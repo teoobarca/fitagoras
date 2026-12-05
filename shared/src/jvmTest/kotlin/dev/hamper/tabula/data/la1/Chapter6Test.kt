@@ -109,7 +109,7 @@ class Chapter6Test {
         val rb = mat(listOf(2, 0, 1, 0), listOf(0, 3, -1, 0), listOf(-1, 0, 1, 0), listOf(0, 1, 0, 1))
         // 26. 1. 2026 Riemann 4C: x = (1,0,−1,0) is no eigenvector, y = (0,2,0,1) is one of λ = 3
         assertTrue(vectorShape(rb, listOf(1, 0, -1, 0).map { it.q() }, listOf(0, 2, 0, 1).map { it.q() }))
-        // 27. 1. 2025 Möbius 1D: z = (1,0,2,0) of λ = 1, x = (1,1,−1,0) no eigenvector
+        // 27. 1. 2025 Möbius 2D: z = (1,0,2,0) of λ = 1, x = (1,1,−1,0) no eigenvector
         val mg = mat(listOf(1, 1, 0, 2), listOf(-4, 0, 2, 0), listOf(0, -2, 1, -1), listOf(2, 1, -1, 2))
         assertTrue(vectorShape(mg, listOf(1, 0, 2, 0).map { it.q() }, listOf(1, 1, -1, 0).map { it.q() }))
         // 26. 1. 2026 Hilbert 4D (the Riemann matrix): α = 2 no, β = 3 yes; 2. 2. 2026 Bolzano 4D: α = −1 yes, β = 0 no
