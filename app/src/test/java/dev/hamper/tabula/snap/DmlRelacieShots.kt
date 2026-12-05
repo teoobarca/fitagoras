@@ -66,8 +66,9 @@ abstract class DmlRelacieKarty(private val ids: List<String>) : Shots() {
         for (id in ids) {
             val card = CardDeck.all.first { it.id == id }
             // a whole-statement card's front is only its title (the dark one reads as an empty screen to shoot)
-            if (!id.endsWith("-znenie")) shoot("karta-$id-predok", looks) { CardView(card, false, {}) }
-            shoot("karta-$id-rub", looks) { CardView(card, true, {}) }
+            // in a column, as Kartičky shows it: the card, and once turned the exact statement under it
+            if (!id.endsWith("-znenie")) shoot("karta-$id-predok", looks) { Column(Modifier.padding(16.dp)) { CardView(card, false, {}) } }
+            shoot("karta-$id-rub", looks) { Column(Modifier.padding(16.dp)) { CardView(card, true, {}) } }
         }
     }
 }
