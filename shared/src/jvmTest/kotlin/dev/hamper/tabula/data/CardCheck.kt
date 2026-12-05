@@ -25,7 +25,9 @@ import java.math.BigInteger
  * A relation or a map is a set of pairs: dom(R), ran(R), rinv(R), comp(R,S) (R∘S: x(R∘S)z ⇔ ∃y xSy ∧ yRz, first S; for maps
  * (f∘g)(x)=f(g(x))), rpow(R,n,X) (R^n on X, R^0 the diagonal), diag(X), refl(R,X), irefl(R,X), sym(R), asym(R), antisym(R),
  * trans(R), tclos(R) (the transitive closure), rtclos(R,X), rmat(R,X,Y) (its 0/1 matrix, rows X and columns Y in increasing
- * order), image(f,A), preimage(f,B), ismap(f,X,Y) (f: X → Y), inj(f), surj(f,Y).
+ * order), image(f,A), preimage(f,B), ismap(f,X,Y) (f: X → Y), inj(f), surj(f,Y). Equivalences and orders: classes(R,X) (X/R,
+ * the class of a is {x | xRa}), divrel(X) (the pairs a|b of X), and for an order R and a set M: minel(R,M) and maxel(R,M)
+ * (its minimal and maximal elements), least(R,M) and greatest(R,M) (none when there is none).
  */
 object Check {
     fun holds(s: String): Boolean {
@@ -276,6 +278,12 @@ object Check {
             "ismap" -> rel(0).let { r -> r.all { it.first in set(1) && it.second in set(2) } && set(1).all { x -> r.count { it.first == x } == 1 } }
             "inj" -> rel(0).let { r -> r.groupBy { it.second }.values.all { g -> g.map { it.first }.toSet().size == 1 } }
             "surj" -> set(1).all { y -> rel(0).any { it.second == y } }
+            "divrel" -> set(0).flatMap { x -> set(0).filter { y -> (x as Q).int.let { d -> if (d.signum() == 0) (y as Q).int.signum() == 0 else (y as Q).int.mod(d.abs()).signum() == 0 } }.map { y -> pair(x, y) } }.toSet()
+            "classes" -> set(1).map { x -> rel(0).filter { it.second == x }.map { it.first }.toSet() }.toSet()
+            "minel" -> set(1).filter { a0 -> set(1).none { x -> x != a0 && (x to a0) in rel(0) } }.toSet()
+            "maxel" -> set(1).filter { b0 -> set(1).none { x -> x != b0 && (b0 to x) in rel(0) } }.toSet()
+            "least" -> set(1).firstOrNull { a0 -> set(1).all { x -> (a0 to x) in rel(0) } } ?: "none"
+            "greatest" -> set(1).firstOrNull { b0 -> set(1).all { x -> (x to b0) in rel(0) } } ?: "none"
             else -> error("unknown function $f")
         }
     }

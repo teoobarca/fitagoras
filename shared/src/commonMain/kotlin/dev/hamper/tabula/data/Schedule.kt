@@ -98,7 +98,7 @@ val DmlSchedule = CourseSchedule(
             Lecture("P7", 8, LocalDate.parse("2026-11-11"), listOf("TČ2"), reached = null),
             Lecture("P8", 9, LocalDate.parse("2026-11-18"), listOf("TČ3"), reached = null),
             Lecture("P9", 10, LocalDate.parse("2026-11-25"), listOf("TČ4", "REL1"), reached = null),
-            Lecture("P10", 11, LocalDate.parse("2026-12-02"), listOf("REL2"), reached = null),
+            Lecture("P10", 11, LocalDate.parse("2026-12-02"), listOf("REL2", "REL3"), reached = null),
             Lecture("P11", 12, LocalDate.parse("2026-12-09"), listOf("REL3", "KOM1"), reached = null),
             Lecture("P12", 13, LocalDate.parse("2026-12-16"), listOf("KOM2"), reached = null),
         ),

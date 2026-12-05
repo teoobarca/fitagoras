@@ -259,6 +259,26 @@ val NotYetLectured: Set<String> = setOf(
 // 6.22; similarity, diagonalisability and everything from Definice 6.25 on are pending: their exam parts carry
 // "lecture": "S6:diagonalizacia" ([PendingParts]).
 // Kapitola 4: Klouda (2, 8. prednáška, 18. 11.) finished it; Kleprlík and Krásenský lectured varieties on 24. and 27. 11.
+// DML relations (kapitola 7), checked 5. 12. 2026 against the captions of 30. 11. to 3. 12. Dombek (paralelka 1, 11.
+// prednáška, 30. 11.) and Legerský (3, 11. prednáška, 3. 12.) lectured relation and map, D_R and H_R, pairs, matrix and
+// diagram, ∪, ∩, ⊆, the inverse, composition (S first) and its associativity, with ∪, ∩ (only ⊆) and the inverse, the
+// matrix of a composition, O_X, Δ_X and X×X, powers, R⁺ and R* (successor, < and ≤), the six properties with their set
+// forms and how to read them off a matrix and a diagram (Dombek 1:09:45: "vykoukne to na vás v Marastquizu u zkoušky"),
+// equivalence, the class of an element and classes equal or disjoint (proved); Legerský also partitions with examples
+// (Dombek left them for his next lecture, 1:38:21).
+// Spěvák (2, 10. prednáška, 2. 12.) from 6:15 equivalence and its set form, classes (Věta 7.3, proved), partitions,
+// equivalences ↔ partitions (Věta 7.4, proved), X/R and representatives, ℤ mod m, ⌊x⌋, logical equivalence of the
+// formulas in A and B (16 classes), then from 42:46 orders: partial and strict order, its properties (45:37), Tvrzení
+// 7.3 (51:49, 52:33), Tvrzení 7.2 (53:44), ≤ and |x| ≤ |y|, divisibility on ℕ (not ℤ), reduction and covering relation
+// (Věta 7.5 stated, ℤ and ℝ), Hasse diagrams (divisibility on {1,…,12}, P({a,b,c})), least, minimal, greatest, maximal
+// (72:41: confusing them costs the answer), Tvrzení 7.5 stated, (ℕ₀, |) and ℕ∖{1}, gcd as the greatest common divisor
+// in |, comparable and linear, the direct product (a partial order, 89:06) and the lexicographic order (linear over
+// linear orders 90:59); Schedule.kt marks that lecture REL2 and REL3. Not lectured anywhere: operations with
+// equivalences (Věta 7.2), the general construction of the smallest equivalence containing R (Poznámka 7.10; Dombek
+// built one example), arithmetic on the classes of ℤ (Definice 7.15 to Důsledek 7.1), the covering relation of
+// divisibility through prime quotients (Poznámka 7.14), supremum and infimum; the textbook's cards of them stay skipped
+// (files/cards/dml-7.json).
+// Combinatorics is announced for 7. to 10. 12.
 val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-12-05T12:00")
 
 /**
