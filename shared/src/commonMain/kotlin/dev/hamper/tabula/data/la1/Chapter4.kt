@@ -41,7 +41,7 @@ val La1Chapter4 = Topic(
     concepts = K4Concepts,
     theorems = K4Theorems,
     proofs = K4Proofs,
-    generators = K4Generators + K4DrillGenerators,
-    templates = K4Templates + K4DrillTemplates,
+    generators = K4Generators + K4DrillGenerators + K4CountGenerators,
+    templates = K4Templates + K4DrillTemplates + K4CountTemplates,
     generatedProblem = ::k4GeneratedProblem,
 )
