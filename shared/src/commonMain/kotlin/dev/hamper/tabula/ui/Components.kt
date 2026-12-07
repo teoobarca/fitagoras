@@ -623,7 +623,9 @@ private fun StepFrameBody(
     var viewTop by remember { mutableFloatStateOf(0f) }
     var viewBottom by remember { mutableFloatStateOf(0f) }
     var whole by remember { mutableStateOf<Pair<Float, List<Float>>?>(null) }
-    val keepWhole = remember { { top: Float, edges: List<Float> -> if (edges.size > 1) whole = top to edges } }
+    // no edges at all: the text reported before stopped standing in the page's scroll (a task scrolling inside its own
+    // card), so a scroll of the page no longer stops on its lines
+    val keepWhole = remember { { top: Float, edges: List<Float> -> if (edges.size > 1) whole = top to edges else if (edges.isEmpty()) whole = null } }
     // inside a lesson the screen behind already has the background: without its own, the step leaving shows through
     // the one arriving, so the two crossfade instead of the new one covering the old with an empty page
     Box(modifier.fillMaxSize().then(if (LocalStepMotion.current == null) Modifier.background(c.bg) else Modifier)) {
@@ -727,7 +729,7 @@ private fun StepFrameBody(
                     }
                 }
             }
-            CompositionLocalProvider(LocalFooterOverlap provides overlap, LocalFooterMeasured provides (footer == null || restPx > 0), LocalReveal provides reveal, LocalKeepWhole provides keepWhole, LocalAlignTop provides alignTop, LocalSeenUntil provides (if (panelTop > 0f) panelTop else viewBottom)) {
+            CompositionLocalProvider(LocalFooterOverlap provides overlap, LocalFooterMeasured provides (footer == null || restPx > 0), LocalReveal provides reveal, LocalKeepWhole provides keepWhole, LocalAlignTop provides alignTop, LocalSeenUntil provides (if (panelTop > 0f) panelTop else viewBottom), LocalBodyWindow provides with(d) { (viewBottom - viewTop).coerceAtLeast(0f).toDp() }) {
                 Column(body) {
                     content()
                     Spacer(Modifier.onGloballyPositioned { contentEnd = it.positionInRoot().y })
@@ -818,7 +820,7 @@ private class HeadTop : Arrangement.Vertical {
     }
 }
 
-/** Reports where the question stands (root px) and its line edges (px from its top): the step never scrolls through its letters. */
+/** Reports where the question stands (root px) and its line edges (px from its top): the step never scrolls through its letters. No edges: forget them. */
 val LocalKeepWhole = compositionLocalOf<((Float, List<Float>) -> Unit)?> { null }
 
 /** After the step scrolled by itself: moves the window's top on to the next line edge of the text it reported ([KeepWhole]). */
@@ -829,6 +831,9 @@ val LocalSheetCard = compositionLocalOf { false }
 
 /** The resting footer has been measured, so the body has its final height (the first frame lays it out without one). */
 val LocalFooterMeasured = compositionLocalOf { true }
+
+/** The height of the step's body window over its resting footer, what one screen of it shows; 0 dp unknown. */
+val LocalBodyWindow = compositionLocalOf { 0.dp }
 
 /** Where the step's body stops being seen (root px): the top of its panel, else the body's bottom; 0 unknown. */
 val LocalSeenUntil = compositionLocalOf { 0f }
@@ -1161,6 +1166,8 @@ fun ReportButton(onClick: () -> Unit) {
 const val AnswerTag = "answer"
 /** A question whose options sit in the footer: the question itself must be whole on screen above them. */
 const val QuestionTag = "question"
+/** The question of the part being answered, whatever its answer: it stays in sight above the keypad. */
+const val QuestionLineTag = "question-line"
 fun Modifier.firstAnswer(onSeen: ((Boolean) -> Unit)? = null): Modifier =
     testTag(AnswerTag).then(if (onSeen == null) Modifier else Modifier.onGloballyPositioned { onSeen(it.wholeOnScreen()) })
 

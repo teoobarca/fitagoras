@@ -24,6 +24,11 @@ import dev.hamper.tabula.math.Rich
 import dev.hamper.tabula.math.TexBlock
 import dev.hamper.tabula.ui.*
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -264,7 +269,33 @@ private fun ExerciseBody(
         ) {
             // decided once, on the first layout with the footer measured (StepFrame provides that, so it is read in
             // here, inside it); any interaction before that closes the decision as well
-            val measured = LocalFooterMeasured.current
+            val footerMeasured = LocalFooterMeasured.current
+            // the task gives way on a short screen (an iPhone in Safari, 390 × 664 px): its card stops where the question,
+            // the first answer and "Neviem" still fit one screen above the keypad, and the rest of the task scrolls inside
+            // the card. Release walk of 1.7.17: a long exam task and the keypad took the whole screen, the question, its
+            // fields and "Neviem" stood under them. Measured, not guessed: what stands above the card and from the
+            // question to the end of the part being answered (the parts done above it too), against the body's window.
+            val window = LocalBodyWindow.current
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            var topY by remember(ex) { mutableFloatStateOf(Float.NaN) }
+            var cardTopY by remember(ex) { mutableFloatStateOf(Float.NaN) }
+            var partsTopY by remember(ex) { mutableFloatStateOf(Float.NaN) }
+            // what must be in sight of the part being answered: from its question down to its first answer (a choice's
+            // options are the footer: its question and the help under it); the parts done above it and the rest of a long
+            // answer (vectors added, more fields) may scroll
+            var partTopY by remember(ex, part) { mutableFloatStateOf(Float.NaN) }
+            var questionEndY by remember(ex, part) { mutableFloatStateOf(Float.NaN) }
+            var answerEndY by remember(ex, part) { mutableFloatStateOf(Float.NaN) }
+            val bandEndY = if (current?.answer is Answer.Choice || answerEndY.isNaN()) questionEndY else maxOf(questionEndY, answerEndY)
+            val capOn = current != null && !gaveUp && !solution
+            val reserve = listOf(topY, cardTopY, partsTopY, partTopY, bandEndY).takeIf { l -> l.none { it.isNaN() } }?.let { (t, c0, p0, q0, e) -> (c0 - t) + (q0 - p0) + (e - q0) }
+            val cap = if (!capOn || reserve == null || window <= 0.dp) null
+                else with(density) { (window - reserve.toDp() - TaskGap - TaskAir).coerceAtLeast(MinTask) }
+            // the decisions made on the first screen (the method left open, the task brought into view) wait for the card's
+            // final height: a frame to lay it out, one to place what follows
+            var capSettled by remember(ex) { mutableStateOf(false) }
+            LaunchedEffect(cap != null) { if (cap != null && !capSettled) { repeat(2) { withFrameNanos { } }; capSettled = true } }
+            val measured = footerMeasured && (!capOn || capSettled)
             // the last position seen of the first answer: the footer may be measured only after it was placed, and
             // then the answer is not placed again, so the decision waits for both (an open method would push it down)
             var whole by remember(ex, part) { mutableStateOf<Boolean?>(null) }
@@ -273,7 +304,7 @@ private fun ExerciseBody(
                 if (!fitDecided && measured) { fitDecided = true; if (!w) { method = false; above = false } }
             }
             val fit: (Boolean) -> Unit = { w -> whole = w; if (!fitDecided && measured) { fitDecided = true; if (!w) { method = false; above = false } } }
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(2.dp).onGloballyPositioned { topY = it.positionInRoot().y })
             heading?.let { Text(it, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = c.lesson.text) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Label(ex.label + if (solo) " · bez pomoci" else "", Modifier.weight(1f))
@@ -283,16 +314,32 @@ private fun ExerciseBody(
             Spacer(Modifier.height(6.dp))
             val bringTask = remember { BringIntoViewRequester() }
             Column(Modifier.fillMaxWidth().bringIntoViewRequester(bringTask)) {
-            SourceCard(ex.src) {
-                KeepWhole { m -> Rich(ex.prompt, m, style = MaterialTheme.typography.bodyLarge, color = c.ink) }
-                ex.visual?.let { Spacer(Modifier.height(4.dp)) }
+            val taskScroll = rememberScrollState()
+            val cardShape = RoundedCornerShape(20.dp)
+            Box(Modifier.fillMaxWidth().onGloballyPositioned { cardTopY = it.positionInRoot().y }
+                .then(if (cap != null) Modifier.heightIn(max = cap).clip(cardShape).border(1.dp, c.line, cardShape) else Modifier)) {
+                // a task scrolling in its own card is no line of the page: the page's own scroll does not stop on its lines
+                // (it moved on by a line of the task's hidden part and pushed the question out over the top)
+                val keep = LocalKeepWhole.current
+                LaunchedEffect(cap != null) { if (cap != null) keep?.invoke(0f, emptyList()) }
+                SourceCard(ex.src, if (cap != null) Modifier.verticalScroll(taskScroll) else Modifier) {
+                    CompositionLocalProvider(LocalKeepWhole provides if (cap != null) null else keep) {
+                        KeepWhole { m -> Rich(ex.prompt, m, style = MaterialTheme.typography.bodyLarge, color = c.ink) }
+                    }
+                    ex.visual?.let { Spacer(Modifier.height(4.dp)) }
+                }
+                // more of the task under the card's edge: it fades out there, as the page does (ui/Components.kt, StepFrame)
+                if (cap != null && taskScroll.canScrollForward) Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(40.dp)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.card.copy(alpha = 0f), c.card))),
+                )
             }
             // how it is done, as the goals the solution will check: above the answers only when it opened by itself
             if (!solo && !finished && method && above) {
                 Spacer(Modifier.height(10.dp))
                 PostupCard(ex.postup, true, ::toggleMethod, now = current?.aim)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(TaskGap).onGloballyPositioned { partsTopY = it.positionInRoot().y + it.size.height })
             // parts already done
             for (i in 0 until minOf(part, ex.parts.size)) {
                 val p = remember(ex, i) { ex.parts[i](answers.take(i)) }
@@ -306,48 +353,57 @@ private fun ExerciseBody(
             }
             if (current != null) {
                 // after "Ďalšia časť" the new part comes into view (only as far as needed): below a long Ako na to card
-                // the keypad stood under a screen with no field in sight. The first part leaves the prompt on top.
+                // the keypad stood under a screen with no field in sight.
                 val bring = remember { BringIntoViewRequester() }
                 // the window's top then stops on a line edge of the prompt, never through its letters; in a scope of its
                 // own, since the scroll itself brings the answer into view and so restarts the effect that started it
                 val align = LocalAlignTop.current
                 val bringScope = rememberCoroutineScope()
-                LaunchedEffect(part) { if (part > 0) { delay(250); bringScope.launch { bring.bringIntoView(); align?.invoke() } } }
+                // the band from the question to its first answer, in the part's own coordinates: a part taller than the
+                // window (vectors added under it) comes into view from its question, never cut at its top
+                val band = { if (bandEndY.isNaN() || partTopY.isNaN()) null else androidx.compose.ui.geometry.Rect(0f, 0f, 1f, bandEndY - partTopY) }
+                LaunchedEffect(part) { if (part > 0) { delay(250); bringScope.launch { bring.bringIntoView(band()); align?.invoke() } } }
                 // the first part too, when a long prompt and the keypad leave its first answer under the fold (docs/CONTENT.md,
-                // "The answers are on the first screen"): as far the prompt and the first answer fit together; when they do not, the prompt stays whole on top
+                // "The answers are on the first screen"): as far as the prompt and the first answer fit together; when they do not, the
+                // question and its first answer come into view and the task's card above them scrolls up
                 // (Teo, 18. 11.: a task opened half under the top bar hid what was asked)
                 // once per exercise: `whole` changes as the student scrolls, and a later scroll must not be pulled back
                 var brought by remember(ex) { mutableStateOf(false) }
-                LaunchedEffect(part, whole, measured) { if (part == 0 && measured && whole == false && !brought) { brought = true; bringTask.bringIntoView() } }
-                Column(Modifier.fillMaxWidth().bringIntoViewRequester(bring)) {
+                // (1.7.18: the card gives way first, see the cap above; only a window too short even for its first lines scrolls)
+                LaunchedEffect(part, whole, measured) { if (part == 0 && measured && whole == false && !brought) { brought = true; bring.bringIntoView(band()) } }
+                // a short window (a phone in Safari, a small phone, a choice's options filling the footer) sets the question a
+                // size smaller: at full size four lines of it and its first field were taller than the room over the keypad
+                val questionStyle = if (window > 0.dp && window < ShortWindow) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
+                val firstMod = Modifier.firstAnswer(fit).onGloballyPositioned { answerEndY = it.positionInRoot().y + it.size.height }
+                Column(Modifier.fillMaxWidth().bringIntoViewRequester(bring).onGloballyPositioned { partTopY = it.positionInRoot().y }) {
                     Spacer(Modifier.height(4.dp))
                     // a choice's options sit in the footer, always in view: there the question itself must fit under the method
                     // "Ako na to?" and "Nápoveda" on the question's own line (QuestionWithHelp): right above the answer at
                     // every width and font, never under the keypad, which covered them at 360 dp when they stood under the
                     // answer (design review 18. 11.), and costing the answer's field no room. Only while the part is unanswered.
-                    QuestionWithHelp(
+                    Box(Modifier.onGloballyPositioned { questionEndY = it.positionInRoot().y + it.size.height }) { QuestionWithHelp(
                         part,
-                        question = { Rich(current.q, Modifier.then(if (current.answer is Answer.Choice) Modifier.testTag(QuestionTag).onGloballyPositioned { fit(it.wholeOnScreen()) } else Modifier), style = MaterialTheme.typography.titleLarge, color = c.ink) },
+                        question = { Rich(current.q, Modifier.then(if (current.answer is Answer.Choice) Modifier.testTag(QuestionTag).onGloballyPositioned { fit(it.wholeOnScreen()) } else Modifier.testTag(QuestionLineTag)), style = questionStyle, color = c.ink) },
                         howTo = if (!solo && verdict == null && !method) ({ toggleMethod(); helpScope.launch { delay(120); bringHelp.bringIntoView() } }) else null,
                         askHint = if (!solo && verdict == null && !hint && partHint != null) ({ hint = true; aided = true; fitDecided = true; Telemetry.help("hint", key); helpScope.launch { delay(120); bringHelp.bringIntoView() } }) else null,
                         // "Neviem" with the help on the question's line where the footer has no check button of its own
                         // (options, vectors, paper); numbers and picks have it beside "Skontrolovať"
                         dontKnow = if (canGiveUp && current.answer !is Answer.Numbers && current.answer !is Answer.Pick) ::giveUp else null,
-                    )
+                    ) }
                     Spacer(Modifier.height(10.dp))
                     when (val a = current.answer) {
                         is Answer.Numbers -> CellRows(a.labels.size, MaterialTheme.typography.titleLarge, 8.dp) { i, m ->
                             val l = a.labels[i]
-                            Choice(if (fields.getOrNull(i).isNullOrEmpty()) "$$l$" else fields[i].replace("-", "−"), { field = i }, m.bump(fields.getOrNull(i)).then(if (i == 0) Modifier.firstAnswer(fit) else Modifier), state = if (field == i && verdict == null) Pick.Picked else Pick.Idle, center = true, minHeight = 56.dp, style = MaterialTheme.typography.titleLarge, enabled = verdict == null, tag = "field$i=${a.expected[i]}", hint = fields.getOrNull(i).isNullOrEmpty())
+                            Choice(if (fields.getOrNull(i).isNullOrEmpty()) "$$l$" else fields[i].replace("-", "−"), { field = i }, m.bump(fields.getOrNull(i)).then(if (i == 0) firstMod else Modifier), state = if (field == i && verdict == null) Pick.Picked else Pick.Idle, center = true, minHeight = 56.dp, style = MaterialTheme.typography.titleLarge, enabled = verdict == null, tag = "field$i=${a.expected[i]}", hint = fields.getOrNull(i).isNullOrEmpty())
                         }
                         is Answer.Pick -> Column {
                             val good = remember(a) { (0 until (1 shl a.options.size)).map { m -> (0 until a.options.size).filter { m shr it and 1 == 1 }.toSet() }.firstOrNull { it.size in a.count && a.ok(it) } ?: emptySet() }
                             Sub(if (a.count.first == a.count.last) "Vyber ${a.count.first}." else "Vyber, koľko treba.")
                             Spacer(Modifier.height(8.dp))
-                            a.options.forEachIndexed { i, o -> CheckRow(o, i in picks, { on -> if (verdict == null) { if (on) picks.add(i) else picks.remove(i) } }, Modifier.padding(bottom = 8.dp).then(if (i == 0) Modifier.firstAnswer(fit) else Modifier), tag = if (i in good) "pick" else null) }
+                            a.options.forEachIndexed { i, o -> CheckRow(o, i in picks, { on -> if (verdict == null) { if (on) picks.add(i) else picks.remove(i) } }, Modifier.padding(bottom = 8.dp).then(if (i == 0) firstMod else Modifier), tag = if (i in good) "pick" else null) }
                         }
-                        is Answer.Vectors -> VectorsInput(vecs!!, enabled = verdict == null, firstAnswer = Modifier.firstAnswer(fit))
-                        is Answer.Paper -> if (!paperOpen) Sub("Napíš to na papier vlastnými slovami. Vzor ukážem, až budeš mať.", Modifier.firstAnswer(fit))
+                        is Answer.Vectors -> VectorsInput(vecs!!, enabled = verdict == null, firstAnswer = firstMod)
+                        is Answer.Paper -> if (!paperOpen) Sub("Napíš to na papier vlastnými slovami. Vzor ukážem, až budeš mať.", firstMod)
                             else Column {
                                 // a whole proof: its model along the goals of the method, as the solution shows it
                                 if (a.model != null) { Label("Vzor"); Spacer(Modifier.height(8.dp)); SolutionView(a.model) }
@@ -379,6 +435,15 @@ private fun ExerciseBody(
         }
     }
 }
+
+/** Between the task's card and the parts under it. */
+private val TaskGap = 14.dp
+/** Under the part being answered, so its field never stands in the page's fade above the keypad. */
+private val TaskAir = 16.dp
+/** A body window this short (over the resting keypad or options) gets the question a size smaller. */
+private val ShortWindow = 360.dp
+/** The least of a long task kept in sight, its first lines (the rest scrolls inside its card). */
+private val MinTask = 72.dp
 
 /** A wrong answer for the tutor: what the student answered and the feedback the app gave to it. */
 private data class TutorOtvor(val odpoved: String?, val vazba: String?)
@@ -463,7 +528,7 @@ fun encodeAnswers(list: List<Any>): String = dev.hamper.tabula.compat.json.JSONA
  * What makes a saved attempt this problem's: the assignment, the number of parts and the first part as asked (its
  * options and their order, the numbers expected), so a new version of the generator never gets old answers.
  */
-private fun fingerprint(ex: Exercise): String {
+fun fingerprint(ex: Exercise): String {
     val first = runCatching { ex.parts.firstOrNull()?.invoke(emptyList()) }.getOrNull()
     val a = when (val x = first?.answer) {
         is Answer.Choice -> "c" + x.options.joinToString("|") + "#" + x.correct
