@@ -39,8 +39,8 @@ val La1Chapter3 = Topic(
     lessons = K3Lessons,
     concepts = K3Concepts,
     theorems = K3Theorems,
-    proofs = K3Proofs,
-    generators = K3Generators,
-    templates = K3Templates,
+    proofs = K3Proofs + K3ExamProofs,
+    generators = K3Generators + K3ExamGenerators,
+    templates = K3Templates + K3ExamTemplates,
     generatedProblem = ::k3GeneratedProblem,
 )
