@@ -257,7 +257,9 @@ val NotYetLectured: Set<String> = setOf(
 // {i, −i}, the fundamental theorem of algebra, σ ≠ ∅ and Σ ν_a = n (1:25:16 to 1:29:54); similarity and diagonalisability
 // only defined in closing (similarity 1:34:30, diagonalisable 1:35:17), the topic itself "na poslední přednášce" (1:35:06). So the topic la1-k6 is built from these lectures up to Věta
 // 6.22; similarity, diagonalisability and everything from Definice 6.25 on are pending: their exam parts carry
-// "lecture": "S6:diagonalizacia" ([PendingParts]).
+// "lecture": "S6:diagonalizacia" ([PendingParts]). Pending, yet offered: the exam's early term (11. 12.) comes before
+// that lecture, so the topic holds them from the textbook (data/la1/Chapter6DiagTheory.kt) and [OfferedBeforeLecture]
+// lets the exam page link them with a quiet note.
 // Kapitola 4: Klouda (2, 8. prednáška, 18. 11.) finished it; Kleprlík and Krásenský lectured varieties on 24. and 27. 11.
 // DML relations (kapitola 7), checked 5. 12. 2026 against the captions of 30. 11. to 3. 12. Dombek (paralelka 1, 11.
 // prednáška, 30. 11.) and Legerský (3, 11. prednáška, 3. 12.) lectured relation and map, D_R and H_R, pairs, matrix and
@@ -292,6 +294,23 @@ val PendingParts: Set<String> = setOf("S6:diagonalizacia")
 /** Has a checked lecture covered [code] ("S5", or a part of a chapter like "S6:diagonalizacia") by [at]? */
 fun Course.lectured(code: String, at: LocalDateTime = LecturesCheckedAt): Boolean =
     code !in PendingParts && firstLectureEnd(code.substringBefore(':'))?.let { it <= at } == true
+
+/**
+ * [PendingParts] the app offers before their lecture, with the test page's quiet note on them: LA1's similarity and
+ * diagonalisation, which every regular exam asks in problems 1 and 4 and whose early term (11. 12.) comes before their
+ * lecture. Nothing gates their content (it is in chapter 6's topic, open since its first lecture); the estimate and the
+ * coverage register count them as offered ([offersPart]), and the test page says quietly that no lecture has reached
+ * them. An entry goes with its [PendingParts] entry.
+ */
+val OfferedBeforeLecture: Map<String, String> = mapOf("S6:diagonalizacia" to "podobnosť a diagonalizácia na prednáške ešte neboli")
+
+/** Does the app offer what [code] holds by [at]: lectured, or a part offered before its lecture of a chapter that is. */
+fun Course.offersPart(code: String, at: LocalDateTime = LecturesCheckedAt): Boolean =
+    lectured(code, at) || code in OfferedBeforeLecture && firstLectureEnd(code.substringBefore(':'))?.let { it <= at } == true
+
+/** The notes on what of [codes] the app offers though no checked lecture has reached it by [at] ([OfferedBeforeLecture]). */
+fun Course.aheadOfLecture(codes: Collection<String>, at: LocalDateTime = LecturesCheckedAt): List<String> =
+    codes.filter { !lectured(it, at) && offersPart(it, at) }.mapNotNull { OfferedBeforeLecture[it] }.distinct()
 
 /** The end of the first lecture, in any parallel, that covers [code] (MI2, TČ3, S4; a family like MI matches MI1). */
 fun Course.firstLectureEnd(code: String): LocalDateTime? = schedule.parallels.flatMap { p ->

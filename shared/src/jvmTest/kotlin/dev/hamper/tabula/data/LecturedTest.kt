@@ -83,5 +83,11 @@ class LecturedTest {
         assertTrue(!La1.lectured("S6:diagonalizacia"))
         assertTrue(!La1.lectured("S6", dev.hamper.tabula.compat.time.LocalDateTime.parse("2026-11-28T12:00")))
         assertTrue(La1.shown().offersKey("concept:la1-k6-vlastne-cislo") && La1.shown().offersKey("gen:la1-k6-vlastne"))
+        // offered before its lecture for the early exam term: in the app now, still not lectured, nothing before chapter 6 is
+        assertTrue(OfferedBeforeLecture.keys.all { it in PendingParts })
+        assertTrue(La1.offersPart("S6:diagonalizacia") && La1.offersPart("S6"))
+        assertTrue(!La1.offersPart("S6:diagonalizacia", dev.hamper.tabula.compat.time.LocalDateTime.parse("2026-11-28T12:00")))
+        assertEquals(listOf(OfferedBeforeLecture.getValue("S6:diagonalizacia")), La1.aheadOfLecture(listOf("S6", "S6:diagonalizacia")))
+        assertTrue(La1.shown().offersKey("gen:la1-k6-diag") && La1.shown().offersKey("gen:la1-k6-mocnina") && La1.shown().offersKey("concept:la1-k6-podobnost"))
     }
 }

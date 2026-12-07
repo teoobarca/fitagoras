@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
  * [asked]: each place in the app a part of this kind linked to, and on how many papers. [awaits]: the lecture codes of
  * its parts that link nowhere because their chapter or part of it has not been lectured ("lecture": "S6:diagonalizacia" on a
  * part, LA1's similarity, [PendingParts]): until a lecture of it is checked ([Course.lectured]) the kind says so instead of
- * "the app does not have it".
+ * "the app does not have it". A part the app offers before its lecture ([OfferedBeforeLecture]) waits for nothing.
  */
 class TaskKind(val kind: String, val label: String, val pts: Double, val count: Int, val of: Int, val routes: List<String>, val asked: Map<String, Int> = emptyMap(), val awaits: Set<String> = emptySet())
 
@@ -135,6 +135,8 @@ enum class Measured { Type, Unmeasured, NotLectured }
 class KindEstimate(
     val kind: TaskKind, val share: Double, val measured: Measured, val keys: List<String>, val gen: String?, val name: String,
     val ref: String, val pokrok: Pokrok, val items: List<Pair<String, Pokrok>> = emptyList(),
+    /** The notes on its parts the app offers before their lecture ([OfferedBeforeLecture]). */
+    val ahead: List<String> = emptyList(),
 ) {
     private fun w(r: String) = (kind.asked[r] ?: 0).coerceAtLeast(1).toDouble()
     private fun avg(f: (Pokrok) -> Double): Double = if (items.isEmpty()) f(pokrok) else items.sumOf { (r, p) -> w(r) * f(p) } / items.sumOf { (r, _) -> w(r) }
@@ -196,13 +198,13 @@ fun testEstimate(store: Store, course: Course = store.course, examId: String = c
             val gens = offered.filter { it.startsWith("gen:") && it.removePrefix("gen:") in Generators }
             val keys = (gens.map(::typeKey) + offered.mapNotNull(::theoryKey)).distinct()
             // a chapter no checked lecture has reached yet: nothing of it is in the app, and that is why
-            val waits = routes.isEmpty() && k.awaits.any { code -> !course.lectured(code) }
+            val waits = routes.isEmpty() && k.awaits.any { code -> !course.offersPart(code) }
             val measured = when { keys.isNotEmpty() -> Measured.Type; routes.isNotEmpty() && offered.isEmpty() || waits -> Measured.NotLectured; else -> Measured.Unmeasured }
             val gen = gens.firstOrNull()
             val ref = kindRef(examId, s.n, k.kind)
             // written from memory item by item (the papers' definitions, a proof): each item goes on its own
             val items = if (k.writes(course)) kindItems(k, course).map { r -> r to z.kluc(r) } else emptyList()
-            KindEstimate(k, k.pts / sum, measured, keys, gen, gen?.let { named[typeKey(it)]?.title } ?: k.label, ref, z.druh(ref, keys), items)
+            KindEstimate(k, k.pts / sum, measured, keys, gen, gen?.let { named[typeKey(it)]?.title } ?: k.label, ref, z.druh(ref, keys), items, course.aheadOfLecture(k.awaits))
         }
         val counted = ks.filter { it.measured == Measured.Type }.sumOf { it.share } >= 0.5
         val evidence = ks.any { it.nieco }

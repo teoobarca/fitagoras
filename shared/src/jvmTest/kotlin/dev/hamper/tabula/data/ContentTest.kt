@@ -133,7 +133,8 @@ class ContentTest {
                         assertTrue("${f.name}: $code is no lecture of ${course.id}", course.firstLectureEnd(code.substringBefore(':')) != null)
                         // a part of a chapter ("S6:diagonalizacia") is one the gate knows, else it would never open
                         if (':' in code) assertTrue("${f.name}: $code is no part in PendingParts", code in PendingParts)
-                        assertTrue("${f.name}: a part waiting for $code links to the app", (part.optJSONArray("app")?.length() ?: 0) == 0)
+                        // unless the app offers it before its lecture (LA1's similarity for the early exam term)
+                        if (code !in OfferedBeforeLecture) assertTrue("${f.name}: a part waiting for $code links to the app", (part.optJSONArray("app")?.length() ?: 0) == 0)
                     }
                 }
             }

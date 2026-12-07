@@ -195,11 +195,17 @@ class EstimateTest {
         estimate(s, Dml, "dml-pisomka2").counted.forEach { p -> p.kinds.firstNotNullOfOrNull { it.gen }?.let { s.answer(it, ok = true) } }
         assertTrue(estimate(s, Dml, "dml-pisomka2").ready)
     }
-    @Test fun la1_exam_measures_eigenvalues_and_waits_for_diagonalisation() {
+    @Test fun la1_exam_measures_eigenvalues_and_diagonalisation_before_its_lecture() {
         val ks = estimate(fresh(), La1, "la1-skuska").problems.flatMap { it.kinds }
-        // the eigenvalue kinds have their generators now; a kind asked only on parts after Definice 6.25 waits
-        for (kind in listOf("eigen", "is-eigenvector", "is-eigenvalue")) assertTrue(ks.filter { it.kind.kind == kind }.all { it.measured == Measured.Type }, kind)
-        val diag = ks.filter { it.kind.kind == "diag" }
-        assertTrue(diag.isNotEmpty() && diag.all { it.measured == Measured.NotLectured }, "diag waits")
+        // the eigenvalue kinds have their generators, and nothing of them waits for a lecture
+        for (kind in listOf("eigen", "is-eigenvector", "is-eigenvalue")) assertTrue(ks.filter { it.kind.kind == kind }.all { it.measured == Measured.Type && it.ahead.isEmpty() }, kind)
+        // similarity and diagonalisation are offered before their lecture: measured, with the quiet note, never "not lectured"
+        for (kind in listOf("diag", "power", "similar-pair")) {
+            val k = ks.filter { it.kind.kind == kind }
+            assertTrue(k.isNotEmpty() && k.all { it.measured == Measured.Type && it.ahead.isNotEmpty() }, kind)
+        }
+        assertTrue(ks.none { it.measured == Measured.NotLectured }, "no kind waits for a lecture")
+        // a rare bonus the app leaves out says the app does not have it
+        assertTrue(ks.filter { it.kind.kind == "partial-diag" }.all { it.measured == Measured.Unmeasured })
     }
 }

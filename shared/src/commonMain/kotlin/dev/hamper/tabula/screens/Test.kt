@@ -138,7 +138,10 @@ internal enum class Tone { Weak, Partly, Good, Open, Absent }
  * the newest solution ("9 z 10 b, dnes"). [tick]: what the student ticks off on this row (a part he computes), null where
  * he ticks the items instead (definitions, a proof) or there is nothing to tick.
  */
-internal class PartRow(val k: KindEstimate, val title: String, val state: String?, val tone: Tone, val route: String?, val items: List<String>, val writes: Boolean, val last: String? = null, val tick: String? = null)
+internal class PartRow(val k: KindEstimate, val title: String, val state: String?, val tone: Tone, val route: String?, val items: List<String>, val writes: Boolean, val last: String? = null, val tick: String? = null) {
+    /** "podobnosť a diagonalizácia na prednáške ešte neboli": offered before its lecture, said quietly after the rest. */
+    val ahead: String? get() = k.ahead.joinToString(" · ").ifEmpty { null }
+}
 
 /** The rows of a problem's parts: a short name where it tells the parts apart, how each goes, where a tap leads. */
 internal fun partRows(store: Store, course: Course, e: ProblemEstimate): List<PartRow> {
@@ -341,7 +344,7 @@ private fun PartRowView(r: PartRow, store: Store, onRoute: (String) -> Unit) {
             // the state stands on.
             val ink = toneInk(r.tone)
             val math = what != null && ('§' in what || '$' in what)
-            val head = listOfNotNull(if (big) pts else null, r.state, r.last, if (math) null else what)
+            val head = listOfNotNull(if (big) pts else null, r.state, r.last, if (math) null else what, r.ahead)
             if (head.isNotEmpty()) Text(androidx.compose.ui.text.buildAnnotatedString {
                 head.forEachIndexed { i, t ->
                     if (i > 0) append(" · ")

@@ -1162,6 +1162,38 @@
    ]
   },
   {
+   "app": "concept:la1-k6-podobnost",
+   "count": 8,
+   "tests": [
+    "la1-zk-2026-01-26-riemann",
+    "la1-zk-2026-01-19-tarski",
+    "la1-zk-2026-01-14-eukleides",
+    "la1-zk-2024-12-19-riemann",
+    "la1-zk-2024-01-17-boole",
+    "la1-zk-2024-01-17-jarnik",
+    "la1-zk-2024-01-11-heine",
+    "la1-zk-2024-01-04-abel"
+   ],
+   "pos": [
+    4
+   ]
+  },
+  {
+   "app": "concept:la1-k6-diagonalizovatelna",
+   "count": 5,
+   "tests": [
+    "la1-zk-2026-02-02-bolzano",
+    "la1-zk-2025-01-06-dirichlet",
+    "la1-zk-2024-02-07-tarski",
+    "la1-zk-2024-01-17-boole",
+    "la1-zk-2024-01-04-dirichlet"
+   ],
+   "pos": [
+    1,
+    4
+   ]
+  },
+  {
    "app": "concept:la1-k6-nasobnost",
    "count": 3,
    "tests": [
@@ -1214,7 +1246,10 @@
       {
        "kind": "definition",
        "text": "Napište definici vlastního čísla matice a definici diagonalizovatelnosti matice.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-vlastne-cislo",
+        "concept:la1-k6-diagonalizovatelna"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -1362,7 +1397,10 @@
       {
        "kind": "diag",
        "text": "Rozhodněte, zda je matice diagonalizovatelná; pokud ano, jaké diagonální matici je podobná a jaký vztah podobnosti platí.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -1495,7 +1533,10 @@
       {
        "kind": "diag",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 1 & 0 & 1 \\\\ 1 & -2 & 1 \\\\ 0 & 0 & -1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zda je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{P} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{P}$ regulární, takové, že $\\mathbf{PD} = \\mathbf{BP}$. *Pozor na pořadí. Případné inverzní matice nemusíte dopočítávat.*",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -1577,7 +1618,10 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici spektra matice a podobnosti matic.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-vlastne-cislo",
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -1597,7 +1641,10 @@
       {
        "kind": "proof",
        "text": "D) (7 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejné spektrum. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-polynom-podobnych",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -1635,25 +1682,35 @@
       {
        "kind": "diag",
        "text": "Uvažujme matice z $\\mathbb{C}^{2,2}$ $\\mathbf{M} = \\begin{pmatrix} -2 & 0 \\\\ 2 & 1 \\end{pmatrix} \\quad \\text{a} \\quad \\mathbf{N} = \\begin{pmatrix} 3 & -1 \\\\ 4 & -2 \\end{pmatrix}.$ A) Spočítejte vlastní čísla a příslušné vlastní vektory daných matic a rozhodněte, jestli jsou tyto matice diagonalizovatelné.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-mocnina",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "similar-pair",
        "text": "B) Dále rozhodněte, jestli jsou $\\mathbf{M}$ a $\\mathbf{N}$ podobné. Jsou-li podobné, napište příslušný „vztah podobnosti“, který mezi nimi platí. Případné součiny a inverze matic nemusíte vyčíslovat.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-mocnina",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "power",
        "text": "C) Napište vzorec pro spočtení mocniny $\\mathbf{N}^k$ pro $k \\in \\mathbb{N}$, který využívá diagonalizaci matice $\\mathbf{N}$.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-mocnina"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "power",
        "text": "D) Spočtěte (vyčíslete) matici $\\mathbf{N}^k$ pro $k \\in \\mathbb{N}$.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-mocnina"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -1767,19 +1824,27 @@
       {
        "kind": "definition",
        "text": "C) (4 body) Definujte podobnost matic a charakteristický polynom matice.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-podobnost",
+        "concept:la1-k6-polynom"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "D) (5 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejný determinant. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-determinant",
+        "theorem:la1-k6-t-determinant"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "E) (5 bodů) Mějme matice $\\mathbf{A}$, $\\mathbf{B}$ a $\\mathbf{H}$ z $\\mathbb{C}^{n,n}$. Dokažte přímo z definice, že pokud $\\mathbf{A}$ i $\\mathbf{B}$ jsou podobné $\\mathbf{H}$, pak $\\mathbf{A}$ je podobná $\\mathbf{B}$.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-tranzitivita"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -1810,7 +1875,10 @@
       {
        "kind": "diag",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 1 & -2 & -4 & 6 \\\\ -2 & 1 & -4 & 6 \\\\ -2 & -2 & -1 & 6 \\\\ -2 & -2 & -4 & 9 \\end{pmatrix} \\in \\mathbb{C}^{4,4},$ o které víme, že $\\sigma(\\mathbf{B}) \\subseteq \\{1, 2, 3\\}$. Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice. Pokud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ pro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -1936,7 +2004,9 @@
       {
        "kind": "eigen-similar",
        "text": "E) (*7 bonusových bodů*) Mějme matice $\\mathbf{A}, \\mathbf{B}, \\mathbf{P}$ z $\\mathbb{C}^{n,n}$, kde $\\mathbf{P}$ je regulární matice a platí $\\mathbf{PA} = \\mathbf{BP}$. Nechť dále má $\\mathbf{A}$ vlastní vektor $\\mathbf{x}$ k vlastnímu číslu $\\lambda$. Nalezněte nějaký vlastní vektor matice $\\mathbf{B}$.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -1967,7 +2037,10 @@
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 5 & -2 & 1 & 2 \\\\ -1 & 3 & 0 & -1 \\\\ -2 & 2 & 2 & -2 \\\\ -3 & 2 & -1 & 0 \\end{pmatrix} \\in \\mathbb{C}^{4,4},$ o které víme, že $\\sigma(\\mathbf{A}) \\subseteq \\{1, 2, 3\\}$. Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice. Pokud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ pro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -2083,7 +2156,9 @@
       {
        "kind": "eigen-similar",
        "text": "F) (*7 bonusových bodů*) Mějme matice $\\mathbf{A}, \\mathbf{B}, \\mathbf{P}$ z $\\mathbb{C}^{n,n}$, kde $\\mathbf{P}$ je regulární matice a platí $\\mathbf{PA} = \\mathbf{BP}$. Nechť dále má $\\mathbf{A}$ vlastní vektor $\\mathbf{x}$ k vlastnímu číslu $\\lambda$. Nalezněte nějaký vlastní vektor matice $\\mathbf{B}$.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -2114,7 +2189,10 @@
       {
        "kind": "diag",
        "text": "Mějme matici $\\mathbf{B} = \\begin{pmatrix} 2 & -3 & 0 \\\\ 0 & 3 & 0 \\\\ 4 & 1 & 2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je zadaná matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{P} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{P}$ regulární, takové, že $\\mathbf{DP} = \\mathbf{PB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -2223,7 +2301,10 @@
       {
        "kind": "definition",
        "text": "A) (4 body) Napište definici spektra matice a podobnosti matic.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-vlastne-cislo",
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -2248,13 +2329,18 @@
       {
        "kind": "proof",
        "text": "E) (7 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejné spektrum. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-polynom-podobnych",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "F) (*5 bonusových bodů*) Uvažujme diagonalizovatelnou matici $\\mathbf{A} \\in \\mathbb{C}^{3,3}$, pro kterou platí $\\sigma(\\mathbf{A}) \\subseteq \\{-1, 1\\}$. Dokažte, že $\\mathbf{A}^2 = \\mathbf{E}$.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-involucia"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -2289,7 +2375,10 @@
       {
        "kind": "diag",
        "text": "Rozhodněte, pro které hodnoty parametru $a$ je matice $G$ diagonalizovatelná.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -2391,7 +2480,9 @@
       {
        "kind": "proof",
        "text": "Dokažte, že soubor $(\\mathbf x,\\mathbf y,\\mathbf w)$ vlastních vektorů je lineárně nezávislý.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-tri-vektory"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -2561,7 +2652,9 @@
       {
        "kind": "proof",
        "text": "C) (7 bodů) Mějme matici $\\mathbf{B} \\in \\mathbb{C}^{n,n}$, o které víme, že báze vlastního podprostoru k vlastnímu číslu 3 je $(\\mathbf{x}, \\mathbf{y})$ a že má vlastní číslo 4 s vlastním vektorem $\\mathbf{w}$. Dokažte, že soubor $(\\mathbf{x}, \\mathbf{y}, \\mathbf{w})$ je lineárně nezávislý. *Hint: Můžete využít myšlenku z důkazu Lemmatu o lineární nezávislosti souboru vlastních vektorů k různým vlastním číslům.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-tri-vektory"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -2603,13 +2696,19 @@
       {
        "kind": "diag",
        "text": "B) Dále rozhodněte, jestli je daná matice diagonalizovatelná.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "diag",
        "text": "C) Pokud ano, nalezněte diagonální matici, které je $\\mathbf{B}$ podobná, a napište vztah podobnosti a identifikujte matice v tomto vztahu. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -2731,7 +2830,10 @@
       {
        "kind": "proof",
        "text": "C) (8 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici $\\mathbf{A}$ i $\\mathbf{B}$, potom je geometrická násobnost $\\lambda$ stejná vůči oběma maticím. *Pokud použijete nějakou vlastnost podobných matic, tak dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-nug-podobnych",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -2769,13 +2871,19 @@
       {
        "kind": "diag",
        "text": "B) Dále rozhodněte, zda je zadaná matice diagonalizovatelná.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "diag",
        "text": "C) Pokud ano, nalezněte diagonální matici, které je $\\mathbf{H}$ podobná, a napište vztah podobnosti a identifikujte matice v tomto vztahu. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -2940,7 +3048,10 @@
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} 2 & 0 & -4 \\\\ -3 & 2 & -1 \\\\ 0 & 0 & -2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -3063,19 +3174,26 @@
       {
        "kind": "definition",
        "text": "D) (2 body) Formulujte, co je to diagonalizovatelná matice.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "power",
        "text": "E) (5 bodů) Popište, jak se dá využít diagonalizovatelnost matice $\\mathbf{A}$ k výpočtu $\\mathbf{A}^k$, kde $k \\in \\mathbb{N}$.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna",
+        "gen:la1-k6-mocnina"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "F) (*6 bonusových bodů*) Uvažujme matici $\\mathbf{A} \\in \\mathbb{C}^{4,4}$ splňující $\\sigma(\\mathbf{A}) = \\{2, 4\\}$ a $\\nu_g(2) = 1$ a $\\nu_g(4) = 3$. Dokažte, že existuje báze $\\mathbb{C}^4$ složená z vlastních vektorů matice $\\mathbf{A}$. *Dokažte přímo, bez využití diagonalizovatelnosti matice $\\mathbf{A}$.*",
-       "app": [],
+       "app": [
+        "theorem:la1-k6-t-diagonalizovatelnost"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -3106,7 +3224,10 @@
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 1 & 1 & 0 & 0 \\\\ 2 & 2 & 0 & 1 \\\\ -3 & 0 & -1 & 0 \\\\ 0 & 0 & 0 & 0 \\end{pmatrix} \\in \\mathbb{C}^{4,4}.$ [N]alezněte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Rozhodněte, zdali [j]e zadaná matice $\\mathbf{A}$ diagonalizovatelná. [P]okud je tato matice diagonalizovatelná, napište, jaké diagonální matici je podobná a jaký „vztah podobnosti“ [p]ro tuto matici platí. Dále určete další matice v tomto vztahu. Případné inverze nemusíte dopočítávat.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -3211,7 +3332,9 @@
       {
        "kind": "definition",
        "text": "… a podobnosti matic.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -3227,7 +3350,10 @@
       {
        "kind": "proof",
        "text": "C) (7 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$, potom mají stejný determinant. *Pokud použijete nějakou vlastnost podobných matic, dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-determinant",
+        "theorem:la1-k6-t-determinant"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -3272,7 +3398,10 @@
       {
        "kind": "diag",
        "text": "A) (9 bodů) Uvažujme matici $\\mathbf{A} = \\begin{pmatrix} 4 & -9 & 6 & 12 \\\\ 0 & -1 & 4 & 6 \\\\ 2 & -11 & 8 & 16 \\\\ -1 & 3 & 0 & -1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Rozhodněte, zda je tato matice diagonalizovatelná. Pokud ano určete jaké diagonální matici je tato matice podobná. Napište také jaký vztah „podobnosti“ platí a identifikujte „matici podobnosti“.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -3350,19 +3479,25 @@
       {
        "kind": "definition",
        "text": "A) (5 bodů) Napište definici diagonalizovatelnosti, definujte také všechny užité pojmy.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "similar-props",
        "text": "B) (6 bodů) Napište alespoň 4 různé vlastnosti, které mají podobné matice nutně stejné.",
-       "app": [],
+       "app": [
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "C) (9 bodů) Formulujte a dokažte tvrzení „Částečné diagonalizaci“",
-       "app": [],
+       "app": [
+        "theorem:la1-k6-t-castocna"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -3400,13 +3535,19 @@
       {
        "kind": "diag",
        "text": "A) ([?] bodů) Máme matice z $\\mathbb{C}^{2,2}$: $\\mathbf{M} = \\begin{pmatrix} -1 & -3 \\\\ 2 & 4 \\end{pmatrix}$ a $\\mathbf{N} = \\begin{pmatrix} 1 & 3 \\\\ 0 & 2 \\end{pmatrix}$. [Spo]čítejte vlastní čísla a příslušné vlastní vektory daných matic a rozhodněte, jestli jsou tyto matice [dia]gonalizovatelné.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-mocnina",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "similar-pair",
        "text": "B) ([?] body) Dále rozhodněte, zda jsou si tyto matice podobné. Jestli jsou tyto matice podobné, napište, jaký [vzta]h „podobnosti“ mezi nimi platí, a popište matici zajišťující podobnost. Případnou inverzi nemusíte [dop]očítávat.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-mocnina",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -3519,13 +3660,18 @@
       {
        "kind": "proof",
        "text": "C) ([?] bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici [$\\mathbf{A}$ a] $\\mathbf{B}$, potom je algebraická násobnost tohoto vlastního čísla stejná vůči oběma maticím. *Pokud použijete [něja]kou vlastnost podobných matic, tak dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-polynom-podobnych",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "similar-props",
        "text": "D) ([?] body) Napište nějakou vlastnost matic, kterou nemusí mít podobné matice stejnou.",
-       "app": [],
+       "app": [
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -3685,13 +3831,19 @@
       {
        "kind": "diag-from-vectors",
        "text": "D) (4 body) Mějme $\\mathbf{A} \\in \\mathbb{C}^{2,2}$ s různými vlastními čísly $\\lambda_1$ a $\\lambda_2$ a k nim příslušnými vlastními vektory $\\mathbf{z}_1$ a $\\mathbf{z}_2$. Napište nějakou diagonální matici, které je tato matice podobná. Jak budou vypadat matice „zajišťující“ vztah býti podobným? Napište i tento vztah.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna",
+        "gen:la1-k6-diag"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "power",
        "text": "E) (3 body) Ukažte, jak se diagonalizovatelnost matice dá využít k výpočtu $k$-té mocniny matice $\\mathbf{A}$, tj. $\\mathbf{A}^k$.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna",
+        "gen:la1-k6-mocnina"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -3813,31 +3965,45 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla matice a pojmu podobnosti matic a pojmu diagonalizovatelná matice.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-vlastne-cislo",
+        "concept:la1-k6-podobnost",
+        "concept:la1-k6-diagonalizovatelna"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "B) (7 bodů) Mějme matici $\\mathbf{A} \\in \\mathbb{C}^{n,n}$, o které víme, že má vlastní číslo 3 s vlastním vektorem $\\mathbf{v}$ a vlastní číslo 4 s vlastním vektorem $\\mathbf{w}$. Dokažte, že soubor $(\\mathbf{v}, \\mathbf{w})$ je lineárně nezávislý.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-dva-vektory"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "diag-from-vectors",
        "text": "C) (4 body) Mějme $\\mathbf{A} \\in \\mathbb{C}^{2,2}$ s různými vlastními čísly $\\lambda_1$ a $\\lambda_2$ a k nim příslušnými vlastními vektory $\\mathbf{z}_1$ a $\\mathbf{z}_2$. Napište nějakou diagonální matici, které je tato matice podobná. Jak budou vypadat matice „zajišťující“ vztah býti podobným? Napište i tento vztah.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna",
+        "gen:la1-k6-diag"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "power",
        "text": "D) (3 body) Ukažte, jak se diagonalizovatelnost matice dá využít k výpočtu $k$-té mocniny matice $\\mathbf{A}$, tj. $\\mathbf{A}^k$.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna",
+        "gen:la1-k6-mocnina"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "power",
        "text": "E) (4 body) Vyčíslete $\\mathbf{A}^k$, pokud víte, že $\\mathbf{A} \\in \\mathbb{C}^{2,2}$ má vl. číslo 2 s vl. vektorem $(2, 1)$ a vl. číslo $-1$ s vl. vektorem $(1, 1)$.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-mocnina"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -3972,7 +4138,11 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla, charakteristického polynomu a podobnosti matic.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-vlastne-cislo",
+        "concept:la1-k6-polynom",
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -3992,13 +4162,18 @@
       {
        "kind": "diag-from-vectors",
        "text": "D) (4 body) Mějme $\\mathbf{A} \\in \\mathbb{C}^{3,3}$ s třemi různými vlastními čísly $\\lambda_1$, $\\lambda_2$ a $\\lambda_3$ a k nim příslušnými vlastními vektory $\\mathbf{x}_1$, $\\mathbf{x}_2$ a $\\mathbf{x}_3$. Napište nějakou diagonální matici, které je tato matice podobná. Jak budou vypadat matice „zajišťující“ vztah býti podobným? Napište i tento vztah.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna",
+        "gen:la1-k6-diag"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "E) (4 body) Odůvodněte (spočtěte, dokažte), že daný vztah z D) pro podobnost matic platí.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-diagonalizovatelna"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -4029,7 +4204,10 @@
       {
        "kind": "diag",
        "text": "Máme matici $\\mathbf{B}=\\begin{pmatrix}1&2&0\\\\0&2&1\\\\0&1&2\\end{pmatrix}\\in\\mathbb{C}^{3,3}$. Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zdali je zadaná matice diagonalizovatelná.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -4139,13 +4317,18 @@
       {
        "kind": "proof",
        "text": "E) (4 body) Dokažte, že podobné matice mají stejný determinant. Pokud použijete v důkazu nějakou další vlastnost podobných matic, dokažte i ji.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-determinant",
+        "theorem:la1-k6-t-determinant"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "F) (*5 bonusových bodů*) Mějme $\\mathbf{A}, \\mathbf{B} \\in \\mathbb{C}^{3,3}$ podobné matice. Ukažte, že i $\\mathbf{A}^T$, $\\mathbf{B}^T$ jsou podobné.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-transponovane"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -4176,7 +4359,10 @@
       {
        "kind": "diag",
        "text": "Máme matici $\\mathbf{B}=\\begin{pmatrix}2&1&0\\\\1&2&0\\\\0&2&3\\end{pmatrix}\\in\\mathbb{C}^{3,3}$. Nalezněte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je zadaná matice diagonalizovatelná.",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -4267,13 +4453,18 @@
       {
        "kind": "definition",
        "text": "C) (2 body) Napište definici podobnosti matic.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "D) (4 body) Dokažte, že podobné matice mají stejný determinant. Pokud použijete v důkazu nějakou další vlastnost podobných matic, dokažte i ji.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-determinant",
+        "theorem:la1-k6-t-determinant"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -4286,7 +4477,9 @@
       {
        "kind": "proof",
        "text": "F) (*5 bonusových bodů*) Mějme $\\mathbf{A}, \\mathbf{B} \\in \\mathbb{C}^{3,3}$ podobné matice. Ukažte, že i $\\mathbf{A}^T, \\mathbf{B}^T$ jsou podobné.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-transponovane"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -4317,7 +4510,10 @@
       {
        "kind": "diag",
        "text": "Máme matici $\\mathbf{B} = \\begin{pmatrix} 2 & 1 & -1 \\\\ 0 & 0 & 1 \\\\ 0 & -1 & 2 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, zdali je tato matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -4408,7 +4604,10 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla a definici diagonalizovatelné matice.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-vlastne-cislo",
+        "concept:la1-k6-diagonalizovatelna"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -4420,13 +4619,18 @@
       {
        "kind": "proof",
        "text": "C) (8 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici $\\mathbf{A}$ i $\\mathbf{B}$, tak potom algebraická násobnost tohoto vlastního čísla je stejná vůči oběma maticím. *Pokud využijete nějakou další vlastnost podobných matic, dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-polynom-podobnych",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
        "kind": "proof",
        "text": "D) (3 body) Nechť jsou matice $\\mathbf{A}$ a $\\mathbf{B}$ podobné. Ukažte, že i matice $\\mathbf{A}^2$ a $\\mathbf{B}^2$ jsou si podobné.",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-stvorce"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -4462,7 +4666,10 @@
       {
        "kind": "diag",
        "text": "Uvažujme matici $\\mathbf{B} = \\begin{pmatrix} -3 & 1 & 1 \\\\ -1 & -1 & -2 \\\\ 0 & 0 & 1 \\end{pmatrix} \\in \\mathbb{C}^{3,3}.$ Určete vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice. Dále rozhodněte, jestli je daná matice diagonalizovatelná. Pokud ano, nalezněte $\\mathbf{D}, \\mathbf{Q} \\in \\mathbb{C}^{3,3}$, $\\mathbf{D}$ diagonální a $\\mathbf{Q}$ regulární, takové, že $\\mathbf{DQ} = \\mathbf{QB}$. *Případné inverzní matice nemusíte dopočítávat.*",
-       "app": [],
+       "app": [
+        "gen:la1-k6-diag",
+        "theorem:la1-k6-t-diagonalizovatelnost-c"
+       ],
        "lecture": "S6:diagonalizacia"
       }
      ]
@@ -4548,7 +4755,10 @@
       {
        "kind": "definition",
        "text": "A) (6 bodů) Napište definici vlastního čísla a podobnosti matic.",
-       "app": [],
+       "app": [
+        "concept:la1-k6-vlastne-cislo",
+        "concept:la1-k6-podobnost"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
@@ -4560,7 +4770,10 @@
       {
        "kind": "proof",
        "text": "C) (8 bodů) Dokažte, že máme-li dvě podobné matice $\\mathbf{A}$ a $\\mathbf{B}$ a číslo $\\lambda \\in \\mathbb{C}$, které je vlastním číslem pro matici $\\mathbf{A}$ i $\\mathbf{B}$, tak potom geometrická násobnost tohoto vlastního čísla je stejná vůči oběma maticím. *Pokud využijete nějakou další vlastnost podobných matic, dokažte i tu.*",
-       "app": [],
+       "app": [
+        "proof:la1-k6-p-nug-podobnych",
+        "theorem:la1-k6-t-podobne"
+       ],
        "lecture": "S6:diagonalizacia"
       },
       {
