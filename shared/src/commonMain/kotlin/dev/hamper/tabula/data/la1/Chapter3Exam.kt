@@ -67,7 +67,7 @@ internal val k3pSucinSingularny = Proof(
     m("""Myšlienka: obmena. Keď sú obe matice regulárne, inverziu súčinu napíšeš. Nech §\mathbf{A},\mathbf{B}\in T^{n,n}§."""),
     listOf(
         r("Čo dokážeš namiesto tvrdenia?", 1,
-            c("""Ak §\mathbf{A}\mathbf{B}§ je regulárna, sú regulárne §\mathbf{A}§ aj §\mathbf{B}§.""", """To je obrátené tvrdenie (z §Q§ plynie §P§), nie obmena. Obmena tvrdenia „z §P§ plynie §Q§“ je „z non §Q§ plynie non §P§“."""),
+            c("""Ak §\mathbf{A}\mathbf{B}§ je regulárna, sú regulárne §\mathbf{A}§ aj §\mathbf{B}§.""", """To je „z non §P§ plynie non §Q§“, čo je rovnocenné obrátenému tvrdeniu, nie obmena. Obmena tvrdenia „z §P§ plynie §Q§“ je „z non §Q§ plynie non §P§“."""),
             c("""Obmenu: ak §\mathbf{A}§ ani §\mathbf{B}§ nie je singulárna, nie je singulárna ani §\mathbf{A}\mathbf{B}§."""),
             c("""Ak sú §\mathbf{A}§ aj §\mathbf{B}§ singulárne, je singulárna §\mathbf{A}\mathbf{B}§.""", """To je iné tvrdenie. Treba vylúčiť prípad, keď sú obe regulárne a súčin singulárny.""")),
         r("§\\mathbf{A}§ a §\\mathbf{B}§ sú regulárne. Čo z toho máš?", 0,
@@ -156,7 +156,7 @@ internal fun k3TvrdenieExercise(t: Tvrdenie): Exercise {
             hint = mm("Hľadaj §\\mathbf{A}\\mathbf{B}§ singulárnu, pričom aspoň jedna z matíc je regulárna, napríklad §\\mathbf{E}§."), aim = 1)
     }
     return Exercise(
-        "la1-k3-tvrdenie", "Pravdivosť tvrdenia o súčine matíc", "Šablóna zo skúšok 19. 1. 2026 (príklad 3E) a 15. 1. 2025 (príklad 3D): ${t.src}",
+        "la1-k3-tvrdenie", "Pravdivosť tvrdenia o súčine matíc", "Skúška ${t.src}",
         text, parts = listOf(first, second),
         postup = TvrdeniePostup,
         solution = { tvrdenieSolution(t) },

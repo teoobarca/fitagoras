@@ -205,7 +205,7 @@ private fun build(kind: ParamKind, pv: List<PVec>, x: PVec?, res: ParamResult, s
         template = "param", label = "Parameter \$a$", src = src, prompt = text,
         parts = listOf(
             { _ -> Part(askValue, Answer.Numbers(listOf("a"), null, listOf(c), "\$a=${c.tex(true)}$", fractions = true, diagnose = paramDiagnosis(c, res.deciders)), hint = valueHint, aim = 2) },
-            { _ -> Part("Ako znie záver?", Answer.Choice(order.map { concl[it] }, order.indexOf(0), "Rozhoduje posledný riadok po GEM: ${paramConclusion(kind, c)}",
+            { _ -> Part("Ako znie záver?", Answer.Choice(order.map { concl[it] }, order.indexOf(0), "Rozhoduje prvok s parametrom po GEM: ${paramConclusion(kind, c)}",
                 wrong = mapOf(order.indexOf(1) to paramWrongFlip(kind, c), order.indexOf(2) to paramWrongAll(kind, c))),
                 hint = m("Pri hodnote z predošlej časti je rozhodujúci prvok nula, pri všetkých ostatných §a§ nie; podľa toho rozhodni o oboch prípadoch."), aim = 3) },
         ),

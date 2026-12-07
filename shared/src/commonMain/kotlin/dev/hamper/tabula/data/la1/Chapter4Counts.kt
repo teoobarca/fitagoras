@@ -531,8 +531,8 @@ internal fun k4DimenzieExercise(c: DimenzieCase): Exercise {
             DimenziePostup.solve {
                 least("Zameranie každej variety cez body obsahuje rozdiely bodov, lebo za posunutie možno vziať ktorýkoľvek bod (Věta 4.18). Rozdiely sú LN, preto je dimenzia aspoň §2§.", "${pts[1].tex()}-${pts[0].tex()}=${dirs[0].tex()},\\quad ${pts[2].tex()}-${pts[0].tex()}=${dirs[1].tex()}")
                 which("Možné sú dimenzie §2§, §3§ a §4§, lebo zameranie §\\langle${dirs[0].tex()},${dirs[1].tex()}\\rangle§ sa dá doplniť LN vektormi až po §\\mathbb{R}^4§.", "\\dim W\\in\\{2,3,4\\}")
-                examples("Príklady pre každú dimenziu; nadrovina má jednu rovnicu s nenulovou ľavou stranou, lebo jej matica má hodnosť §1§ (Věta 4.26).",
-                    "\\dim 2:\\ ${pts[0].tex()}+\\langle${dirs[0].tex()},${dirs[1].tex()}\\rangle",
+                examples("Príklady pre každú dimenziu. Rovnice majú za ľavé strany LN riešenia sústavy s rozdielmi v riadkoch, preto dve rovnice dávajú dimenziu §2§ a jedna §3§ (Věta 4.26).",
+                    "\\dim 2:\\ ${pts[0].tex()}+\\langle${dirs[0].tex()},${dirs[1].tex()}\\rangle,\\ \\text{rovnice } " + planeExample(pts, dirs).joinToString(",\\ ") { e -> equationTex(e.dropLast(1), e.last(), listOf("x_1", "x_2", "x_3", "x_4")) },
                     "\\dim 3:\\ ${pts[0].tex()}+\\langle${dirs[0].tex()},${dirs[1].tex()},${extra.tex()}\\rangle,\\ \\text{napr. aj } ${equationTex(normal, cc, listOf("x_1", "x_2", "x_3", "x_4"))}",
                     "\\dim 4:\\ \\mathbb{R}^4")
             }

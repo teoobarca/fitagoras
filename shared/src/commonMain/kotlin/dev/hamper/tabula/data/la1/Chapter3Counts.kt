@@ -93,7 +93,7 @@ internal fun k3CountExercise(c: CountCase): Exercise {
             solution = {
                 val (def, which, count) = K3CountRankPostup
                 K3CountRankPostup.solve {
-                    def("Hodnosť je dimenzia obalu riadkov (Definice 3.1); matica §(c)§ má jediný riadok §(c)§.")
+                    def("Hodnosť je dimenzia obalu riadkov, chápaných transpozíciou ako vektory z §T^n§ (Definice 3.1). Matica §(c)§ má jediný riadok §(c)§.")
                     which("Pre §c\\neq 0§ je §\\langle(c)\\rangle=\\mathbb{Z}_{$p}^1§ dimenzie §1§, pre §c=0§ je to §\\{\\theta\\}§ dimenzie §0§.")
                     count("Hodnosť §1§ majú teda všetky nenulové čísla zo §\\mathbb{Z}_{$p}§.", "$p-1=${ans[0]}")
                 }

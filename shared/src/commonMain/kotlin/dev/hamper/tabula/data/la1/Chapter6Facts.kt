@@ -349,7 +349,7 @@ internal fun k6OtazkyExercise(c: OtazkaCase): Exercise = when (c.kind) {
                     m("Musí: vlastný vektor §\\mathbf{x}§ matice §\\mathbf{A}§ k §\\lambda§ spĺňa §($q)\\mathbf{x}=($ql)\\mathbf{x}§."),
                     wrong = mapOf(1 to m("Komplexná matica má vždy vlastné číslo (Věta 6.22). Jeho vlastný vektor poslúži aj pre §$q§."))),
                     hint = m("Má §\\mathbf{A}\\in\\mathbb{C}^{n,n}§ vždy vlastné číslo? Čo urobí §$q§ s jeho vlastným vektorom?"), aim = 0) },
-                { _ -> Part("Na papier: zdôvodnenie s konkrétnym §\\alpha§.".replace('§', '$'), paperOf(musiSolution(c), musiRubric(), m("Zdôvodnenie musí ukázať §\\alpha§ a nenulový §\\mathbf{x}§: vlastné číslo §\\lambda§ matice §\\mathbf{A}§ existuje a §\\alpha=$ql§.")),
+                { _ -> Part("Na papier: zdôvodnenie s konkrétnym §\\alpha§.".replace('§', '$'), paperOf(musiSolution(c), musiRubric(), m("Zdôvodnenie musí ukázať §\\alpha§ a nenulový §\\mathbf{x}§. Stačí vlastné číslo §\\lambda§ matice §\\mathbf{A}§ s §\\alpha=$ql§, alebo rovno vlastné číslo matice §$q§ (Věta 6.22).")),
                     hint = m("Vezmi vlastné číslo §\\lambda§ matice §\\mathbf{A}§ a jeho vlastný vektor."), aim = 2) },
             ),
             postup = MusiExistovatPostup,
