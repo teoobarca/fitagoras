@@ -171,6 +171,11 @@ measured). When the options sit in the footer (a choice), the question above the
 `Modifier.firstAnswer()`; `./gradlew :app:snapFold` renders every question step and every generator (several seeds,
 as a first encounter) and fails on an answer below the fold.
 
+A phone's real height is shorter (Safari on an iPhone 13 shows 390 × 664 px, an Android phone 360 × 740 dp less its
+bars): there a long exam task gives way, it scrolls inside its card, and the question, the field being answered,
+"Neviem" (or "Pomoc" that holds it) and "Skontrolovať" stay in sight for every part, reached as a student reaches it.
+`./gradlew :app:snap -Psnap.test=PhoneHeight*` checks that at 390 × 664, 360 × 740 and 360 × 640.
+
 ## Postup and solutions (exercises and worked examples)
 
 A student learns the method, not the numbers. Every generator and every worked example follows a **Postup**

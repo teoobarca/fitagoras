@@ -20,7 +20,8 @@ included.
   `ExplanationsTest`, `GemWalkTest`, `ConstructTemplatesTest`; how math and solutions are written: `MathStyleTest`;
   terminology: `TerminologyTest`; statements and reading: `WordingTest`, `ReadingTest`; coverage: `CoverageTest`; the
   layout on a phone (Android, below): every formula fits its card at 320 dp and 200 % (`OverflowScan`), the first answer
-  is on the first screen at 411 dp (`snapFold`), no button label is cut at 360 dp and 200 % (`ButtonLabelTest`).
+  is on the first screen at 411 dp (`snapFold`), at a real phone's height every part keeps its question, first field,
+  "Neviem" and check button in sight (`PhoneHeight*`), no button label is cut at 360 dp and 200 % (`ButtonLabelTest`).
 - **Do not add a test for each fix.** A new class of bug: extend the broad check that should have caught it (more
   content in its corpus, one more rule in its scan) so it finds every instance in both courses; a new broad check only
   when none fits.
@@ -37,9 +38,9 @@ included.
 |---|---|---|
 | During work | only the test classes you touched or whose area you changed; screenshots of the changed routes | `./gradlew :shared:jvmTest --tests '*.PapersTest'` (repeat `--tests` for more classes; one method: `--tests '*.PapersTest.pointsAddUpPartByPart'`). An Android-only class: `./gradlew :app:testDebugUnitTest --tests '*.GemStageLayoutTest'`. Screens: `./gradlew :app:snap -Psnap.route=priklad:2 -Psnap.out=/tmp/x` |
 | Once before handing over | the whole JVM suite and the Android compile | `./gradlew :shared:jvmTest :app:assembleDebug` |
-| Before a release, or when you change their area | Robolectric, screenshot checks, button labels | `./gradlew :app:testDebugUnitTest`, `:app:snapGolden`, `:app:snapFold`, `:app:snap -Psnap.test=OverflowScan*`, `:app:snap -Psnap.test=ButtonLabelTest`; the LLM checks (below) |
+| Before a release, or when you change their area | Robolectric, screenshot checks, button labels | `./gradlew :app:testDebugUnitTest`, `:app:snapGolden`, `:app:snapFold`, `:app:snap -Psnap.test=PhoneHeight*`, `:app:snap -Psnap.test=OverflowScan*`, `:app:snap -Psnap.test=ButtonLabelTest`; the LLM checks (below) |
 
-"Their area": `snapFold` after a change to a question screen or what pushes its answers down; `OverflowScan` after a
+"Their area": `snapFold` and `PhoneHeight*` after a change to a question screen or what pushes its answers down; `OverflowScan` after a
 change to the typesetter or to statements, cards and display formulas; `ButtonLabelTest` after a change to a button or
 its label; `snapGolden` after a change to the shared look (theme, cards, fonts); the Robolectric class of a component
 (`GemStageLayoutTest`, `TableStageLayoutTest`, `AnswerFlowTest`, `PartInViewTest`, `MarkupInLabelsTest`) after a change
