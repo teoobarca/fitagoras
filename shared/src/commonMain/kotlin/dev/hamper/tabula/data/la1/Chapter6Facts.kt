@@ -15,37 +15,7 @@ import kotlin.random.Random
  * (4. 1. 2024 Dirichlet 4E).
  */
 
-internal val k6pInvolucia = Proof(
-    "la1-k6-p-involucia",
-    "Ak §\\mathbf{A}^2=\\mathbf{E}§, sú vlastné čísla §\\pm 1§",
-    "Skúška 31. 1. 2024 (variant Frobenius), príklad 4E",
-    wording(
-        listOf(),
-        listOf(p("""Dokažte, že je-li §\mathbf{A}^2 = \mathbf{E}§, potom platí §\sigma(\mathbf{A}) \subseteq \{-1, 1\}§.""")),
-        core = """\mathbf{A}^2=\mathbf{E}\ \Rightarrow\ \sigma(\mathbf{A})\subseteq\{-1,1\}""",
-    ),
-    null,
-    m("""Myšlienka: na vlastný vektor zapôsob §\mathbf{A}^2§ dvoma spôsobmi. Nech §\mathbf{A}\in\mathbb{C}^{n,n}§ a §\mathbf{A}^2=\mathbf{E}§."""),
-    listOf(
-        r("Ako začneš?", 2,
-            c("""Nech §\lambda\in\{-1,1\}§.""", """To je záver. Treba začať ľubovoľným vlastným číslom a ukázať, že je §\pm 1§."""),
-            c("""Nech §\lambda\in\sigma(\mathbf{A})§ a §\mathbf{x}§ je ľubovoľný vektor s §\mathbf{A}\mathbf{x}=\lambda\mathbf{x}§.""", """Rovnosť spĺňa aj §\mathbf{x}=\theta§ pre každé §\lambda§; v závere sa nenulovosť §\mathbf{x}§ použije."""),
-            c("""Nech §\lambda\in\sigma(\mathbf{A})§. Podľa definície existuje nenulový §\mathbf{x}\in\mathbb{C}^n§ s §\mathbf{A}\mathbf{x}=\lambda\mathbf{x}§ (Definice 6.3).""")),
-        r("Spočítaj §\\mathbf{A}^2\\mathbf{x}§.", 0,
-            c("""§\mathbf{A}^2\mathbf{x}=\mathbf{A}(\mathbf{A}\mathbf{x})=\mathbf{A}(\lambda\mathbf{x})=\lambda\mathbf{A}\mathbf{x}=\lambda^2\mathbf{x}§, a zároveň §\mathbf{A}^2\mathbf{x}=\mathbf{E}\mathbf{x}=\mathbf{x}§."""),
-            c("""§\mathbf{A}^2\mathbf{x}=2\lambda\mathbf{x}§""", """§\mathbf{A}^2§ je súčin §\mathbf{A}\mathbf{A}§, nie §2\mathbf{A}§: §\mathbf{A}(\lambda\mathbf{x})=\lambda\mathbf{A}\mathbf{x}=\lambda^2\mathbf{x}§."""),
-            c("""§\mathbf{A}^2\mathbf{x}=\lambda\mathbf{x}§""", """§\mathbf{A}§ pôsobí dvakrát, každé pôsobenie dá činiteľ §\lambda§.""")),
-        r("Záver.", 1,
-            c("""§\lambda^2=1§, preto §\lambda=1§.""", """Rovnica §\lambda^2=1§ má dva korene: §1§ aj §-1§."""),
-            c("""§\lambda^2\mathbf{x}=\mathbf{x}§, teda §(\lambda^2-1)\mathbf{x}=\theta§. Keďže §\mathbf{x}\neq\theta§, je §\lambda^2-1=0§, teda §\lambda\in\{-1,1\}§."""),
-            c("""§(\lambda^2-1)\mathbf{x}=\theta§, preto §\mathbf{x}=\theta§.""", """§\mathbf{x}§ je nenulový z definície. Nulový musí byť skalár §\lambda^2-1§.""")),
-    ),
-    m("""Každé vlastné číslo §\mathbf{A}§ je §1§ alebo §-1§, teda §\sigma(\mathbf{A})\subseteq\{-1,1\}§."""),
-    listOf("Vlastné číslo s nenulovým vlastným vektorom (Definice 6.3)", "§\\mathbf{A}^2\\mathbf{x}=\\lambda^2\\mathbf{x}§ a §\\mathbf{A}^2\\mathbf{x}=\\mathbf{x}§", "Z §\\mathbf{x}\\neq\\theta§ plynie §\\lambda^2=1§, teda §\\lambda=\\pm 1§"),
-    goals = listOf("""Vlastný vektor""", """Dva výpočty §\mathbf{A}^2\mathbf{x}§""", """Záver"""),
-    minutes = 5,
-    warn = m("""Opačne to neplatí: §\begin{pmatrix}1&1\\0&1\end{pmatrix}§ má §\sigma=\{1\}§, ale jej druhá mocnina je §\begin{pmatrix}1&2\\0&1\end{pmatrix}\neq\mathbf{E}§."""),
-)
+// The proof that A² = E gives σ(A) ⊆ {−1, 1} (31. 1. 2024 4E) is k6pInvolucia in Chapter6DiagTheory.kt.
 
 internal val k6pDetSucin = Proof(
     "la1-k6-p-det-sucin",
@@ -78,7 +48,7 @@ internal val k6pDetSucin = Proof(
     minutes = 6,
 )
 
-internal val K6FactProofs = listOf(k6pInvolucia, k6pDetSucin)
+internal val K6FactProofs = listOf(k6pDetSucin)
 
 /* ---- the questions ---------------------------------------------------------------------------------------------- */
 
