@@ -128,7 +128,11 @@ fun VectorsInput(st: VectorsState, enabled: Boolean, firstAnswer: Modifier = Mod
         // with one-tap vectors the line is short: the chips are the first answer and stay on the first screen (snapFold)
         if (a.quick.isNotEmpty()) Rich("Ťukni na vektory, iné napíš na klávesnici." + (if (a.open) "" else " Spolu ${a.count.last}."), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
         else Rich("Zložky vektora píš na klávesnici a ťukni na Pridať." +
-            (if (a.group > 1) " Jeden podpriestor tvoria ${a.group} vektory za sebou." else " Zápis opravíš ťuknutím naň.") +
+            (when {
+                a.group == 1 -> " Zápis opravíš ťuknutím naň."
+                a.entry == "maticu" -> " Jednu maticu tvoria ${a.group} riadky za sebou."
+                else -> " Jeden podpriestor tvoria ${a.group} vektory za sebou."
+            }) +
             (if (a.open) " Keď máš všetko, skontroluj." else " Spolu ${a.count.last}."), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
         st.entries.forEachIndexed { i, e ->
             val res = st.result

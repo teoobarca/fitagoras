@@ -436,29 +436,42 @@ private fun fakeSarrus(f: Field, a: Mat): Frac {
     return s
 }
 
-private fun Random.detMatrix(f: Field, n: Int): Mat {
-    val lo = if (f is Field.Zp) 0 else -3; val hi = if (f is Field.Zp) f.p - 1 else 4
-    val rows = MutableList(n) { MutableList(n) { if (nextInt(5) == 0) 0 else pick(lo, hi) } }
-    if (nextInt(5) == 0) { // a singular one: a row is a combination of two others
-        val (a, b, c) = (0 until n).shuffled(this).take(3)
-        val x = nonzero(-1, 2); val y = pick(-1, 1)
-        rows[c] = MutableList(n) { j -> x * rows[a][j] + y * rows[b][j] }
+/**
+ * The only paper that asks for a determinant by elimination (27. 1. 2025, variant Möbius) has an integer 4×4 matrix
+ * over C with entries −4..2; so does this, singular one time in five (part B asks whether it is regular).
+ */
+private fun Random.detMatrix(): Mat {
+    while (true) {
+        val rows = MutableList(4) { MutableList(4) { if (nextInt(5) == 0) 0 else pick(-4, 2) } }
+        if (nextInt(5) == 0) { // a singular one: a row is a combination of two others
+            val (a, b, c) = (0 until 4).shuffled(this).take(3)
+            val x = nonzero(-1, 2); val y = pick(-1, 1)
+            rows[c] = MutableList(4) { j -> x * rows[a][j] + y * rows[b][j] }
+        }
+        if (rows.flatten().all { it in -4..2 }) return Field.R.mat(rows)
     }
-    return f.mat(rows)
+}
+
+/** The walk when [a] makes a fair task: no zero or repeated row, at least two steps, small numbers on the way. */
+internal fun detDrawn(a: Mat): DetWalk? {
+    if (a.rows.any { row -> row.all { it.isZero } } || a.rows.toSet().size < a.n) return null
+    val w = Field.R.detWalk(a)
+    if (w.steps.size < 2 || w.scales.size > 2) return null
+    if (!w.det.isInt || kotlin.math.abs(w.det.num) > 120 || w.steps.any { s -> s.after.rows.flatten().any { !it.isInt || kotlin.math.abs(it.num) > 60 } }) return null
+    return w
 }
 
 fun k5DetExercise(r: Random): Exercise {
-    while (true) {
-        val f: Field = listOf(Field.R, Field.R, Field.Zp(5), Field.Zp(7), Field.Zp(3)).random(r)
-        val n = if (f is Field.Zp && f.p == 3) 4 else r.pick(3, 4)
-        val a = r.detMatrix(f, n)
-        if (a.rows.any { row -> row.all { it.isZero } } || a.rows.toSet().size < n) continue
-        val w = f.detWalk(a)
-        if (w.steps.size < 2) continue
-        if (f is Field.R && (w.det.isInt.not() || kotlin.math.abs(w.det.num) > 120 || w.steps.any { s -> s.after.rows.flatten().any { !it.isInt || kotlin.math.abs(it.num) > 60 } })) continue
-        if (w.scales.size > 2) continue
-        val p = (f as? Field.Zp)?.p
-        val dom = matSpace(f, n, n)
+    while (true) return k5DetExercise(detDrawn(r.detMatrix()) ?: continue)
+}
+
+internal fun k5DetExercise(w: DetWalk): Exercise {
+    run {
+        val f = w.f
+        val a = w.start
+        val n = a.n
+        val p: Int? = null
+        val dom = "\\mathbb{C}^{$n,$n}"
         val det = w.det
         val text = "Spočítejte determinant matice \$\\mathbf{A}=${a.tex()}\\in $dom$. Je matice \$\\mathbf{A}$ regulární?"
         val sar = if (n == 4) fakeSarrus(f, a) else null
@@ -498,67 +511,77 @@ val PravidlaPostup = postup(
 /** One task: the expression, its value, and the usual wrong values. */
 private class Rule(val expr: String, val value: Frac, val mistakes: List<Pair<Frac, String>>, val split: String, val splitSay: String)
 
-fun k5PravidlaExercise(r: Random): Exercise = k5PravidlaExercise(r, exam = false)
+fun k5PravidlaExercise(r: Random): Exercise = k5PravidlaExercise(r.pravidlaCase(exam = false))
 
 /**
- * [exam]: only what the exams' problem D asks (skúšky 6. 1. 2025, 14. 1. 2026, 2. 2. 2026): over Z_p, a multiple of
- * A^{-1}, A^T A or A^T. The draws are the same as without it, a draw outside that is skipped.
+ * One task of the rule type: the field (p, or null for R), the size, det A, the multiple α and which expression:
+ * 0 αA^{-1}, 1 αA^T A, 2 αA^T, 3 αA^3 (α = 1 is the papers' plain Y^3).
  */
-private fun k5PravidlaExercise(r: Random, exam: Boolean): Exercise {
+internal data class PravidlaCase(val p: Int?, val n: Int, val d: Int, val al: Int, val kind: Int)
+
+/**
+ * Only what the papers asked (skúšky 17. a 22. 1. 2024, 6., 15. a 27. 1. 2025, 14. 1. a 2. 2. 2026): Z_5^{2,2},
+ * Z_7^{2,2} or Z_7^{4,4}, and R^{3,3} or R^{4,4} where det A came out of part A (it was 6, −3 and −2 there);
+ * a multiple of A^{-1}, A^T A, A^T or A^3. [exam]: only the Z_p ones without a power, as the generated paper's
+ * problem D (skúšky 6. 1. 2025, 14. 1. 2026, 2. 2. 2026).
+ */
+internal fun Random.pravidlaCase(exam: Boolean): PravidlaCase {
     while (true) {
-        val f: Field = listOf(Field.Zp(5), Field.Zp(7), Field.Zp(3), Field.R).random(r)
-        val n = r.pick(2, 4)
-        val p = (f as? Field.Zp)?.p
-        val d = if (f is Field.Zp) r.pick(1, f.p - 1).q() else r.nonzero(-3, 3).q()
-        val al = if (f is Field.Zp) r.pick(2, f.p - 1).q() else r.pick(2, 3).q()
-        if (f is Field.Zp && f.p == 3 && al == 2.q() && n == 2) continue
-        fun pw(x: Frac, e: Int) = (1..e).fold(Frac.ONE) { acc, _ -> f.mul(acc, x) }
-        val aN = pw(al, n)
-        val kind = r.nextInt(5)
-        val e = if (f is Field.Zp) r.pick(1, f.p - 1).q() else r.nonzero(-3, 3).q()
-        val k = r.pick(2, 3)
-        val alT = al.tex(true)
-        val rule = when (kind) {
-            0 -> Rule("\\det($alT\\mathbf{A}^{-1})", f.mul(aN, f.inv(d)), listOf(f.mul(al, f.inv(d)) to "§\\alpha\\mathbf{A}^{-1}§ má vynásobené všetky §$n§ riadky, preto §$alT^{$n}§, nie §$alT§.", f.mul(aN, d) to "§\\det\\mathbf{A}^{-1}=(\\det\\mathbf{A})^{-1}§ (Důsledek 5.27), nie §\\det\\mathbf{A}§."),
-                "\\det($alT\\mathbf{A}^{-1})=$alT^{$n}\\det\\mathbf{A}^{-1}=$alT^{$n}(\\det\\mathbf{A})^{-1}", "Výraz rozložím, lebo inverzná matica má prevrátený determinant (Důsledek 5.27). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
-            1 -> Rule("\\det($alT\\mathbf{A}^T\\mathbf{A})", f.mul(aN, f.mul(d, d)), listOf(f.mul(al, f.mul(d, d)) to "Násobok §$alT§ sa vytkne z každého z §$n§ riadkov: §$alT^{$n}§, nie §$alT§.", f.mul(aN, d) to "§\\det(\\mathbf{A}^T\\mathbf{A})=\\det\\mathbf{A}^T\\det\\mathbf{A}=(\\det\\mathbf{A})^2§ (Věta 5.25 a 5.28)."),
-                "\\det($alT\\mathbf{A}^T\\mathbf{A})=$alT^{$n}\\det\\mathbf{A}^T\\det\\mathbf{A}=$alT^{$n}(\\det\\mathbf{A})^2", "Výraz rozložím, lebo determinant súčinu je súčin determinantov (Věta 5.25). Transpozícia determinant nemení, preto §\\det\\mathbf{A}^T=\\det\\mathbf{A}§ (Věta 5.28). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
-            2 -> Rule("\\det($alT\\mathbf{A}^T)", f.mul(aN, d), listOf(f.mul(al, d) to "Násobok §$alT§ sa vytkne z každého z §$n§ riadkov: §$alT^{$n}§, nie §$alT§.", f.mul(aN, f.inv(d)) to "Transpozícia determinant nemení (Věta 5.28), nič sa neinvertuje."),
-                "\\det($alT\\mathbf{A}^T)=$alT^{$n}\\det\\mathbf{A}^T=$alT^{$n}\\det\\mathbf{A}", "Výraz rozložím, lebo transpozícia determinant nemení (Věta 5.28). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
-            3 -> Rule("\\det($alT\\mathbf{A}^{$k})", f.mul(aN, pw(d, k)), listOf(f.mul(al, pw(d, k)) to "Násobok §$alT§ sa vytkne z každého z §$n§ riadkov: §$alT^{$n}§, nie §$alT§.", f.mul(aN, f.mul(k.q(), d)) to "§\\det\\mathbf{A}^{$k}=(\\det\\mathbf{A})^{$k}§, nie §$k\\det\\mathbf{A}§ (Věta 5.25)."),
-                "\\det($alT\\mathbf{A}^{$k})=$alT^{$n}(\\det\\mathbf{A})^{$k}", "Mocnina je súčin, preto je jej determinant mocnina determinantu (Věta 5.25). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
-            else -> Rule("\\det(\\mathbf{A}^{$k}\\mathbf{B}^{-1})", f.mul(pw(d, k), f.inv(e)), listOf(f.mul(pw(d, k), e) to "§\\det\\mathbf{B}^{-1}=(\\det\\mathbf{B})^{-1}§ (Důsledek 5.27), nie §\\det\\mathbf{B}§.", pw(d, k) to "Chýba činiteľ §\\det\\mathbf{B}^{-1}§: determinant súčinu je súčin všetkých determinantov (Věta 5.25)."),
-                "\\det(\\mathbf{A}^{$k}\\mathbf{B}^{-1})=(\\det\\mathbf{A})^{$k}(\\det\\mathbf{B})^{-1}", "Výraz rozložím, lebo determinant súčinu je súčin determinantov (Věta 5.25). Inverzná matica má prevrátený determinant, preto §\\det\\mathbf{B}^{-1}=(\\det\\mathbf{B})^{-1}§ (Důsledek 5.27).")
-        }
-        if (kind == 4 && e.isZero) continue
-        if (exam && (f !is Field.Zp || kind > 2)) continue
-        // a mistake that lands on the right number would pass unnoticed (α^n = α, d = d⁻¹ in a small field)
-        if (rule.mistakes.any { (v, _) -> f.norm(v) == f.norm(rule.value) }) continue
-        if (f is Field.R && (!rule.value.isInt && rule.value.den > 9)) continue
-        val dom = matSpace(f, n, n)
-        val given = if (kind == 4) "Mějme \$\\mathbf{A},\\mathbf{B}\\in $dom$ takové, že \$\\det\\mathbf{A}=${d.tex(true)}$ a \$\\det\\mathbf{B}=${e.tex(true)}$." else "Mějme \$\\mathbf{A}\\in $dom$ splňující \$\\det\\mathbf{A}=${d.tex(true)}$."
-        val text = "$given Spočítejte, čemu je rovno \$${rule.expr}$."
-        val value = rule.value
-        val inv = if (kind == 0) d else if (kind == 4) e else null
-        return Exercise(
-            "la1-k5-pravidla", "Determinant súčinu, inverzie a násobku", "Šablóna zo skúšok 6. 1. 2025, 14. 1. 2026 a 2. 2. 2026 (príklad D) a otázky za Důsledkom 5.27, nové čísla",
-            text,
-            parts = listOf({ _ -> Part("\$${rule.expr}=$", Answer.Numbers(listOf(rule.expr), p, listOf(value), "\$${rule.expr}=${value.tex(true)}$", fractions = p == null, diagnose = diagnosis(f, listOf(value), rule.mistakes.map { (v, s) -> listOf(v) to s }) {
-                "Rozlož výraz na determinanty, vytkni §$alT^{$n}§ tam, kde je násobok matice" + (if (p != null) ", a počítaj modulo §$p§." else ".")
-            }), hint = "Determinant súčinu je súčin determinantov; §\\det(\\alpha\\mathbf{A})=\\alpha^n\\det\\mathbf{A}§.".replace('§', '$')) }),
-            postup = PravidlaPostup,
-            solution = {
-                val (split, factor, compute) = PravidlaPostup
-                PravidlaPostup.solve {
-                    split(rule.splitSay, rule.split)
-                    if (kind != 4) factor("Matica je §$n\\times $n§ a násobok §$alT§ sa vytkne z každého riadku, preto §$alT^{$n}=${aN.tex(true)}§" + (if (p != null) " v §\\mathbb{Z}_{$p}§." else "."), "$alT^{$n}=${aN.tex(true)}")
-                    val invSay = inv?.let { x -> if (f is Field.Zp) " Inverzný prvok k §${x.tex(true)}§ je §${f.inv(x).tex(true)}§, lebo §${x.tex(true)}\\cdot ${f.inv(x).tex(true)}\\equiv 1\\pmod{$p}§." else "" } ?: ""
-                    compute("Dosadím a dopočítam" + (if (p != null) " modulo §$p§." else ".") + invSay, "${rule.expr}=${value.tex(true)}")
-                }
-            },
-            hint = "Determinant súčinu je súčin determinantov; inverzia dá prevrátenú hodnotu; transpozícia nič nemení; §\\alpha\\mathbf{A}§ dá §\\alpha^n§.".replace('§', '$'),
-        )
+        val p = listOf(5, 7, 7, null).random(this)
+        val n = when (p) { 5 -> 2; 7 -> listOf(2, 4).random(this); else -> pick(3, 4) }
+        val kind = nextInt(4)
+        if (exam && (p == null || kind == 3)) continue
+        val d = if (p != null) pick(1, p - 1) else listOf(-3, -2, -1, 1, 2, 3, 6).random(this)
+        val al = if (kind == 3 && nextInt(3) == 0) 1 else if (p != null) pick(2, p - 1) else pick(2, 4)
+        return PravidlaCase(p, n, d, al, kind)
     }
+}
+
+internal fun k5PravidlaExercise(c: PravidlaCase): Exercise {
+    val f: Field = c.p?.let { Field.Zp(it) } ?: Field.R
+    val (p, n, kind) = Triple(c.p, c.n, c.kind)
+    val d = f.norm(c.d.q()); val al = f.norm(c.al.q())
+    fun pw(x: Frac, e: Int) = (1..e).fold(Frac.ONE) { acc, _ -> f.mul(acc, x) }
+    val aN = pw(al, n)
+    val k = 3
+    val alT = al.tex(true)
+    val plain = c.al == 1
+    val rule = when (kind) {
+        0 -> Rule("\\det($alT\\mathbf{A}^{-1})", f.mul(aN, f.inv(d)), listOf(f.mul(al, f.inv(d)) to "§\\alpha\\mathbf{A}^{-1}§ má vynásobené všetky §$n§ riadky, preto §$alT^{$n}§, nie §$alT§.", f.mul(aN, d) to "§\\det\\mathbf{A}^{-1}=(\\det\\mathbf{A})^{-1}§ (Důsledek 5.27), nie §\\det\\mathbf{A}§."),
+            "\\det($alT\\mathbf{A}^{-1})=$alT^{$n}\\det\\mathbf{A}^{-1}=$alT^{$n}(\\det\\mathbf{A})^{-1}", "Výraz rozložím, lebo inverzná matica má prevrátený determinant (Důsledek 5.27). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
+        1 -> Rule("\\det($alT\\mathbf{A}^T\\mathbf{A})", f.mul(aN, f.mul(d, d)), listOf(f.mul(al, f.mul(d, d)) to "Násobok §$alT§ sa vytkne z každého z §$n§ riadkov: §$alT^{$n}§, nie §$alT§.", f.mul(aN, d) to "§\\det(\\mathbf{A}^T\\mathbf{A})=\\det\\mathbf{A}^T\\det\\mathbf{A}=(\\det\\mathbf{A})^2§ (Věta 5.25 a 5.28)."),
+            "\\det($alT\\mathbf{A}^T\\mathbf{A})=$alT^{$n}\\det\\mathbf{A}^T\\det\\mathbf{A}=$alT^{$n}(\\det\\mathbf{A})^2", "Výraz rozložím, lebo determinant súčinu je súčin determinantov (Věta 5.25). Transpozícia determinant nemení, preto §\\det\\mathbf{A}^T=\\det\\mathbf{A}§ (Věta 5.28). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
+        2 -> Rule("\\det($alT\\mathbf{A}^T)", f.mul(aN, d), listOf(f.mul(al, d) to "Násobok §$alT§ sa vytkne z každého z §$n§ riadkov: §$alT^{$n}§, nie §$alT§.", f.mul(aN, f.inv(d)) to "Transpozícia determinant nemení (Věta 5.28), nič sa neinvertuje."),
+            "\\det($alT\\mathbf{A}^T)=$alT^{$n}\\det\\mathbf{A}^T=$alT^{$n}\\det\\mathbf{A}", "Výraz rozložím, lebo transpozícia determinant nemení (Věta 5.28). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
+        else -> if (plain) Rule("\\det(\\mathbf{A}^{$k})", pw(d, k), listOf(f.mul(k.q(), d) to "§\\det\\mathbf{A}^{$k}=(\\det\\mathbf{A})^{$k}§, nie §$k\\det\\mathbf{A}§ (Věta 5.25)."),
+            "\\det(\\mathbf{A}^{$k})=(\\det\\mathbf{A})^{$k}", "Mocnina je súčin, preto je jej determinant mocnina determinantu (Věta 5.25).")
+        else Rule("\\det($alT\\mathbf{A}^{$k})", f.mul(aN, pw(d, k)), listOf(f.mul(al, pw(d, k)) to "Násobok §$alT§ sa vytkne z každého z §$n§ riadkov: §$alT^{$n}§, nie §$alT§.", f.mul(aN, f.mul(k.q(), d)) to "§\\det\\mathbf{A}^{$k}=(\\det\\mathbf{A})^{$k}§, nie §$k\\det\\mathbf{A}§ (Věta 5.25)."),
+            "\\det($alT\\mathbf{A}^{$k})=$alT^{$n}(\\det\\mathbf{A})^{$k}", "Mocnina je súčin, preto je jej determinant mocnina determinantu (Věta 5.25). Násobok sa vytkne z každého riadku, preto vznikne mocnina (Věta 5.19, bod 2).")
+    }
+    // a mistake that lands on the right number (α^n = α or d = d⁻¹ in a small field) cannot be told apart: no message for it
+    val mistakes = rule.mistakes.filter { (v, _) -> f.norm(v) != f.norm(rule.value) }
+    val dom = matSpace(f, n, n)
+    val text = "Mějme \$\\mathbf{A}\\in $dom$ splňující \$\\det\\mathbf{A}=${d.tex(true)}$. Spočítejte, čemu je rovno \$${rule.expr}$."
+    val value = rule.value
+    val inv = if (kind == 0) d else null
+    return Exercise(
+        "la1-k5-pravidla", "Determinant súčinu, inverzie a násobku", "Šablóna zo skúšok 17. a 22. 1. 2024, 6., 15. a 27. 1. 2025, 14. 1. a 2. 2. 2026, nové čísla",
+        text,
+        parts = listOf({ _ -> Part("\$${rule.expr}=$", Answer.Numbers(listOf(rule.expr), p, listOf(value), "\$${rule.expr}=${value.tex(true)}$", fractions = p == null, diagnose = diagnosis(f, listOf(value), mistakes.map { (v, s) -> listOf(v) to s }) {
+            (if (plain) "Rozlož výraz na determinanty" else "Rozlož výraz na determinanty, vytkni §$alT^{$n}§ tam, kde je násobok matice") + (if (p != null) ", a počítaj modulo §$p§." else ".")
+        }), hint = "Determinant súčinu je súčin determinantov; §\\det(\\alpha\\mathbf{A})=\\alpha^n\\det\\mathbf{A}§.".replace('§', '$')) }),
+        postup = PravidlaPostup,
+        solution = {
+            val (split, factor, compute) = PravidlaPostup
+            PravidlaPostup.solve {
+                split(rule.splitSay, rule.split)
+                if (!plain) factor("Matica je §$n\\times $n§ a násobok §$alT§ sa vytkne z každého riadku, preto §$alT^{$n}=${aN.tex(true)}§" + (if (p != null) " v §\\mathbb{Z}_{$p}§." else "."), "$alT^{$n}=${aN.tex(true)}")
+                val invSay = inv?.let { x -> if (f is Field.Zp) " Inverzný prvok k §${x.tex(true)}§ je §${f.inv(x).tex(true)}§, lebo §${x.tex(true)}\\cdot ${f.inv(x).tex(true)}\\equiv 1\\pmod{$p}§." else "" } ?: ""
+                compute("Dosadím a dopočítam" + (if (p != null) " modulo §$p§." else ".") + invSay, "${rule.expr}=${value.tex(true)}")
+            }
+        },
+        hint = "Determinant súčinu je súčin determinantov; inverzia dá prevrátenú hodnotu; transpozícia nič nemení; §\\alpha\\mathbf{A}§ dá §\\alpha^n§.".replace('§', '$'),
+    )
 }
 
 /* ---- 5. a 3×3 determinant with a parameter (skúšky 22. 1. 2024 a 15. 1. 2025, príklad A a B) -------------------- */
@@ -575,57 +598,152 @@ private fun pTex(x: Poly) = x.tex().let { t -> if (t.drop(1).any { it == '+' || 
 private val SarrusPlus = listOf(listOf(0 to 0, 1 to 1, 2 to 2), listOf(0 to 1, 1 to 2, 2 to 0), listOf(0 to 2, 1 to 0, 2 to 1))
 private val SarrusMinus = listOf(listOf(0 to 0, 1 to 2, 2 to 1), listOf(0 to 1, 1 to 0, 2 to 2), listOf(0 to 2, 1 to 1, 2 to 0))
 
-fun k5ParameterExercise(r: Random): Exercise {
+val Parameter4Postup = postup(
+    "Rozvoj podľa stĺpca" to "V stĺpci s dvoma nulami ostanú len dva sčítance §(-1)^{i+k}a_{ik}\\det\\mathbf{A}(i,k)§ (Věta 5.34).",
+    "Sarrusovo pravidlo" to "Oba menšie determinanty sú §3\\times 3§: tri súčiny s plusom, tri s mínusom.",
+    "Roznásob a sčítaj" to "Súčiny roznásob ako mnohočleny v §a§ a sčítaj podľa mocnín §a§.",
+    "Regularita" to "Matica je regulárna práve vtedy, keď §\\det\\mathbf{A}\\neq 0§: vylúč korene mnohočlena (Věta 5.24).",
+)
+
+/** A matrix with the parameter a; [col] (0-based) is the column with two zeros a 4×4 one is expanded along. */
+internal class DetParamCase(val m: List<List<Poly>>, val col: Int? = null)
+
+/** The determinant of a matrix of polynomials, by expansion along the first row (the check, not the shown way). */
+internal fun polyDet(m: List<List<Poly>>): Poly =
+    if (m.size == 1) m[0][0]
+    else m[0].indices.fold(Poly.of(0)) { acc, j ->
+        val t = m[0][j] * polyDet(m.drop(1).map { row -> row.filterIndexed { c, _ -> c != j } })
+        if (j % 2 == 0) acc + t else acc - t
+    }
+
+/** All roots of [p] when they are integers and p splits into them; null otherwise. */
+internal fun integerRoots(p: Poly): List<Frac>? {
+    var q = p.trim(); val roots = ArrayList<Frac>()
+    while (q.degree >= 1) {
+        val r = (-20..20).firstOrNull { q.eval(it.q()).isZero } ?: return null
+        // divide by (a − r): synthetic division from the top coefficient
+        val c = q.c; val out = MutableList(c.size - 1) { Frac.ZERO }
+        var carry = Frac.ZERO
+        for (i in c.indices.reversed()) { val v = c[i] + carry * r.q(); if (i > 0) out[i - 1] = v; carry = v }
+        q = Poly(out).trim(); roots += r.q()
+    }
+    return roots.distinct().sorted()
+}
+
+/**
+ * Only the papers' shapes: 3×3 over R with three entries linear in a (skúšky 17. 1. 2024 Boole a Jarník,
+ * 22. 1. 2024 Hilbert, 15. 1. 2025 Bolzano) or, one time in five, 4×4 with a column of constants holding two zeros
+ * (15. 1. 2025 Kurzweil). The other entries −2..4 (−2..2 in the 4×4), the linear ones ka + b with k ∈ {−1, 1, 2},
+ * b ∈ −3..2. Kept when the determinant has degree 2 or 3, small integer coefficients and only integer roots.
+ */
+internal fun Random.detParamCase(): DetParamCase {
     while (true) {
-        // no entry 1: a product "2·1·a" reads as an unwritten coefficient
-        val m = List(3) { MutableList(3) { Poly.of(if (r.nextInt(4) == 0) 0 else listOf(-2, -1, 2, 3, 4).random(r)) } }
-        // two or three entries depend on a, as on the exams (1+a, -2+a, 2a, a-2)
-        for ((i, j) in (0 until 9).shuffled(r).take(r.pick(2, 3)).map { it / 3 to it % 3 }) m[i][j] = Poly.lin(r.pick(-2, 2), r.nonzero(-2, 2))
-        fun prod(cells: List<Pair<Int, Int>>) = cells.fold(Poly.of(1)) { acc, (i, j) -> acc * m[i][j] }
-        val det = SarrusPlus.fold(Poly.of(0)) { acc, c -> acc + prod(c) } - SarrusMinus.fold(Poly.of(0)) { acc, c -> acc + prod(c) }
-        if (det.degree < 1 || det.degree > 2 || det.c.any { !it.isInt || kotlin.math.abs(it.num) > 40 }) continue
-        val roots = det.rationalRoots() ?: continue
-        if (roots.isEmpty() || roots.any { !it.isInt }) continue
-        // the same determinant by the definition at three values of a: the polynomial is right
-        if ((-2..2).any { a -> Field.R.detByDefinition(Mat(m.map { row -> row.map { it.eval(a.q()) } })) != det.eval(a.q()) }) continue
-        val coef = (0..2).map { det.c.getOrNull(it) ?: Frac.ZERO }.reversed()
-        val matTex = "\\begin{pmatrix}" + m.joinToString("\\\\") { row -> row.joinToString("&") { it.tex() } } + "\\end{pmatrix}"
-        val text = "Uvažujme matici \$\\mathbf{A}$ s parametrem \$a\\in\\mathbb{R}$: \$\\mathbf{A}=$matTex\\in\\mathbb{R}^{3,3}$. Spočtěte determinant matice \$\\mathbf{A}$. Určete, pro které hodnoty parametru \$a$ je matice \$\\mathbf{A}$ regulární."
-        val rootsTex = roots.joinToString(",") { it.tex(true) }
-        val signs = SarrusPlus.fold(Poly.of(0)) { acc, c -> acc + prod(c) } + SarrusMinus.fold(Poly.of(0)) { acc, c -> acc + prod(c) }
-        val signCoef = (0..2).map { signs.c.getOrNull(it) ?: Frac.ZERO }.reversed()
-        val order = listOf(0, 1, 2).shuffled(r)
-        val opts = listOf("\$a\\notin\\{$rootsTex\\}$", "\$a\\in\\{$rootsTex\\}$", "Pro všechna \$a\\in\\mathbb{R}$")
-        return Exercise(
-            "la1-k5-parameter", "Determinant s parametrom", "Šablóna zo skúšok 22. 1. 2024 (variant Hilbert) a 15. 1. 2025 (variant Bolzano), príklad A a B",
-            text,
-            parts = listOf(
-                { _ -> Part("\$\\det\\mathbf{A}=\\square a^2+\\square a+\\square$", Answer.Numbers(listOf("a^2", "a", "1"), null, coef, "\$\\det\\mathbf{A}=${det.tex()}$", diagnose = diagnosis(Field.R, coef, listOf(
-                    signCoef to "Všetkých šesť súčinov si sčítal. Tri na antidiagonále a jej posunutiach idú s mínusom (Sarrusovo pravidlo).",
-                    coef.map { -it } to "Znamienka sú naopak: s plusom ide hlavná diagonála a jej posunutia.",
-                )) { "Roznásob šesť súčinov Sarrusovho pravidla a sčítaj koeficienty pri §a^2§, §a§ a konštanty." }),
-                    hint = "Sarrusovo pravidlo: tri súčiny s plusom, tri s mínusom; mnohočleny roznásob.", aim = 1) },
-                { _ -> Part("Pro která \$a\\in\\mathbb{R}$ je \$\\mathbf{A}$ regulární?", Answer.Choice(order.map { opts[it] }, order.indexOf(0),
-                    "\$\\det\\mathbf{A}=${det.tex()}$ je nula práve pre \$a\\in\\{$rootsTex\\}$; inde je matica regulárna (Věta 5.24).",
-                    wrong = mapOf(order.indexOf(1) to "Pre tieto §a§ je §\\det\\mathbf{A}=0§, a taká matica regulárna nie je (Věta 5.24). Regulárna je pre všetky ostatné.".replace('§', '$'),
-                        order.indexOf(2) to "§\\det\\mathbf{A}=${det.tex()}§ má korene §$rootsTex§; pre ne je determinant nula a matica nie je regulárna.".replace('§', '$'))),
-                    hint = "Regulárna práve vtedy, keď §\\det\\mathbf{A}\\neq 0§: nájdi korene mnohočlena.".replace('§', '$'), aim = 2) },
-            ),
-            postup = ParameterPostup,
-            solution = {
+        val n = if (nextInt(5) == 0) 4 else 3
+        val hi = if (n == 3) 4 else 2
+        val m = List(n) { MutableList(n) { Poly.of(if (nextInt(4) == 0) 0 else pick(-2, hi)) } }
+        val col = if (n == 4) nextInt(4) else null
+        if (col != null) {
+            val zeros = (0 until 4).shuffled(this).take(2).toSet()
+            for (i in 0 until 4) m[i][col] = Poly.of(if (i in zeros) 0 else nonzero(-2, 2))
+        }
+        val free = (0 until n * n).map { it / n to it % n }.filter { (_, j) -> j != col }
+        for ((i, j) in free.shuffled(this).take(3)) m[i][j] = Poly.lin(pick(-3, 2), listOf(-1, 1, 2).random(this))
+        val c = DetParamCase(m, col)
+        if (detParamValue(c) != null) return c
+    }
+}
+
+/** The determinant when [c] makes a fair task (see [detParamCase]), else null. */
+internal fun detParamValue(c: DetParamCase): Poly? {
+    val det = polyDet(c.m)
+    // degree 2 or 3, as all five papers (a linear determinant would be a different, easier task)
+    if (det.degree < 2 || det.degree > 3 || det.c.any { !it.isInt || kotlin.math.abs(it.num) > 40 }) return null
+    val roots = integerRoots(det) ?: return null
+    return det.takeIf { roots.isNotEmpty() }
+}
+
+fun k5ParameterExercise(r: Random): Exercise = k5ParameterExercise(r.detParamCase())
+
+/** A product of entries as written on paper: factors 1 left out. */
+private fun productTex(f: List<Poly>): String = f.filter { it != Poly.of(1) }.joinToString("\\cdot ") { pTex(it) }.ifEmpty { "1" }
+
+/** The six Sarrus products of a 3×3 matrix of polynomials, with plus and with minus, as one line. */
+private fun sarrusLine(m: List<List<Poly>>): String =
+    SarrusPlus.joinToString("+") { c -> productTex(c.map { (i, j) -> m[i][j] }) } + "\\softbreak[1]-" + SarrusMinus.joinToString("-") { c -> productTex(c.map { (i, j) -> m[i][j] }) }
+
+/** The nonzero Sarrus products of a 3×3 matrix of polynomials, multiplied out, with their signs. */
+private fun sarrusExpanded(m: List<List<Poly>>): String {
+    fun prod(cells: List<Pair<Int, Int>>) = cells.fold(Poly.of(1)) { acc, (i, j) -> acc * m[i][j] }
+    return (SarrusPlus.map { "+" to prod(it) } + SarrusMinus.map { "-" to prod(it) }).filter { !it.second.isZero }
+        .mapIndexed { i, (sg, x) -> (if (i == 0 && sg == "+") "" else sg) + pTex(x) }.joinToString("").ifEmpty { "0" }
+}
+
+private fun polyMatTex(m: List<List<Poly>>, env: String) = "\\begin{$env}" + m.joinToString("\\\\") { row -> row.joinToString("&") { it.tex() } } + "\\end{$env}"
+
+internal fun k5ParameterExercise(c: DetParamCase): Exercise {
+    val m = c.m; val n = m.size
+    val det = detParamValue(c) ?: error("not a fair task")
+    val roots = integerRoots(det)!!
+    val coef = (0..3).map { det.c.getOrNull(it) ?: Frac.ZERO }.reversed()
+    val text = "Uvažujme matici \$\\mathbf{A}$ s parametrem \$a\\in\\mathbb{R}$: \$\\mathbf{A}=${polyMatTex(m, "pmatrix")}\\in\\mathbb{R}^{$n,$n}$. Spočtěte determinant matice \$\\mathbf{A}$. Určete, pro které hodnoty parametru \$a$ je matice \$\\mathbf{A}$ regulární."
+    val rootsTex = roots.joinToString(",") { it.tex(true) }
+    fun prod(cells: List<Pair<Int, Int>>) = cells.fold(Poly.of(1)) { acc, (i, j) -> acc * m[i][j] }
+    // the usual mistakes: 3×3 all six products added; 4×4 the signs (−1)^{i+k} left out
+    val col = c.col
+    val terms = if (col == null) emptyList() else (0 until 4).filter { !m[it][col].isZero }.map { i -> i to m.filterIndexed { r, _ -> r != i }.map { row -> row.filterIndexed { k, _ -> k != col } } }
+    val wrong = if (col == null) SarrusPlus.fold(Poly.of(0)) { acc, s -> acc + prod(s) } + SarrusMinus.fold(Poly.of(0)) { acc, s -> acc + prod(s) }
+        else terms.fold(Poly.of(0)) { acc, (i, minor) -> acc + m[i][col] * polyDet(minor) }
+    val wrongCoef = (0..3).map { wrong.c.getOrNull(it) ?: Frac.ZERO }.reversed()
+    val wrongSay = if (col == null) "Všetkých šesť súčinov si sčítal. Tri na antidiagonále a jej posunutiach idú s mínusom (Sarrusovo pravidlo)."
+        else "Chýbajú znamienka §(-1)^{i+k}§: sčítanec rozvoja je §(-1)^{i+k}a_{ik}\\det\\mathbf{A}(i,k)§ (Věta 5.34)."
+    val order = listOf(0, 1, 2).shuffled(Random(coef.hashCode()))
+    val opts = listOf("\$a\\notin\\{$rootsTex\\}$", "\$a\\in\\{$rootsTex\\}$", "Pro všechna \$a\\in\\mathbb{R}$")
+    val src = if (n == 3) "Šablóna zo skúšok 17. 1. 2024 (varianty Boole a Jarník), 22. 1. 2024 (variant Hilbert) a 15. 1. 2025 (variant Bolzano), príklad A a B"
+        else "Šablóna zo skúšky 15. 1. 2025 (variant Kurzweil), príklad A a B"
+    val regSay = "Determinant je nula pre §a\\in\\{$rootsTex\\}§, preto je matica regulárna práve pre ostatné §a§ (Věta 5.24)."
+    return Exercise(
+        "la1-k5-parameter", "Determinant s parametrom", src,
+        text,
+        parts = listOf(
+            { _ -> Part("\$\\det\\mathbf{A}=\\square a^3+\\square a^2+\\square a+\\square$", Answer.Numbers(listOf("a^3", "a^2", "a", "1"), null, coef, "\$\\det\\mathbf{A}=${det.tex()}$", diagnose = diagnosis(Field.R, coef, listOf(
+                wrongCoef to wrongSay,
+                coef.map { -it } to (if (col == null) "Znamienka sú naopak: s plusom ide hlavná diagonála a jej posunutia." else "Znamienka sú naopak: pri §a_{11}§ je plus, §(-1)^{1+1}=1§, a ďalej sa striedajú."),
+            )) { if (col == null) "Roznásob šesť súčinov Sarrusovho pravidla a sčítaj koeficienty pri §a^3§, §a^2§, §a§ a konštanty." else "Rozviň podľa ${col + 1}. stĺpca, menšie determinanty spočítaj Sarrusom a sčítaj koeficienty pri mocninách §a§." }),
+                hint = if (col == null) "Sarrusovo pravidlo: tri súčiny s plusom, tri s mínusom; mnohočleny roznásob." else "Rozvoj podľa stĺpca s dvoma nulami, potom dvakrát Sarrus.", aim = 1) },
+            { _ -> Part("Pro která \$a\\in\\mathbb{R}$ je \$\\mathbf{A}$ regulární?", Answer.Choice(order.map { opts[it] }, order.indexOf(0),
+                "\$\\det\\mathbf{A}=${det.tex()}$ je nula práve pre \$a\\in\\{$rootsTex\\}$; inde je matica regulárna (Věta 5.24).",
+                wrong = mapOf(order.indexOf(1) to "Pre tieto §a§ je §\\det\\mathbf{A}=0§, a taká matica regulárna nie je (Věta 5.24). Regulárna je pre všetky ostatné.".replace('§', '$'),
+                    order.indexOf(2) to "§\\det\\mathbf{A}=${det.tex()}§ má korene §$rootsTex§; pre ne je determinant nula a matica nie je regulárna.".replace('§', '$'))),
+                hint = "Regulárna práve vtedy, keď §\\det\\mathbf{A}\\neq 0§: nájdi korene mnohočlena.".replace('§', '$'), aim = 2) },
+        ),
+        postup = if (col == null) ParameterPostup else Parameter4Postup,
+        solution = {
+            if (col == null) {
                 val (sarrus, expand, reg) = ParameterPostup
                 ParameterPostup.solve {
-                    sarrus("Matica je §3\\times 3§, preto použijem Sarrusovo pravidlo: tri súčiny s plusom, tri s mínusom.",
-                        "\\det\\mathbf{A}=" + SarrusPlus.joinToString("+") { c -> c.joinToString("\\cdot ") { (i, j) -> pTex(m[i][j]) } } + "\\softbreak[1]-" + SarrusMinus.joinToString("-") { c -> c.joinToString("\\cdot ") { (i, j) -> pTex(m[i][j]) } })
-                    expand("Súčiny roznásobím a sčítam podľa mocnín §a§.",
-                        Formula("\\det\\mathbf{A}=" + (SarrusPlus.map { "+" to prod(it) } + SarrusMinus.map { "-" to prod(it) }).filter { !it.second.isZero }
-                            .mapIndexed { i, (sg, x) -> (if (i == 0 && sg == "+") "" else sg) + pTex(x) }.joinToString("").ifEmpty { "0" }), Formula("\\det\\mathbf{A}=${det.tex()}"))
-                    reg("Determinant je nula pre §a\\in\\{$rootsTex\\}§, preto je matica regulárna práve pre ostatné §a§ (Věta 5.24).", "a\\in\\mathbb{R}\\setminus\\{$rootsTex\\}")
+                    sarrus("Matica je §3\\times 3§, preto použijem Sarrusovo pravidlo: tri súčiny s plusom, tri s mínusom.", "\\det\\mathbf{A}=" + sarrusLine(m))
+                    expand("Súčiny roznásobím a sčítam podľa mocnín §a§.", Formula("\\det\\mathbf{A}=" + sarrusExpanded(m)), Formula("\\det\\mathbf{A}=${det.tex()}"))
+                    reg(regSay, "a\\in\\mathbb{R}\\setminus\\{$rootsTex\\}")
                 }
-            },
-            hint = "Sarrusovo pravidlo s mnohočlenmi, potom korene: regulárna je mimo nich.",
-        )
-    }
+            } else {
+                val (expansion, sarrus, expand, reg) = Parameter4Postup
+                val k = col + 1
+                val dets = terms.map { (_, minor) -> polyDet(minor) }
+                fun factor(i: Int) = expSign(i + 1, k) * m[i][col].constValue
+                Parameter4Postup.solve {
+                    expansion("V $k. stĺpci sú dve nuly, preto podľa neho rozvíjam (Věta 5.34); sčítance pri nulách sú nulové.",
+                        Formula("\\det\\mathbf{A}=" + terms.joinToString("+") { (i, _) -> "(-1)^{${i + 1}+$k}\\cdot " + (if (m[i][col] == Poly.of(1)) "" else "${pTex(m[i][col])}\\cdot ") + "\\det\\mathbf{A}(${i + 1},$k)" }),
+                        Formula("\\det\\mathbf{A}=" + terms.mapIndexed { idx, (i, minor) -> val f = factor(i); (if (idx > 0 && f > Frac.ZERO) "+" else "") + factorTex(f) + polyMatTex(minor, "vmatrix") }.joinToString("")))
+                    sarrus("Oba menšie determinanty sú §3\\times 3§, preto Sarrusovo pravidlo.", terms.map { (i, minor) -> Formula("\\det\\mathbf{A}(${i + 1},$k)=" + sarrusLine(minor)) })
+                    expand("Súčiny roznásobím, sčítam a dosadím do rozvoja.",
+                        terms.mapIndexed { idx, (i, minor) -> Formula("\\det\\mathbf{A}(${i + 1},$k)=" + sarrusExpanded(minor) + "=" + dets[idx].tex()) } +
+                            Formula("\\det\\mathbf{A}=" + terms.mapIndexed { idx, (i, _) -> val f = factor(i); (if (idx > 0 && f > Frac.ZERO) "+" else "") + factorTex(f) + pTex(dets[idx]) }.joinToString("") + "=${det.tex()}"))
+                    reg(regSay, "a\\in\\mathbb{R}\\setminus\\{$rootsTex\\}")
+                }
+            }
+        },
+        hint = if (col == null) "Sarrusovo pravidlo s mnohočlenmi, potom korene: regulárna je mimo nich." else "Rozvoj podľa stĺpca s dvoma nulami, Sarrus na menšie determinanty, potom korene.",
+    )
 }
 
 /* ---- 6. expansion along a row or a column (Věta 5.34; MARAST 13956, Příklad 5.37, prednášky 1. a 2. 12.) -------- */
@@ -721,7 +839,7 @@ internal fun k5GeneratedProblem(r: Random): PaperProblem {
     val (p, order) = r.productDraw()
     val sum = k5ProductVariant(p, order)
     val swapped = p.toMutableList().also { val t = it[0]; it[0] = it[1]; it[1] = t }
-    val rules = k5PravidlaExercise(r, exam = true)
+    val rules = k5PravidlaExercise(r.pravidlaCase(exam = true))
     val value = (rules.parts[0](emptyList()).answer as Answer.Numbers).shown
     return paperProblem(1, "Determinant: sčítanec a pravidlá", 16, listOf(
         PaperPart(
@@ -761,8 +879,8 @@ internal val K5Generators: Map<String, (Random) -> Exercise> = mapOf(
 internal val K5Templates = listOf(
     TemplateInfo("la1-k5-znamienko", "Inverzie a znamienko permutácie", "Počet inverzií, §\\sgn\\pi§, inverzná permutácia a zloženie; MARAST"),
     TemplateInfo("la1-k5-scitanec", "Sčítance z definície determinantu", "Permutácia súčinu, znamienko, počet sčítancov, determinant z definície; skúška"),
-    TemplateInfo("la1-k5-det", "Determinant cez GEM", "Postup 5.29 nad §\\mathbb{R}§ a §\\mathbb{Z}_p§ a regularita; skúška"),
-    TemplateInfo("la1-k5-parameter", "Determinant s parametrom", "Matica §3\\times 3§ nad §\\mathbb{R}§ s parametrom §a§: Sarrus a regularita; skúška"),
+    TemplateInfo("la1-k5-det", "Determinant cez GEM", "Postup 5.29 pre celočíselnú maticu §4\\times 4§ a regularita; skúška"),
+    TemplateInfo("la1-k5-parameter", "Determinant s parametrom", "Matica §3\\times 3§ alebo §4\\times 4§ nad §\\mathbb{R}§ s parametrom §a§: Sarrus, rozvoj a regularita; skúška"),
     TemplateInfo("la1-k5-rozvoj", "Rozvoj determinantu", "Rozvoj podľa riadku či stĺpca (Věta 5.34), §3\\times 3§ a §4\\times 4§ nad §\\mathbb{R}§; MARAST"),
-    TemplateInfo("la1-k5-pravidla", "Determinant súčinu, inverzie a násobku", "§\\det(\\alpha\\mathbf{A}^{-1})§, §\\det(\\alpha\\mathbf{A}^T\\mathbf{A})§ nad §\\mathbb{Z}_p§ a §\\mathbb{R}§; skúška, 2 až 3 b"),
+    TemplateInfo("la1-k5-pravidla", "Determinant súčinu, inverzie a násobku", "§\\det(\\alpha\\mathbf{A}^{-1})§, §\\det(\\alpha\\mathbf{A}^T\\mathbf{A})§, §\\det(\\alpha\\mathbf{A}^3)§ nad §\\mathbb{Z}_5§, §\\mathbb{Z}_7§ a §\\mathbb{R}§; skúška, 2 až 3 b"),
 )

@@ -221,51 +221,56 @@ fun k3RankParamExercise(r: Random): Exercise {
 
 /* ---- 3. inverse by (A|E) --------------------------------------------------------------------------------------- */
 
-fun k3InverseExercise(r: Random): Exercise {
+/**
+ * Only what the papers asked, always a regular matrix: R^{3,3} with entries −4..3 (14. 1. 2026 Jarník and Kurzweil,
+ * 26. 1. 2026 Hilbert at a = 0, 15. 1. 2025 Bolzano at a = −2), Z_7^{2,2} (17. and 22. 1. 2024, Y) or a 4×4 over Z_7
+ * with one nonzero entry in each row and column (31. 1. 2024 Frobenius). La1SweepTest pins it.
+ */
+internal fun Random.inverseMatrix(): Mat {
     while (true) {
-        val f: Field = listOf(Field.R, Field.Zp(5), Field.Zp(7), Field.R).random(r)
-        val n = if (f is Field.R && r.nextBoolean()) 2 else 3
-        val singular = r.nextInt(4) == 0
-        val a = if (singular) r.matrixOfRank(f, n, n, n - 1, lo = if (f is Field.Zp) 0 else -2, hi = if (f is Field.Zp) f.p - 1 else 3)
-            else Mat(List(n) { f.vec(List(n) { if (f is Field.Zp) r.pick(0, f.p - 1) else r.pick(-2, 3) }) })
-        val inv = f.inverse(a)
-        if (singular != (inv == null)) continue
-        if (inv != null && f is Field.R && inv.rows.flatten().any { kotlin.math.abs(it.num) > 9 || it.den > 4 }) continue
-        if (a.rows.any { row -> row.all { it.isZero } }) continue
-        val sp = matSpace(f, n, n)
-        val j = f.jordan(beside(a, identity(n)), n)
-        val parts = ArrayList<(List<Any>) -> Part>()
-        parts += { _ -> Part("Je §\\mathbf{A}§ regulárna?".replace('§', '$'), Answer.Choice(listOf("Áno", "Nie"), if (singular) 1 else 0,
-            if (singular) "Nie: v ľavom bloku vznikne nulový riadok, §h(\\mathbf{A})<$n§.".replace('§', '$') else "Áno: ľavý blok sa dá upraviť na §\\mathbf{E}§, §h(\\mathbf{A})=$n§.".replace('§', '$'),
-            wrong = if (singular) mapOf(0 to "V HST ľavého bloku vznikne nulový riadok. Hodnosť je menšia než §$n§, matica je singulárna (Věta 3.35).")
-            else mapOf(1 to "Ľavý blok má po GEM §$n§ nenulových riadkov, teda §h(\\mathbf{A})=$n§. Taká matica je regulárna (Věta 3.35).")),
-            hint = m("Vedľa §\\mathbf{A}§ napíš §\\mathbf{E}§ a ľavý blok uprav GEM na HST. Nulový riadok vľavo znamená, že §\\mathbf{A}§ je singulárna."), aim = 0) }
-        if (inv != null) parts += { _ -> Part("§\\mathbf{A}^{-1}§ (po riadkoch):".replace('§', '$'), Answer.Numbers(List(n * n) { "x_{${it / n + 1}${it % n + 1}}" }, (f as? Field.Zp)?.p, nums(inv), "$\\mathbf{A}^{-1}=${inv.tex()}$", fractions = f is Field.R, diagnose = inverseDiagnosis(f, a, inv)),
-            hint = m("Pokračuj z HST: prvé nenulové prvky riadkov vydeľ na jednotky a nad nimi nuluj, kým vľavo nie je §\\mathbf{E}§. Vpravo je potom §\\mathbf{A}^{-1}§."), aim = 2) }
-        return Exercise(
-            "la1-k3-inverse", "Inverzná matica", if (f is Field.Zp) "Šablóna podľa Príkladu 3.38 (§\\mathbb{Z}_7^{3,3}§)".replace('§', '$') else "Šablóna podľa Postupu 3.37 a skúšky 26. 1. 2026, príklad 2C",
-            "Ověřte, zda je matice $\\mathbf{A}=${a.tex()}\\in $sp$ regulární, a pokud je, nalezněte k ní matici inverzní.",
-            parts = parts,
-            postup = K3InversePostup,
-            solution = {
-                val (hst, regular, back, result) = K3InversePostup
-                K3InversePostup.solve {
-                    val mod = if (f is Field.Zp) " Počítam modulo §${f.p}§." else ""
-                    if (inv == null) {
-                        hst("Vedľa §\\mathbf{A}§ napíšem §\\mathbf{E}§ a ľavý blok upravím na HST riadkovými úpravami (Postup 3.37).$mod", gemLines(f.echelon(beside(a, identity(n)), n)))
-                        regular("V ľavom bloku vznikol nulový riadok, teda §h(\\mathbf{A})<$n§ a §\\mathbf{A}§ je singulárna (Věta 3.35).")
-                        result("Singulárna matica inverziu nemá.")
-                    } else {
-                        hst("Vedľa §\\mathbf{A}§ napíšem §\\mathbf{E}§ a ľavý blok upravím na HST riadkovými úpravami (Postup 3.37).$mod", chainLines(j.start, j.steps, 0, j.forward, j.pole))
-                        regular("Ľavý blok má §$n§ nenulových riadkov, §h(\\mathbf{A})=$n§. Hodnosť je plná, preto GEM dostane vľavo §\\mathbf{E}§ a tie isté úpravy urobia vpravo z §\\mathbf{E}§ inverziu. Matica je teda regulárna (Věta 3.35).")
-                        if (j.forward < j.steps.size) back("Prvé nenulové prvky vydelím na jednotky a nad nimi vynulujem, kým vľavo nie je §\\mathbf{E}§.", chainLines(j.start, j.steps, j.forward, pole = j.pole))
-                        result("Vľavo je §\\mathbf{E}§, vpravo inverzia. Skúška: §\\mathbf{A}\\mathbf{A}^{-1}=\\mathbf{E}§, stačí jeden súčin, lebo pri štvorcových maticiach z §\\mathbf{A}\\mathbf{X}=\\mathbf{E}§ plynie aj §\\mathbf{X}\\mathbf{A}=\\mathbf{E}§ (Věta 3.42).", "\\mathbf{A}^{-1}=${inv.tex()}")
-                    }
-                }
-            },
-            hint = "(A|E), GEM do HST; nulový riadok vľavo znamená singulárnu. Inak vydeľ prvé nenulové prvky riadkov a nuluj nahor.",
-        )
+        when (listOf(0, 0, 0, 1, 1, 2).random(this)) {
+            0 -> {
+                val a = Field.R.mat(List(3) { List(3) { pick(-4, 3) } })
+                val inv = Field.R.inverse(a) ?: continue
+                if (inv.rows.flatten().any { kotlin.math.abs(it.num) > 9 || it.den > 4 }) continue
+                return a
+            }
+            1 -> { val a = Field.Zp(7).mat(List(2) { List(2) { pick(0, 6) } }); if (Field.Zp(7).inverse(a) != null) return a }
+            else -> { val perm = (0 until 4).shuffled(this); return Field.Zp(7).mat(List(4) { i -> List(4) { j -> if (j == perm[i]) pick(1, 6) else 0 } }) }
+        }
     }
+}
+
+fun k3InverseExercise(r: Random): Exercise = r.inverseMatrix().let { a -> k3InverseExercise(if (a.n == 3) Field.R else Field.Zp(7), a) }
+
+internal fun k3InverseExercise(f: Field, a: Mat): Exercise {
+    val n = a.n
+    val inv = f.inverse(a) ?: error("the papers ask only for regular matrices")
+    val sp = matSpace(f, n, n)
+    val j = f.jordan(beside(a, identity(n)), n)
+    val src = when {
+        f is Field.R -> "Šablóna podľa Postupu 3.37 a skúšok 15. 1. 2025, 14. 1. 2026 a 26. 1. 2026, nové čísla"
+        n == 2 -> "Šablóna zo skúšok 17. a 22. 1. 2024 (§\\mathbb{Z}_7^{2,2}§), nové čísla".replace('§', '$')
+        else -> "Šablóna zo skúšky 31. 1. 2024 (variant Frobenius), príklad 3C, nové čísla"
+    }
+    return Exercise(
+        "la1-k3-inverse", "Inverzná matica", src,
+        "Spočítejte inverzní matici k matici $\\mathbf{A}=${a.tex()}\\in $sp$.",
+        parts = listOf({ _ -> Part("§\\mathbf{A}^{-1}§ (po riadkoch):".replace('§', '$'), Answer.Numbers(List(n * n) { "x_{${it / n + 1}${it % n + 1}}" }, (f as? Field.Zp)?.p, nums(inv), "$\\mathbf{A}^{-1}=${inv.tex()}$", fractions = f is Field.R, diagnose = inverseDiagnosis(f, a, inv)),
+            hint = m("Pokračuj z HST: prvé nenulové prvky riadkov vydeľ na jednotky a nad nimi nuluj, kým vľavo nie je §\\mathbf{E}§. Vpravo je potom §\\mathbf{A}^{-1}§."), aim = 2) }),
+        postup = K3InversePostup,
+        solution = {
+            val (hst, regular, back, result) = K3InversePostup
+            K3InversePostup.solve {
+                val mod = if (f is Field.Zp) " Počítam modulo §${f.p}§." else ""
+                hst("Vedľa §\\mathbf{A}§ napíšem §\\mathbf{E}§ a ľavý blok upravím na HST riadkovými úpravami (Postup 3.37).$mod", chainLines(j.start, j.steps, 0, j.forward, j.pole))
+                regular("Ľavý blok má §$n§ nenulových riadkov, §h(\\mathbf{A})=$n§. Hodnosť je plná, preto GEM dostane vľavo §\\mathbf{E}§ a tie isté úpravy urobia vpravo z §\\mathbf{E}§ inverziu. Matica je teda regulárna (Věta 3.35).")
+                if (j.forward < j.steps.size) back("Prvé nenulové prvky vydelím na jednotky a nad nimi vynulujem, kým vľavo nie je §\\mathbf{E}§.", chainLines(j.start, j.steps, j.forward, pole = j.pole))
+                result("Vľavo je §\\mathbf{E}§, vpravo inverzia. Skúška: §\\mathbf{A}\\mathbf{A}^{-1}=\\mathbf{E}§, stačí jeden súčin, lebo pri štvorcových maticiach z §\\mathbf{A}\\mathbf{X}=\\mathbf{E}§ plynie aj §\\mathbf{X}\\mathbf{A}=\\mathbf{E}§ (Věta 3.42).", "\\mathbf{A}^{-1}=${inv.tex()}")
+            }
+        },
+        hint = "(A|E), GEM do HST, potom vydeľ prvé nenulové prvky riadkov a nuluj nahor.",
+    )
 }
 
 val K3InversePostup = postup(
@@ -464,67 +469,7 @@ val K3AlgebraPostup = postup(
     "Skúška" to "Vynásob výsledok pôvodnou maticou; musí vyjsť §\\mathbf{E}§.",
 )
 
-/* ---- 7. counting in Z_p (skúška 17. 12. 2025, př. 3A; 26. 1. 2026, př. 3E) ------------------------------------ */
-
-fun k3CountExercise(r: Random): Exercise {
-    val p = listOf(2, 3, 5, 7).random(r)
-    return if (r.nextBoolean()) {
-        val cnt = (p * p - 1L) * (p * p - p)
-        Exercise(
-            "la1-k3-count", "Počet regulárnych matíc", "Poznámka 3.36 a Veta 2.42; jednoduchšia verzia bonusov skúšok 26. 1. 2026 (variant Hilbert), príklad 3E, a 2. 2. 2026 (variant Bolzano), príklad 4E: regulárne matice 2×2 nad ℤ₇ s podmienkami navyše",
-            "Kolik existuje regulárních matic v \$\\mathbb{Z}_{$p}^{2,2}$?",
-            parts = listOf({ _ -> Part("Počet:", Answer.Numbers(listOf("\\#"), null, listOf(Frac.of(cnt)), "$($p^2-1)($p^2-$p)=$cnt$", diagnose = diagnosis(Field.R, listOf(Frac.of(cnt)), listOf(
-                listOf(Frac.of((p * p - 1L) * (p * p - 1L))) to "Druhý riadok nesmie byť ani násobkom prvého, nielen nulový. Násobkov prvého riadku je §$p§, nie §1§.",
-                listOf(Frac.of(p.toLong() * p * p * p)) to "To sú všetky matice §2\\times 2§. Regulárne majú LN riadky (Poznámka 3.36).",
-                listOf(Frac.of((p * p - 1L) * (p * p - 2L))) to "Takmer: druhý riadok musí byť mimo celého §\\langle\\mathbf{r}_1\\rangle§. Ten má §$p§ prvkov, nie len §\\theta§ a §\\mathbf{r}_1§.",
-            )) { "Regulárna má LN riadky: prvý nenulový, druhý mimo obalu prvého. Spočítaj obe voľby a vynásob." })) }),
-            postup = K3CountRegularPostup,
-            solution = {
-                val (rows, first, second, product) = K3CountRegularPostup
-                K3CountRegularPostup.solve {
-                    rows("§\\mathbf{A}§ je regulárna práve pri hodnosti §2§. Hodnosť je dimenzia obalu riadkov, preto je §2§ práve vtedy, keď sú oba riadky LN (Poznámka 3.36).")
-                    first("Prvý riadok môže byť ľubovoľný nenulový vektor zo §\\mathbb{Z}_{$p}^2§.", "$p^2-1=${p * p - 1}")
-                    second("Druhý musí byť mimo §\\langle\\mathbf{r}_1\\rangle§, inak by bol násobkom prvého. Obal má §$p§ prvkov, lebo každý je §\\alpha\\mathbf{r}_1§ pre jediné §\\alpha\\in\\mathbb{Z}_{$p}§ (Poznámka 2.67).", "$p^2-$p=${p * p - p}")
-                    product("Počty možností pre oba riadky vynásobím.", "($p^2-1)($p^2-$p)=${p * p - 1}\\cdot ${p * p - p}=$cnt")
-                }
-            },
-            hint = "Riadky musia byť LN: prvý nenulový, druhý nie násobok prvého.",
-        )
-    } else {
-        val cnt = p - 1L
-        Exercise(
-            "la1-k3-count", "Matice hodnosti 1 v §\\mathbb{Z}_p^{1,1}§".replace('§', '$'), "Skúška 17. 12. 2025 (variant Frobenius), príklad 3A",
-            "Definujte hodnost matice. Kolik existuje matic v \$\\mathbb{Z}_{$p}^{1,1}$ s hodností 1?",
-            parts = listOf({ _ -> Part("Počet:", Answer.Numbers(listOf("\\#"), null, listOf(Frac.of(cnt)), "$$cnt$", diagnose = diagnosis(Field.R, listOf(Frac.of(cnt)), listOf(
-                listOf(Frac.of(p.toLong())) to "Matica §(0)§ má hodnosť §0§: jej riadok generuje len §\\{\\theta\\}§. Nulu treba vynechať.",
-                listOf(Frac.ONE) to "Hodnosť §1§ má každá nenulová matica §(c)§, nie len §(1)§. Riadok §(c)§ s §c\\neq 0§ generuje celé §\\mathbb{Z}_{$p}^1§.",
-            )) { "Matica §1\\times 1§ je jedno číslo. Hodnosť §1§ má, keď je jej riadok nenulový." })) }),
-            postup = K3CountRankPostup,
-            solution = {
-                val (def, which, count) = K3CountRankPostup
-                K3CountRankPostup.solve {
-                    def("Hodnosť je dimenzia obalu riadkov (Definice 3.1); matica §(c)§ má jediný riadok §(c)§.")
-                    which("Pre §c\\neq 0§ je §\\langle(c)\\rangle=\\mathbb{Z}_{$p}^1§ dimenzie §1§, pre §c=0§ je to §\\{\\theta\\}§ dimenzie §0§.")
-                    count("Hodnosť §1§ majú teda všetky nenulové čísla zo §\\mathbb{Z}_{$p}§.", "$p-1=$cnt")
-                }
-            },
-            hint = "Definícia: dimenzia obalu riadkov. Kedy je obal jedného čísla celý priestor?",
-        )
-    }
-}
-
-val K3CountRegularPostup = postup(
-    "Kedy je regulárna?" to "Regulárna matica má LN riadky.",
-    "Prvý riadok" to "Prvý riadok je ľubovoľný nenulový.",
-    "Druhý riadok" to "Druhý musí byť mimo obalu prvého, a ten má §p§ prvkov.",
-    "Vynásob" to "Počty možností pre jednotlivé riadky vynásob.",
-)
-
-val K3CountRankPostup = postup(
-    "Definícia hodnosti" to "Hodnosť je dimenzia obalu riadkov.",
-    "Ktoré matice majú hodnosť §1§?" to "Riadok generuje priestor dimenzie §1§ práve vtedy, keď je nenulový.",
-    "Spočítaj" to "Spočítaj také matice.",
-)
+/* ---- 7. counting in Z_p: Chapter3Counts.kt -------------------------------------------------------------------- */
 
 internal val K3Generators: Map<String, (Random) -> Exercise> = mapOf(
     "la1-k3-rank" to ::k3RankExercise,

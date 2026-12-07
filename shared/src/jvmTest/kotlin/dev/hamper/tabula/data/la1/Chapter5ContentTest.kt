@@ -62,14 +62,14 @@ class Chapter5ContentTest {
     }
 
     @Test fun parameter_determinant_agrees_with_the_definition() {
-        for (seed in 0 until 60) {
+        for (seed in 0 until 120) {
             val ex = k5ParameterExercise(Random(seed))
             val body = Regex("""\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}""").find(ex.prompt)!!.groupValues[1]
             val cells = body.split("\\\\").map { r -> r.split("&").map(::linear) }
             val coef = (ex.parts[0](emptyList()).answer as Answer.Numbers).expected
             for (a in -4..4) {
                 val m = Mat(cells.map { row -> row.map { (k, b) -> (k * a + b).q() } })
-                assertEquals(ex.prompt, R.detByDefinition(m), coef[0] * (a * a).q() + coef[1] * a.q() + coef[2])
+                assertEquals(ex.prompt, R.detByDefinition(m), coef[0] * (a * a * a).q() + coef[1] * (a * a).q() + coef[2] * a.q() + coef[3])
             }
         }
     }

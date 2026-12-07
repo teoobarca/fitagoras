@@ -2427,6 +2427,248 @@
           ]
         }
       ]
+    },
+    "la1-k3-rovnica": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "$\\mathbf{A}^{-1}$ úpravou $(\\mathbf{A}\\mid\\mathbf{E})$ alebo iným platným postupom",
+          "body": 2
+        },
+        {
+          "text": "Inverzná matica",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "$\\mathbf{X}$ osamostatnená: $\\mathbf{A}^{-1}$ z tej strany, kde stojí $\\mathbf{A}$, so správnym znamienkom",
+          "body": 2
+        },
+        {
+          "text": "Matica $\\mathbf{X}$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Inverzia mechanicky úpravou $(\\mathbf{A}\\mid\\mathbf{E})$ bez ďalšieho komentára",
+          "zdroje": [
+            {
+              "z": "kleprlik-03-11",
+              "t": "1:27:55",
+              "citat": "A to je ten mechanický trik, který bez jakéhokoli komentáře v těch zkouškových písemkách či na cvičení můžete dělat. Chcete inverzi k matici?"
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-obrazy": {
+      "body": 8,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rovnica pre $\\mathbf{A}$ z obrazov troch LN vektorov ($\\mathbf{A}\\mathbf{X}=\\mathbf{Y}$) alebo iný platný postup",
+          "body": 2
+        },
+        {
+          "text": "Matica $\\mathbf{A}$",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Jednoznačnosť: tri z vektorov sú LN a štvrtá podmienka s $\\mathbf{A}$ súhlasí",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Hodnosť $\\mathbf{A}$",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        },
+        {
+          "co": "Inverzia mechanicky úpravou $(\\mathbf{A}\\mid\\mathbf{E})$ bez ďalšieho komentára",
+          "zdroje": [
+            {
+              "z": "kleprlik-03-11",
+              "t": "1:27:55",
+              "citat": "A to je ten mechanický trik, který bez jakéhokoli komentáře v těch zkouškových písemkách či na cvičení můžete dělat. Chcete inverzi k matici?"
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-tvrdenie": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozhodnutie: tvrdenie platí, alebo neplatí",
+          "body": 1,
+          "vysledok": true
+        },
+        {
+          "text": "Dôkaz pre ľubovoľné matice z $T^{n,n}$ s dôvodom každého kroku, alebo konkrétny protipríklad s overeným súčinom a regularitou",
+          "body": 3
+        }
+      ],
+      "strhy": [
+        "la.priklad",
+        "la.regularita"
+      ]
+    },
+    "la1-k3-vlastnost": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Výsledok: matica, zoznam matíc, rozmery, počet núl alebo hodnoty determinantu, ako zadanie pýta",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Overenie alebo zdôvodnenie (hodnosť, determinant, definícia), ak ho zadanie pýta",
+          "body": 2
+        }
+      ],
+      "strhy": [
+        "la.vlnka"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k3-count": {
+      "body": 6,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozbor: čo sa volí (riadky, prvky) a koľko možností má každá voľba, so zdôvodnením (LN riadky, determinant)",
+          "body": 3
+        },
+        {
+          "text": "Počet",
+          "body": 3,
+          "vysledok": true
+        }
+      ]
+    },
+    "la1-k4-pocty": {
+      "body": 5,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Rozbor: dimenzia, počet bodov, báz, rovníc alebo pravých strán, so zdôvodnením; rovnice alebo vektor, ak ich zadanie pýta",
+          "body": 3
+        },
+        {
+          "text": "Počet",
+          "body": 2,
+          "vysledok": true
+        }
+      ]
+    },
+    "la1-k4-dimenzie": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Dimenzia aspoň hodnosť rozdielov bodov, rozdiely sú LN",
+          "body": 1
+        },
+        {
+          "text": "Možné dimenzie",
+          "body": 1,
+          "vysledok": true
+        },
+        {
+          "text": "Príklad variety pre každú možnú dimenziu",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k6-otazky": {
+      "body": 4,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Odpoveď: vlastné čísla, vektory, počet, rozmery, determinant, hodnota alebo rozhodnutie, ako zadanie pýta",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Zdôvodnenie z definície vlastného čísla a viet o charakteristickom polynóme; príklad, ak ho zadanie pýta",
+          "body": 2
+        }
+      ],
+      "strhy": [
+        "la.vlastne-nenulovy"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
     }
   },
   "temy": {

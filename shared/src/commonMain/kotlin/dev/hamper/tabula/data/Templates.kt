@@ -57,11 +57,16 @@ private fun Random.nonzero(lo: Int, hi: Int): Int { while (true) { val x = pick(
 
 /* ---- 1. Parameter a: LN, basis, generates, membership ----------------------------------------------------- */
 
+/** The exceptional value a student can still reach by hand; Včelka 2023 had −6/5 (La1SweepTest). */
+fun paramCriticalFits(c: Frac) = kotlin.math.abs(c.num) <= 12 && c.den <= 6
+
 fun paramExercise(r: Random, kind: ParamKind = ParamKind.entries.random(r)): Exercise {
     while (true) {
-        val n = 3
-        val m = when (kind) { ParamKind.LN -> r.pick(2, 3); ParamKind.BASIS -> 3; ParamKind.GENERATES -> r.pick(3, 4); ParamKind.SPAN -> 2 }
-        val ints = List(m) { List(n) { r.pick(-3, 4) } }
+        // the papers' shapes (La1SweepTest): LN of three vectors in R^3 (Sova 2023) or R^4 (Sova 2025), a basis of R^3,
+        // three or four generating R^3, a vector in the span of two (Medvěd 2024) or three (Myš, Kočka 2023); entries −3..5
+        val n = if (kind == ParamKind.LN) r.pick(3, 4) else 3
+        val m = when (kind) { ParamKind.LN -> 3; ParamKind.BASIS -> 3; ParamKind.GENERATES -> r.pick(3, 4); ParamKind.SPAN -> r.pick(2, 3) }
+        val ints = List(m) { List(n) { r.pick(-3, 5) } }
         val pv = ints.map { v -> v.map { Poly.of(it) } }.toMutableList()
         var x: PVec? = null
         if (kind == ParamKind.SPAN) {
@@ -76,7 +81,7 @@ fun paramExercise(r: Random, kind: ParamKind = ParamKind.entries.random(r)): Exe
         val res = paramSolve(kind, pv, x) ?: continue
         if (res.critical.size != 1) continue
         val c = res.critical[0]
-        if (kotlin.math.abs(c.num) > 12 || c.den > 4) continue
+        if (!paramCriticalFits(c)) continue
         val probes = listOf(c, c + Frac.ONE, c - Frac.ONE, Frac.ZERO, 7.q(), Frac.of(1, 3))
         if (probes.any { paramHoldsByRank(kind, pv, x, it) != res.holds(it) }) continue
         if (kind == ParamKind.LN && m == 3 && n == 3) return build(kind, pv, x, res, "LN v $\\mathbb{R}^3$, šablóna z testu 22. 11. 2023 (variant Sova)")
@@ -200,7 +205,7 @@ private fun build(kind: ParamKind, pv: List<PVec>, x: PVec?, res: ParamResult, s
         template = "param", label = "Parameter \$a$", src = src, prompt = text,
         parts = listOf(
             { _ -> Part(askValue, Answer.Numbers(listOf("a"), null, listOf(c), "\$a=${c.tex(true)}$", fractions = true, diagnose = paramDiagnosis(c, res.deciders)), hint = valueHint, aim = 2) },
-            { _ -> Part("Ako znie záver?", Answer.Choice(order.map { concl[it] }, order.indexOf(0), "Rozhoduje posledný riadok po GEM: ${paramConclusion(kind, c)}",
+            { _ -> Part("Ako znie záver?", Answer.Choice(order.map { concl[it] }, order.indexOf(0), "Rozhoduje prvok s parametrom po GEM: ${paramConclusion(kind, c)}",
                 wrong = mapOf(order.indexOf(1) to paramWrongFlip(kind, c), order.indexOf(2) to paramWrongAll(kind, c))),
                 hint = m("Pri hodnote z predošlej časti je rozhodujúci prvok nula, pri všetkých ostatných §a§ nie; podľa toho rozhodni o oboch prípadoch."), aim = 3) },
         ),
@@ -212,8 +217,8 @@ private fun build(kind: ParamKind, pv: List<PVec>, x: PVec?, res: ParamResult, s
 
 /* ---- 2. Complete to a basis of Z_p^4, coordinates, LZ vectors or which equality makes sense -------------- */
 
+/** Only Z_5^4 and Z_7^4, as every paper (tests 2022 to 2025, príklad 2); La1SweepTest pins it. */
 fun completeExercise(r: Random): Exercise {
-    if (r.nextInt(3) == 0) return completeRealExercise(r)
     val p = if (r.nextInt(4) == 0) 7 else 5
     val f = Field.Zp(p)
     val n = 4
@@ -344,10 +349,10 @@ private fun SolutionScope.completeBasisSteps(basis: Aim, f: Field, ech: Echelon,
 }
 
 /**
- * The same problem over R, as MARAST #13494 asks it ("doplňte jej na bázi prostoru ℝ⁴"): complete, then coordinates.
+ * Completing over R is not a test problem (the papers drew Z_5^4 and Z_7^4); MARAST #13494 asks it ("doplňte jej na bázi prostoru ℝ⁴"): complete, then coordinates.
  * Every 2×2 minor of (u v) is 0 or ±1, so the coordinates in any right completion (u, v, e_i, e_j) are integers.
  */
-private fun completeRealExercise(r: Random): Exercise {
+fun completeRealExercise(r: Random): Exercise {
     val f = Field.R
     val n = 4
     while (true) {
@@ -373,7 +378,7 @@ private fun completeRealExercise(r: Random): Exercise {
             },
         )
         return Exercise(
-            "complete", "Doplnenie na bázu", "Šablóna z testu 21. 11. 2025 (variant Sova), príklad 2, nad §\\mathbb{R}^4§ ako MARAST #13494".replace('§', '$'),
+            "complete-r", "Doplnenie na bázu ℝ⁴", "MARAST #13494, nové čísla",
             m("Doplňte soubor vektorů §${vstex(start)}§ na bázi §\\mathbb{R}^4§. Ve vámi nalezené bázi najděte souřadnice vektoru §\\mathbf{x}=${vtex(x)}§."),
             parts = parts, postup = CompleteRealPostup,
             solution = { prev ->
@@ -559,7 +564,7 @@ val CoordsPostup = postup(
 fun countExercise(r: Random, bases: Boolean = true): Exercise {
     val p = listOf(2, 3, 5, 7).random(r)
     val n = r.pick(3, 5)
-    val d = r.pick(1, n - 1)
+    val d = 2 // every paper's subspace or pair of vectors (tests 2021 to 2025)
     fun pw(e: Int) = Terms.pow(p.toLong(), e)
     return when (r.nextInt(if (bases) 3 else 2)) {
         0 -> Exercise(
@@ -579,7 +584,7 @@ fun countExercise(r: Random, bases: Boolean = true): Exercise {
             hint = "Každý prvok P zodpovedá jednej d-tici súradníc.",
         )
         1 -> {
-            val m = r.pick(1, n - 1)
+            val m = d // two LN vectors, as Sova 2025 (Z_5^4)
             // one vector is (x₁), two (x₁,x₂); "x₁,…,xₘ" only from three on, never "x₁,…,x₁"
             val xs = (1..m).let { if (m <= 2) it.joinToString(",") { i -> "\\mathbf{x}_$i" } else "\\mathbf{x}_1,\\dots,\\mathbf{x}_$m" }
             val cnt = pow(p, m) - 1
@@ -832,6 +837,7 @@ val La1Generators: Map<String, (Random) -> Exercise> = mapOf(
     "param-gen" to { r -> paramExercise(r, ParamKind.GENERATES) },
     "param-span" to { r -> paramExercise(r, ParamKind.SPAN) },
     "complete" to ::completeExercise,
+    "complete-r" to ::completeRealExercise,
     "span-basis" to ::spanBasisExercise,
     "coords" to ::coordsExercise,
     "count" to { r -> countExercise(r, bases = false) },
@@ -852,7 +858,8 @@ data class TemplateInfo(val gen: String, val title: String, val sub: String)
 
 val La1Templates = listOf(
     TemplateInfo("param", "Parameter \$a$", "LN, báza, generuje, patrí do obalu; príklad 1, 7 b"),
-    TemplateInfo("complete", "Doplnenie na bázu", "$\\mathbb{Z}_p^4$ aj $\\mathbb{R}^4$, súradnice, zmysluplná rovnosť; príklad 2, 12 b"),
+    TemplateInfo("complete", "Doplnenie na bázu", "$\\mathbb{Z}_5^4$ a $\\mathbb{Z}_7^4$, súradnice, zmysluplná rovnosť; príklad 2, 12 b"),
+    TemplateInfo("complete-r", "Doplnenie na bázu ℝ⁴", "Doplnenie a súradnice nad $\\mathbb{R}^4$; MARAST"),
     TemplateInfo("span-basis", "Báza a dimenzia obalu", "$\\mathbb{Z}_p^4$ aj $\\mathbb{R}^4$, súradnice, iná báza; príklad 2, 12 b"),
     TemplateInfo("baza-ina", "Iná báza toho istého \$M$", "Aj s daným vektorom alebo s vektorom mimo súboru"),
     TemplateInfo("baza-zo-suradnic", "Báza zo súradníc", "Poznáš súradnice dvoch vektorov, nájdi $\\mathbf{x},\\mathbf{y}$"),

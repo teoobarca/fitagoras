@@ -16,8 +16,8 @@ val La1Chapter6 = Topic(
     lessons = emptyList(),
     concepts = K6Concepts + K6DiagConcepts,
     theorems = K6Theorems + K6DiagTheorems,
-    proofs = K6Proofs + K6DiagProofs,
-    generators = K6Generators,
-    templates = K6Templates,
+    proofs = K6Proofs + K6DiagProofs + K6FactProofs,
+    generators = K6Generators + K6FactGenerators,
+    templates = K6Templates + K6FactTemplates,
     generatedProblem = ::k6GeneratedProblem,
 )
