@@ -192,11 +192,16 @@ fun k4SolveExercise(r: Random): Exercise {
 
 /* ---- 2. equations of a variety to parameters (skúška 26. 1. 2026, př. 3D) ------------------------------------- */
 
-fun k4ParamExercise(r: Random): Exercise {
+fun k4ParamExercise(r: Random): Exercise = k4ParamExercise(r, real = false)
+
+/** The same over R (4 or 5 unknowns), as the textbook's varieties (Poznámka 4.31): not a test problem, the papers drew Z_3^5. */
+fun k4ParamRealExercise(r: Random): Exercise = k4ParamExercise(r, real = true)
+
+private fun k4ParamExercise(r: Random, real: Boolean): Exercise {
     while (true) {
         // as 26. 1. 2026 (Hilbert, 3D) and 14. 1. 2026 (Jarník, 3D): two equations in Z_3^5
-        val f: Field = Field.Zp(3)
-        val n = 5; val m = 2
+        val f: Field = if (real) Field.R else Field.Zp(3)
+        val n = if (real) r.pick(4, 5) else 5; val m = 2
         val lo = if (f is Field.Zp) 0 else -2; val hi = if (f is Field.Zp) f.p - 1 else 2
         val a = Mat(List(m) { f.vec(List(n) { r.pick(lo, hi) }) })
         if (f.rankOf(a) != m || a.rows.any { row -> row.count { !it.isZero } < 2 }) continue
@@ -209,12 +214,14 @@ fun k4ParamExercise(r: Random): Exercise {
         val eqs = a.rows.indices.joinToString(",\\quad ") { equationTex(a.rows[it], b[it], names) }
         val d = n - s.rankA
         val inside = r.nextBoolean()
-        val v = if (inside) f.plus(part, f.combo(List(d) { r.pick(1, 2).q() }, s.kernel)) else f.plus(part, f.vec(List(n) { if (it == s.free[0]) 1 else 0 }))
+        // outside: over Z_3 any vector of Z_3^5 off the variety, as Jarník's (1,1,0,2,1); over R one step off it
+        val v = if (inside) f.plus(part, f.combo(List(d) { r.pick(1, 2).q() }, s.kernel))
+            else if (f is Field.Zp) f.vec(List(n) { r.pick(0, f.p - 1) }) else f.plus(part, f.vec(List(n) { if (it == s.free[0]) 1 else 0 }))
         if (f.solves(a, b, v) != inside) continue
         val sp = if (f is Field.Zp) "\\mathbb{Z}_{${f.p}}^{$n}" else "\\mathbb{R}^{$n}"
         val p = (f as? Field.Zp)?.p
         return Exercise(
-            "la1-k4-param", "Z rovníc parametricky", "Šablóna zo skúšok 14. 1. 2026 (variant Jarník) a 26. 1. 2026 (variant Hilbert), príklad 3D",
+            if (real) "la1-k4-param-r" else "la1-k4-param", "Z rovníc parametricky", if (real) "Postup 4.10 a Poznámka 4.31 nad §\\mathbb{R}§, nové čísla".replace('§', '$') else "Šablóna zo skúšok 14. 1. 2026 (variant Jarník) a 26. 1. 2026 (variant Hilbert), príklad 3D",
             "Uvažujte varietu v \$$sp$ zadanou neparametricky: \$$eqs$. Napište její parametrické vyjádření. Jakou má varieta dimenzi? Rozhodněte, zda tato varieta obsahuje vektor \$${v.tex()}$.",
             parts = listOf(
                 { _ -> Part("§\\dim W=§".replace('§', '$'), Answer.Numbers(listOf("\\dim W"), null, listOf(d.q()), "\$${n}-$m=$d$", diagnose = diagnosis(Field.R, listOf(d.q()), listOf(
@@ -503,6 +510,7 @@ val PlanePostup = postup(
 internal val K4Generators: Map<String, (Random) -> Exercise> = mapOf(
     "la1-k4-solve" to ::k4SolveExercise,
     "la1-k4-param" to ::k4ParamExercise,
+    "la1-k4-param-r" to ::k4ParamRealExercise,
     "la1-k4-equations" to ::k4EquationsExercise,
     "la1-k4-sustava" to ::k4SustavaExercise,
 )
@@ -510,6 +518,7 @@ internal val K4Generators: Map<String, (Random) -> Exercise> = mapOf(
 internal val K4Templates = listOf(
     TemplateInfo("la1-k4-solve", "Množina riešení cez Frobeniovu vetu", "Sústava v HST nad §\\mathbb{Z}_p§ ako varieta; skúška, 7 b"),
     TemplateInfo("la1-k4-param", "Z rovníc parametricky", "Varieta zadaná rovnicami, dimenzia, obsahuje vektor?; skúška, 6 b"),
+    TemplateInfo("la1-k4-param-r", "Z rovníc parametricky nad ℝ", "Varieta zadaná rovnicami nad §\\mathbb{R}§, dimenzia, obsahuje vektor?; skriptá"),
     TemplateInfo("la1-k4-equations", "Rovnice roviny z troch bodov", "Postup 4.30, MARAST 14158"),
     TemplateInfo("la1-k4-sustava", "Sústava k variete", "Věta 4.23 a 4.26, Postup 4.30; Klouda, 8. prednáška"),
 )

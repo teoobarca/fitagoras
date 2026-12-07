@@ -133,14 +133,14 @@ val NonparamCountPostup = postup(
 
 val EquationCountPostup = postup(
     "Dimenzia variety" to "Rovina má dimenziu §2§: smerové vektory sú rozdiely bodov a sú LN.",
-    "Ľavé strany" to "Rovnica §a_1x_1+\\dots+a_nx_n=c§ platí pre všetky body, keď §(a_1,\\dots,a_n)§ rieši sústavu so smerovými vektormi v riadkoch.",
+    "Ľavé strany" to "Ľavá strana §a_1x_1+\\dots+a_nx_n§ má vo všetkých bodoch rovnakú hodnotu, práve keď §(a_1,\\dots,a_n)§ rieši sústavu so smerovými vektormi v riadkoch.",
     "Pravá strana" to "§c§ je hodnota ľavej strany v jednom bode, ostatné body ju potom spĺňajú tiež.",
     "Záver" to "Rovníc je toľko, koľko nenulových riešení tej homogénnej sústavy.",
 )
 
 val VarietiesCountPostup = postup(
     "Najmenšia varieta" to "Body sú v jedinej najmenšej variete; jej dimenzia je hodnosť rozdielov bodov.",
-    "Väčšie variety" to "Varieta obsahuje body práve vtedy, keď jej zameranie obsahuje rozdiely bodov; posunutie je potom dané.",
+    "Väčšie variety" to "Varieta obsahuje body práve vtedy, keď obsahuje jeden z nich a jej zameranie ich rozdiely. Za posunutie možno vziať ten bod.",
     "Záver" to "Spočítaj zamerania každej dimenzie, ktoré obsahujú zameranie najmenšej variety, a sčítaj.",
 )
 
@@ -287,7 +287,7 @@ internal fun k4PoctyExercise(c: PoctyCase): Exercise {
                 ),
                 postup = VarietiesCountPostup,
                 solution = { varietiesCountSolution(c) },
-                hint = "Varieta obsahuje body práve vtedy, keď jej zameranie obsahuje ich rozdiely. Spočítaj zamerania každej dimenzie a sčítaj.",
+                hint = "Varieta obsahuje body práve vtedy, keď obsahuje jeden z nich a jej zameranie obsahuje ich rozdiely. Spočítaj zamerania každej dimenzie a sčítaj.",
             )
         }
         PoctyKind.RHS_ABSTRACT -> {
@@ -473,6 +473,23 @@ internal fun judgeHyperplane(pts: List<Vec>, entries: List<List<Vec>>): VectorsR
     return VectorsResult(ok, m(head), listOf(null))
 }
 
+/** Two equations of the least variety through three points: a basis of the solutions of (differences | θ) as left sides. */
+internal fun planeExample(pts: List<Vec>, dirs: List<Vec>): List<Vec> =
+    Field.R.kernelBasis(Mat(dirs)).map { a -> a + listOf(a.indices.fold(Frac.ZERO) { s, k -> s + a[k] * pts[0][k] }) }
+
+/** Two equations whose solutions are exactly the least variety through [pts]: each holds in all three, left sides LN. */
+internal fun judgePlane(pts: List<Vec>, entries: List<List<Vec>>): VectorsResult {
+    val rows = entries.map { it[0] }
+    val each = rows.map { e -> judgeHyperplane(pts, listOf(listOf(e))) }
+    val ln = Field.R.rankOf(Mat(rows.map { it.dropLast(1) })) == 2
+    val head = when {
+        each.any { !it.ok } -> "Každá rovnica musí mať nenulovú ľavú stranu a platiť vo všetkých troch bodoch; dosaď ich."
+        !ln -> "Ľavé strany sú LZ: riešenia sú potom nadrovina dimenzie §3§, nie §2§ (Věta 4.26)."
+        else -> "Správne: obe rovnice platia v troch bodoch a ľavé strany sú LN. Preto majú riešenia dimenziu §4-2=2§ a obsahujú body (Věta 4.26)."
+    }
+    return VectorsResult(each.all { it.ok } && ln, m(head), List(rows.size) { null })
+}
+
 val DimenziePostup = postup(
     "Najmenšia varieta" to "Varieta cez body obsahuje bod a rozdiely bodov v zameraní: dimenzia je aspoň hodnosť rozdielov (Věta 4.18).",
     "Možné dimenzie" to "Od tejto dimenzie po §4§: zameranie sa dá doplniť o ďalšie LN vektory.",
@@ -501,6 +518,9 @@ internal fun k4DimenzieExercise(c: DimenzieCase): Exercise {
                     else -> "Správne: aspoň §2§, lebo dva LN rozdiely ležia v zameraní, a každá dimenzia až po §4§ nastane."
                 })
             }, hint = m("Rozdiely bodov ležia v zameraní variety. Koľko z nich je LN?"), aim = 1) },
+            { _ -> Part(m("Príklad dimenzie §2§: dve rovnice §a_1x_1+a_2x_2+a_3x_3+a_4x_4=c§ najmenšej variety cez tri body:"), Answer.Vectors(listOf("a_1", "a_2", "a_3", "a_4", "c"), null, 2..2, entry = "rovnicu",
+                check = { en -> judgePlane(pts, en) }, example = planeExample(pts, dirs).map { listOf(it) }),
+                hint = m("Ľavé strany sú dve LN riešenia sústavy s rozdielmi bodov v riadkoch; §c§ dostaneš dosadením bodu."), aim = 2) },
             { _ -> Part(m("Príklad dimenzie §3§: rovnica §a_1x_1+a_2x_2+a_3x_3+a_4x_4=c§ nadroviny cez tri body:"), Answer.Vectors(listOf("a_1", "a_2", "a_3", "a_4", "c"), null, 1..1, entry = "rovnicu",
                 check = { en -> judgeHyperplane(pts, en) }, example = listOf(listOf(normal + cc))),
                 hint = m("Hľadaj §(a_1,\\dots,a_4)\\neq\\theta§ so §\\sum_k a_ku_k=0§ pre oba rozdiely bodov §\\mathbf{u}§; §c§ dostaneš dosadením bodu."), aim = 2) },

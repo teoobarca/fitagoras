@@ -634,7 +634,7 @@ internal fun integerRoots(p: Poly): List<Frac>? {
  * Only the papers' shapes: 3×3 over R with three entries linear in a (skúšky 17. 1. 2024 Boole a Jarník,
  * 22. 1. 2024 Hilbert, 15. 1. 2025 Bolzano) or, one time in five, 4×4 with a column of constants holding two zeros
  * (15. 1. 2025 Kurzweil). The other entries −2..4 (−2..2 in the 4×4), the linear ones ka + b with k ∈ {−1, 1, 2},
- * b ∈ −3..2. Kept when the determinant has degree 1 to 3, small integer coefficients and only integer roots.
+ * b ∈ −3..2. Kept when the determinant has degree 2 or 3, small integer coefficients and only integer roots.
  */
 internal fun Random.detParamCase(): DetParamCase {
     while (true) {
@@ -656,7 +656,8 @@ internal fun Random.detParamCase(): DetParamCase {
 /** The determinant when [c] makes a fair task (see [detParamCase]), else null. */
 internal fun detParamValue(c: DetParamCase): Poly? {
     val det = polyDet(c.m)
-    if (det.degree < 1 || det.degree > 3 || det.c.any { !it.isInt || kotlin.math.abs(it.num) > 40 }) return null
+    // degree 2 or 3, as all five papers (a linear determinant would be a different, easier task)
+    if (det.degree < 2 || det.degree > 3 || det.c.any { !it.isInt || kotlin.math.abs(it.num) > 40 }) return null
     val roots = integerRoots(det) ?: return null
     return det.takeIf { roots.isNotEmpty() }
 }

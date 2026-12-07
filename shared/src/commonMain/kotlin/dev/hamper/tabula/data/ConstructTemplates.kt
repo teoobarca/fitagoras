@@ -38,7 +38,7 @@ fun otherBasisExercise(r: Random): Exercise {
     val variant = r.nextInt(3)
     val p = f.pp()
     while (true) {
-        val n = if (f is Field.R) r.pick(3, 4) else 4
+        val n = 4 // as every paper: a subspace of R^4, Z_3^4, Z_5^4 or Z_7^4 (tests 2022 to 2024)
         val d = if (variant == 2) 2 else r.pick(2, minOf(3, n - 1))
         val b = List(d) { f.drawVec(r, n) }
         if (!f.isLN(b) || b.any { v -> v.count { it.isZero } > n - 2 }) continue
@@ -154,7 +154,7 @@ private const val SrcFromCoords = "Testy 9. 11. 2022 (variant 6A) a 15. 11. 2022
 internal data class FromCoordsCase(val p: Int, val x: Vec, val y: Vec, val c1: Vec, val c2: Vec, val u: Vec, val w: Vec)
 
 internal fun fromCoordsCase(r: Random): FromCoordsCase {
-    val p = listOf(3, 5, 5, 5, 7).random(r)
+    val p = listOf(5, 5, 5, 7).random(r) // Z_5^2 four times, Z_7^2 once (tests 2021 and 2022)
     val f = Field.Zp(p)
     while (true) {
         val xv = f.drawVec(r, 2); val yv = f.drawVec(r, 2)
@@ -335,12 +335,12 @@ fun paramZpRead(kind: ParamKind): String = when (kind) {
 }
 
 fun paramZpExercise(r: Random): Exercise {
-    val p = listOf(3, 5, 5, 7).random(r)
+    val p = 5 // three vectors of Z_5^3, as all three papers (tests 2021 and 2022)
     val f = Field.Zp(p)
     val n = 3
     while (true) {
         val kind = listOf(ParamKind.BASIS, ParamKind.BASIS, ParamKind.GENERATES, ParamKind.LN).random(r)
-        val m = when (kind) { ParamKind.BASIS -> 3; ParamKind.GENERATES -> r.pick(3, 4); else -> r.pick(2, 3) }
+        val m = 3
         val numeric = List(m - 1) { f.drawVec(r, n) }
         if (numeric.any { it.isZero() }) continue
         val base = f.drawVec(r, n)
@@ -537,9 +537,10 @@ fun lcCountExercise(r: Random): Exercise {
     val p = listOf(2, 3, 3, 5).random(r)
     val f = Field.Zp(p)
     while (true) {
-        val n = r.pick(2, 3)
-        val m = r.pick(2, 4)
-        val h = r.pick(1, minOf(m, n))
+        // as the paper (test 2022, 9a): four vectors of Z_p^3 of rank 3, so every vector is a combination
+        val n = 3
+        val m = 4
+        val h = 3
         // m vectors of rank h: h random LN ones and combinations of them
         val basis = List(h) { f.drawVec(r, n) }
         if (!f.isLN(basis)) continue
@@ -703,7 +704,7 @@ fun SolutionScope.systemPointsSteps(f: Field, u: Vec, w: Vec, rows: List<Vec>) {
 }
 
 fun systemPointsExercise(r: Random): Exercise {
-    val p = listOf(3, 3, 5).random(r)
+    val p = 3 // A ∈ Z_3^{2,4}, as the paper (test 2022, mix)
     val f = Field.Zp(p)
     val n = 4
     while (true) {
@@ -736,7 +737,7 @@ private const val SrcSpanList = "Test 22. 11. 2023 (variant Myš), príklad 3; P
 
 fun spanListExercise(r: Random): Exercise {
     data class Shape(val p: Int, val n: Int, val k: Int, val rank: Int)
-    val shape = listOf(Shape(2, 4, 2, 2), Shape(2, 4, 2, 2), Shape(2, 3, 3, 2), Shape(2, 4, 3, 2), Shape(3, 3, 1, 1), Shape(3, 4, 2, 2), Shape(3, 3, 2, 2), Shape(5, 3, 1, 1)).random(r)
+    val shape = Shape(2, 4, 2, 2) // two vectors of Z_2^4, as the paper (test 2023, Myš)
     val (p, n, k, rk) = shape
     val f = Field.Zp(p)
     while (true) {

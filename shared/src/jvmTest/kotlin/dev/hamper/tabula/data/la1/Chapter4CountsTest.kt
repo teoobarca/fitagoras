@@ -199,7 +199,14 @@ class Chapter4CountsTest {
             val ans = answers(ex)
             val pick = ans[0] as Answer.Pick
             assertTrue(pick.ok(setOf(2, 3, 4))); assertTrue(!pick.ok(setOf(1, 2, 3, 4))); assertTrue(!pick.ok(setOf(2)))
-            val v = ans[1] as Answer.Vectors
+            // dimension 2: two equations, each through the three points, left sides LN (rank by a 2×2 minor)
+            val plane = ans[1] as Answer.Vectors
+            val (e1, e2) = plane.example.map { it[0] }
+            c.pts.forEach { p -> for (e in listOf(e1, e2)) assertEquals(e.last(), p.indices.fold(Frac.ZERO) { s, k -> s + e[k] * p[k] }) }
+            assertTrue((0..3).any { i -> (i + 1..3).any { j -> e1[i] * e2[j] != e1[j] * e2[i] } })
+            assertTrue(plane.check(plane.example).ok)
+            assertTrue("the same equation twice is a hyperplane", !plane.check(listOf(listOf(e1), listOf(e1.map { it * Frac.of(2) }))).ok)
+            val v = ans[2] as Answer.Vectors
             val eq = v.example[0][0]
             assertTrue(eq.dropLast(1).any { !it.isZero } && eq.all { it.den == 1L })
             c.pts.forEach { p -> assertEquals(eq.last(), p.indices.fold(Frac.ZERO) { s, k -> s + eq[k] * p[k] }) }

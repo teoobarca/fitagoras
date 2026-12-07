@@ -67,7 +67,7 @@ internal val k5pGrupa = Proof(
         r("Inverzný prvok k §\\mathbf{A}§.", 0,
             c("""§\det\mathbf{A}>0§, teda §\det\mathbf{A}\neq 0§, preto je §\mathbf{A}§ regulárna (Věta 5.24) a §\mathbf{A}^{-1}§ existuje. Navyše §\det\mathbf{A}^{-1}=\frac{1}{\det\mathbf{A}}>0§, preto §\mathbf{A}^{-1}\in M_n§ (Důsledek 5.27)."""),
             c("""§\mathbf{A}^{-1}§ existuje, lebo §\det\mathbf{A}\neq 0§; tým je to hotové.""", """Inverzný prvok musí ležať v §M_n§: treba ešte §\det\mathbf{A}^{-1}=\frac{1}{\det\mathbf{A}}>0§."""),
-            c("""Inverzný prvok je §-\mathbf{A}§.""", """§\mathbf{A}\cdot(-\mathbf{A})=-\mathbf{A}^2§, nie §\mathbf{E}§. Inverzný prvok k násobeniu je inverzná matica.""")),
+            c("""Inverzný prvok je §-\mathbf{A}§.""", """§\mathbf{A}\cdot(-\mathbf{A})=-\mathbf{A}^2§, a to je §\mathbf{E}§ len pre niektoré §\mathbf{A}§ (napríklad otočenie o pravý uhol). Inverzný prvok je vždy §\mathbf{A}^{-1}§; treba ukázať, že leží v §M_n§.""")),
     ),
     m("""Všetky body definície platia, §(M_n,\cdot)§ je grupa (Definice 1.2)."""),
     listOf("Uzavretosť: §\\det(\\mathbf{A}\\mathbf{B})=\\det\\mathbf{A}\\det\\mathbf{B}>0§ (Věta 5.25)", "Asociativita maticového násobenia", "Neutrálny prvok §\\mathbf{E}§ s §\\det\\mathbf{E}=1>0§", "Inverzia existuje (Věta 5.24) a leží v §M_n§ (Důsledek 5.27)"),

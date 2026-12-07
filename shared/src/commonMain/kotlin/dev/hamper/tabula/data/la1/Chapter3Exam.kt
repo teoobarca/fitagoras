@@ -67,7 +67,7 @@ internal val k3pSucinSingularny = Proof(
     m("""Myšlienka: obmena. Keď sú obe matice regulárne, inverziu súčinu napíšeš. Nech §\mathbf{A},\mathbf{B}\in T^{n,n}§."""),
     listOf(
         r("Čo dokážeš namiesto tvrdenia?", 1,
-            c("""Ak §\mathbf{A}\mathbf{B}§ je regulárna, sú regulárne §\mathbf{A}§ aj §\mathbf{B}§.""", """To je obrátené tvrdenie, nie obmena. Obmena neguje záver a predpoklad v opačnom poradí."""),
+            c("""Ak §\mathbf{A}\mathbf{B}§ je regulárna, sú regulárne §\mathbf{A}§ aj §\mathbf{B}§.""", """To je obrátené tvrdenie (z §Q§ plynie §P§), nie obmena. Obmena tvrdenia „z §P§ plynie §Q§“ je „z non §Q§ plynie non §P§“."""),
             c("""Obmenu: ak §\mathbf{A}§ ani §\mathbf{B}§ nie je singulárna, nie je singulárna ani §\mathbf{A}\mathbf{B}§."""),
             c("""Ak sú §\mathbf{A}§ aj §\mathbf{B}§ singulárne, je singulárna §\mathbf{A}\mathbf{B}§.""", """To je iné tvrdenie. Treba vylúčiť prípad, keď sú obe regulárne a súčin singulárny.""")),
         r("§\\mathbf{A}§ a §\\mathbf{B}§ sú regulárne. Čo z toho máš?", 0,
@@ -76,7 +76,7 @@ internal val k3pSucinSingularny = Proof(
             c("""§\mathbf{A}\mathbf{B}=\mathbf{E}§""", """Súčin dvoch regulárnych matíc nemusí byť jednotkový. Z predpokladu máš len inverzie oboch."""),
             given = "Nech §\\mathbf{A}§ ani §\\mathbf{B}§ nie je singulárna, teda obe sú regulárne."),
         r("Nájdi inverziu súčinu.", 2,
-            c("""§(\mathbf{A}\mathbf{B})(\mathbf{A}^{-1}\mathbf{B}^{-1})=\mathbf{E}§""", """Poradie nesedí: §\mathbf{A}\mathbf{B}\mathbf{A}^{-1}\mathbf{B}^{-1}§ sa nezjednoduší, lebo násobenie nie je komutatívne."""),
+            c("""§(\mathbf{A}\mathbf{B})(\mathbf{A}^{-1}\mathbf{B}^{-1})=\mathbf{E}§""", """Poradie nesedí: §\mathbf{A}\mathbf{B}\mathbf{A}^{-1}\mathbf{B}^{-1}§ sa vo všeobecnosti nezjednoduší, lebo násobenie nie je komutatívne. §\mathbf{E}§ vyjde len vtedy, keď §\mathbf{A}§ a §\mathbf{B}§ komutujú."""),
             c("""§(\mathbf{A}\mathbf{B})^{-1}=\mathbf{A}^{-1}+\mathbf{B}^{-1}§""", """Súčet inverzií inverziou súčinu nie je. Treba súčin v opačnom poradí."""),
             c("""§(\mathbf{A}\mathbf{B})(\mathbf{B}^{-1}\mathbf{A}^{-1})=\mathbf{A}(\mathbf{B}\mathbf{B}^{-1})\mathbf{A}^{-1}=\mathbf{A}\mathbf{A}^{-1}=\mathbf{E}§ a rovnako §(\mathbf{B}^{-1}\mathbf{A}^{-1})(\mathbf{A}\mathbf{B})=\mathbf{E}§, lebo násobenie je asociatívne.""")),
         r("Záver.", 0,
@@ -331,7 +331,7 @@ internal fun k3VlastnostExercise(c: VlastnostCase, r: Random = Random(0)): Exerc
             solution = {
                 val (size, det) = SingularRankPostup
                 SingularRankPostup.solve {
-                    size("Hodnosť §$n§ znamená §$n§ LN riadkov, preto §n\\geq $n§. Pri §n=$n§ by bola regulárna, lebo hodnosť by bola plná (Věta 3.35). Najmenšie je teda §n=${n + 1}§.", "\\mathbf{A}\\in T^{${n + 1},${n + 1}},\\ h(\\mathbf{A})=$n<${n + 1}")
+                    size("Hodnosť §$n§ znamená §$n§ LN riadkov, preto §n\\geq $n§. Pri §n=$n§ by bola regulárna, lebo hodnosť by bola plná (Věta 3.35). Pri §n=${n + 1}§ taká matica existuje: diagonálna s §$n§ jednotkami a jednou nulou má §$n§ LN riadkov a nulový riadok. Najmenšie je teda §n=${n + 1}§.", "\\mathbf{A}=\\mathrm{diag}(1,\\dots,1,0)\\in T^{${n + 1},${n + 1}},\\ h(\\mathbf{A})=$n<${n + 1}")
                     det("Matica je singulárna, preto má nulový determinant, lebo nenulový majú práve regulárne matice (Věta 5.24).", "\\det\\mathbf{A}=0")
                 }
             },
@@ -477,9 +477,9 @@ val DetSquarePostup = postup(
 
 /**
  * As 14. 1. 2026: A ∈ R^{3,3} with entries −2..3 and det ±1 (both papers: −1 and 1), so its inverse is integral, and
- * B ∈ R^{2,3} with entries −1..3 as both papers. Both papers printed the equation with X on the left of A (AX + B = Θ,
- * BX − A = Θ), which does not fit B ∈ R^{2,3}; here X stands where the sizes allow it: XA ± B = Θ, or AX ± B = Θ with
- * B ∈ R^{3,2}.
+ * the other matrix with entries −1..3 as both papers. Both papers printed X right of the square matrix (Jarník AX + B = Θ,
+ * Kurzweil BX − A = Θ) with a 2×3 addend, so the sizes do not fit; here the generator repairs it: XA ± B = Θ with
+ * B ∈ R^{2,3}, or AX ± B = Θ with B ∈ R^{3,2}.
  */
 internal class RovnicaCase(val a: Mat, val b: Mat, val left: Boolean, val plus: Boolean) {
     val inv get() = Field.R.inverse(a)!!

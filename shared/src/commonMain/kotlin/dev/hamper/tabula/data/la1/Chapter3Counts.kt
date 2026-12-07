@@ -84,7 +84,7 @@ internal fun k3CountExercise(c: CountCase): Exercise {
     return when (c.kind) {
         CountKind.RANK1_1X1 -> Exercise(
             "la1-k3-count", "Matice hodnosti 1 v §\\mathbb{Z}_p^{1,1}§".replace('§', '$'), "Šablóna zo skúšky 17. 12. 2025 (variant Frobenius), príklad 3A (tam §p=7§)".replace('§', '$'),
-            "Definujte hodnost matice. Kolik existuje matic v \$\\mathbb{Z}_{$p}^{1,1}$ s hodností 1?",
+            "Kolik existuje matic v \$\\mathbb{Z}_{$p}^{1,1}$ s hodností 1?",
             parts = listOf(numPart("Počet:", "\\#", ans[0], "\$${ans[0]}$", "Definícia: dimenzia obalu riadkov. Kedy je obal jedného čísla celý priestor?", 2, listOf(
                 pl to "Matica §(0)§ má hodnosť §0§: jej riadok generuje len §\\{\\theta\\}§. Nulu treba vynechať.",
                 1L to "Hodnosť §1§ má každá nenulová matica §(c)§, nie len §(1)§. Riadok §(c)§ s §c\\neq 0§ generuje celé §\\mathbb{Z}_{$p}^1§.",
@@ -194,10 +194,10 @@ internal fun k3CountExercise(c: CountCase): Exercise {
                 solution = {
                     val (r1, r2, r3, prod) = K3CountCornerPostup
                     K3CountCornerPostup.solve {
-                        r1("Regulárna má LN riadky, lebo má hodnosť §3§ (Věta 3.35). Prvý riadok je preto nenulový a ${if (zero) "začína nulou" else "začína nenulovým číslom"}.", "$firstTex=${ans[0]}")
+                        r1("Regulárna má LN riadky, lebo má hodnosť §3§ (Věta 3.35); prvý riadok je preto nenulový. Podľa zadania ${if (zero) "začína nulou" else "začína nenulovým číslom"}.", "$firstTex=${ans[0]}")
                         r2("Druhý nesmie byť násobkom prvého, lebo by boli LZ. Obal prvého riadku má §$p§ prvkov.", "$p^3-$p=${ans[1]}")
                         r3("Tretí nesmie byť kombináciou prvých dvoch, lebo by boli LZ. Ich obal má §$p^2§ prvkov.", "$p^3-$p^2=${ans[2]}")
-                        prod("Voľby sú nezávislé, preto ich počty vynásobím.", "${ans[0]}\\cdot ${ans[1]}\\cdot ${ans[2]}=${ans[3]}")
+                        prod("Ktoré riadky sú dovolené, závisí od predošlých, ich počet však nie. Pri každej voľbe prvého je druhých rovnako veľa, pri každej dvojici rovnako veľa tretích. Preto počty vynásobím.", "${ans[0]}\\cdot ${ans[1]}\\cdot ${ans[2]}=${ans[3]}")
                     }
                 },
                 hint = "Riadky po jednom: prvý s podmienkou na roh, každý ďalší mimo obalu predchádzajúcich.",

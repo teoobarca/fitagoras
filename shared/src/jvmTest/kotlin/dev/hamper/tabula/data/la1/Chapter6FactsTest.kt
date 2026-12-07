@@ -133,7 +133,7 @@ class Chapter6FactsTest {
             when (c.kind) {
                 OtazkaKind.NULOVA -> assertTrue(c.n in 6..7) // 27. 1. 2025: 6, 17. 12. 2025: 7
                 OtazkaKind.SPEKTRUM -> assertEquals(4, c.n) // 14. 1. 2026
-                OtazkaKind.POLYNOM -> { assertEquals(6, c.poly.size); assertEquals(-1, c.poly[5]); assertTrue(c.poly[0] != 0) } // 15. 1. 2025: −λ⁵ + 2λ − 4
+                OtazkaKind.POLYNOM -> { assertEquals(6, c.poly.size); assertEquals(-1, c.poly[5]); assertTrue(c.poly[0] != 0 && c.poly[1] != 0); assertEquals(listOf(0, 0, 0), c.poly.subList(2, 5)) } // 15. 1. 2025: −λ⁵ + 2λ − 4
                 OtazkaKind.HODNOTA -> { assertEquals(3, c.g.size); assertTrue(c.shift in -2..2) } // 17. 12. 2025: 3 × 3, a + 2, p_G(1)
                 OtazkaKind.POLYNOM_MATICE -> { assertEquals(4, c.n); assertTrue(c.lambda != 0 && c.b != 0) } // 4. 1. 2024: C^{4,4}, A² + A
                 OtazkaKind.MUSI_EXISTOVAT -> assertTrue(c.b != 0 && c.c != 0) // 19. 1. 2026: A² − A + E

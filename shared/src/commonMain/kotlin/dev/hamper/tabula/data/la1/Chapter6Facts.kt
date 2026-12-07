@@ -111,7 +111,7 @@ internal fun Random.otazkaCase(kind: OtazkaKind = OtazkaKind.entries.random(this
         val c = MutableList(6) { 0 }
         c[5] = -1
         c[0] = listOf(-6, -5, -4, -3, -2, 2, 3, 4, 5, 6).random(this)
-        c[pick(1, 4)] = listOf(-3, -2, -1, 1, 2, 3).random(this)
+        c[1] = listOf(-3, -2, -1, 1, 2, 3).random(this) // the paper's shape: −λ⁵ + kλ + c
         OtazkaCase(kind, n = 5, poly = c)
     }
     OtazkaKind.HODNOTA -> hodnotaCase()
@@ -147,7 +147,9 @@ internal fun lambdaPolyTex(c: List<Int>): String {
 /** §\mathbf{A}^2+b\mathbf{A}+c\mathbf{E}§ or the same in t. */
 internal fun quadTex(b: Int, c: Int, x: String, one: String): String {
     fun term(k: Int, s: String) = when (k) { 0 -> ""; 1 -> "+$s"; -1 -> "-$s"; else -> (if (k > 0) "+" else "-") + kotlin.math.abs(k) + s }
-    return "$x^2" + term(b, x) + term(c, one)
+    // a plain number has no unit symbol after it: c, not c·1 (with c = 2 that read "21")
+    val constant = if (one == "1" || one == "") (if (c == 0) "" else if (c > 0) "+$c" else "$c") else term(c, one)
+    return "$x^2" + term(b, x) + constant
 }
 
 /** A matrix of C^{4,4} with one eigenvalue: p_A(λ) = (c − λ)⁴ with c = tr A / 4. */
@@ -193,8 +195,8 @@ val RealnePostup = postup(
 
 internal fun musiRubric() = listOf(
     Rubric(m("Odpoveď: musí existovať"), 1, "la1-k6-otazky"),
-    Rubric(m("Existencia vlastného čísla §\\lambda§ a nenulového §\\mathbf{x}§ s §\\mathbf{A}\\mathbf{x}=\\lambda\\mathbf{x}§ pre komplexnú maticu, s odkazom na vetu"), 1, "la1-k6-otazky"),
-    Rubric(m("Výpočet §(\\mathbf{A}^2+b\\mathbf{A}+c\\mathbf{E})\\mathbf{x}=(\\lambda^2+b\\lambda+c)\\mathbf{x}§ a konkrétne §\\alpha§"), 2, "la1-k6-otazky"),
+    Rubric(m("Zdôvodnenie z vety o existencii vlastného čísla komplexnej matice: použitej na §\\mathbf{A}§ (vlastný vektor §\\mathbf{x}§) alebo priamo na maticu z otázky"), 1, "la1-k6-otazky"),
+    Rubric(m("Konkrétne §\\alpha§ a §\\mathbf{x}\\neq\\theta§ s overením rovnosti, napríklad §(\\mathbf{A}^2+b\\mathbf{A}+c\\mathbf{E})\\mathbf{x}=(\\lambda^2+b\\lambda+c)\\mathbf{x}§, alebo vlastné číslo matice z otázky ako §\\alpha§"), 2, "la1-k6-otazky"),
 )
 
 internal fun realneRubric() = listOf(
@@ -366,8 +368,8 @@ internal fun k6OtazkyExercise(c: OtazkaCase): Exercise = when (c.kind) {
             { _ -> Part("Vzťah nereálnych vlastných čísel:", Answer.Choice(listOf(m("Sú navzájom komplexne združené: §\\lambda§ a §\\overline{\\lambda}§"), m("Sú navzájom opačné: §\\lambda§ a §-\\lambda§"), m("Sú navzájom prevrátené: §\\lambda§ a §\\frac{1}{\\lambda}§")), 0,
                 m("§p_\\mathbf{H}(\\overline{\\lambda})=\\overline{p_\\mathbf{H}(\\lambda)}=0§, lebo koeficienty sú reálne. Nereálne vlastné čísla sú preto komplexne združené."),
                 wrong = mapOf(
-                    1 to m("Opačné nie sú. Reálne koeficienty dávajú §p(\\overline{\\lambda})=\\overline{p(\\lambda)}§: s §\\lambda§ je koreňom aj §\\overline{\\lambda}§."),
-                    2 to m("Prevrátené nie sú. Reálne koeficienty dávajú §p(\\overline{\\lambda})=\\overline{p(\\lambda)}§: s §\\lambda§ je koreňom aj §\\overline{\\lambda}§."),
+                    1 to m("Opačné byť môžu (napríklad §\\mathrm{i}§ a §-\\mathrm{i}§), ale vždy to neplatí. Vždy platí len to, čo dávajú reálne koeficienty, §p(\\overline{\\lambda})=\\overline{p(\\lambda)}§: s §\\lambda§ je koreňom aj §\\overline{\\lambda}§."),
+                    2 to m("Prevrátené byť môžu (napríklad §\\mathrm{i}§ a §-\\mathrm{i}§), ale vždy to neplatí. Vždy platí len to, čo dávajú reálne koeficienty, §p(\\overline{\\lambda})=\\overline{p(\\lambda)}§: s §\\lambda§ je koreňom aj §\\overline{\\lambda}§."),
                 )), hint = m("Ak §p§ má reálne koeficienty a §p(\\lambda)=0§, čo je §p(\\overline{\\lambda})§?"), aim = 1) },
             { _ -> Part("Na papier: zdôvodnenie.", paperOf(realneSolution(), realneRubric(), m("Zdôvodnenie stojí na stupni §3§ a reálnych koeficientoch §p_\\mathbf{H}§: nereálne korene sú v združených pároch, takže jeden koreň je reálny.")),
                 hint = m("Stupeň §p_\\mathbf{H}§, reálne koeficienty a združené korene."), aim = 2) },

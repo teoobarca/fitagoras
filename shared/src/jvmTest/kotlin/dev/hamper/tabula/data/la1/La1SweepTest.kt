@@ -57,6 +57,9 @@ class La1SweepTest {
             return (big || small) && (a.flatten() + b).all { it in 0 until p }
         }
         for ((p, s) in papers) { val m = aug(s); assertTrue(s, inSupport(p, m.map { it.dropLast(1) }, m.map { it.last() })) }
+        // 17. 12. 2025 Frobenius (the lesson's matrix) and 2. 2. 2026 Bolzano (its left side; the bonus varies the right side)
+        assertTrue(inSupport(5, FrobeniusA.rows.map { r -> r.map { it.num.toInt() } }, FrobeniusB.map { it.num.toInt() }))
+        assertTrue(inSupport(5, listOf(listOf(2, 0, 2, 1, 1, 0, 1), listOf(0, 0, 3, 1, 0, 1, 1), listOf(0, 0, 0, 0, 2, 4, 1), listOf(0, 0, 0, 0, 0, 0, 2)), listOf(1, 0, 0, 0)))
         repeat(1500) { seed ->
             for (small in listOf(false, true)) {
                 val h = Random(seed).hstSystem(small)
@@ -73,7 +76,8 @@ class La1SweepTest {
     /**
      * Only regular matrices, as asked: R^{3,3} (14. 1. 2026 Jarník and Kurzweil, 15. 1. 2025 Bolzano at a = −2),
      * Y ∈ Z_7^{2,2} (17. and 22. 1. 2024), a 4×4 over Z_7 with one nonzero entry per row and column (31. 1. 2024
-     * Frobenius). The papers' inverses computed by hand: adjugate over det, and for Y det = 5, 5⁻¹ = 3 in Z_7.
+     * Frobenius), 26. 1. 2026 Hilbert at a = 0. Not drawn: 15. 1. 2025 Kurzweil 2C, a real 4×4 (printed for a = −2, where it is
+     * singular; corrected to a = −1 by hand). The papers' inverses computed by hand: adjugate over det, and for Y det = 5, 5⁻¹ = 3 in Z_7.
      */
     @Test fun inverseDrawsThePapersMatrices() {
         fun mat(f: Field, vararg r: List<Int>) = f.mat(r.toList())
@@ -82,6 +86,8 @@ class La1SweepTest {
             Triple(R, mat(R, listOf(2, 1, 1), listOf(2, -1, 0), listOf(-1, 2, 1)), listOf(1, -1, -1, 2, -3, -2, -3, 5, 4).map { it.q() }),
             Triple(R, mat(R, listOf(1, 3, 1), listOf(2, 1, 0), listOf(-2, 2, 1)), listOf(1, -1, -1, -2, 3, 2, 6, -8, -5).map { it.q() }),
             Triple(R, mat(R, listOf(-1, -1, -4), listOf(-2, 1, 1), listOf(1, 0, 2)), listOf(-2, -2, -3, -5, -2, -9, 1, 1, 3).map { it.q() / 3.q() }),
+            // 26. 1. 2026 Hilbert at a = 0 (the lesson's matrix): det = 3, inverse = adj / 3
+            Triple(R, mat(R, listOf(-1, 1, -2), listOf(1, -2, 1), listOf(0, -1, 2)), listOf(-3, 0, -3, -2, -2, -1, -1, -1, 1).map { it.q() / 3.q() }),
             Triple(z7, mat(z7, listOf(3, 5), listOf(3, 2)), listOf(6, 6, 5, 2).map { it.q() }),
             Triple(z7, mat(z7, listOf(0, 0, 0, 2), listOf(0, 0, 2, 0), listOf(0, 2, 0, 0), listOf(1, 0, 0, 0)), listOf(0, 0, 0, 1, 0, 0, 4, 0, 0, 4, 0, 0, 4, 0, 0, 0).map { it.q() }),
         )
@@ -106,6 +112,57 @@ class La1SweepTest {
             assertEquals(a.tex(), identity(a.n), f.times(a, Mat(inv.chunked(a.n))))
         }
         assertEquals(setOf(2, 3, 4), shapes)
+    }
+
+    /** The spaces a prompt names: (p or 0 for R, n) of every T^n written as \mathbb{Z}_{p}^{n} or \mathbb{R}^{n}. */
+    private fun spaces(prompt: String) = Regex("""\\mathbb\{(Z|R)\}(?:_\{?(\d+)\}?)?\^\{?(\d+)\}?""").findAll(prompt)
+        .map { (if (it.groupValues[1] == "R") 0 else it.groupValues[2].toInt()) to it.groupValues[3].toInt() }.toSet()
+
+    /** Vectors written in a prompt's first tuple of tuples, e.g. ((1,2,0,4),(3,3,0,1)). */
+    private fun tuples(prompt: String) = Regex("""\(((?:\([^()]*\),?)+)\)""").find(prompt)!!.groupValues[1].split("),").size
+
+    /**
+     * The 2nd credit test (files/test/la1-test2.json, tests 2021 to 2025): completing a basis only in Z_5^4 or Z_7^4,
+     * another basis of a subspace of a 4-dimensional space, the basis from coordinates in Z_5^2 or Z_7^2, a parameter
+     * over Z_5 with three vectors of Z_5^3, combinations of four vectors of rank 3 in Z_p^3, a system in Z_3^{2,4}, the
+     * span of two vectors of Z_2^4, counts for subspaces of dimension 2.
+     */
+    @Test fun secondTestTypesDrawThePapersShapes() {
+        val seenComplete = HashSet<Int>()
+        repeat(300) { seed ->
+            fun g(id: String) = La1Generators.getValue(id)(Random(seed)).prompt
+            val c = spaces(g("complete")); seenComplete += c.map { it.first }
+            assertTrue("complete $c", c.isNotEmpty() && c.all { it.first in setOf(5, 7) && it.second == 4 })
+            assertTrue("baza-ina", spaces(g("baza-ina")).all { it.second == 4 })
+            val fc = fromCoordsCase(Random(seed)); assertTrue("baza-zo-suradnic ${fc.p}", fc.p in setOf(5, 7))
+            val z = g("param-zp"); assertEquals(z, setOf(5 to 3), spaces(z)); assertEquals(z, 3, tuples(z))
+            val l = g("lk-pocet"); assertTrue(l, spaces(l).single().second == 3); assertEquals(l, 4, tuples(l.substringAfter("souboru")))
+            assertTrue("soustava-body", spaces(g("soustava-body")).all { it.first == 3 })
+            val o = g("obal-vypis"); assertEquals(o, setOf(2 to 4), spaces(o)); assertEquals(o, 2, Regex("""\([01],[01],[01],[01]\)""").findAll(o).count())
+            for (id in listOf("count", "count-all")) { val t = g(id); if ("\\dim P" in t) assertTrue(t, "\\dim P=2" in t) }
+        }
+        assertEquals(setOf(5, 7), seenComplete)
+        // the papers' entries of the parameter tasks lie in −3..5 (2023 to 2025; 2022 had ±18 and is not drawn)
+        val paramPapers = listOf(listOf(0, 2, 1, 2, 2, -1, 1, 1, -1, 2, 2, 1), listOf(2, 1, -1, 1, 2, 2, 3, 2), listOf(3, -1, 3, 0, 1, 1, 1, 0), listOf(2, 0, -1, 1, 2, 2, 3, 2),
+            listOf(1, 3, -1, 1, 2, -1, 2, 2), listOf(0, 1, 5, 1, 2, -1, 0, 2, 2, 1, 1), listOf(2, -1, 3, -1, 2, 3, 2, -1), listOf(1, 2, 2, 1, 2, 3, 2, 1, 2, 2, -2), listOf(2, -2, 1, -1, 2, 3, 2, 1, 1, 3, -2))
+        assertTrue(paramPapers.flatten().all { it in -3..5 })
+        // Včelka 2023: ((1,3,-1),(1,2,a),(-1,2,2)) generates R^3 except at a = −6/5, which the filter must let through
+        val vcelka = listOf(listOf(1, 3, -1), listOf(1, 2, 0), listOf(-1, 2, 2)).map { v -> v.map { Poly.of(it) } }.toMutableList()
+        vcelka[1] = listOf(Poly.of(1), Poly.of(2), Poly.lin(0, 1))
+        val vc = paramSolve(ParamKind.GENERATES, vcelka)!!.critical
+        assertEquals(listOf(Frac.of(-6, 5)), vc); assertTrue(paramCriticalFits(vc.single()))
+        repeat(400) { seed ->
+            for (kind in ParamKind.entries) {
+                val ex = paramExercise(Random(seed), kind)
+                val sp = spaces(ex.prompt)
+                when (kind) {
+                    ParamKind.LN -> { assertTrue(ex.prompt, sp.all { it.first == 0 && it.second in 3..4 }); assertEquals(ex.prompt, 3, tuples(ex.prompt)) }
+                    ParamKind.BASIS -> assertEquals(ex.prompt, 3, tuples(ex.prompt))
+                    ParamKind.GENERATES -> assertTrue(ex.prompt, tuples(ex.prompt) in 3..4)
+                    ParamKind.SPAN -> assertTrue(ex.prompt, ex.prompt.substringAfter("\\langle").substringBefore("\\rangle").count { it == '(' } in 2..3)
+                }
+            }
+        }
     }
 
     /** 14. 1. 2026 Jarník and 26. 1. 2026 Hilbert, 3D: two equations in Z_3^5 (Jarník's: x+y+u+v = 2, x+z+2u = 1). */
@@ -211,7 +268,7 @@ class La1SweepTest {
             assertEquals(dets[i].reversed().map { it.q() }, (answers(k5ParameterExercise(c))[0] as Answer.Numbers).expected)
         }
         val sizes = HashSet<Int>()
-        repeat(800) { seed -> val c = Random(seed).detParamCase(); sizes += c.m.size; assertTrue("$seed", inSupport(c)) }
+        repeat(800) { seed -> val c = Random(seed).detParamCase(); sizes += c.m.size; assertTrue("$seed", inSupport(c)); assertTrue("$seed", polyDet(c.m).degree in 2..3) }
         assertEquals(setOf(3, 4), sizes)
     }
 }
