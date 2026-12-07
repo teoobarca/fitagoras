@@ -2392,7 +2392,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Vlastné čísla a vlastné vektory, ktoré zadanie vyžaduje, a či sú matice diagonalizovateľné, ak to zadanie pýta; pri zadaných vlastných vektoroch matice $\\mathbf{D}$ a $\\mathbf{P}$ z nich (vlastné čísla na diagonále v poradí stĺpcov)",
+          "text": "Vlastné čísla a vlastné vektory, ktoré zadanie vyžaduje, a či sú matice diagonalizovateľné, ak to zadanie pýta; matice $\\mathbf{D}$ a $\\mathbf{P}$, ak ich zadanie vyžaduje (vlastné čísla na diagonále v poradí stĺpcov)",
           "body": 5,
           "vysledok": true
         },

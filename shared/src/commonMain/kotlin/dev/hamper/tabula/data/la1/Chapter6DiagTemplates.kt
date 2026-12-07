@@ -156,7 +156,7 @@ internal fun decisionPart(c: DiagCase, aim: Int): Part {
 
 /** Which matrix of the paper's relation holds the eigenvectors in its columns; for "jaký vztah platí" which relation holds. */
 internal fun relationPart(v: Vztah, aim: Int): Part {
-    val hint = m("Stĺpce regulárnej matice §\\mathbf{S}§ sú vlastné vektory práve vtedy, keď §\\mathbf{BS}=\\mathbf{SD}§ (Poznámka 6.41). Vzťah zo zadania na tento tvar uprav.")
+    val hint = m("§\\mathbf{BS}=\\mathbf{SD}§ platí práve vtedy, keď §i§-tý stĺpec regulárnej §\\mathbf{S}§ je vlastný vektor §\\mathbf{B}§ k číslu §d_{ii}§ (Poznámka 6.41). Vzťah zo zadania na tento tvar uprav.")
     if (v == Vztah.VOLNY) {
         val opts = listOf("§\\mathbf{B}=\\mathbf{PDP}^{-1}§", "§\\mathbf{B}=\\mathbf{P}^{-1}\\mathbf{DP}§", "§\\mathbf{D}=\\mathbf{PBP}^{-1}§").map(::m)
         return Part(m("§\\mathbf{D}§ má na diagonále vlastné čísla a §\\mathbf{P}§ v stĺpcoch príslušné vlastné vektory v tom istom poradí. Ktorý vzťah podobnosti platí vždy?"), Answer.Choice(opts, 0,
@@ -191,7 +191,7 @@ internal fun diagonalPart(eig: List<Frac>, x: String, aim: Int): Part {
 /** The columns of the eigenvector matrix [s] for the D the student entered at [dAt] (else the ascending one). */
 internal fun columnsPart(a: Mat, eig: List<Frac>, x: String, s: String, dAt: Int, aim: Int): (List<Any>) -> Part = { prev ->
     val d = (prev.getOrNull(dAt) as? List<*>)?.filterIsInstance<Frac>()?.takeIf { it.size == eig.size && it.sorted() == eig } ?: eig
-    Part(m("Stĺpce matice §$s§ pre §\\mathbf{D}=${diagTex(d)}§, v poradí čísel na diagonále:"),
+    Part(m("Stĺpce matice §$s§ pre §\\mathbf{D}=${diagTex(d)}§, v poradí čísel na diagonále (stačia zložky z §\\mathbb{R}§):"),
         Answer.Vectors(cells(a.n), null, a.n..a.n, entry = "stĺpec", check = { en -> judgeColumns(a, d, en, x, s) }, example = columnsFor(a, d).map { listOf(it) }),
         hint = m("1. stĺpec je vlastný vektor k prvému číslu na diagonále, a tak ďalej; k viacnásobnému vlastnému číslu celá báza jeho vlastného podpriestoru."), aim = aim)
 }
@@ -419,7 +419,7 @@ private fun pairEigenvaluesPart(x: String, a: Mat, aim: Int): Part {
 
 private fun pairVectorsPart(x: String, a: Mat, aim: Int): Part {
     val eig = intRoots(charPoly(a))!!.map { it.first }
-    return Part(m("Vlastné vektory matice §\\mathbf{$x}§, ku každému vlastnému číslu jeden:"), Answer.Vectors(cells(2), null, 1..2, entry = "vektor",
+    return Part(m("Vlastné vektory matice §\\mathbf{$x}§, ku každému vlastnému číslu jeden (stačia zložky z §\\mathbb{R}§):"), Answer.Vectors(cells(2), null, 1..2, entry = "vektor",
         check = { en -> judgeEigenBases(a, eig, en, x) }, example = eig.map { listOf(eigenBasis(a, it).single()) }),
         hint = m("Pre každé §\\lambda§ vyrieš §(\\mathbf{$x}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§."), aim = aim)
 }
@@ -457,7 +457,7 @@ private fun formulaPart(x: String, aim: Int): Part {
         Answer.Choice(opts, 0, m("§\\mathbf{$x}\\mathbf{P}=\\mathbf{PD}§ dáva §\\mathbf{$x}=\\mathbf{PDP}^{-1}§ a v súčine §k§ činiteľov sa vnútorné §\\mathbf{P}^{-1}\\mathbf{P}=\\mathbf{E}§ zrušia (Poznámka 6.40)."),
             mapOf(
                 1 to "To by platilo s vlastnými vektormi v stĺpcoch §\\mathbf{P}^{-1}§. So stĺpcami §\\mathbf{P}§ je §\\mathbf{$x}=\\mathbf{PDP}^{-1}§.",
-                2 to "Maticové násobenie nie je komutatívne, §(\\mathbf{PDP}^{-1})^k\\neq\\mathbf{P}^k\\mathbf{D}^k\\mathbf{P}^{-k}§. Vnútorné §\\mathbf{P}^{-1}\\mathbf{P}§ sa zrušia a ostane §\\mathbf{PD}^k\\mathbf{P}^{-1}§.",
+                2 to "Maticové násobenie nie je komutatívne, rovnosť §(\\mathbf{PDP}^{-1})^k=\\mathbf{P}^k\\mathbf{D}^k\\mathbf{P}^{-k}§ vo všeobecnosti neplatí. Vnútorné §\\mathbf{P}^{-1}\\mathbf{P}§ sa zrušia a ostane §\\mathbf{PD}^k\\mathbf{P}^{-1}§.",
             ).mapValues { m(it.value) }),
         hint = m("Z §\\mathbf{$x}\\mathbf{P}=\\mathbf{PD}§ vyjadri §\\mathbf{$x}§ a napíš §\\mathbf{$x}^2=\\mathbf{$x}\\cdot\\mathbf{$x}§."), aim = aim)
 }
@@ -611,7 +611,7 @@ private fun diagPaper(c: DiagCase): PaperProblem {
         PaperPart("", slices[0], 5, eigenRubric(e), vl.solution(emptyList()),
             m(e.spectrum.joinToString(", ") { l -> "§\\nu_g(${l.tex(true)})=${geomMult(e.a, l)}§" } + "; bázy: $bases.")),
         PaperPart("", slices[1], 2, listOf(decisionRubric(c, 2)), null,
-            if (c.diagonalisable) m("Diagonalizovateľná: §\\nu_g=\\nu_a§ pri každom vlastnom čísle (Věta 6.38).") else diagAnswer(c)),
+            if (c.diagonalisable) m("Diagonalizovateľná: súčet geometrických násobností z časti A je §${e.a.n}§ (Věta 6.37).") else diagAnswer(c)),
         PaperPart("", slices[2], 2, listOf(relationRubric(c, 2)), diagSolution(c, false), diagAnswer(c)),
         PaperPart("", slices[3], 2, listOf(Rubric("Algebraické násobnosti bez charakteristického polynómu, s odôvodnením (napr. zo súčtu geometrických, Věty 6.11 a 6.22)", 2, "la1-k6-vlastne")), null,
             m(e.roots.joinToString(", ") { (l, k) -> "§\\nu_a(${l.tex(true)})=$k§" } + " (§\\nu_g\\leq\\nu_a§ a §\\sum\\nu_g=${e.a.n}=\\sum\\nu_a§, Věty 6.11 a 6.22)")),
