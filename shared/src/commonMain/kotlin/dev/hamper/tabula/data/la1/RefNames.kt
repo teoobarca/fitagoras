@@ -288,6 +288,14 @@ val La1RefNames: List<RefName> = listOf(
         p("""kde §\alpha_n§ je koeficient u mocniny §\lambda^n§ v polynomu §p§ a §\ell_1+\ell_2+\cdots+\ell_k = n§."""),
         p("""Čísla §\lambda_1, \ldots, \lambda_k§ jsou právě všechny kořeny polynomu §p§."""),
     )),
+    RefName("pozorovanie", "6.34", "o vlastnostiach diagonalizovateľnej matice", "O vlastnostech diagonalizovatelné matice", listOf(
+        p("""V Příkladu 6.17 jsme studovali jednoduchý příklad diagonální matice. Povšimněte si, že pro tuto matici platí:"""),
+        i("""Spektrum této matice obsahuje právě prvky z diagonály."""),
+        i("""Geometrická a algebraická násobnost odpovídala počtu výskytů příslušného vlastního čísla na diagonále."""),
+        i("""Pro každé vlastní číslo je algebraická a geometrická násobnost stejná."""),
+        i("""Součet geometrických násobností jednotlivých vlastních čísel je roven §n§."""),
+        p("""Rozmyslete si, že tyto vztahy platí pro libovolnou diagonální matici. Tedy díky Větě 6.29 musí vlastnosti 3. a 4. platit i pro libovolnou diagonalizovatelnou matici."""),
+    )),
 )
 
 /**
@@ -313,4 +321,7 @@ val La1RemarkTitles: Map<String, RemarkTitle> = mapOf(
     "5.32" to RemarkTitle("o značení podmatice", "Značení speciální podmatice"),
     "5.35" to RemarkTitle("o rozvoji podľa riadku", "O rozvoji podle řádku"),
     "5.36" to RemarkTitle("o rozumnom rozvoji", "Dělejte rozvoj determinantu chytře"),
+    "6.26" to RemarkTitle("o ekvivalentnom vyjadrení podobnosti", "O ekvivalentním vyjádření definice podobnosti"),
+    "6.40" to RemarkTitle("o mocnine diagonalizovateľnej matice", "Mocnina diagonalizovatelné matice"),
+    "6.41" to RemarkTitle("o maticiach diagonalizácie", "O maticích zaručujících diagonalizaci"),
 )
