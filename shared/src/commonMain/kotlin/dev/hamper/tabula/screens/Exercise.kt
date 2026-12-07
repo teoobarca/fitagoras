@@ -582,7 +582,9 @@ fun padOff(p: Int?, fractions: Boolean): Set<String> = when {
  * links that open something under the answer, alike, with the same arrow (inspector, 18. 11.). Where they go:
  * - both at the end of the question's line, when they fit there beside it;
  * - else folded into one "Pomoc" beside the question (a phone of 360 dp); a tap lays the two out under the question;
- * - else both on a line of their own under the question (a long question, a large font).
+ * - else both on a line of their own under the question (a long question, a large font), when they fit one line;
+ * - else folded into one "Pomoc" under the question: on a short phone a second line of help pushed the answer's field
+ *   under the keypad (1.7.18).
  * So the help is always beside or right under what is asked, and on a narrow phone it takes no line of its own.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -608,16 +610,17 @@ private fun QuestionWithHelp(part: Int, question: @Composable () -> Unit, howTo:
             unfolded -> 2
             qw + gap + both <= c.maxWidth -> 0
             links.size > 1 && qw + gap + linkW("Pomoc") <= c.maxWidth -> 1
+            links.size > 1 && both > c.maxWidth -> 3
             else -> 2
         }
         val h = subcompose("help$mode") {
             // under the question each keeps its words whole: side by side when they fit, else under each other
             // (320 dp at 200 %: about 377 dp for the two in 280 dp)
-            if (mode == 1) HelpLink("Pomoc") { unfolded = true } else FlowRow { links.forEach { (t, f) -> HelpLink(t, f) } }
+            if (mode == 1 || mode == 3) HelpLink("Pomoc") { unfolded = true } else FlowRow { links.forEach { (t, f) -> HelpLink(t, f) } }
         }.map { it.measure(loose) }
         val hw = h.maxOfOrNull { it.width } ?: 0
         val hh = h.maxOfOrNull { it.height } ?: 0
-        if (mode == 2) layout(c.maxWidth, qh + hh) {
+        if (mode >= 2) layout(c.maxWidth, qh + hh) {
             q.forEach { it.place(0, 0) }
             h.forEach { it.place(0, qh) }
         } else {
