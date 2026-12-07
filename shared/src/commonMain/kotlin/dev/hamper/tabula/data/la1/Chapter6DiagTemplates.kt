@@ -156,10 +156,10 @@ internal fun decisionPart(c: DiagCase, aim: Int): Part {
 
 /** Which matrix of the paper's relation holds the eigenvectors in its columns; for "jaký vztah platí" which relation holds. */
 internal fun relationPart(v: Vztah, aim: Int): Part {
-    val hint = m("Stĺpce matice §\\mathbf{S}§ sú vlastné vektory práve vtedy, keď §\\mathbf{BS}=\\mathbf{SD}§ (Poznámka 6.41). Vzťah zo zadania na tento tvar uprav.")
+    val hint = m("Stĺpce regulárnej matice §\\mathbf{S}§ sú vlastné vektory práve vtedy, keď §\\mathbf{BS}=\\mathbf{SD}§ (Poznámka 6.41). Vzťah zo zadania na tento tvar uprav.")
     if (v == Vztah.VOLNY) {
         val opts = listOf("§\\mathbf{B}=\\mathbf{PDP}^{-1}§", "§\\mathbf{B}=\\mathbf{P}^{-1}\\mathbf{DP}§", "§\\mathbf{D}=\\mathbf{PBP}^{-1}§").map(::m)
-        return Part(m("§\\mathbf{D}§ má na diagonále vlastné čísla a §\\mathbf{P}§ v stĺpcoch príslušné vlastné vektory v tom istom poradí. Ktorý vzťah podobnosti platí?"), Answer.Choice(opts, 0,
+        return Part(m("§\\mathbf{D}§ má na diagonále vlastné čísla a §\\mathbf{P}§ v stĺpcoch príslušné vlastné vektory v tom istom poradí. Ktorý vzťah podobnosti platí vždy?"), Answer.Choice(opts, 0,
             m("§\\mathbf{BP}=\\mathbf{PD}§ (Poznámka 6.41) a po vynásobení sprava §\\mathbf{P}^{-1}§ je §\\mathbf{B}=\\mathbf{PDP}^{-1}§; v tvare Definice 6.25 §\\mathbf{D}=\\mathbf{P}^{-1}\\mathbf{BP}§."),
             mapOf(
                 1 to "§\\mathbf{B}=\\mathbf{P}^{-1}\\mathbf{DP}§ by platilo, keby vlastné vektory boli v stĺpcoch §\\mathbf{P}^{-1}§. So stĺpcami §\\mathbf{P}§ je §\\mathbf{BP}=\\mathbf{PD}§, teda §\\mathbf{B}=\\mathbf{PDP}^{-1}§.",
@@ -168,7 +168,7 @@ internal fun relationPart(v: Vztah, aim: Int): Part {
     }
     val x = v.letter
     val opts = listOf("§\\mathbf{$x}§", "§\\mathbf{$x}^{-1}§").map(::m)
-    val q = m("V zadaní je §${v.rel}§. Ktorá matica má v stĺpcoch vlastné vektory matice §\\mathbf{B}§?")
+    val q = m("V zadaní je §${v.rel}§. Ktorá matica má zaručene v stĺpcoch vlastné vektory matice §\\mathbf{B}§?")
     return if (v == Vztah.PD) Part(q, Answer.Choice(opts, 0,
         m("§\\mathbf{BP}=\\mathbf{PD}§ po stĺpcoch: §\\mathbf{B}\\mathbf{P}_{:i}=d_{ii}\\mathbf{P}_{:i}§, takže stĺpce §\\mathbf{P}§ sú vlastné vektory (Poznámka 6.41)."),
         mapOf(1 to m("S vlastnými vektormi v stĺpcoch §\\mathbf{P}§ platí §\\mathbf{BP}=\\mathbf{PD}§, presne vzťah zo zadania. §\\mathbf{P}^{-1}§ by ich mala pri §\\mathbf{DP}=\\mathbf{PB}§."))), hint = hint, aim = aim)
@@ -183,7 +183,7 @@ internal fun diagonalPart(eig: List<Frac>, x: String, aim: Int): Part {
     return Part(m("Čísla na diagonále §\\mathbf{D}§ v poradí, v akom potom napíšeš stĺpce:"), Answer.Numbers(List(n) { "d_{${it + 1}${it + 1}}" }, null, eig,
         m("§\\mathbf{D}=${diagTex(eig)}§ (alebo v inom poradí)"), diagnose = { given ->
             if (given.toSet() == eig.toSet()) m("Každé vlastné číslo je na diagonále toľkokrát, aká je jeho algebraická násobnosť (Poznámka 6.41).")
-            else m("Na diagonále §\\mathbf{D}§ sú vlastné čísla §\\mathbf{$x}§: podobné matice majú rovnaké spektrum (Věta 6.29) a spektrum diagonálnej matice tvoria čísla na jej diagonále.")
+            else m("Na diagonále §\\mathbf{D}§ sú vlastné čísla §\\mathbf{$x}§, lebo podobné matice majú rovnaké spektrum (Věta 6.29). Spektrum diagonálnej matice tvoria čísla na jej diagonále.")
         }, ok = { it.sorted() == eig }),
         hint = m("Na diagonálu patria vlastné čísla, každé toľkokrát, aká je jeho §\\nu_a§."), aim = aim)
 }
@@ -239,7 +239,7 @@ private fun SolutionScope.relationStep(aim: Aim, c: DiagCase, mine: List<Frac>?)
     val dm = diagMat(d)
     val check = "\\mathbf{B}\\mathbf{S}=\\mathbf{S}\\mathbf{D}=${Field.R.times(s, dm).tex()}"
     when (c.v) {
-        Vztah.PD -> aim("Do stĺpcov §\\mathbf{P}§ dám vlastné vektory v poradí vlastných čísel na diagonále §\\mathbf{D}§; potom §\\mathbf{BP}=\\mathbf{PD}§ (Poznámka 6.41).",
+        Vztah.PD -> aim("Do stĺpcov §\\mathbf{P}§ dám vlastné vektory v poradí vlastných čísel na diagonále §\\mathbf{D}§. Potom §\\mathbf{BP}=\\mathbf{PD}§, lebo každý stĺpec §\\mathbf{p}_i§ spĺňa §\\mathbf{B}\\mathbf{p}_i=d_{ii}\\mathbf{p}_i§ (Poznámka 6.41).",
             "\\mathbf{D}=${dm.tex()},\\quad \\mathbf{P}=${s.tex()}", check.replace("\\mathbf{S}", "\\mathbf{P}"))
         Vztah.DP, Vztah.DQ -> {
             val x = c.v.letter
@@ -369,7 +369,7 @@ private fun pm(x: String) = "\\mathbf{P}_{\\mathbf{$x}}"
 private val PairAims = postup(
     "Vlastné čísla" to "Korene §p_\\mathbf{M}(\\lambda)=\\det(\\mathbf{M}-\\lambda\\mathbf{E})§, pri §2\\times 2§ krížom; to isté pre §\\mathbf{N}§.",
     "Vlastné vektory" to "Pre každé §\\lambda§ vyrieš §(\\mathbf{M}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§. Dve rôzne vlastné čísla matice §2\\times 2§ zaručia diagonalizovateľnosť (Důsledek 6.36).",
-    "Podobnosť" to "Podobné matice majú rovnaké spektrum (Věta 6.29). Dve diagonalizovateľné s rovnakým spektrom sú podobné tej istej §\\mathbf{D}§, a tak aj sebe navzájom (Věta 6.27).",
+    "Podobnosť" to "Podobné matice majú rovnaké spektrum (Věta 6.29). Dve matice §2\\times 2§ s tými istými dvoma rôznymi vlastnými číslami sú podobné tej istej §\\mathbf{D}§, a tak aj sebe navzájom (Věta 6.27).",
 )
 
 val PodobnostPostup = Postup(PairAims.aims + Aim("Vzťah podobnosti", "§\\mathbf{M}=${pm("M")}\\mathbf{D}${pm("M")}^{-1}§ a §\\mathbf{D}=${pm("N")}^{-1}\\mathbf{N}${pm("N")}§ s tou istou §\\mathbf{D}§: dosaď druhé do prvého."))
@@ -438,7 +438,7 @@ private fun similarPart(c: MocninaCase, aim: Int): Part {
     val dm = Field.R.detByDefinition(c.m).tex(true)
     val opts = listOf("Áno: obe sú podobné tej istej diagonálnej matici", "Nie: majú rôzne spektrá", "Áno: majú rovnaký determinant").map(::m)
     val similar = c.v == Dvojica.ROVNAKE
-    val why = if (similar) "§\\sigma(\\mathbf{M})=\\sigma(\\mathbf{N})=$sm§ a obe sú diagonalizovateľné, takže sú podobné tej istej §\\mathbf{D}§; podobnosť je tranzitívna (Věta 6.27)."
+    val why = if (similar) "§\\sigma(\\mathbf{M})=\\sigma(\\mathbf{N})=$sm§, dve rôzne vlastné čísla, takže obe sú podobné tej istej §\\mathbf{D}§; podobnosť je tranzitívna (Věta 6.27)."
     else "§\\sigma(\\mathbf{M})=$sm\\neq$sn=\\sigma(\\mathbf{N})§, a podobné matice majú rovnaké spektrum (Věta 6.29). Podobné nie sú, hoci §\\det\\mathbf{M}=\\det\\mathbf{N}=$dm§."
     val wrong = if (similar) mapOf(
         1 to "Spektrá sa nelíšia: §\\sigma(\\mathbf{M})=\\sigma(\\mathbf{N})=$sm§.",
@@ -453,7 +453,7 @@ private fun similarPart(c: MocninaCase, aim: Int): Part {
 
 private fun formulaPart(x: String, aim: Int): Part {
     val opts = listOf("§\\mathbf{$x}^k=\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}§", "§\\mathbf{$x}^k=\\mathbf{P}^{-1}\\mathbf{D}^k\\mathbf{P}§", "§\\mathbf{$x}^k=\\mathbf{P}^k\\mathbf{D}^k\\mathbf{P}^{-k}§").map(::m)
-    return Part(m("§\\mathbf{D}§ má na diagonále vlastné čísla §\\mathbf{$x}§ a §\\mathbf{P}§ v stĺpcoch ich vlastné vektory v tom istom poradí. Ktorý vzorec platí pre každé §k\\in\\mathbb{N}§?"),
+    return Part(m("§\\mathbf{D}§ má na diagonále vlastné čísla §\\mathbf{$x}§ a §\\mathbf{P}§ v stĺpcoch ich vlastné vektory v tom istom poradí. Ktorý vzorec platí vždy, pre každé §k\\in\\mathbb{N}§?"),
         Answer.Choice(opts, 0, m("§\\mathbf{$x}\\mathbf{P}=\\mathbf{PD}§ dáva §\\mathbf{$x}=\\mathbf{PDP}^{-1}§ a v súčine §k§ činiteľov sa vnútorné §\\mathbf{P}^{-1}\\mathbf{P}=\\mathbf{E}§ zrušia (Poznámka 6.40)."),
             mapOf(
                 1 to "To by platilo s vlastnými vektormi v stĺpcoch §\\mathbf{P}^{-1}§. So stĺpcami §\\mathbf{P}§ je §\\mathbf{$x}=\\mathbf{PDP}^{-1}§.",
@@ -486,10 +486,10 @@ internal fun powerTex(c: MocninaCase): String {
 private fun pairRelationPart(aim: Int): Part {
     val r1 = "${pm("N")}${pm("M")}^{-1}"; val r2 = "${pm("M")}${pm("N")}^{-1}"
     val opts = listOf("§\\mathbf{M}=\\mathbf{R}^{-1}\\mathbf{N}\\mathbf{R}§ pre §\\mathbf{R}=$r1§", "§\\mathbf{M}=\\mathbf{R}^{-1}\\mathbf{N}\\mathbf{R}§ pre §\\mathbf{R}=$r2§", "§\\mathbf{M}=${pm("M")}^{-1}\\mathbf{N}${pm("M")}§").map(::m)
-    return Part(m("§\\mathbf{M}${pm("M")}=${pm("M")}\\mathbf{D}§ a §\\mathbf{N}${pm("N")}=${pm("N")}\\mathbf{D}§ s tou istou §\\mathbf{D}§. Ktorý vzťah podobnosti platí?"),
+    return Part(m("§\\mathbf{M}${pm("M")}=${pm("M")}\\mathbf{D}§ a §\\mathbf{N}${pm("N")}=${pm("N")}\\mathbf{D}§ s tou istou §\\mathbf{D}§. Ktorý vzťah podobnosti platí vždy?"),
         Answer.Choice(opts, 0, m("§\\mathbf{M}=${pm("M")}\\mathbf{D}${pm("M")}^{-1}§ a §\\mathbf{D}=${pm("N")}^{-1}\\mathbf{N}${pm("N")}§, teda §\\mathbf{M}=${pm("M")}${pm("N")}^{-1}\\mathbf{N}${pm("N")}${pm("M")}^{-1}=\\mathbf{R}^{-1}\\mathbf{N}\\mathbf{R}§ pre §\\mathbf{R}=$r1§, lebo §($r1)^{-1}=$r2§."),
             mapOf(
-                1 to "S týmto §\\mathbf{R}§ vyjde §\\mathbf{R}^{-1}\\mathbf{N}\\mathbf{R}=${pm("N")}${pm("M")}^{-1}\\mathbf{N}${pm("M")}${pm("N")}^{-1}§, a to §\\mathbf{M}§ nie je. Dosaď §\\mathbf{D}=${pm("N")}^{-1}\\mathbf{N}${pm("N")}§ do §\\mathbf{M}=${pm("M")}\\mathbf{D}${pm("M")}^{-1}§.",
+                1 to "S týmto §\\mathbf{R}§ vyjde §\\mathbf{R}^{-1}\\mathbf{N}\\mathbf{R}=${pm("N")}${pm("M")}^{-1}\\mathbf{N}${pm("M")}${pm("N")}^{-1}§, a to vo všeobecnosti §\\mathbf{M}§ nie je. Dosaď §\\mathbf{D}=${pm("N")}^{-1}\\mathbf{N}${pm("N")}§ do §\\mathbf{M}=${pm("M")}\\mathbf{D}${pm("M")}^{-1}§.",
                 2 to "§${pm("M")}^{-1}\\mathbf{M}${pm("M")}=\\mathbf{D}§, nie §\\mathbf{N}§. Matica §\\mathbf{N}§ potrebuje svoje vlastné vektory, §${pm("N")}§.",
             ).mapValues { m(it.value) }),
         hint = m("Obe sú podobné §\\mathbf{D}§: vyjadri §\\mathbf{D}§ z §\\mathbf{N}§ a dosaď do vzťahu pre §\\mathbf{M}§."), aim = aim)
@@ -526,7 +526,7 @@ internal fun k6MocninaExercise(c: MocninaCase): Exercise {
 
 private fun SolutionScope.pairEigen(aim: Aim, x: String, a: Mat) {
     val roots = intRoots(charPoly(a))!!
-    aim("Od diagonály §\\mathbf{$x}§ odčítam §\\lambda§ a determinant §2\\times 2§ spočítam krížom; vlastné čísla sú jeho korene (Věta 6.9).",
+    aim("Od diagonály §\\mathbf{$x}§ odčítam §\\lambda§ a determinant §2\\times 2§ spočítam krížom. Vlastné čísla sú jeho korene, lebo práve pri nich je §\\mathbf{$x}-\\lambda\\mathbf{E}§ singulárna (Věta 6.9).",
         "p_\\mathbf{$x}(\\lambda)=" + minusLambda(a) + "=${charPoly(a).tex("\\lambda")}=${factoredTex(roots, 2)},\\quad \\sigma(\\mathbf{$x})=${spectrumTex(roots.map { it.first })}")
 }
 
@@ -539,14 +539,14 @@ private fun pairSolution(c: MocninaCase, mine: List<Frac>?): Solution {
         vec("Každá z matíc má dve rôzne vlastné čísla, preto sú obe diagonalizovateľné (Důsledek 6.36).", "\\mathbf{M},\\ \\mathbf{N}\\ \\text{sú diagonalizovateľné}")
         val sm = spectrumTex(intRoots(charPoly(c.m))!!.map { it.first }); val sn = spectrumTex(intRoots(charPoly(c.n))!!.map { it.first })
         if (c.v == Dvojica.ROVNAKE) {
-            sim("Spektrá sú rovnaké a obe matice sú diagonalizovateľné, takže sú podobné tej istej §\\mathbf{D}§ a podľa tranzitivity aj navzájom (Věta 6.27).", "\\sigma(\\mathbf{M})=\\sigma(\\mathbf{N})=$sm")
+            sim("Spektrá sú rovnaké a obe matice sú diagonalizovateľné, takže sú podobné tej istej §\\mathbf{D}§, teda aj navzájom (Věta 6.27).", "\\sigma(\\mathbf{M})=\\sigma(\\mathbf{N})=$sm")
             val d = mine ?: intRoots(charPoly(c.n))!!.map { it.first }
             val pM = Mat.columns(columnsFor(c.m, d)); val pN = Mat.columns(columnsFor(c.n, d))
             last("Vlastné vektory v poradí čísel na diagonále §\\mathbf{D}§ dám do stĺpcov §${pm("M")}§ a §${pm("N")}§. Z §\\mathbf{M}=${pm("M")}\\mathbf{D}${pm("M")}^{-1}§ a §\\mathbf{D}=${pm("N")}^{-1}\\mathbf{N}${pm("N")}§ dostanem vzťah; inverziu dopočítať netreba.",
                 "\\mathbf{D}=${diagTex(d)},\\quad ${pm("M")}=${pM.tex()},\\quad ${pm("N")}=${pN.tex()}",
                 "\\mathbf{M}=\\mathbf{R}^{-1}\\mathbf{N}\\mathbf{R},\\quad \\mathbf{R}=${pm("N")}${pm("M")}^{-1}=${pN.tex()}${pM.tex()}^{-1}")
         } else {
-            sim("Podobné matice majú rovnaké spektrum (Věta 6.29), tieto nie. Rovnaký determinant na podobnosť nestačí.",
+            sim("Podobné nie sú, lebo podobné matice majú rovnaké spektrum (Věta 6.29) a tieto nie. Rovnaký determinant na podobnosť nestačí.",
                 "\\sigma(\\mathbf{M})=$sm\\neq$sn=\\sigma(\\mathbf{N}),\\quad \\det\\mathbf{M}=\\det\\mathbf{N}=${Field.R.detByDefinition(c.m).tex(true)}")
             powerSteps(last, c, "N")
         }
@@ -556,7 +556,7 @@ private fun pairSolution(c: MocninaCase, mine: List<Frac>?): Solution {
 private fun SolutionScope.powerSteps(aim: Aim, c: MocninaCase, x: String) {
     val (l1, l2) = c.pairs.map { it.first }
     val dk = "\\begin{pmatrix}${powTex(l1) ?: "1"}&0\\\\0&${powTex(l2) ?: "1"}\\end{pmatrix}"
-    aim("Vlastné vektory do stĺpcov §\\mathbf{P}§, vlastné čísla v tom istom poradí na diagonálu §\\mathbf{D}§; potom §\\mathbf{$x}^k=\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}§ (Poznámka 6.40).",
+    aim("Vlastné vektory do stĺpcov §\\mathbf{P}§, vlastné čísla v tom istom poradí na diagonálu §\\mathbf{D}§. Potom §\\mathbf{$x}^k=\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}§, lebo vnútorné §\\mathbf{P}^{-1}\\mathbf{P}§ sa v súčine zrušia (Poznámka 6.40).",
         "\\mathbf{P}=${c.p.tex()},\\quad \\mathbf{D}=${diagTex(listOf(l1, l2))},\\quad \\mathbf{P}^{-1}=${c.pInv.tex()}",
         "\\mathbf{$x}^k=\\mathbf{P}$dk\\mathbf{P}^{-1}=${powerTex(c)}")
 }
@@ -565,9 +565,9 @@ private fun mocninaSolution(c: MocninaCase): Solution {
     val (dp, formula, value) = MocninaPostup
     val (l1, l2) = c.pairs.map { it.first }
     return MocninaPostup.solve {
-        dp("Vlastné vektory dám do stĺpcov §\\mathbf{P}§ a ich vlastné čísla v tom istom poradí na diagonálu §\\mathbf{D}§; potom §\\mathbf{AP}=\\mathbf{PD}§ (Poznámka 6.41).",
+        dp("Vlastné vektory dám do stĺpcov §\\mathbf{P}§, ich vlastné čísla v tom istom poradí na diagonálu §\\mathbf{D}§. Potom §\\mathbf{AP}=\\mathbf{PD}§, lebo každý stĺpec §\\mathbf{p}_i§ spĺňa §\\mathbf{A}\\mathbf{p}_i=d_{ii}\\mathbf{p}_i§ (Poznámka 6.41).",
             "\\mathbf{P}=${c.p.tex()},\\quad \\mathbf{D}=${diagTex(listOf(l1, l2))}")
-        formula("Z §\\mathbf{AP}=\\mathbf{PD}§ je §\\mathbf{A}=\\mathbf{PDP}^{-1}§ a v súčine §k§ činiteľov sa vnútorné §\\mathbf{P}^{-1}\\mathbf{P}=\\mathbf{E}§ zrušia (Poznámka 6.40).",
+        formula("Z §\\mathbf{AP}=\\mathbf{PD}§ je §\\mathbf{A}=\\mathbf{PDP}^{-1}§. V súčine §k§ takých činiteľov sa vnútorné §\\mathbf{P}^{-1}\\mathbf{P}=\\mathbf{E}§ zrušia, teda zostane §\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}§ (Poznámka 6.40).",
             "\\mathbf{A}^k=\\mathbf{P}\\mathbf{D}\\mathbf{P}^{-1}\\mathbf{P}\\mathbf{D}\\mathbf{P}^{-1}\\cdots\\mathbf{P}\\mathbf{D}\\mathbf{P}^{-1}=\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}")
         powerSteps(value, c, "A")
     }
@@ -596,7 +596,10 @@ private fun relationRubric(c: DiagCase, pts: Int): Rubric = if (c.v == Vztah.VOL
     Rubric(m("Diagonálna §\\mathbf{D}§, vzťah podobnosti (napríklad §\\mathbf{B}=\\mathbf{PDP}^{-1}§) a §\\mathbf{P}§ z vlastných vektorov v poradí čísel na diagonále"), pts, "la1-k6-diag")
 else Rubric(m("§\\mathbf{D}§ s vlastnými číslami na diagonále a §\\mathbf{${c.v.letter}}§ tak, aby platilo §${c.v.rel}§ (vlastné vektory v stĺpcoch §${c.v.cols}§, v poradí čísel na diagonále)"), pts, "la1-k6-diag")
 
-/** The eigen part (7) and the diagonalisation (4) of a 3×3 or a given spectrum; Bolzano 2025 in its four letters. */
+/**
+ * The eigen part (7) and the diagonalisation (4) of a 3×3 or a given spectrum; Bolzano 2025 in its four letters. The
+ * 11 points are the generated exam's problem 1 (the paper of 15. 1. 2025 gave this problem 13), split by the app.
+ */
 private fun diagPaper(c: DiagCase): PaperProblem {
     val e = c.e
     val vl = k6VlastneExercise(e)
@@ -605,11 +608,13 @@ private fun diagPaper(c: DiagCase): PaperProblem {
     val eigAnswer = m("§\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}§, " + e.roots.joinToString(", ") { (l, k) -> "§\\nu_a(${l.tex(true)})=$k§" } + "; bázy: $bases.")
     val diagRubric = if (c.diagonalisable) listOf(decisionRubric(c, 2), relationRubric(c, 2)) else listOf(decisionRubric(c, 4))
     val parts = if (e.given != null && !e.within) listOf(
-        PaperPart("", slices[0], 5, eigenRubric(e), vl.solution(emptyList()), eigAnswer),
-        PaperPart("", slices[1], 2, listOf(decisionRubric(c, 2)), null, diagAnswer(c).substringBefore(':') + "."),
+        PaperPart("", slices[0], 5, eigenRubric(e), vl.solution(emptyList()),
+            m(e.spectrum.joinToString(", ") { l -> "§\\nu_g(${l.tex(true)})=${geomMult(e.a, l)}§" } + "; bázy: $bases.")),
+        PaperPart("", slices[1], 2, listOf(decisionRubric(c, 2)), null,
+            if (c.diagonalisable) m("Diagonalizovateľná: §\\nu_g=\\nu_a§ pri každom vlastnom čísle (Věta 6.38).") else diagAnswer(c)),
         PaperPart("", slices[2], 2, listOf(relationRubric(c, 2)), diagSolution(c, false), diagAnswer(c)),
         PaperPart("", slices[3], 2, listOf(Rubric("Algebraické násobnosti bez charakteristického polynómu, s odôvodnením (napr. zo súčtu geometrických, Věty 6.11 a 6.22)", 2, "la1-k6-vlastne")), null,
-            m(e.roots.joinToString(", ") { (l, k) -> "§\\nu_a(${l.tex(true)})=$k§" } + " (súčet §\\nu_g§ je §${e.a.n}§)")),
+            m(e.roots.joinToString(", ") { (l, k) -> "§\\nu_a(${l.tex(true)})=$k§" } + " (§\\nu_g\\leq\\nu_a§ a §\\sum\\nu_g=${e.a.n}=\\sum\\nu_a§, Věty 6.11 a 6.22)")),
     ) else listOf(
         PaperPart("", slices[0], 7, eigenRubric(e), vl.solution(emptyList()), eigAnswer),
         PaperPart("", slices[1], 4, diagRubric, diagSolution(c, false), diagAnswer(c)),

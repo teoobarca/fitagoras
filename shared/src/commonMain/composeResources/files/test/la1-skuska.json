@@ -1163,12 +1163,13 @@
   },
   {
    "app": "concept:la1-k6-podobnost",
-   "count": 8,
+   "count": 9,
    "tests": [
     "la1-zk-2026-01-26-riemann",
     "la1-zk-2026-01-19-tarski",
     "la1-zk-2026-01-14-eukleides",
     "la1-zk-2024-12-19-riemann",
+    "la1-zk-2024-02-07-tarski",
     "la1-zk-2024-01-17-boole",
     "la1-zk-2024-01-17-jarnik",
     "la1-zk-2024-01-11-heine",
@@ -2376,7 +2377,6 @@
        "kind": "diag",
        "text": "Rozhodněte, pro které hodnoty parametru $a$ je matice $G$ diagonalizovatelná.",
        "app": [
-        "gen:la1-k6-diag",
         "theorem:la1-k6-t-diagonalizovatelnost-c"
        ],
        "lecture": "S6:diagonalizacia"
@@ -2706,8 +2706,7 @@
        "kind": "diag",
        "text": "C) Pokud ano, nalezněte diagonální matici, které je $\\mathbf{B}$ podobná, a napište vztah podobnosti a identifikujte matice v tomto vztahu. *Případné inverzní matice nemusíte dopočítávat.*",
        "app": [
-        "gen:la1-k6-diag",
-        "theorem:la1-k6-t-diagonalizovatelnost-c"
+        "gen:la1-k6-diag"
        ],
        "lecture": "S6:diagonalizacia"
       },
@@ -2881,8 +2880,7 @@
        "kind": "diag",
        "text": "C) Pokud ano, nalezněte diagonální matici, které je $\\mathbf{H}$ podobná, a napište vztah podobnosti a identifikujte matice v tomto vztahu. *Případné inverzní matice nemusíte dopočítávat.*",
        "app": [
-        "gen:la1-k6-diag",
-        "theorem:la1-k6-t-diagonalizovatelnost-c"
+        "gen:la1-k6-diag"
        ],
        "lecture": "S6:diagonalizacia"
       },
@@ -3480,7 +3478,8 @@
        "kind": "definition",
        "text": "A) (5 bodů) Napište definici diagonalizovatelnosti, definujte také všechny užité pojmy.",
        "app": [
-        "concept:la1-k6-diagonalizovatelna"
+        "concept:la1-k6-diagonalizovatelna",
+        "concept:la1-k6-podobnost"
        ],
        "lecture": "S6:diagonalizacia"
       },
@@ -4171,9 +4170,7 @@
       {
        "kind": "proof",
        "text": "E) (4 body) Odůvodněte (spočtěte, dokažte), že daný vztah z D) pro podobnost matic platí.",
-       "app": [
-        "concept:la1-k6-diagonalizovatelna"
-       ],
+       "app": [],
        "lecture": "S6:diagonalizacia"
       }
      ]

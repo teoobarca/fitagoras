@@ -2349,7 +2349,7 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Vlastné čísla, ktoré zadanie pýta: korene charakteristického polynómu, pri $\\sigma(\\mathbf{B})\\subseteq$ zo zadania hodnosť $\\mathbf{B}-\\lambda\\mathbf{E}$; ich násobnosti, ak ich zadanie pýta",
+          "text": "Vlastné čísla, ktoré zadanie vyžaduje, s platným odôvodnením (korene charakteristického polynómu, pri $\\sigma(\\mathbf{B})\\subseteq$ zo zadania hodnosť $\\mathbf{B}-\\lambda\\mathbf{E}$); ich násobnosti, ak ich zadanie vyžaduje",
           "body": 3,
           "vysledok": true
         },
@@ -2364,7 +2364,7 @@
           "vysledok": true
         },
         {
-          "text": "Pri diagonalizovateľnej diagonálna matica a matica podobnosti pre vzťah zo zadania: vlastné vektory v stĺpcoch v poradí čísel na diagonále, inverziu netreba vyčísliť; pri nediagonalizovateľnej prečo také matice nie sú ($\\nu_g<\\nu_a$, málo vlastných vektorov na bázu)",
+          "text": "Pri diagonalizovateľnej diagonálna $\\mathbf{D}$ a regulárna matica, pre ktoré platí vzťah zo zadania (vlastné vektory v poradí čísel na diagonále sú v stĺpcoch tej matice alebo jej inverzie, podľa tvaru vzťahu); inverziu netreba vyčísliť. Pri nediagonalizovateľnej prečo také matice nie sú ($\\nu_g<\\nu_a$, málo vlastných vektorov na bázu)",
           "body": 2,
           "vysledok": true
         }
@@ -2392,22 +2392,22 @@
       "odhad": true,
       "riadky": [
         {
-          "text": "Vlastné čísla a vlastné vektory, ktoré zadanie pýta; pri zadaných vlastných vektoroch matice $\\mathbf{D}$ a $\\mathbf{P}$ z nich (vlastné čísla na diagonále v poradí stĺpcov)",
+          "text": "Vlastné čísla a vlastné vektory, ktoré zadanie vyžaduje, a či sú matice diagonalizovateľné, ak to zadanie pýta; pri zadaných vlastných vektoroch matice $\\mathbf{D}$ a $\\mathbf{P}$ z nich (vlastné čísla na diagonále v poradí stĺpcov)",
           "body": 5,
           "vysledok": true
         },
         {
-          "text": "Podobnosť, ak ju zadanie pýta: záver s dôvodom (spektrá, diagonalizovateľnosť)",
+          "text": "Podobnosť, ak ju zadanie vyžaduje: záver s platným dôvodom (napríklad spektrá; dve diagonalizovateľné matice $2\\times 2$ s tými istými dvoma vlastnými číslami)",
           "body": 3,
           "vysledok": true
         },
         {
-          "text": "Vzorec mocniny $\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}$ alebo vzťah podobnosti, s identifikovanými maticami, podľa toho, čo zadanie pýta",
+          "text": "Vzorec mocniny cez diagonalizáciu ($\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}$ či ekvivalentný) alebo vzťah podobnosti, s identifikovanými maticami, podľa toho, čo zadanie vyžaduje",
           "body": 2,
           "vysledok": true
         },
         {
-          "text": "Vyčíslená mocnina alebo matica podobnosti, podľa toho, čo zadanie pýta; inverziu netreba vyčísliť, ak to zadanie nepýta",
+          "text": "Vyčíslená mocnina alebo matica podobnosti, podľa toho, čo zadanie vyžaduje; inverziu netreba vyčísliť, ak to zadanie nežiada",
           "body": 2,
           "vysledok": true
         }
