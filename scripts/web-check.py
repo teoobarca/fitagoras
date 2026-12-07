@@ -112,11 +112,24 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+async def settled_box(el, tries: int = 20):
+    """The button's box once it stops moving: a screen that scrolls what is asked into view, or a list still gliding
+    after the wheel, would otherwise take the tap on whatever slid under the old box (a software renderer is slow)."""
+    b = await el.bounding_box()
+    for _ in range(tries):
+        await el.page.wait_for_timeout(150)
+        now = await el.bounding_box()
+        if now == b:
+            return now
+        b = now
+    return b
+
+
 async def tap(page, name, wait: int = 900, exact: bool = False) -> None:
     """A tap at the middle of the button the app exposes to accessibility (Compose draws on a canvas)."""
     el = page.get_by_role("button", name=name, exact=exact).first
     await el.wait_for(state="attached", timeout=15000)
-    b = await el.bounding_box()
+    b = await settled_box(el)
     await page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
     await page.wait_for_timeout(wait)
 
@@ -142,7 +155,7 @@ async def tap_in_list(page, name: str, wait: int = 900) -> None:
             await page.wait_for_timeout(wait)
             return
         await page.wait_for_timeout(250)
-    b = await el.bounding_box()
+    b = await settled_box(el)
     await page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
     await page.wait_for_timeout(wait)
 
@@ -255,7 +268,8 @@ async def walk(p, engine: str, device: str, url: str) -> None:
         check(await on_problem(page) and "#rozcvicka" in page.url, "po obnovení stránky je študent späť v rozcvičke")
         await shot(page, f"{engine}-3-po-obnoveni")
         await page.go_back()
-        check(await has(page, "Kartičky", 4000) and not await has(page, "Neviem") and not await has(page, "Pomoc"), "späť (gesto, tlačidlo) vráti na úvod")
+        # the problem slides out over the home for a moment: its buttons are gone once it has
+        check(await has(page, "Kartičky", 4000) and await gone(page, "Neviem") and await gone(page, "Pomoc"), "späť (gesto, tlačidlo) vráti na úvod")
         check("#" not in page.url, "adresa je zas bez príkladu")
 
         # a link straight into a problem of the test (a new tab): back leaves it, and a second back doesn't open it again
@@ -529,6 +543,7 @@ async def timed_photo(p, engine: str, device: str, url: str) -> None:
               "obnovenie počas hodnotenia otvorí hodnotenie znova a Pytagoras odfotený príklad obodová")
         await shot(page, f"{engine}-nacvik-hodnotenie-po-obnoveni")
         await tap(page, "Späť", 1200)
+        await shot(page, f"{engine}-nacvik-odchod")
         await tap(page, "Prestať", 1500)
         await page.wait_for_timeout(800)
         keys = await page.evaluate(IDB_KEYS)
