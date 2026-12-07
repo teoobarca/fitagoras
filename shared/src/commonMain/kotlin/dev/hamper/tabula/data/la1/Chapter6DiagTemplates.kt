@@ -558,7 +558,8 @@ private fun SolutionScope.powerSteps(aim: Aim, c: MocninaCase, x: String) {
     val dk = "\\begin{pmatrix}${powTex(l1) ?: "1"}&0\\\\0&${powTex(l2) ?: "1"}\\end{pmatrix}"
     aim("Vlastné vektory do stĺpcov §\\mathbf{P}§, vlastné čísla v tom istom poradí na diagonálu §\\mathbf{D}§. Potom §\\mathbf{$x}^k=\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}§, lebo vnútorné §\\mathbf{P}^{-1}\\mathbf{P}§ sa v súčine zrušia (Poznámka 6.40).",
         "\\mathbf{P}=${c.p.tex()},\\quad \\mathbf{D}=${diagTex(listOf(l1, l2))},\\quad \\mathbf{P}^{-1}=${c.pInv.tex()}",
-        "\\mathbf{$x}^k=\\mathbf{P}$dk\\mathbf{P}^{-1}=${powerTex(c)}")
+        // λ1^k X + λ2^k Y: the entry-by-entry matrix is too wide for a phone
+        "\\mathbf{$x}^k=\\mathbf{P}$dk\\mathbf{P}^{-1}=${powTex(l1).orEmpty()}${c.x.tex()}+${powTex(l2).orEmpty()}${c.y.tex()}")
 }
 
 private fun mocninaSolution(c: MocninaCase): Solution {

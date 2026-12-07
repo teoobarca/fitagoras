@@ -35,7 +35,10 @@ import java.io.File
 // la1 3 and dml 1 more since the fill-in cards (1.6.15): they show items the scan had not drawn before (only quoted or
 // folded), and so the textbook's own wide formulas of Definice 1.26 (the two matrices), Definice 1.47 (the first condition
 // of HST) and Věta 6.10 (the product of powers)
-private val PendingSadzbaBy = mapOf("la1" to 4, "dml" to 1)
+// la1 3 more since the eigenvalues and the determinant expansion (5. 12.): Věta 5.34's expansion along a column, the
+// factored polynomial of Věta 6.19 and Definice 6.7's p_A(z); 7 more since similarity and diagonalisation: Tvrzení 6.32's
+// B, Důsledek 6.36's D, Věta 6.38's condition, Poznámka 6.40's A^2 and D^k, Poznámka 6.41's P and block D
+private val PendingSadzbaBy = mapOf("la1" to 14, "dml" to 1)
 private fun pendingSadzba(scope: List<dev.hamper.tabula.data.Course>) = scope.sumOf { PendingSadzbaBy[it.id] ?: 0 }
 
 class OverflowScan : Shots() {

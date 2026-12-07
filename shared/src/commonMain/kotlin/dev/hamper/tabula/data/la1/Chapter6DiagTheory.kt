@@ -430,7 +430,7 @@ internal val k6tPodobne = Theorem(
             i("""Je-li §\lambda§ vlastní číslo matice §\mathbf{A}§, potom algebraická násobnost vůči §\mathbf{A}§ i §\mathbf{B}§ je stejná."""),
             i("""Je-li §\lambda§ vlastní číslo matice §\mathbf{A}§, potom geometrická násobnost vůči §\mathbf{A}§ i §\mathbf{B}§ je stejná."""),
         ),
-        core = """p_\mathbf{A}=p_\mathbf{B},\ \sigma(\mathbf{A})=\sigma(\mathbf{B}),\ \nu_a,\ \nu_g\text{ rovnaké}""",
+        core = """\begin{aligned}&p_\mathbf{A}=p_\mathbf{B},\ \sigma(\mathbf{A})=\sigma(\mathbf{B}),\\&\nu_a,\ \nu_g\text{ rovnaké}\end{aligned}""",
     ),
     "Podobné matice majú rovnaký charakteristický polynóm, a preto aj spektrum a §\\nu_a§; rovnaké majú aj §\\nu_g§. Keď sa niečo z toho líši, podobné nie sú. Vlastné vektory rovnaké mať nemusia.",
     proved(k6pPolynomPodobnych, k6pNuGPodobnych),
