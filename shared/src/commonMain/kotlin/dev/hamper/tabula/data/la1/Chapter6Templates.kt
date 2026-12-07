@@ -11,7 +11,8 @@ import kotlin.random.Random
  * matrix with a row or column of two zeros (4. 1. 2024 až 26. 1. 2026) or a 3×3 and 4×4 matrix with a given spectrum
  * (15. 1. 2025, 14. 1. 2026); "je daný vektor vlastný?" on a 4×4 matrix (27. 1. 2025, 26. 1. 2026) and "je dané číslo
  * vlastné?" on a 4×4 matrix (26. 1. 2026, 2. 2. 2026). Everything exact over Q: the characteristic polynomial by the
- * definition of the determinant, its roots by division, the eigen-subspaces by GEM. Diagonalisation is not lectured yet.
+ * definition of the determinant, its roots by division, the eigen-subspaces by GEM. Diagonalisation and similarity:
+ * Chapter6DiagTemplates.kt.
  */
 
 /* ---- exact eigen maths ------------------------------------------------------------------------------------------ */
@@ -93,25 +94,25 @@ internal fun factoredTex(roots: List<Pair<Frac, Int>>, n: Int): String =
     (if (n % 2 == 1) "-" else "") + roots.joinToString("") { (r, k) -> lamFactor(r) + (if (k > 1) "^{$k}" else "") }
 
 /** The entries of §\mathbf{A}-\lambda\mathbf{E}§ as written: "2-\lambda", "-\lambda", "-1-\lambda". */
-private fun minusLambda(a: Mat): String = "\\begin{vmatrix}" + a.rows.mapIndexed { i, r -> r.mapIndexed { j, x -> if (i != j) x.tex(true) else if (x.isZero) "-\\lambda" else x.tex(true) + "-\\lambda" }.joinToString("&") }.joinToString("\\\\") + "\\end{vmatrix}"
+internal fun minusLambda(a: Mat): String = "\\begin{vmatrix}" + a.rows.mapIndexed { i, r -> r.mapIndexed { j, x -> if (i != j) x.tex(true) else if (x.isZero) "-\\lambda" else x.tex(true) + "-\\lambda" }.joinToString("&") }.joinToString("\\\\") + "\\end{vmatrix}"
 
 /** §\mathbf{B}-\lambda\mathbf{E}§ for a number, as written by hand: §\mathbf{B}§, §\mathbf{B}-\mathbf{E}§, §\mathbf{B}+3\mathbf{E}§. */
-internal fun bMinus(l: Frac): String = when {
-    l.isZero -> "\\mathbf{B}"
-    l == Frac.ONE -> "\\mathbf{B}-\\mathbf{E}"
-    l == -Frac.ONE -> "\\mathbf{B}+\\mathbf{E}"
-    l > Frac.ZERO -> "\\mathbf{B}-${l.tex(true)}\\mathbf{E}"
-    else -> "\\mathbf{B}+${(-l).tex(true)}\\mathbf{E}"
+internal fun bMinus(l: Frac, x: String = "B"): String = when {
+    l.isZero -> "\\mathbf{$x}"
+    l == Frac.ONE -> "\\mathbf{$x}-\\mathbf{E}"
+    l == -Frac.ONE -> "\\mathbf{$x}+\\mathbf{E}"
+    l > Frac.ZERO -> "\\mathbf{$x}-${l.tex(true)}\\mathbf{E}"
+    else -> "\\mathbf{$x}+${(-l).tex(true)}\\mathbf{E}"
 }
 
 /** The system of the eigen-subspace of [l]: §(\mathbf{B}-2\mathbf{E})\mathbf{x}=\theta§, §\mathbf{B}\mathbf{x}=\theta§ for 0. */
-private fun systemTex(l: Frac) = (if (l.isZero) "\\mathbf{B}" else "(${bMinus(l)})") + "\\mathbf{x}=\\theta"
+internal fun systemTex(l: Frac, x: String = "B") = (if (l.isZero) "\\mathbf{$x}" else "(${bMinus(l, x)})") + "\\mathbf{x}=\\theta"
 
 /** [l] times [v] as written by hand: §\mathbf{x}§, §-\mathbf{x}§, §3\mathbf{x}§. */
-private fun timesTex(l: Frac, v: String) = when (l) { Frac.ONE -> v; -Frac.ONE -> "-$v"; else -> l.tex(true) + v }
+internal fun timesTex(l: Frac, v: String) = when (l) { Frac.ONE -> v; -Frac.ONE -> "-$v"; else -> l.tex(true) + v }
 
-private fun spectrumTex(vals: List<Frac>) = "\\{" + vals.joinToString(",") { it.tex(true) } + "\\}"
-private fun spanTex(vs: List<Vec>) = "\\langle " + vs.joinToString(",") { it.tex() } + "\\rangle"
+internal fun spectrumTex(vals: List<Frac>) = "\\{" + vals.joinToString(",") { it.tex(true) } + "\\}"
+internal fun spanTex(vs: List<Vec>) = "\\langle " + vs.joinToString(",") { it.tex() } + "\\rangle"
 
 /** §\det§ of a 3×3 or 4×4 matrix along its line with the most zeros, as written on paper, ending in its value. */
 internal fun expansionTex(m: Mat): String {
@@ -135,7 +136,7 @@ internal fun expansionTex(m: Mat): String {
  * eigenvalue LN, as many as its geometric multiplicity, and every eigenvalue of [spectrum] has its basis. A wrong vector
  * is named with §\mathbf{B}\mathbf{x}§, so the student sees why.
  */
-internal fun judgeEigenBases(a: Mat, spectrum: List<Frac>, entries: List<List<Vec>>): VectorsResult {
+internal fun judgeEigenBases(a: Mat, spectrum: List<Frac>, entries: List<List<Vec>>, x: String = "B"): VectorsResult {
     val vs = entries.map { it[0] }
     val first = HashMap<Vec, Int>()
     val lams = vs.map { eigenvalueOf(a, it) }
@@ -145,7 +146,7 @@ internal fun judgeEigenBases(a: Mat, spectrum: List<Frac>, entries: List<List<Ve
         when {
             v.all { it.isZero } -> "Nulový vektor vlastný nie je (Definice 6.3) a do bázy nepatrí."
             earlier != null -> "Rovnaký vektor ako ${earlier + 1}. v zozname. Dva rovnaké vektory sú LZ, bázou byť nemôžu."
-            lams[i] == null -> "§\\mathbf{B}${v.tex()}^T=${Field.R.mulVec(a, v).tex()}^T§ nie je násobkom tohto vektora, vlastný vektor to nie je."
+            lams[i] == null -> "§\\mathbf{$x}${v.tex()}^T=${Field.R.mulVec(a, v).tex()}^T§ nie je násobkom tohto vektora, vlastný vektor to nie je."
             else -> null
         }
     }.toMutableList()
@@ -154,13 +155,13 @@ internal fun judgeEigenBases(a: Mat, spectrum: List<Frac>, entries: List<List<Ve
         val mine = vs.indices.filter { lams[it] == l }
         val d = geomMult(a, l)
         val lt = l.tex(true)
-        if (mine.isEmpty()) return VectorsResult(false, m("Chýba báza vlastného podpriestoru príslušného §\\lambda=$lt§: vyrieš §${systemTex(l)}§."), each.map { it?.let(::m) })
+        if (mine.isEmpty()) return VectorsResult(false, m("Chýba báza vlastného podpriestoru príslušného §\\lambda=$lt§: vyrieš §${systemTex(l, x)}§."), each.map { it?.let(::m) })
         val group = mine.map { vs[it] }
         if (Field.R.rank(group) < group.size) {
             val dep = Field.R.dependency(group)!!
             return VectorsResult(false, m("Tvoje vlastné vektory k §\\lambda=$lt§ sú LZ (netriviálna kombinácia s koeficientmi §${dep.tex()}§ dá §\\theta§), bázu netvoria."), each.map { it?.let(::m) })
         }
-        if (group.size < d) return VectorsResult(false, m("K §\\lambda=$lt§ máš §${group.size}§ LN vektory, ale vlastný podpriestor má dimenziu §${a.n}-h(${bMinus(l)})=$d§. Chýba ešte §${d - group.size}§."), each.map { it?.let(::m) })
+        if (group.size < d) return VectorsResult(false, m("K §\\lambda=$lt§ máš §${group.size}§ LN vektory, ale vlastný podpriestor má dimenziu §${a.n}-h(${bMinus(l, x)})=$d§. Chýba ešte §${d - group.size}§."), each.map { it?.let(::m) })
     }
     val extra = vs.indices.firstOrNull { lams[it] !in spectrum }
     if (extra != null) return VectorsResult(false, m("Vektor patrí vlastnému číslu §${lams[extra]!!.tex(true)}§, ale to zo zadania nie je."), each.map { it?.let(::m) })
@@ -247,92 +248,117 @@ internal fun Random.eigenGiven(): EigenCase {
 
 internal fun Random.eigenCase(): EigenCase = when (nextInt(4)) { 0 -> eigenTwo(); 3 -> eigenGiven(); else -> eigenThree() }
 
-private fun cells(n: Int) = List(n) { "x_{${it + 1}}" }
+internal fun cells(n: Int) = List(n) { "x_{${it + 1}}" }
 
 fun k6VlastneExercise(r: Random): Exercise = k6VlastneExercise(r.eigenCase())
 
-internal fun k6VlastneExercise(e: EigenCase): Exercise {
+/** The bases of all eigen-subspaces at once, the student's own vectors. */
+internal fun eigenBasesPart(e: EigenCase, aim: Int): Part {
     val a = e.a; val n = a.n
+    val bases = e.spectrum.map { eigenBasis(a, it) }
+    return Part("Bázy vlastných podpriestorov, všetky vektory spolu (stačia zložky z \$\\mathbb{R}$):", Answer.Vectors(cells(n), null, 1..n, entry = "vektor",
+        check = { en -> judgeEigenBases(a, e.spectrum, en) }, example = bases.flatten().map { listOf(it) }),
+        hint = "Pre každé vlastné číslo §\\lambda§ vyrieš §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ a napíš bázu riešení.", aim = aim)
+}
+
+/** ν_g of every eigenvalue. */
+internal fun nuGPart(e: EigenCase, aim: Int): Part {
     val spectrum = e.spectrum
-    val bases = spectrum.map { eigenBasis(a, it) }
     val nuA = e.roots.map { it.second }
-    val nuG = bases.map { it.size }
-    val matTex = "\\mathbf{B}=${a.tex()}\\in\\mathbb{C}^{$n,$n}"
-    val basesPart: (List<Any>) -> Part = { _ ->
-        Part("Bázy vlastných podpriestorov, všetky vektory spolu (stačia zložky z \$\\mathbb{R}$):", Answer.Vectors(cells(n), null, 1..n, entry = "vektor",
-            check = { en -> judgeEigenBases(a, spectrum, en) }, example = bases.flatten().map { listOf(it) }),
-            hint = "Pre každé vlastné číslo §\\lambda§ vyrieš §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ a napíš bázu riešení.", aim = if (e.given == null) 2 else 1)
-    }
-    val nuGPart: (List<Any>) -> Part = { _ ->
-        Part("Geometrické násobnosti:", Answer.Numbers(spectrum.map { "\\nu_g(${it.tex(true)})" }, null, nuG.map { it.q() },
-            spectrum.indices.joinToString(", ") { "\$\\nu_g(${spectrum[it].tex(true)})=${nuG[it]}$" }, diagnose = diagnosis(Field.R, nuG.map { it.q() }, listOf(
-                nuA.map { it.q() } to "To sú algebraické násobnosti. Geometrická je dimenzia vlastného podpriestoru, §n-h(\\mathbf{B}-\\lambda\\mathbf{E})§ (Definice 6.10).",
-            )) { "§\\nu_g(\\lambda)§ je počet vektorov bázy vlastného podpriestoru, teda §n-h(\\mathbf{B}-\\lambda\\mathbf{E})§." }),
-            hint = "Geometrická násobnosť je dimenzia vlastného podpriestoru (Definice 6.10).", aim = if (e.given == null) 3 else 1)
-    }
+    val nuG = spectrum.map { geomMult(e.a, it) }
+    return Part("Geometrické násobnosti:", Answer.Numbers(spectrum.map { "\\nu_g(${it.tex(true)})" }, null, nuG.map { it.q() },
+        spectrum.indices.joinToString(", ") { "\$\\nu_g(${spectrum[it].tex(true)})=${nuG[it]}$" }, diagnose = diagnosis(Field.R, nuG.map { it.q() }, listOf(
+            nuA.map { it.q() } to "To sú algebraické násobnosti. Geometrická je dimenzia vlastného podpriestoru, §n-h(\\mathbf{B}-\\lambda\\mathbf{E})§ (Definice 6.10).",
+        )) { "§\\nu_g(\\lambda)§ je počet vektorov bázy vlastného podpriestoru, teda §n-h(\\mathbf{B}-\\lambda\\mathbf{E})§." }),
+        hint = "Geometrická násobnosť je dimenzia vlastného podpriestoru (Definice 6.10).", aim = aim)
+}
+
+/** ν_a of a given spectrum, without the characteristic polynomial (Věty 6.11 a 6.22). */
+internal fun nuAPart(e: EigenCase, aim: Int): Part {
+    val spectrum = e.spectrum; val n = e.a.n
+    val nuA = e.roots.map { it.second }
+    val nuG = spectrum.map { geomMult(e.a, it) }
+    return Part("Algebraické násobnosti (bez charakteristického polynómu):", Answer.Numbers(spectrum.map { "\\nu_a(${it.tex(true)})" }, null, nuA.map { it.q() },
+        spectrum.indices.joinToString(", ") { "\$\\nu_a(${spectrum[it].tex(true)})=${nuA[it]}$" }, diagnose = { _ ->
+            "§\\nu_g(\\lambda)\\leq\\nu_a(\\lambda)§ (Věta 6.11) a §\\sum\\nu_a=$n§ (Věta 6.22). Tvoje §\\nu_g§ dajú spolu §${nuG.sum()}=$n§, takže väčšie §\\nu_a§ byť nemôžu."
+        }),
+        hint = "Sčítaj geometrické násobnosti a porovnaj so súčtom algebraických, ktorý je §n§ (Věta 6.22).", aim = aim)
+}
+
+/** The coefficients of p_B, from λ^n down to 1. */
+internal fun charPolyPart(e: EigenCase, aim: Int): Part {
+    val a = e.a; val n = a.n
+    val p = charPoly(a)
+    val coef = (0..n).map { p.c.getOrNull(it) ?: Frac.ZERO }.reversed()
+    val labels = (n downTo 0).map { k -> when (k) { 0 -> "1"; 1 -> "\\lambda"; else -> "\\lambda^{$k}" } }
+    val polyQ = "\$p_\\mathbf{B}(\\lambda)=" + (n downTo 0).joinToString("+") { k -> "\\square" + when (k) { 0 -> ""; 1 -> "\\lambda"; else -> "\\lambda^{$k}" } } + "$"
+    return Part(polyQ, Answer.Numbers(labels, null, coef, "\$p_\\mathbf{B}(\\lambda)=${p.tex("\\lambda")}=${factoredTex(e.roots, n)}$", diagnose = diagnosis(Field.R, coef, listOf(
+        (if (n % 2 == 1) coef.map { -it } else null) to "To je §\\det(\\lambda\\mathbf{E}-\\mathbf{B})§. Charakteristický polynóm je §\\det(\\mathbf{B}-\\lambda\\mathbf{E})§ a pri §n=3§ má pri §\\lambda^3§ koeficient §-1§ (Tvrzení 6.8).",
+    )) { "Od diagonály odčítaj §\\lambda§ a spočítaj determinant; pri §\\lambda^{$n}§ musí vyjsť §(-1)^{$n}§ (Tvrzení 6.8)." }),
+        hint = "§p_\\mathbf{B}(\\lambda)=\\det(\\mathbf{B}-\\lambda\\mathbf{E})§: rozvíjaj podľa riadku či stĺpca s nulami a roznásob.", aim = aim)
+}
+
+/** The eigenvalues, each as often as its ν_a, from the smallest. */
+internal fun eigenvaluesPart(e: EigenCase, aim: Int): Part {
+    val n = e.a.n
+    val eig = e.roots.flatMap { (l, k) -> List(k) { l } }
+    val negRoots = eig.map { -it }.sortedBy { it.num.toDouble() / it.den }
+    return Part("Vlastné čísla od najmenšieho, každé toľkokrát, aká je jeho algebraická násobnosť:", Answer.Numbers(List(n) { "\\lambda_{${it + 1}}" }, null, eig,
+        "\$\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}$, " + e.roots.joinToString(", ") { (l, k) -> "\$\\nu_a(${l.tex(true)})=$k$" },
+        diagnose = { given ->
+            val g = given.sortedBy { it.num.toDouble() / it.den }
+            if (g == eig) "Čísla aj násobnosti sedia, len ich napíš od najmenšieho."
+            else if (g == negRoots && negRoots != eig) "Znamienka sú naopak: koreň činiteľa §(\\lambda+2)§ je §-2§, koreň §(\\lambda-2)§ je §2§."
+            else if (given.toSet() == eig.toSet()) "Čísla sedia, ale nie ich počet: dvojnásobný koreň píš dvakrát, toľkokrát, aká je algebraická násobnosť."
+            else "Vlastné čísla sú korene §p_\\mathbf{B}(\\lambda)=${factoredTex(e.roots, n)}§ (Věta 6.9); dosadením over, že §p_\\mathbf{B}(\\lambda)=0§."
+        },
+        ok = { given -> given.sortedBy { it.num.toDouble() / it.den } == eig }),
+        hint = "Rozlož §p_\\mathbf{B}§ na koreňové činitele; exponent je algebraická násobnosť.", aim = aim)
+}
+
+/** Which numbers of σ(B) ⊆ {…} are eigenvalues: B − λE singular. */
+internal fun withinPart(e: EigenCase, aim: Int): Part {
+    val g = e.given!!; val n = e.a.n
+    val spectrum = e.spectrum
+    val opts = g.map { "\$$it$" }
+    val right = g.indices.filter { g[it].q() in spectrum }.toSet()
+    return Part("Ktoré z čísel zo zadania sú vlastné čísla matice \$\\mathbf{B}$?", Answer.Pick(opts, 1..g.size, { it == right }) { picked ->
+        val wrongIn = picked - right; val missing = right - picked
+        when {
+            wrongIn.isNotEmpty() -> "Pre §${g[wrongIn.first()]}§ je §${bMinus(g[wrongIn.first()].q())}§ regulárna (hodnosť §$n§), sústava má len riešenie §\\theta§: vlastné číslo to nie je."
+            missing.isNotEmpty() -> "Pre §${g[missing.first()]}§ má §${bMinus(g[missing.first()].q())}§ hodnosť menšiu ako §$n§, takže sústava má nenulové riešenie: je to vlastné číslo."
+            else -> "Správne: singulárna je §\\mathbf{B}-\\lambda\\mathbf{E}§ práve pre §\\lambda\\in${spectrumTex(spectrum)}§."
+        }
+    }, hint = "Pre každé číslo zo zadania urči hodnosť §\\mathbf{B}-\\lambda\\mathbf{E}§; vlastné je, keď je menšia ako §$n§.", aim = aim)
+}
+
+/** "\mathbf{B}=(…)\in\mathbb{C}^{n,n}". */
+internal fun matTexOf(a: Mat) = "\\mathbf{B}=${a.tex()}\\in\\mathbb{C}^{${a.n},${a.n}}"
+
+/** σ(B) = {…} or σ(B) ⊆ {…} as the paper gives it. */
+internal fun givenTexOf(e: EigenCase) = e.given!!.map { it.q() }.let { g -> if (e.within) "\\sigma(\\mathbf{B})\\subseteq${spectrumTex(g)}" else "\\sigma(\\mathbf{B})=${spectrumTex(g)}" }
+
+internal fun k6VlastneExercise(e: EigenCase): Exercise {
+    val a = e.a
+    val matTex = matTexOf(a)
     if (e.given == null) {
-        val p = charPoly(a)
-        val coef = (0..n).map { p.c.getOrNull(it) ?: Frac.ZERO }.reversed()
-        val eig = e.roots.flatMap { (l, k) -> List(k) { l } }
         val text = "Mějme matici \$$matTex$. Spočítejte vlastní čísla a báze vlastních podprostorů příslušejících vlastním číslům této matice."
-        val labels = (n downTo 0).map { k -> when (k) { 0 -> "1"; 1 -> "\\lambda"; else -> "\\lambda^{$k}" } }
-        val polyQ = "\$p_\\mathbf{B}(\\lambda)=" + (n downTo 0).joinToString("+") { k -> "\\square" + when (k) { 0 -> ""; 1 -> "\\lambda"; else -> "\\lambda^{$k}" } } + "$"
-        val negRoots = eig.map { -it }.sortedBy { it.num.toDouble() / it.den }
         return Exercise(
             "la1-k6-vlastne", "Vlastné čísla a vlastné podpriestory", "Šablóna zo skúšok 4. 1. 2024 až 26. 1. 2026, príklad 1 (vlastné čísla a bázy vlastných podpriestorov), nové čísla",
             text,
-            parts = listOf(
-                { _ -> Part(polyQ, Answer.Numbers(labels, null, coef, "\$p_\\mathbf{B}(\\lambda)=${p.tex("\\lambda")}=${factoredTex(e.roots, n)}$", diagnose = diagnosis(Field.R, coef, listOf(
-                    (if (n % 2 == 1) coef.map { -it } else null) to "To je §\\det(\\lambda\\mathbf{E}-\\mathbf{B})§. Charakteristický polynóm je §\\det(\\mathbf{B}-\\lambda\\mathbf{E})§ a pri §n=3§ má pri §\\lambda^3§ koeficient §-1§ (Tvrzení 6.8).",
-                )) { "Od diagonály odčítaj §\\lambda§ a spočítaj determinant; pri §\\lambda^{$n}§ musí vyjsť §(-1)^{$n}§ (Tvrzení 6.8)." }),
-                    hint = "§p_\\mathbf{B}(\\lambda)=\\det(\\mathbf{B}-\\lambda\\mathbf{E})§: rozvíjaj podľa riadku či stĺpca s nulami a roznásob.", aim = 0) },
-                { _ -> Part("Vlastné čísla od najmenšieho, každé toľkokrát, aká je jeho algebraická násobnosť:", Answer.Numbers(List(n) { "\\lambda_{${it + 1}}" }, null, eig,
-                    "\$\\sigma(\\mathbf{B})=${spectrumTex(spectrum)}$, " + e.roots.joinToString(", ") { (l, k) -> "\$\\nu_a(${l.tex(true)})=$k$" },
-                    diagnose = { given ->
-                        val g = given.sortedBy { it.num.toDouble() / it.den }
-                        if (g == eig) "Čísla aj násobnosti sedia, len ich napíš od najmenšieho."
-                        else if (g == negRoots && negRoots != eig) "Znamienka sú naopak: koreň činiteľa §(\\lambda+2)§ je §-2§, koreň §(\\lambda-2)§ je §2§."
-                        else if (given.toSet() == eig.toSet()) "Čísla sedia, ale nie ich počet: dvojnásobný koreň píš dvakrát, toľkokrát, aká je algebraická násobnosť."
-                        else "Vlastné čísla sú korene §p_\\mathbf{B}(\\lambda)=${factoredTex(e.roots, n)}§ (Věta 6.9); dosadením over, že §p_\\mathbf{B}(\\lambda)=0§."
-                    },
-                    ok = { given -> given.sortedBy { it.num.toDouble() / it.den } == eig }),
-                    hint = "Rozlož §p_\\mathbf{B}§ na koreňové činitele; exponent je algebraická násobnosť.", aim = 1) },
-                basesPart,
-                nuGPart,
-            ),
+            parts = listOf({ _ -> charPolyPart(e, 0) }, { _ -> eigenvaluesPart(e, 1) }, { _ -> eigenBasesPart(e, 2) }, { _ -> nuGPart(e, 3) }),
             postup = VlastnePostup,
             solution = { vlastneSolution(e) },
             hint = "Charakteristický polynóm rozvojom, jeho korene, potom pre každé vlastné číslo sústava §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§.",
         )
     }
-    val g = e.given
-    val givenTex = if (e.within) "\\sigma(\\mathbf{B})\\subseteq${spectrumTex(g.map { it.q() })}" else "\\sigma(\\mathbf{B})=${spectrumTex(g.map { it.q() })}"
-    val nuAPart: (List<Any>) -> Part = { _ ->
-        Part("Algebraické násobnosti (bez charakteristického polynómu):", Answer.Numbers(spectrum.map { "\\nu_a(${it.tex(true)})" }, null, nuA.map { it.q() },
-            spectrum.indices.joinToString(", ") { "\$\\nu_a(${spectrum[it].tex(true)})=${nuA[it]}$" }, diagnose = { _ ->
-                "§\\nu_g(\\lambda)\\leq\\nu_a(\\lambda)§ (Věta 6.11) a §\\sum\\nu_a=$n§ (Věta 6.22). Tvoje §\\nu_g§ dajú spolu §${nuG.sum()}=$n§, takže väčšie §\\nu_a§ byť nemôžu."
-            }),
-            hint = "Sčítaj geometrické násobnosti a porovnaj so súčtom algebraických, ktorý je §n§ (Věta 6.22).", aim = 2)
-    }
+    val givenTex = givenTexOf(e)
     if (e.within) {
-        val opts = g.map { "\$$it$" }
-        val right = g.indices.filter { g[it].q() in spectrum }.toSet()
         val text = "Mějme matici \$$matTex$, o které víme, že \$$givenTex$. Nalezněte báze vlastních podprostorů příslušejících vlastním číslům této matice."
         return Exercise(
             "la1-k6-vlastne", "Vlastné čísla a vlastné podpriestory", "Šablóna zo skúšok 14. 1. 2026 (varianty Jarník a Kurzweil), príklad 1, nové čísla",
             text,
-            parts = listOf(
-                { _ -> Part("Ktoré z čísel zo zadania sú vlastné čísla matice \$\\mathbf{B}$?", Answer.Pick(opts, 1..g.size, { it == right }) { picked ->
-                    val wrongIn = picked - right; val missing = right - picked
-                    when {
-                        wrongIn.isNotEmpty() -> "Pre §${g[wrongIn.first()]}§ je §${bMinus(g[wrongIn.first()].q())}§ regulárna (hodnosť §$n§), sústava má len riešenie §\\theta§: vlastné číslo to nie je."
-                        missing.isNotEmpty() -> "Pre §${g[missing.first()]}§ má §${bMinus(g[missing.first()].q())}§ hodnosť menšiu ako §$n§, takže sústava má nenulové riešenie: je to vlastné číslo."
-                        else -> "Správne: singulárna je §\\mathbf{B}-\\lambda\\mathbf{E}§ práve pre §\\lambda\\in${spectrumTex(spectrum)}§."
-                    }
-                }, hint = "Pre každé číslo zo zadania urči hodnosť §\\mathbf{B}-\\lambda\\mathbf{E}§; vlastné je, keď je menšia ako §$n§.", aim = 0) },
-                basesPart,
-                nuAPart,
-            ),
+            parts = listOf({ _ -> withinPart(e, 0) }, { _ -> eigenBasesPart(e, 1) }, { _ -> nuAPart(e, 2) }),
             postup = SpektrumPostup,
             solution = { spektrumSolution(e) },
             hint = "Pre každé číslo zo zadania GEM na §\\mathbf{B}-\\lambda\\mathbf{E}§: singulárna znamená vlastné číslo a riešenia dajú bázu.",
@@ -342,7 +368,7 @@ internal fun k6VlastneExercise(e: EigenCase): Exercise {
     return Exercise(
         "la1-k6-vlastne", "Vlastné čísla a vlastné podpriestory", "Šablóna zo skúšok 15. 1. 2025 (varianty Bolzano a Kurzweil), príklad 1 A a D, nové čísla",
         text,
-        parts = listOf(basesPart, nuGPart, nuAPart),
+        parts = listOf({ _ -> eigenBasesPart(e, 1) }, { _ -> nuGPart(e, 1) }, { _ -> nuAPart(e, 2) }),
         postup = SpektrumPostup,
         solution = { spektrumSolution(e) },
         hint = "Pre každé vlastné číslo GEM na §\\mathbf{B}-\\lambda\\mathbf{E}§; algebraické násobnosti zo súčtov (Věty 6.11 a 6.22).",
@@ -350,53 +376,74 @@ internal fun k6VlastneExercise(e: EigenCase): Exercise {
 }
 
 /** GEM on B − λE and the basis it gives, one step under [aim]. */
-private fun SolutionScope.subspaceStep(aim: Aim, a: Mat, l: Frac) {
+internal fun SolutionScope.subspaceStep(aim: Aim, a: Mat, l: Frac, x: String = "B") {
     val m = shifted(a, l)
     val e = Field.R.echelon(m)
     val basis = eigenBasis(a, l)
     val lt = l.tex(true)
-    val minus = bMinus(l)
-    aim("§\\lambda=$lt§: §$minus§ má po GEM hodnosť §${e.rank}§, riešenia §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ majú dimenziu §${a.n - e.rank}§.",
+    val minus = bMinus(l, x)
+    aim("§\\lambda=$lt§: §$minus§ má po GEM hodnosť §${e.rank}§, riešenia §(\\mathbf{$x}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ majú dimenziu §${a.n - e.rank}§.",
         listOf(Formula(GemWalk.of(e)), Formula("\\text{báza: }" + basis.joinToString(",\\ ") { it.tex() } + ",\\quad " + spanTex(basis))))
 }
 
-private fun vlastneSolution(e: EigenCase): Solution {
-    val (poly, eig, sub, mult) = VlastnePostup
+/** p_B by the definition of det: crosswise for 2×2, else along the line of zeros off the diagonal, factored. */
+internal fun SolutionScope.charPolyStep(aim: Aim, e: EigenCase) {
     val a = e.a; val n = a.n
     val p = charPoly(a)
+    if (n == 2) aim("Od diagonály odčítam §\\lambda§ a determinant §2\\times 2§ spočítam krížom.", "p_\\mathbf{B}(\\lambda)=" + minusLambda(a) + "=${p.tex("\\lambda")}=${factoredTex(e.roots, n)}")
+    else {
+        val k = a.zeroLine()!!
+        val row = (0 until n).all { j -> j == k || a[k, j].isZero }
+        val d = a[k, k]
+        val rest = a.minor(k, k)
+        val restP = charPoly(rest)
+        aim("Od diagonály odčítam §\\lambda§ a rozvíjam podľa ${k + 1}. ${if (row) "riadku" else "stĺpca"}, lebo mimo diagonály má nuly a ostane jediný sčítanec (Věta 5.34).",
+            "p_\\mathbf{B}(\\lambda)=" + minusLambda(a) + "=" + (if (d.isZero) "-\\lambda" else "(${d.tex(true)}-\\lambda)") + "\\cdot" + minusLambda(rest),
+            "p_\\mathbf{B}(\\lambda)=" + (if (d.isZero) "-\\lambda" else "(${d.tex(true)}-\\lambda)") + "(${restP.tex("\\lambda")})=${factoredTex(e.roots, n)}")
+    }
+}
+
+/** The roots of p_B with their ν_a. */
+internal fun SolutionScope.eigenvaluesStep(aim: Aim, e: EigenCase) =
+    aim("Vlastné čísla sú korene §p_\\mathbf{B}§, lebo práve pri nich je §\\mathbf{B}-\\lambda\\mathbf{E}§ singulárna (Věta 6.9). Exponenty činiteľov sú algebraické násobnosti.",
+        "\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)},\\quad " + e.roots.joinToString(",\\ ") { (l, k) -> "\\nu_a(${l.tex(true)})=$k" })
+
+private fun vlastneSolution(e: EigenCase): Solution {
+    val (poly, eig, sub, mult) = VlastnePostup
+    val a = e.a
     return VlastnePostup.solve {
-        if (n == 2) poly("Od diagonály odčítam §\\lambda§ a determinant §2\\times 2§ spočítam krížom.", "p_\\mathbf{B}(\\lambda)=" + minusLambda(a) + "=${p.tex("\\lambda")}=${factoredTex(e.roots, n)}")
-        else {
-            val k = a.zeroLine()!!
-            val row = (0 until n).all { j -> j == k || a[k, j].isZero }
-            val d = a[k, k]
-            val rest = a.minor(k, k)
-            val restP = charPoly(rest)
-            poly("Od diagonály odčítam §\\lambda§ a rozvíjam podľa ${k + 1}. ${if (row) "riadku" else "stĺpca"}, lebo mimo diagonály má nuly a ostane jediný sčítanec (Věta 5.34).",
-                "p_\\mathbf{B}(\\lambda)=" + minusLambda(a) + "=" + (if (d.isZero) "-\\lambda" else "(${d.tex(true)}-\\lambda)") + "\\cdot" + minusLambda(rest),
-                "p_\\mathbf{B}(\\lambda)=" + (if (d.isZero) "-\\lambda" else "(${d.tex(true)}-\\lambda)") + "(${restP.tex("\\lambda")})=${factoredTex(e.roots, n)}")
-        }
-        eig("Vlastné čísla sú korene §p_\\mathbf{B}§, lebo práve pri nich je §\\mathbf{B}-\\lambda\\mathbf{E}§ singulárna (Věta 6.9). Exponenty činiteľov sú algebraické násobnosti.",
-            "\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)},\\quad " + e.roots.joinToString(",\\ ") { (l, k) -> "\\nu_a(${l.tex(true)})=$k" })
+        charPolyStep(poly, e)
+        eigenvaluesStep(eig, e)
         for (l in e.spectrum) subspaceStep(sub, a, l)
         mult("Geometrická násobnosť je dimenzia vlastného podpriestoru, počet vektorov jeho bázy. Sedí to, lebo vždy §1\\leq\\nu_g\\leq\\nu_a§ (Věta 6.11).",
             e.spectrum.joinToString(",\\ ") { l -> "\\nu_g(${l.tex(true)})=${geomMult(a, l)}" })
     }
 }
 
+/** A given spectrum: σ(B) as given, or which numbers of σ(B) ⊆ {…} make B − λE singular. */
+internal fun SolutionScope.givenStep(aim: Aim, e: EigenCase) {
+    val a = e.a; val n = a.n
+    if (e.within) {
+        val not = e.given!!.map { it.q() }.filter { it !in e.spectrum }
+        aim("Pre každé číslo zo zadania urobím GEM na §\\mathbf{B}-\\lambda\\mathbf{E}§. Vlastné je, keď je matica singulárna, lebo len vtedy má sústava nenulové riešenie (Věta 6.9).",
+            not.map { l -> Formula(GemWalk.of(Field.R.echelon(shifted(a, l))), "§h(${bMinus(l)})=$n§: §${l.tex(true)}§ nie je vlastné číslo") })
+    } else aim("Spektrum je dané, §\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}§; pre každé vlastné číslo hľadám vlastný podpriestor.", "\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}")
+}
+
+/** ν_a = ν_g from the sums (Věty 6.11 a 6.22). */
+internal fun SolutionScope.nuAStep(aim: Aim, e: EigenCase) {
+    val n = e.a.n
+    val nuG = e.spectrum.map { geomMult(e.a, it) }
+    aim("Geometrické násobnosti dajú spolu §${nuG.joinToString("+")}=$n§. Keďže §\\nu_g\\leq\\nu_a§ (Věta 6.11) a §\\sum\\nu_a=$n§ (Věta 6.22), je §\\nu_a=\\nu_g§.",
+        e.spectrum.indices.joinToString(",\\ ") { "\\nu_a(${e.spectrum[it].tex(true)})=\\nu_g(${e.spectrum[it].tex(true)})=${nuG[it]}" })
+}
+
 private fun spektrumSolution(e: EigenCase): Solution {
     val (which, sub, alg) = SpektrumPostup
-    val a = e.a; val n = a.n
     return SpektrumPostup.solve {
-        if (e.within) {
-            val not = e.given!!.map { it.q() }.filter { it !in e.spectrum }
-            which("Pre každé číslo zo zadania urobím GEM na §\\mathbf{B}-\\lambda\\mathbf{E}§. Vlastné je, keď je matica singulárna, lebo len vtedy má sústava nenulové riešenie (Věta 6.9).",
-                not.map { l -> Formula(GemWalk.of(Field.R.echelon(shifted(a, l))), "§h(${bMinus(l)})=$n§: §${l.tex(true)}§ nie je vlastné číslo") })
-        } else which("Spektrum je dané, §\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}§; pre každé vlastné číslo hľadám vlastný podpriestor.", "\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}")
-        for (l in e.spectrum) subspaceStep(sub, a, l)
-        val nuG = e.spectrum.map { geomMult(a, it) }
-        alg("Geometrické násobnosti dajú spolu §${nuG.joinToString("+")}=$n§. Keďže §\\nu_g\\leq\\nu_a§ (Věta 6.11) a §\\sum\\nu_a=$n§ (Věta 6.22), je §\\nu_a=\\nu_g§.",
-            e.spectrum.indices.joinToString(",\\ ") { "\\nu_a(${e.spectrum[it].tex(true)})=\\nu_g(${e.spectrum[it].tex(true)})=${nuG[it]}" })
+        givenStep(which, e)
+        for (l in e.spectrum) subspaceStep(sub, e.a, l)
+        nuAStep(alg, e)
     }
 }
 
@@ -561,44 +608,18 @@ fun k6CisloExercise(r: Random): Exercise {
     )
 }
 
-/* ---- the eigenvalues on a generated exam ------------------------------------------------------------------------ */
-
-/**
- * Príklad 1 of the exams without its diagonalisation (not lectured yet): the eigenvalues and the bases of the
- * eigen-subspaces of a matrix in one of the papers' shapes, with the papers' lines: the characteristic polynomial, its
- * roots with ν_a, the bases; for a given spectrum the eigenvalues among it, the bases and ν_a.
- */
-internal fun k6GeneratedProblem(r: Random): PaperProblem {
-    val e = r.eigenCase()
-    val ex = k6VlastneExercise(e)
-    val bases = e.spectrum.joinToString("; ") { l -> "§\\lambda=${l.tex(true)}§: " + eigenBasis(e.a, l).joinToString(", ") { "§${it.tex()}§" } }
-    val rubric = if (e.given == null) listOf(
-        Rubric("Vlastné čísla s úplným odôvodnením, spravidla ako korene §\\det(\\mathbf{B}-\\lambda\\mathbf{E})§ (rozvoj, Sarrus či krížom)".replace('§', '$'), 4, "la1-k6-vlastne"),
-        Rubric("Bázy vlastných podpriestorov z §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ pre každé vlastné číslo".replace('§', '$'), 3, "la1-k6-vlastne"),
-    ) else if (e.within) listOf(
-        // 14. 1. 2026 asks only the bases (and the diagonalisation, which waits)
-        Rubric("Ktoré z čísel zo zadania sú vlastné: hodnosť či determinant §\\mathbf{B}-\\lambda\\mathbf{E}§".replace('§', '$'), 2, "la1-k6-vlastne"),
-        Rubric("Bázy vlastných podpriestorov z §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ pre každé vlastné číslo".replace('§', '$'), 5, "la1-k6-vlastne"),
-    ) else listOf(
-        // 15. 1. 2025 asks the bases with ν_g (A) and ν_a without the characteristic polynomial (D)
-        Rubric("Bázy vlastných podpriestorov z §(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta§ pre každé vlastné číslo".replace('§', '$'), 3, "la1-k6-vlastne"),
-        Rubric("Geometrické násobnosti: dimenzie vlastných podpriestorov", 2, "la1-k6-vlastne"),
-        Rubric("Algebraické násobnosti bez charakteristického polynómu, s odôvodnením (napr. zo súčtu geometrických, Věty 6.11 a 6.22)", 2, "la1-k6-vlastne"),
-    )
-    val answer = "§\\sigma(\\mathbf{B})=${spectrumTex(e.spectrum)}§, " + e.roots.joinToString(", ") { (l, k) -> "§\\nu_a(${l.tex(true)})=$k§" } + "; bázy: $bases."
-    return paperProblem(1, "Vlastné čísla a vlastné podpriestory", 25, listOf(
-        PaperPart("", ex.prompt, 7, rubric, ex.solution(emptyList()), answer.replace('§', '$'), estimate = false),
-    ))
-}
-
 internal val K6Generators: Map<String, (Random) -> Exercise> = mapOf(
     "la1-k6-vlastne" to ::k6VlastneExercise,
     "la1-k6-vektor" to ::k6VektorExercise,
     "la1-k6-cislo" to ::k6CisloExercise,
+    "la1-k6-diag" to ::k6DiagExercise,
+    "la1-k6-mocnina" to ::k6MocninaExercise,
 )
 
 internal val K6Templates = listOf(
     TemplateInfo("la1-k6-vlastne", "Vlastné čísla a vlastné podpriestory", "Charakteristický polynóm, vlastné čísla s násobnosťami a bázy vlastných podpriestorov, matica §2\\times 2§ až §4\\times 4§; skúška"),
     TemplateInfo("la1-k6-vektor", "Je daný vektor vlastný?", "Dva vektory a matica §4\\times 4§: ktorý je vlastný a ku ktorému vlastnému číslu; skúška"),
     TemplateInfo("la1-k6-cislo", "Je dané číslo vlastné?", "Dve čísla a matica §4\\times 4§: §\\det(\\mathbf{B}-\\lambda\\mathbf{E})§ rozvojom; skúška"),
+    TemplateInfo("la1-k6-diag", "Diagonalizovateľnosť", "Je matica diagonalizovateľná? Ak áno, §\\mathbf{D}§, §\\mathbf{P}§ a vzťah podobnosti v poradí zo zadania, matica §3\\times 3§ a §4\\times 4§; skúška"),
+    TemplateInfo("la1-k6-mocnina", "Podobnosť a mocnina matice", "Dve matice §2\\times 2§: podobné sú?, vzťah podobnosti, §\\mathbf{N}^k§ cez diagonalizáciu; skúška"),
 )

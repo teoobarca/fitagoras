@@ -169,7 +169,7 @@ class Chapter6Test {
                     p.q.startsWith("Vlastné čísla") -> {
                         assertEquals(msg, lams.flatMap { l -> List(s[l]!!) { l.q() } }, ans.expected)
                         assertTrue(msg, ans.ok!!(ans.expected.reversed()))
-                        assertFalse(msg, ans.ok!!(ans.expected.map { -it }.takeIf { it.toSet() != ans.expected.toSet() } ?: listOf(99.q())))
+                        assertFalse(msg, ans.ok(ans.expected.map { -it }.takeIf { it.toSet() != ans.expected.toSet() } ?: listOf(99.q())))
                     }
                     p.q.startsWith("Geometrické") -> assertEquals(msg, lams.map { nuG(a, it).q() }, ans.expected)
                     p.q.startsWith("Algebraické") -> assertEquals(msg, lams.map { s[it]!!.q() }, ans.expected)
@@ -219,14 +219,28 @@ class Chapter6Test {
     }
 
     @Test fun the_generated_exam_draws_problem_4_from_the_papers_shapes() {
+        val drawn = HashSet<String>()
         for (seed in 1..200) {
             val paper = assembleGenerated("la1gen-", seed, La1Topics, "la1-skuska")
             val p = paper.problems.single { it.n == 4 }
-            val text = p.units.single().text
-            assertTrue("seed $seed: $text", eigenShapeOf(text) != null)
-            assertEquals(7, p.pts)
-            assertTrue(p.checklist.ifEmpty { p.units.single().checklist }.all { it.fix == "la1-k6-vlastne" })
+            val text = p.units.first().text
+            val shape = eigenShapeOf(text)
+            assertTrue("seed $seed: $text", shape != null)
+            val fixes = p.units.flatMap { it.checklist }.mapNotNull { it.fix }.toSet()
+            if ("la1-k6-mocnina" in fixes) {
+                // 19. 1. 2026 (Tarski): A) 5, B) 3, C) 2, D) 2
+                assertEquals(setOf("la1-k6-mocnina"), fixes)
+                assertEquals(listOf(5, 3, 2, 2), p.units.map { it.pts })
+                drawn += "2x2 dvojica"
+            } else {
+                assertEquals("seed $seed", setOf("la1-k6-vlastne", "la1-k6-diag"), fixes)
+                assertEquals(11, p.pts)
+                drawn += shape!!
+            }
+            for (u in p.units) assertEquals(u.checklist.sumOf { it.pts }, u.pts)
+            p.solution?.let { assertEquals("seed $seed", emptyList<String>(), it.problems()) }
         }
+        assertEquals(setOf("2x2 dvojica", "3x3 rôzne", "3x3 dvojnásobné, nu_g 1", "4x4 sigma v {1,2,3}", "3x3 sigma dané", "4x4 sigma dané"), drawn)
     }
 
     // ---- la1-k6-vektor, la1-k6-cislo ---------------------------------------------------------------------------
