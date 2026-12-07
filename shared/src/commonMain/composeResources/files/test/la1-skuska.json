@@ -2842,7 +2842,9 @@
       {
        "kind": "det-compute",
        "text": "Uvažujme matici $\\mathbf{A}$ s parametrem $a \\in \\mathbb{R}$: $\\mathbf{A} = \\begin{pmatrix} 1+a & -1 & -2+a & 1 \\\\ -2 & 1 & 1 & -1 \\\\ -1-a & 0 & 2 & 1 \\\\ 1 & 0 & 2 & 1 \\end{pmatrix} \\in \\mathbb{R}^{4,4}.$ A) (5 bodů) Spočtěte determinant matice $\\mathbf{A}$.",
-       "app": []
+       "app": [
+        "gen:la1-k5-parameter"
+       ]
       },
       {
        "kind": "rank-param",

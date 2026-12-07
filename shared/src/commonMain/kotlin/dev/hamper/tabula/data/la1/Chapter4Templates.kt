@@ -97,14 +97,20 @@ private fun signSlip(f: Field, e: Echelon, bound: List<Int>, n: Int, freeValues:
 
 internal class Hst(val f: Field, val a: Mat, val b: Vec, val s: SystemSolution)
 
-internal fun Random.hstSystem(): Hst {
+/**
+ * A system in HST as the exams drew it (La1SweepTest pins it). Usually four equations in seven unknowns over Z_5
+ * (Z_7 once), of rank 4, the first pivot in the first column, so three free unknowns (17. 1. 2024 Boole and Jarník,
+ * 11. 1. 2024 Stirling and Heine, 22. 1. 2024, 31. 1. 2024, 17. 12. 2025, 2. 2. 2026, príklad 2). [small]: three
+ * equations in four unknowns over Z_7 of rank 2 or 3, as the systems with a parameter left at a = 0 and a = 1
+ * (19. 12. 2024 and 26. 1. 2026, Riemann, 2D). Always solvable, the right side nonzero.
+ */
+internal fun Random.hstSystem(small: Boolean = false): Hst {
     while (true) {
-        val p = listOf(5, 5, 3, 7).random(this)
+        val p = if (small) 7 else listOf(5, 5, 5, 7).random(this)
         val f = Field.Zp(p)
-        val n = pick(5, 7); val m = pick(3, 4)
-        val solvable = nextInt(5) > 0
-        val pivots = (0 until n).shuffled(this).take(if (solvable) m else m - 1).sorted()
-        if (pivots.size == m && pivots.last() == n - 1 && nextBoolean()) continue
+        val n = if (small) 4 else 7; val m = if (small) 3 else 4
+        val rank = if (small) pick(2, 3) else 4
+        val pivots = (listOf(0) + (1 until n).shuffled(this).take(rank - 1)).sorted()
         val rows = List(m) { r ->
             List(n) { j ->
                 when {
@@ -115,19 +121,19 @@ internal fun Random.hstSystem(): Hst {
                 }
             }
         }
-        val b = List(m) { r -> if (r >= pivots.size) pick(1, p - 1) else pick(0, p - 1) }
+        val b = List(m) { r -> if (r >= pivots.size) 0 else pick(0, p - 1) }
         val a = f.mat(rows)
         val bv = f.vec(b)
         if (bv.isZero()) continue // a homogeneous system has S = S_0, and the questions assume a nonzero right side
         val s = f.solveAll(a, bv)
-        if ((s.particular != null) != solvable || s.e.steps.isNotEmpty()) continue
-        if (solvable && (s.free.size < 2 || s.free.size > 3)) continue
+        if (s.particular == null || s.e.steps.isNotEmpty()) continue
         return Hst(f, a, bv, s)
     }
 }
 
 fun k4SolveExercise(r: Random): Exercise {
-    val h = r.hstSystem()
+    val small = r.nextInt(5) == 0
+    val h = r.hstSystem(small)
     val f = h.f as Field.Zp; val a = h.a; val b = h.b; val s = h.s
     val n = a.n
     val aug = Mat(a.rows.indices.map { a.rows[it] + listOf(b[it]) }, n)
@@ -177,7 +183,7 @@ fun k4SolveExercise(r: Random): Exercise {
             hint = m("K partikulárnemu riešeniu sa pripočítavajú riešenia homogénnej sústavy. Môže §\\theta§ patriť do §S§, keď je pravá strana nenulová?"), aim = 4) }
     }
     return Exercise(
-        "la1-k4-solve", "Množina riešení cez Frobeniovu vetu", "Šablóna zo skúšky 17. 12. 2025 (variant Frobenius) a 2. 2. 2026 (variant Bolzano), príklad 2",
+        "la1-k4-solve", "Množina riešení cez Frobeniovu vetu", if (small) "Šablóna zo skúšok 19. 12. 2024 a 26. 1. 2026 (variant Riemann), príklad 2D" else "Šablóna zo skúšok v januári 2024, 17. 12. 2025 (variant Frobenius) a 2. 2. 2026 (variant Bolzano), príklad 2",
         text, parts = parts, postup = FrobeniusPostup,
         solution = { frobeniusSolution(f, a, s) },
         hint = "Porovnaj hodnosti s pravou stranou a bez nej. Partikulárne: voľné §0§. Báza §S_0§: bez pravej strany, voľné postupne §1§.".replace('§', '$'),
@@ -188,8 +194,9 @@ fun k4SolveExercise(r: Random): Exercise {
 
 fun k4ParamExercise(r: Random): Exercise {
     while (true) {
-        val f: Field = listOf(Field.Zp(3), Field.Zp(5), Field.R).random(r)
-        val n = r.pick(4, 5); val m = 2
+        // as 26. 1. 2026 (Hilbert, 3D) and 14. 1. 2026 (Jarník, 3D): two equations in Z_3^5
+        val f: Field = Field.Zp(3)
+        val n = 5; val m = 2
         val lo = if (f is Field.Zp) 0 else -2; val hi = if (f is Field.Zp) f.p - 1 else 2
         val a = Mat(List(m) { f.vec(List(n) { r.pick(lo, hi) }) })
         if (f.rankOf(a) != m || a.rows.any { row -> row.count { !it.isZero } < 2 }) continue
@@ -207,7 +214,7 @@ fun k4ParamExercise(r: Random): Exercise {
         val sp = if (f is Field.Zp) "\\mathbb{Z}_{${f.p}}^{$n}" else "\\mathbb{R}^{$n}"
         val p = (f as? Field.Zp)?.p
         return Exercise(
-            "la1-k4-param", "Z rovníc parametricky", "Šablóna zo skúšky 26. 1. 2026 (variant Hilbert), príklad 3D, 6 b",
+            "la1-k4-param", "Z rovníc parametricky", "Šablóna zo skúšok 14. 1. 2026 (variant Jarník) a 26. 1. 2026 (variant Hilbert), príklad 3D",
             "Uvažujte varietu v \$$sp$ zadanou neparametricky: \$$eqs$. Napište její parametrické vyjádření. Jakou má varieta dimenzi? Rozhodněte, zda tato varieta obsahuje vektor \$${v.tex()}$.",
             parts = listOf(
                 { _ -> Part("§\\dim W=§".replace('§', '$'), Answer.Numbers(listOf("\\dim W"), null, listOf(d.q()), "\$${n}-$m=$d$", diagnose = diagnosis(Field.R, listOf(d.q()), listOf(
@@ -455,7 +462,7 @@ fun k4SustavaExercise(r: Random): Exercise {
         val example = am.rows.mapIndexed { i, row -> listOf(if (a == null) row else row + bv[i]) }
         val dim = if (a == null) "\\dim P" else "\\dim W"
         return Exercise(
-            "la1-k4-sustava", "Sústava k variete", "Klouda, 8. prednáška (18. 11. 2026); Věta 4.23 a 4.26, Postup 4.30; skúška 26. 1. 2026 (variant Hilbert), príklad 3C (dôkaz existencie)",
+            "la1-k4-sustava", "Sústava k variete", "Klouda, 8. prednáška (18. 11. 2026); Věta 4.23 a 4.26, Postup 4.30",
             text,
             parts = listOf(
                 { _ -> Part(m("Koľko riadkov má §\\mathbf{A}§?"), Answer.Numbers(listOf("m"), null, listOf(rn.q()), "\$m=n-$dim=$n-$k=$rn$", diagnose = diagnosis(Field.R, listOf(rn.q()), listOf(
