@@ -2343,6 +2343,90 @@
           ]
         }
       ]
+    },
+    "la1-k6-diag": {
+      "body": 11,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Vlastné čísla, ktoré zadanie pýta: korene charakteristického polynómu, pri $\\sigma(\\mathbf{B})\\subseteq$ zo zadania hodnosť $\\mathbf{B}-\\lambda\\mathbf{E}$; ich násobnosti, ak ich zadanie pýta",
+          "body": 3,
+          "vysledok": true
+        },
+        {
+          "text": "Bázy vlastných podpriestorov z $(\\mathbf{B}-\\lambda\\mathbf{E})\\mathbf{x}=\\theta$",
+          "body": 4,
+          "vysledok": true
+        },
+        {
+          "text": "Diagonalizovateľnosť: záver s platným dôvodom, ktorýmkoľvek (napríklad $\\nu_g=\\nu_a$ pri každom vlastnom čísle, súčet $\\nu_g$ rovný $n$, $n$ rôznych vlastných čísel)",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Pri diagonalizovateľnej diagonálna matica a matica podobnosti pre vzťah zo zadania: vlastné vektory v stĺpcoch v poradí čísel na diagonále, inverziu netreba vyčísliť; pri nediagonalizovateľnej prečo také matice nie sú ($\\nu_g<\\nu_a$, málo vlastných vektorov na bázu)",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.vlnka",
+        "la.bez-postupu",
+        "la.sarrus"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
+    },
+    "la1-k6-mocnina": {
+      "body": 12,
+      "odhad": true,
+      "riadky": [
+        {
+          "text": "Vlastné čísla a vlastné vektory, ktoré zadanie pýta; pri zadaných vlastných vektoroch matice $\\mathbf{D}$ a $\\mathbf{P}$ z nich (vlastné čísla na diagonále v poradí stĺpcov)",
+          "body": 5,
+          "vysledok": true
+        },
+        {
+          "text": "Podobnosť, ak ju zadanie pýta: záver s dôvodom (spektrá, diagonalizovateľnosť)",
+          "body": 3,
+          "vysledok": true
+        },
+        {
+          "text": "Vzorec mocniny $\\mathbf{P}\\mathbf{D}^k\\mathbf{P}^{-1}$ alebo vzťah podobnosti, s identifikovanými maticami, podľa toho, čo zadanie pýta",
+          "body": 2,
+          "vysledok": true
+        },
+        {
+          "text": "Vyčíslená mocnina alebo matica podobnosti, podľa toho, čo zadanie pýta; inverziu netreba vyčísliť, ak to zadanie nepýta",
+          "body": 2,
+          "vysledok": true
+        }
+      ],
+      "strhy": [
+        "la.bez-postupu"
+      ],
+      "uzna": [
+        {
+          "co": "Vektory nepísané tučne, ak je z kontextu jasné, čo je vektor",
+          "zdroje": [
+            {
+              "z": "kleprlik-13-10",
+              "t": "0:56:23",
+              "citat": "Prostě pokud to píšou jasně v kontextu a má to tam správně, tak i my ty netuční notace uznávám."
+            }
+          ]
+        }
+      ]
     }
   },
   "temy": {
