@@ -26,7 +26,7 @@ import kotlin.random.Random
  *    15); 8 balls from 4 of each of 4 colours, each colour at least once (quiz Q9, 31).
  *  - dml-kom-retazce: 4-letter strings over A, B, C, D with exactly one A and one B (rozstřel 11. 1. 2022 Q2, 48);
  *    a yes/no questionnaire of 10 questions, 6 of them yes (quiz Q7, 210); binary strings of length 1 to 10 with as
- *    many 0s as 1s (quiz Q12 and 15. 1. 2023 #3, 350); at least two 1s (quiz Q14); m zeros, no two adjacent (Q15).
+ *    many 0s as 1s (quiz Q12, also its self-test of 15. 1. 2023, 350); at least two 1s (quiz Q14); m zeros, no two adjacent (Q15).
  *  - dml-kom-poradie: two staircases between each two of 5 floors (rozstřel 4. 1. 2022 Q4, 32); gold, silver and
  *    bronze among n competitors (quiz Q13); two mixed couples from 5 men and 3 women (quiz Q6, 60).
  *  - dml-kom-cifry: five-digit numbers of the digits 1 to 5, the chance of at least one 5 (quiz Q4, 0.672 = 2101/3125;
@@ -181,7 +181,7 @@ fun komVyberExercise(t: KomVyber): Exercise {
         is KomRada -> {
             val all = komBinom(t.p + t.q, t.k)
             Exercise(
-                "dml-kom-vyber", "Zloženie rady", "Kvíz Kombinatorika (MARAST), otázka o rade",
+                "dml-kom-vyber", "Zloženie rady", "Kvíz Kombinatorika (MARAST)",
                 mm("Zastupiteľstvo má §${t.p + t.q}§ rôznych členov: mäsožravcov §${t.p}§ a bylinožravcov §${t.q}§. Do rady sa z nich vyberá §${t.k}§; poradie ani úlohy sa nerozlišujú."),
                 parts = listOf { _ ->
                     Part(mm("Koľko je zložení rady, v ktorých nie je viac mäsožravcov než bylinožravcov?"), count(t.answer, "§${t.answer}§", listOf(
@@ -204,7 +204,7 @@ fun komVyberExercise(t: KomVyber): Exercise {
         is KomDvojica -> {
             val n = t.counts.sum()
             Exercise(
-                "dml-kom-vyber", "Dve zvieratá rôzneho druhu", "Kvíz Kombinatorika (MARAST), otázka o zvieratách",
+                "dml-kom-vyber", "Dve zvieratá rôzneho druhu", "Kvíz Kombinatorika (MARAST)",
                 mm("Obchod má ${kinds(t.counts)}; každé zviera je iné."),
                 parts = listOf { _ ->
                     Part(mm("Koľkými spôsobmi možno vybrať dve zvieratá rôzneho druhu (na poradí nezáleží)?"), count(t.answer, "§${t.answer}§", listOf(
@@ -295,7 +295,7 @@ fun komZvierataExercise(t: KomOpak): Exercise {
         is KomGulicky -> {
             val cols = Colours.take(t.c)
             Exercise(
-                "dml-kom-zvierata", "Guličky každej farby", "Kvíz Kombinatorika (MARAST), otázka o guličkách",
+                "dml-kom-zvierata", "Guličky každej farby", "Kvíz Kombinatorika (MARAST)",
                 mm("V krabici sú guličky ${if (t.c == 3) "troch" else "štyroch"} farieb, od každej §${t.s}§: " + cols.joinToString(", ").let { s -> s.substringBeforeLast(", ") + " a " + s.substringAfterLast(", ") } + ". Guličky jednej farby sú rovnaké."),
                 parts = listOf { _ ->
                     Part(mm("Koľkými spôsobmi možno vybrať ${sk(t.k, "guličku", "guličky", "guličiek")} (bez poradia) tak, aby bola od každej farby aspoň jedna?"), count(t.answer, "§${t.answer}§", listOf(
@@ -342,7 +342,7 @@ data class KomDotaznik(val n: Int, val k: Int) : KomRetazec {
     companion object { val all = buildList { for (n in 6..12) for (k in 2..n - 2) add(KomDotaznik(n, k)) } }
 }
 
-/** Binary strings of length 1 to [nMax], as many 0s as 1s. Quiz and 15. 1. 2023: 10 → 350. */
+/** Binary strings of length 1 to [nMax], as many 0s as 1s. Quiz Q12 (and its self-test of 15. 1. 2023, a Sunday, not an exam): 10 → 350. */
 data class KomVyvazene(val nMax: Int) : KomRetazec {
     val terms = (1..nMax / 2).map { j -> j to komBinom(2 * j, j) }
     override val answer = terms.sumOf { it.second }
@@ -397,7 +397,7 @@ fun komRetazceExercise(t: KomRetazec): Exercise {
                 join(mm("Voľby sú nezávislé, vynásobím ich."), "${t.n}\\cdot ${t.n - 1}\\cdot ${komPow(t.a - 2, t.n - 2)}=${t.answer}")
             }
         }
-        is KomDotaznik -> ex("Dotazník áno a nie", "Kvíz Kombinatorika (MARAST), otázka o dotazníku",
+        is KomDotaznik -> ex("Dotazník áno a nie", "Kvíz Kombinatorika (MARAST)",
             "V dotazníku je §${t.n}§ otázok s odpoveďou áno alebo nie. Na práve §${t.k}§ z nich je správne áno, na ostatné nie, ale nevieme, na ktoré.",
             "Koľkokrát treba dotazník vyplniť (zakaždým inak), aby aspoň jedno vyplnenie bolo isto celé správne?", listOf(
                 komPow(2, t.n) to "Toto sú všetky vyplnenia. Stačia tie, v ktorých je práve §${t.k}§-krát áno.",
@@ -408,7 +408,7 @@ fun komRetazceExercise(t: KomRetazec): Exercise {
             pos(mm("Vyplnenie s §${t.k}§ áno určuje §${t.k}§-prvková podmnožina §${t.n}§ otázok."), "${bt(t.n, t.k)}=${t.answer}")
             join(mm("Toľko vyplnení treba: každé iné môže byť to správne."), "${t.answer}")
         }
-        is KomVyvazene -> ex("Rovnako núl ako jednotiek", "Kvíz Kombinatorika (MARAST), rozstřel 15. 1. 2023",
+        is KomVyvazene -> ex("Rovnako núl ako jednotiek", "Kvíz Kombinatorika (MARAST)",
             "Uvažujme binárne reťazce dĺžky aspoň §1§ a najviac §${t.nMax}§.",
             "Koľko z nich obsahuje rovnaký počet núl ako jednotiek?", listOf(
                 komBinom(2 * (t.nMax / 2), t.nMax / 2) to "Toto je len najdlhšia párna dĺžka. Sčítaj všetky párne dĺžky od §2§.",
@@ -419,7 +419,7 @@ fun komRetazceExercise(t: KomRetazec): Exercise {
             pos(mm("Pri dĺžke §2j§ vyberiem pozície §j§ jednotiek."), t.terms.map { (j, c) -> Formula("${bt(2 * j, j)}=$c") })
             join(mm("Rôzne dĺžky sa neprekrývajú, preto ich sčítam."), t.terms.joinToString("+") { "${it.second}" } + "=${t.answer}")
         }
-        is KomAspon2 -> ex("Aspoň dve jednotky", "Kvíz Kombinatorika (MARAST), otázka o dvoch jednotkách",
+        is KomAspon2 -> ex("Aspoň dve jednotky", "Kvíz Kombinatorika (MARAST)",
             "Uvažujme binárne reťazce §w\\in\\{0,1\\}^{${t.n}}§ (dĺžky §${t.n}§).",
             "Koľko z nich obsahuje aspoň dve jednotky?", listOf(
                 komPow(2, t.n) - 1 to "Odpočítal si len reťazec bez jednotiek. Aj reťazce s jednou jednotkou majú menej než dve.",
@@ -431,7 +431,7 @@ fun komRetazceExercise(t: KomRetazec): Exercise {
             pos(mm("Bez jednotiek je jediný, s jednou jednotkou §${t.n}§ (pozícia jednotky)."), "${bt(t.n, 0)}+${bt(t.n, 1)}=${1 + t.n}")
             join(mm("Odčítam doplnok od všetkých."), "2^{${t.n}}-1-${t.n}=${t.answer}")
         }
-        is KomNesusedne -> ex("Nuly, žiadne dve vedľa seba", "Kvíz Kombinatorika (MARAST), otázka o nesusedných nulách",
+        is KomNesusedne -> ex("Nuly, žiadne dve vedľa seba", "Kvíz Kombinatorika (MARAST)",
             "Uvažujme binárne reťazce §w\\in\\{0,1\\}^{${t.n}}§ (dĺžky §${t.n}§).",
             "Koľko z nich obsahuje práve ${sk(t.z, "nulu", "nuly", "núl")}, z ktorých žiadne dve nie sú vedľa seba?", listOf(
                 komBinom(t.n, t.z) to "Toto sú všetky reťazce so §${t.z}§ nulami. Niektoré nuly v nich stoja vedľa seba.",
@@ -500,7 +500,7 @@ fun komPoradieExercise(t: KomPoradie): Exercise {
             rep(mm("Na každom úseku sa volí jedno z §${t.s}§ schodísk, nezávisle od ostatných."))
             mult(mm("Voľby vynásobím."), "${t.s}^{${t.f}}=${t.answer}")
         }
-        is KomMedaily -> ex("Tri medaily", "Kvíz Kombinatorika (MARAST), otázka o medailách",
+        is KomMedaily -> ex("Tri medaily", "Kvíz Kombinatorika (MARAST)",
             "Počet pretekárov je §${t.n}§. Rozdeľujú sa zlatá, strieborná a bronzová medaila, každý pretekár dostane najviac jednu.",
             "Koľkými spôsobmi možno medaily rozdeliť?", listOf(
                 komBinom(t.n, 3) to "Medaily sú rôzne, záleží na tom, kto má zlatú. Toto je len výber trojice.",
@@ -511,7 +511,7 @@ fun komPoradieExercise(t: KomPoradie): Exercise {
             rep(mm("Pretekár dostane najviac jednu medailu, teda variácie bez opakovania (Tvrzení 8.1)."), "\\frac{${t.n}!}{${t.n - 3}!}")
             mult(mm("Po zlatej ostane o jedného menej, po striebornej o ďalšieho."), "${t.n}\\cdot ${t.n - 1}\\cdot ${t.n - 2}=${t.answer}")
         }
-        is KomPary -> ex("Zmiešané páry", "Kvíz Kombinatorika (MARAST), otázka o pároch",
+        is KomPary -> ex("Zmiešané páry", "Kvíz Kombinatorika (MARAST)",
             "Máme ${sk(t.a, "muža", "mužov", "mužov")} a ${sk(t.b, "ženu", "ženy", "žien")}. Vyberáme ${sk(t.p, "zmiešaný pár", "zmiešané páry", "zmiešaných párov")} (pár je muž a žena), nikto nie je v dvoch pároch.",
             "Koľkými spôsobmi ich možno vybrať (na poradí párov nezáleží)?", listOf(
                 komBinom(t.a, t.p) * komBinom(t.b, t.p) to "Chýba, kto s kým tvorí pár. Vybraných mužov a ženy treba ešte spárovať, §${t.p}!§ spôsobmi.",
@@ -550,7 +550,7 @@ fun komCifryExercise(t: KomCifry): Exercise {
     val wrongOne = Frac.of(t.len.toLong() * komPow(t.d - 1, t.len - 1), t.omega)
     val wrongSimple = Frac.of(t.len.toLong(), t.d.toLong())
     return Exercise(
-        "dml-kom-cifry", "Cifra aspoň raz", "Kvíz Kombinatorika (MARAST), otázka o cifre",
+        "dml-kom-cifry", "Cifra aspoň raz", "Kvíz Kombinatorika (MARAST)",
         mm("Uvažujme všetky §${t.len}§-ciferné čísla, ktoré obsahujú len cifry z množiny §\\{1,\\dots,${t.d}\\}§ (cifry sa smú opakovať). Jedno z nich vyberieme náhodne, každé s rovnakou pravdepodobnosťou."),
         parts = listOf { _ ->
             Part(mm("Aká je pravdepodobnosť, že vybrané číslo obsahuje cifru §${t.g}§ aspoň raz? Zadaj ju ako zlomok."),
