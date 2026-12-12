@@ -26,6 +26,13 @@ class DomainTest {
         "dml-tc-diofant-5" to "Whole runs of the two hourglasses specify integer combinations of durations.",
         "gen:dml-tc-slovna" to "Calendar periods and whole counts in the stated word problems are integers.",
         "gen:dml-tc-slovna-ldr" to "Whole purchased items, coins and complete hourglass runs specify integer counts.",
+        "gen:dml-kom-vyber" to "The answer is how many choices of whole subjects, councillors or animals there are: a count, a natural number.",
+        "gen:dml-kom-zvierata" to "How many choices of whole animals or balls there are: a count, a natural number.",
+        "gen:dml-kom-retazce" to "How many strings or fillings there are: a count, a natural number.",
+        "gen:dml-kom-poradie" to "How many paths, medal awards or sets of couples there are: a count, a natural number.",
+        "gen:dml-kom-cifry" to "A classical probability |A|/|Ω| of a finite set of numbers: a rational number, asked as a fraction.",
+        "gen:dml-kom-slovo" to "How many rearrangements of letters or beads there are: a count, a natural number.",
+        "gen:dml-kom-doplnok" to "How many strings or numbers of a finite set there are: a count, a natural number.",
         "clip:k3-nasobenie-stlpce-ab/task" to "Symbolic column-product identity holds over every field; (2,2) is a position.",
         "clip:k3-hodnost-sucinu/task" to "Symbolic rank inequality and the 0/1 counterexample hold over every field.",
     )

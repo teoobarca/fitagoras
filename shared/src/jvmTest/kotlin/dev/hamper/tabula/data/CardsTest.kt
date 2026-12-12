@@ -295,8 +295,8 @@ class CardsTest {
     /** A topic gone through in full: the open cards first, the core before the rest, then the known ones by their day. */
     @Test fun a_topic_in_full() {
         val dml = courseById("dml")
-        val now = LocalDateTime.of(2026, 12, 5, 12, 0)
-        val d = LocalDate.of(2026, 12, 5)
+        val now = LocalDateTime.of(2026, 12, 12, 12, 0)
+        val d = LocalDate.of(2026, 12, 12)
         val topics = cardTopics(dml, emptyMap(), d, now)
         assertEquals(cards.count { it.course == "dml" }, topics.sumOf { it.all })
         val code = topics.first().code
@@ -313,13 +313,16 @@ class CardsTest {
         val dml = courseById("dml")
         // before the first lecture nothing; a chapter from its first lecture on (induction from 7. 10., number theory from
         // 2. 11.); by 28. 11. everything up to relations (REL1, since 23. 11.), equivalences (REL2) from 30. 11., orders
-        // (REL3, one parallel ahead of the plan) from 2. 12., so by 5. 12. everything
+        // (REL3, one parallel ahead of the plan) from 2. 12., so by 5. 12. everything but combinatorics; that (KOM1) only from
+        // parallel 2's lecture of 9. 12. (parallels 1 and 3 spent 7. and 10. 12. on orders)
         assertTrue(offeredCards(dml, LocalDateTime.of(2026, 9, 1, 12, 0)).isEmpty())
         assertTrue(offeredCards(dml, LocalDateTime.of(2026, 10, 1, 12, 0)).none { it.chapter >= 4 })
         assertTrue(offeredCards(dml, LocalDateTime.of(2026, 11, 1, 12, 0)).none { it.chapter >= 6 })
-        assertEquals(cards.count { it.course == "dml" && it.lecture !in setOf("REL2", "REL3") }, offeredCards(dml, LocalDateTime.of(2026, 11, 28, 12, 0)).size)
+        assertEquals(cards.count { it.course == "dml" && it.lecture !in setOf("REL2", "REL3", "KOM1") }, offeredCards(dml, LocalDateTime.of(2026, 11, 28, 12, 0)).size)
         assertTrue(offeredCards(dml, LocalDateTime.of(2026, 12, 1, 12, 0)).none { it.lecture == "REL3" })
-        assertEquals(cards.count { it.course == "dml" }, offeredCards(dml, LocalDateTime.of(2026, 12, 5, 12, 0)).size)
+        assertEquals(cards.count { it.course == "dml" && it.lecture != "KOM1" }, offeredCards(dml, LocalDateTime.of(2026, 12, 5, 12, 0)).size)
+        assertTrue(offeredCards(dml, LocalDateTime.of(2026, 12, 8, 12, 0)).none { it.lecture == "KOM1" })
+        assertEquals(cards.count { it.course == "dml" }, offeredCards(dml, LocalDateTime.of(2026, 12, 9, 20, 0)).size)
         // "Na písomku": the 2nd test takes induction, sets and maps and number theory (chapters 4 to 6), the 1st one logic (2, 3)
         val test = dml.exams.first { it.id == "dml-pisomka2" }
         assertTrue(cards.filter { it.course == "dml" }.all { cardForExam(it, test) == (it.chapter in 4..6) })

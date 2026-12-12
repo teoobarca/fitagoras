@@ -296,7 +296,21 @@ val NotYetLectured: Set<String> = setOf(
 // built one example), arithmetic on the classes of ℤ (Definice 7.15 to Důsledek 7.1), the covering relation of
 // divisibility through prime quotients (Poznámka 7.14), supremum and infimum; the textbook's cards of them stay skipped
 // (files/cards/dml-7.json).
-// Combinatorics is announced for 7. to 10. 12.
+// DML combinatorics (kapitola 8), checked 12. 12. 2026 against the captions of 7. to 10. 12. Dombek (paralelka 1, 12.
+// prednáška, 7. 12.) and Legerský (3, 12. prednáška, 10. 12.) lectured orders (REL3) only; Legerský announced the
+// combinatorial principles for his next lecture. Spěvák (2, 11. prednáška, 9. 12.), orders done on 2. 12., lectured
+// combinatorics: the product, sum and complement principles (Důsledek 8.1; the doll 3·2·4), inclusion and exclusion for
+// two sets only (12:34), variations without repetition (6 cakes for 4 friends, 6!/2!), 0! = 1, permutations and the
+// estimate (n/2)^(n/2) ≤ n! ≤ nⁿ (proved; Stirling only shown, "nikdo vás nebude zkoušet", 22:26), variations with
+// repetition with k > n allowed (24:20), the classical probability space (the general one only named for BI-PST,
+// 28:00; the die, the birthdays), combinations and the binomial coefficient (20 children, C(20,4)), Pozorování 8.1 with
+// the symmetry (1:09:39), Pascal's triangle (58:13), the binomial theorem without a proof to learn (1:01:35) and ΣC(n,k) =
+// 2ⁿ, combinations with repetition (stars and bars, k > n allowed, 1:10:18; x₁+…+x₄ = 29 with lower bounds; for loops),
+// permutations with repetition (13 cakes), binary strings of length 8 (exactly four 1s, fewer than four, two adjacent
+// 1s through the complement after the overlapping 7·2⁶). Schedule.kt marks that lecture KOM1 and those of 7. and 10. 12.
+// REL3 (scripts/schedule.py, HEARD_DML). Not lectured yet: inclusion and exclusion for more sets, counting maps and
+// relations, surjections, derangements, the pigeonhole principle, Stirling numbers (KOM2, 14. to 17. 12.); their cards
+// stay skipped (files/cards/dml-8.json) and no problem type asks them (data/dml/Combinatorics.kt).
 val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-12-12T12:00")
 
 /** Has a checked lecture covered [code] ("S5", "MI2") by [at]? */

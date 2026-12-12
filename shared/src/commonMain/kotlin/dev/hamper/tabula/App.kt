@@ -402,4 +402,5 @@ private val TexSamples = listOf(
     "\$\\bigcup_{k=1}^{n}A_k\$, \$\\bigcap_{k=1}^{n}A_k\$, \$\\prod_{k=1}^{n}k\$, \$\\sum_{i=1}^{n}\\frac{1}{i^2}\$",
     "\$\\gcd(420,422)=2\$, \$\\lcm(4,6)=12\$, \$a\\bmod m\$, \$3\\nmid 10\$, \$\\varphi(60)=16\$",
     "\$x\\equiv 4\\pmod{91}\$, \$\\lfloor x\\rfloor\$, \$V(n)\\nRightarrow V(n+1)\$, \$\\top\$, \$\\bot\$, \$A\\sim B\$, \$\\Theta\$",
+    "\$\\binom{n}{k}=\\frac{n!}{k!(n-k)!}\$, \$\\binom{n}{k}+\\binom{n}{k+1}=\\binom{n+1}{k+1}\$",
 )
