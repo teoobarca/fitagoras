@@ -384,7 +384,7 @@ fun komRetazceExercise(t: KomRetazec): Exercise {
         is KomAB -> {
             val abc = Letters.take(t.a).joinToString(", ")
             val rest = Letters.drop(2).take(t.a - 2)
-            ex("Reťazce s jedným A a jedným B", "Rozstřel 11. 1. 2022",
+            ex("Reťazce s jedným §A§ a jedným §B§", "Rozstřel 11. 1. 2022",
                 "Reťazce dĺžky §${t.n}§ tvoríme z písmen §$abc§ (písmená sa smú opakovať).",
                 "Koľko je reťazcov, v ktorých je práve jedno §A§ a práve jedno §B§?", listOf(
                     komBinom(t.n, 2) * komPow(t.a - 2, t.n - 2) to "Pozície §A§ a §B§ sú usporiadaná dvojica. Záleží na tom, kde je §A§ a kde §B§.",
