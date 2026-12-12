@@ -303,6 +303,8 @@ private class P(val s: String) {
             "bigcap" -> Big("⋂", null, null, text = textStyle).also { textStyle = false }
             "dim", "pmod" -> if (n == "dim") Fn("dim") else Mod(arg())
             "frac", "dfrac" -> { val t = textStyle && n == "frac"; textStyle = false; val a = arg(); val b = arg(); Frac(a, b, text = t) }
+            // the binomial coefficient: n over k in parentheses, no bar (the textbook's {n \choose k})
+            "binom" -> { val a = arg(); val b = arg(); Grid(listOf(listOf(a), listOf(b)), "(", ")") }
             // TeX's style switches: \textstyle makes the operator or fraction after it as in running text; the others
             // are drawn in the style the formula already has (never printed as a word)
             "textstyle" -> { textStyle = true; Row(emptyList()) }
