@@ -37,7 +37,7 @@ Citácie a surové zdroje: [kurz/README.md](../README.md). Čísla tvrdení: [ci
 | 3 | [kap3-hodnost-regularita.md](kap3-hodnost-regularita.md) | `chap-04.woo` | 3, S3 | `la1-k3` | všetky paralelky (P6 až P8) |
 | 4 | [kap4-frobenius.md](kap4-frobenius.md) | `chap-05.woo` | 4, S4 | `la1-k4` | Kleprlík takmer celá (P8, bez sústavy k variete); Krásenský a Klouda len Frobeniova veta, časť o riešiteľnosti; Klouda P8 je 18. 11. |
 | 5 | [kap5-determinant.md](kap5-determinant.md) | `chap-06.woo` | 5, S5 | `la1-k5` | k 4. 12. celá vrátane rozvoja (Kleprlík P10 1. 12., Klouda P10 2. 12.; Krásenský ho pripomína 4. 12.) |
-| 6 | (vlastné čísla) | `chap-07.woo` | 6, S6 | `la1-k6` po Větu 6.22; podobnosť a diagonalizácia čakajú (`PendingParts`) | k 4. 12.: Klouda (P10) a Krásenský (P11) vlastné čísla a vektory; diagonalizácia na poslednej prednáške |
+| 6 | (vlastné čísla) | `chap-07.woo` | 6, S6 | `la1-k6`, celá | vlastné čísla Klouda (P10 2. 12.), Krásenský (P11 4. 12.), Kleprlík (P11 8. 12.); podobnosť Kleprlík 8. 12., Klouda 9. 12. len definícia; podobnosť a diagonalizácia celá Krásenský (P12 11. 12., posledná prednáška) |
 
 ## Paralelky
 

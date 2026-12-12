@@ -315,17 +315,13 @@ class CoverageCheck(
         }
     }
 
-    /** A part of a chapter ("S6:diagonalizacia") is in scope with its chapter. */
-    fun inScope(course: String, lecture: String): Boolean = lecture.substringBefore(':').let { l -> scope[course].orEmpty().any { code -> l == code || (code.none(Char::isDigit) && l.trimEnd(Char::isDigit) == code) } }
+    fun inScope(course: String, lecture: String): Boolean = scope[course].orEmpty().any { code -> lecture == code || (code.none(Char::isDigit) && lecture.trimEnd(Char::isDigit) == code) }
 
-    /**
-     * Through the app's gate: a part of a chapter that waits ([PendingParts]) is not lectured yet, unless the app offers it
-     * before its lecture ([OfferedBeforeLecture]); then its links must hold like any lectured skill's.
-     */
-    fun lectured(course: String, lecture: String): Boolean = courses[course]?.offersPart(lecture, checkedAt) ?: false
+    /** Through the app's gate ([Course.lectured]). */
+    fun lectured(course: String, lecture: String): Boolean = courses[course]?.lectured(lecture, checkedAt) ?: false
 
     /** Does any lecture of the course name this code (S2, MI3, TČ4; a family like MI)? A typo would stay pending forever. */
-    fun knownLecture(course: String, lecture: String): Boolean = courses[course]?.firstLectureEnd(lecture.substringBefore(':')) != null && (':' !in lecture || lecture in PendingParts)
+    fun knownLecture(course: String, lecture: String): Boolean = courses[course]?.firstLectureEnd(lecture) != null
 
     private fun validate(id: String, e: CoverageException, errors: MutableList<String>) {
         if (e.owner.isBlank() || e.reason.isBlank()) errors += "$id: výnimka bez vlastníka alebo dôvodu"

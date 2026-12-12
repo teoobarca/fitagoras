@@ -233,7 +233,7 @@ val NotYetLectured: Set<String> = setOf(
     // anywhere yet: a power through a factorisation of the modulus and the Chinese theorem (Cvičení 6.25). Spěvák
     // (paralelka 2) announced the binary method for 25. 11. (8. prednáška, 1:35:29); not checked yet.
 )
-// LA1, checked 5. 12. 2026 against the captions. Kapitola 5 (determinant, S5): Kleprlík (paralelka 1, 9. prednáška,
+// LA1, checked 5. 12. 2026 against the captions (kapitola 6 again on 12. 12.). Kapitola 5 (determinant, S5): Kleprlík (paralelka 1, 9. prednáška,
 // 24. 11.) went on with varieties, then from 1:05:32 the motivation, permutations, inversions and sign, transpositions, the
 // definition and the 2×2 rule (det((1,2),(3,4)) = -2), "příště si dokopíme ten determinant". Klouda (2, 9. prednáška,
 // 25. 11.; the recording has gaps) went from 7:13 through permutations, the definition, 2×2 and Sarrus with a warning for
@@ -255,11 +255,27 @@ val NotYetLectured: Set<String> = setOf(
 // characteristic polynomial of degree n (54:18 to 1:00:44), the eigen-subspace (1:04:39), Postup 6.14 and 6.15 with both
 // multiplicities, ν_g = n − h(A − λE) (1:12:06), 1 ≤ ν_g ≤ ν_a ≤ n stated without proof (1:14:15), the rotation with σ =
 // {i, −i}, the fundamental theorem of algebra, σ ≠ ∅ and Σ ν_a = n (1:25:16 to 1:29:54); similarity and diagonalisability
-// only defined in closing (similarity 1:34:30, diagonalisable 1:35:17), the topic itself "na poslední přednášce" (1:35:06). So the topic la1-k6 is built from these lectures up to Věta
-// 6.22; similarity, diagonalisability and everything from Definice 6.25 on are pending: their exam parts carry
-// "lecture": "S6:diagonalizacia" ([PendingParts]). Pending, yet offered: the exam's early term (11. 12.) comes before
-// that lecture, so the topic holds them from the textbook (data/la1/Chapter6DiagTheory.kt) and [OfferedBeforeLecture]
-// lets the exam page link them with a quiet note.
+// only defined in closing (similarity 1:34:30, diagonalisable 1:35:17), the topic itself "na poslední přednášce" (1:35:06).
+// Similarity and diagonalisation, checked 12. 12. 2026 against the captions of 8. to 11. 12. Kleprlík (1, 11.
+// prednáška, 8. 12.) went through eigenvalues again (11:46 to 1:06:18), defined similarity (1:08:03), proved it an
+// equivalence (1:12:55 to 1:17:00), said it does not matter where the inverse goes ("Nelámte si fakt hlavu", 1:19:56)
+// and proved that similar matrices share rank, p_A, σ, ν_a and ν_g (1:21:27 to 1:37:57; the determinant left to the
+// students, 1:25:46); diagonalisation "za týden naposledy" (1:38:12). Klouda (2, 11. prednáška, 9. 12.) only defined
+// similarity (1:31:02). Krásenský (3, 12. prednáška, 11. 12., the last one, "už žádná nebude tenhle rok" 1:37:48)
+// lectured the rest: the definition in any equivalent form (A = PBP⁻¹, B = SAS⁻¹, PB = AP with P regular: "když tam
+// kterýkoliv z nich napíšete, tak budeme spokojeni", 9:08), similarity an equivalence (not proved, "klidně to můžeme
+// zkoušet", 7:58), diagonalisable as similar to a diagonal matrix (12:20), A^k = PD^kP⁻¹ by induction (12:55 to 17:16,
+// no numbers; Fibonacci skipped, "nebudeme vás z toho zkoušet", 17:54), Věta 6.29 (p_A left to the proseminar, "tenhle
+// důkaz po vás rozhodně v písemce můžeme chtít", 21:14; equal spectra need point 1 proved first, 22:51; ν_g proved
+// through A − λE = P⁻¹(B − λE)P and rank, 25:48 to 36:11), Tvrzení 6.32 proved (37:24 to 54:09; its statement "po vás
+// asi nebudeme úplně chtít, abyste nějak formulovali", 39:28) with the order D = X⁻¹AX, eigenvectors in the columns of
+// X, and P = X⁻¹ when asked for D = PAP⁻¹ (52:28 to 54:09), ν_g ≤ ν_a proved by it and the expansion along a column
+// (56:06 to 1:11:29; the expansion neither proved nor to be stated, 1:02:56), the multiplicities of a diagonal matrix
+// (1:15:08 to 1:23:23), Věta 6.37 with ν_g = ν_a for every λ as its point 2' ("nejpraktičtější", 1:23:53 to 1:28:56),
+// distinct eigenvalues suffice, proved through ν_a = 1 (1:29:01 to 1:31:23), Lemma 6.35 stated, its proof skipped ("není
+// to to, z čeho bychom nějak zkoušeli", 1:35:17). Not lectured anywhere: Jordan form, scalar product, symmetric
+// matrices. So the topic la1-k6 holds the whole chapter; what the lecturers said they will not ask but papers did (the
+// statement of Tvrzení 6.32 on 7. 2. 2024, Lemma 6.35's idea on 3 and 4) stays, with their words beside it.
 // Kapitola 4: Klouda (2, 8. prednáška, 18. 11.) finished it; Kleprlík and Krásenský lectured varieties on 24. and 27. 11.
 // DML relations (kapitola 7), checked 5. 12. 2026 against the captions of 30. 11. to 3. 12. Dombek (paralelka 1, 11.
 // prednáška, 30. 11.) and Legerský (3, 11. prednáška, 3. 12.) lectured relation and map, D_R and H_R, pairs, matrix and
@@ -281,36 +297,11 @@ val NotYetLectured: Set<String> = setOf(
 // divisibility through prime quotients (Poznámka 7.14), supremum and infimum; the textbook's cards of them stay skipped
 // (files/cards/dml-7.json).
 // Combinatorics is announced for 7. to 10. 12.
-val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-12-05T12:00")
+val LecturesCheckedAt: LocalDateTime = LocalDateTime.parse("2026-12-12T12:00")
 
-/**
- * Parts of a lectured chapter that no lecture has reached yet, as an exam part's "lecture" names them
- * ("S6:diagonalizacia": similarity and diagonalisability, Definice 6.25 on, after Krásenský's "na poslední přednášce").
- * The schedule has one code a chapter, so its first lecture would open the whole chapter; these stay pending until a
- * checked lecture covers them. Integrator-owned: remove an entry once the captions show the lecture.
- */
-val PendingParts: Set<String> = setOf("S6:diagonalizacia")
-
-/** Has a checked lecture covered [code] ("S5", or a part of a chapter like "S6:diagonalizacia") by [at]? */
+/** Has a checked lecture covered [code] ("S5", "MI2") by [at]? */
 fun Course.lectured(code: String, at: LocalDateTime = LecturesCheckedAt): Boolean =
-    code !in PendingParts && firstLectureEnd(code.substringBefore(':'))?.let { it <= at } == true
-
-/**
- * [PendingParts] the app offers before their lecture, with the test page's quiet note on them: LA1's similarity and
- * diagonalisation, which every regular exam asks in problems 1 and 4 and whose early term (11. 12.) comes before their
- * lecture. Nothing gates their content (it is in chapter 6's topic, open since its first lecture); the estimate and the
- * coverage register count them as offered ([offersPart]), and the test page says quietly that no lecture has reached
- * them. An entry goes with its [PendingParts] entry.
- */
-val OfferedBeforeLecture: Map<String, String> = mapOf("S6:diagonalizacia" to "podobnosť a diagonalizácia na prednáške ešte neboli")
-
-/** Does the app offer what [code] holds by [at]: lectured, or a part offered before its lecture of a chapter that is. */
-fun Course.offersPart(code: String, at: LocalDateTime = LecturesCheckedAt): Boolean =
-    lectured(code, at) || code in OfferedBeforeLecture && firstLectureEnd(code.substringBefore(':'))?.let { it <= at } == true
-
-/** The notes on what of [codes] the app offers though no checked lecture has reached it by [at] ([OfferedBeforeLecture]). */
-fun Course.aheadOfLecture(codes: Collection<String>, at: LocalDateTime = LecturesCheckedAt): List<String> =
-    codes.filter { !lectured(it, at) && offersPart(it, at) }.mapNotNull { OfferedBeforeLecture[it] }.distinct()
+    firstLectureEnd(code)?.let { it <= at } == true
 
 /** The end of the first lecture, in any parallel, that covers [code] (MI2, TČ3, S4; a family like MI matches MI1). */
 fun Course.firstLectureEnd(code: String): LocalDateTime? = schedule.parallels.flatMap { p ->

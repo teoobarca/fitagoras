@@ -130,11 +130,8 @@ class ContentTest {
                     for (k in 0 until parts.length()) {
                         val part = parts.getJSONObject(k)
                         val code = part.optString("lecture").ifBlank { null } ?: continue
-                        assertTrue("${f.name}: $code is no lecture of ${course.id}", course.firstLectureEnd(code.substringBefore(':')) != null)
-                        // a part of a chapter ("S6:diagonalizacia") is one the gate knows, else it would never open
-                        if (':' in code) assertTrue("${f.name}: $code is no part in PendingParts", code in PendingParts)
-                        // unless the app offers it before its lecture (LA1's similarity for the early exam term)
-                        if (code !in OfferedBeforeLecture) assertTrue("${f.name}: a part waiting for $code links to the app", (part.optJSONArray("app")?.length() ?: 0) == 0)
+                        assertTrue("${f.name}: $code is no lecture of ${course.id}", course.firstLectureEnd(code) != null)
+                        assertTrue("${f.name}: a part waiting for $code links to the app", (part.optJSONArray("app")?.length() ?: 0) == 0)
                     }
                 }
             }
