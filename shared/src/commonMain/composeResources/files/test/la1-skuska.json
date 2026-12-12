@@ -3699,9 +3699,7 @@
       {
        "kind": "proof",
        "text": "E) ([?] body) Dokažte, že je-li $\\mathbf{A}^2 = \\mathbf{E}$, potom platí $\\sigma(\\mathbf{A}) \\subseteq \\{-1, 1\\}$. Obrázek končí po části E; zda list pokračuje, není vidět.",
-       "app": [
-        "proof:la1-k6-p-involucia"
-       ]
+       "app": []
       }
      ]
     }

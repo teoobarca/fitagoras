@@ -4,10 +4,10 @@ import dev.hamper.tabula.data.*
 import dev.hamper.tabula.data.dsl.*
 
 /*
- * Kapitola 6 "Vlastní čísla a vlastní vektory" (chap-07.woo), as far as the lectures got by 4. 12. 2026: Definice
- * 6.3 to Věta 6.22. Klouda (2. 12.) and Krásenský (4. 12.) lectured it; similarity and diagonalisability (Definice 6.25
- * on) come at the last lecture. Numbering: one counter per chapter (kurz/la1/cisla.tsv). \mA of the source is written
- * \mathbf{A}, \CC is \mathbb{C}, \vx is \mathbf{x}.
+ * Kapitola 6 "Vlastní čísla a vlastní vektory" (chap-07.woo), Definice 6.3 to Věta 6.22. Klouda (2. 12.) and
+ * Krásenský (4. 12.) lectured it, Kleprlík again on 8. 12.; Krásenský proved Věta 6.11 on 11. 12. Similarity and
+ * diagonalisability (Definice 6.25 on) are in Chapter6DiagTheory.kt. Numbering: one counter per chapter
+ * (kurz/la1/cisla.tsv). \mA of the source is written \mathbf{A}, \CC is \mathbb{C}, \vx is \mathbf{x}.
  */
 
 /* ---- definitions ----------------------------------------------------------------------------------------------- */
@@ -227,7 +227,7 @@ internal val k6tNasobnosti = Theorem(
         listOf(b("""1 \leq \nu_{g}(\lambda) \leq \nu_{a}(\lambda)\leq n.""")),
     ),
     "Geometrická násobnosť je aspoň §1§ a nikdy nie je väčšia ako algebraická. Jednoduchý koreň (§\\nu_a=1§) má preto aj §\\nu_g=1§.",
-    noProof("""Skriptá ju dokazujú až v časti o podobnosti, ktorá na prednáške ešte nebola. Krásenský ju uviedol bez dôkazu: „důležité tvrzení, které si dneska nestihneme dokázat, ale je fajn, abyste ho už na svém příštím cvičení věděli“.""", "Krásenský, 11. prednáška (1:14:15)"),
+    shortProof("""Krajní nerovnosti: k §\lambda\in\sigma(\mathbf{A})§ existuje vlastní vektor, tedy §\nu_g(\lambda)\geq 1§, a §p_\mathbf{A}§ má stupeň §n§, tedy §\nu_a(\lambda)\leq n§. Prostřední: nechť §\nu_g(\lambda)=k§ a §(\mathbf{x}_1,\ldots,\mathbf{x}_k)§ je LN soubor vlastních vektorů příslušejících §\lambda§; doplníme ho na bázi §\mathbb{C}^n§. Podle Tvrzení 6.32 je §\mathbf{A}§ podobná matici §\mathbf{B}§, která má v prvních §k§ sloupcích §\lambda§ na diagonále a jinde nuly. Podobné matice mají stejný charakteristický polynom (Věta 6.29), a §k§-krát rozvoj podle prvního sloupce (Věta 5.34) dá §p_\mathbf{A}(z)=p_\mathbf{B}(z)=(\lambda-z)^k\det(\mathbf{B}_2-z\mathbf{E}_{n-k})§, kde §\mathbf{B}_2§ je pravý dolní blok §\mathbf{B}§. Tedy §\lambda§ je alespoň §k§-násobný kořen §p_\mathbf{A}§ a §\nu_a(\lambda)\geq k=\nu_g(\lambda)§.""", "Skriptá, dôkaz Věty 6.11 v časti o podobnosti (zhrnutý); Krásenský, 12. prednáška (56:06–1:11:29), rozvoj determinantu „po vás ani nechceme, abyste ji uměli formulovat“ (1:02:56)"),
     note = "Na skúške „Formulujte korektně tvrzení o vztahu geometrické a algebraické násobnosti vlastního čísla včetně toho, jakých hodnot mohou nabývat“ za 4 b (15. 1. 2025, 17. 12. 2025). Krásenský: „často se vám tady tohle dostane v písemce“: keď je §\\lambda§ jednoduchý koreň, §\\nu_g(\\lambda)=1§ bez počítania.",
     short = "o vzťahu násobností",
 )

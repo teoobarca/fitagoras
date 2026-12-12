@@ -5,9 +5,9 @@ import dev.hamper.tabula.data.dsl.*
 
 /*
  * Kapitola 6 from Definice 6.25 (chap-07.woo, "Podobné matice" and "Diagonalizace matice"): similarity and
- * diagonalisability, offered before their lecture for the early exam term (data/Courses.kt, OfferedBeforeLecture).
- * Krásenský defined both on 4. 12. (1:34:30, 1:35:17); the rest is in no lecture yet, so every text here is the
- * textbook's. The proofs the papers ask are line by line: the determinant (4 papers), the spectrum, ν_a and ν_g of
+ * diagonalisability. Kleprlík lectured similarity and Věta 6.29 on 8. 12., Krásenský the whole part on 11. 12.
+ * (data/Courses.kt has what each said and when); the statements are the textbook's, the lecturers' remarks are in the
+ * notes. The proofs the papers ask are line by line: the determinant (4 papers), the spectrum, ν_a and ν_g of
  * similar matrices (2 each), LN eigenvectors of different eigenvalues (3), transitivity through H, A² and B², Aᵀ and Bᵀ,
  * A² = E. Left out as rare: the basis from ν_g without diagonalisability (6. 1. 2025, bonus), the eigenvectors of Aᵀ
  * (27. 1. 2025, bonus), similar matrices over Z_7 (4. 1. 2024), a square root of a matrix (31. 1. 2024, bonus).
@@ -31,7 +31,7 @@ internal val k6Podobnost = Concept(
     why = listOf(
         w("""§\mathbf{A},\mathbf{B}\in \mathbb{C}^{n,n}§""", """Obe štvorcové, rovnakého rozmeru a nad §\mathbb{C}§. Inak súčin §\mathbf{P}^{-1}\mathbf{B}\mathbf{P}§ nemá zmysel."""),
         w("""existuje regulární matice §\mathbf{P}§""", """Regulárna, inak §\mathbf{P}^{-1}§ neexistuje. Bez regulárnosti by vzťah §\mathbf{P}\mathbf{A}=\mathbf{B}\mathbf{P}§ splnila §\mathbf{P}=\Theta§ pre ľubovoľné dve matice."""),
-        w("""§\mathbf{A} = \mathbf{P}^{-1} \cdot \mathbf{B} \cdot \mathbf{P}§""", """Kde je inverzia, je jedno: §\mathbf{A}=\mathbf{Q}\mathbf{B}\mathbf{Q}^{-1}§ s §\mathbf{Q}=\mathbf{P}^{-1}§ je to isté (Poznámka 6.26). Bez inverzie sa overuje ako §\mathbf{P}\mathbf{A}=\mathbf{B}\mathbf{P}§."""),
+        w("""§\mathbf{A} = \mathbf{P}^{-1} \cdot \mathbf{B} \cdot \mathbf{P}§""", """Kde je inverzia a ktorá matica je v strede, je jedno: §\mathbf{A}=\mathbf{Q}\mathbf{B}\mathbf{Q}^{-1}§ s §\mathbf{Q}=\mathbf{P}^{-1}§ je to isté (Poznámka 6.26), aj §\mathbf{B}=\mathbf{S}\mathbf{A}\mathbf{S}^{-1}§ či §\mathbf{P}\mathbf{B}=\mathbf{A}\mathbf{P}§ s regulárnou §\mathbf{P}§. Krásenský: „když tam kterýkoliv z nich napíšete, tak budeme spokojeni“; Kleprlík: „Nelámte si fakt hlavu tím, kterou matici dáte kam.“ Bez inverzie sa overuje ako §\mathbf{P}\mathbf{A}=\mathbf{B}\mathbf{P}§."""),
     ),
     judge = listOf(
         j("""§\begin{pmatrix}1&0\\0&2\end{pmatrix}§ a §\begin{pmatrix}2&0\\0&1\end{pmatrix}§ z §\mathbb{C}^{2,2}§ sú podobné""", true, """Pre §\mathbf{P}=\begin{pmatrix}0&1\\1&0\end{pmatrix}=\mathbf{P}^{-1}§ je §\mathbf{P}^{-1}\begin{pmatrix}2&0\\0&1\end{pmatrix}\mathbf{P}=\begin{pmatrix}1&0\\0&2\end{pmatrix}§.""", """Sú: matica §\mathbf{P}§, ktorá vymení súradnice, prehodí čísla na diagonále."""),
@@ -40,7 +40,7 @@ internal val k6Podobnost = Concept(
         j("""Ak §\mathbf{P}\mathbf{A}=\mathbf{B}\mathbf{P}§ pre nejakú maticu §\mathbf{P}\in\mathbb{C}^{n,n}§, sú §\mathbf{A}§ a §\mathbf{B}§ podobné""", false, """S §\mathbf{P}=\Theta§ to platí pre ľubovoľné dve matice. Definícia chce regulárnu §\mathbf{P}§.""", """Nie: §\mathbf{P}§ musí byť regulárna, inak to splní aj nulová matica."""),
         j("""Ak §\mathbf{P}\mathbf{A}=\mathbf{B}\mathbf{P}§ pre regulárnu §\mathbf{P}§ a §\mathbf{x}§ je vlastný vektor §\mathbf{A}§ k §\lambda§, je §\mathbf{P}\mathbf{x}§ vlastný vektor §\mathbf{B}§ k §\lambda§""", true, """§\mathbf{B}(\mathbf{P}\mathbf{x})=\mathbf{P}\mathbf{A}\mathbf{x}=\lambda\mathbf{P}\mathbf{x}§ a §\mathbf{P}\mathbf{x}\neq\theta§, lebo §\mathbf{P}§ je regulárna a §\mathbf{x}\neq\theta§. Skúška 14. 1. 2026, bonus.""", """Je: §\mathbf{B}\mathbf{P}\mathbf{x}=\mathbf{P}\mathbf{A}\mathbf{x}=\lambda\mathbf{P}\mathbf{x}§ a regulárna §\mathbf{P}§ nenulový vektor nevynuluje."""),
     ),
-    units = listOf("§\\mathbf{A},\\mathbf{B}\\in\\mathbb{C}^{n,n}§", "Existuje regulárna §\\mathbf{P}\\in\\mathbb{C}^{n,n}§", "§\\mathbf{A}=\\mathbf{P}^{-1}\\mathbf{B}\\mathbf{P}§"),
+    units = listOf("§\\mathbf{A},\\mathbf{B}\\in\\mathbb{C}^{n,n}§", "Existuje regulárna §\\mathbf{P}\\in\\mathbb{C}^{n,n}§", "§\\mathbf{A}=\\mathbf{P}^{-1}\\mathbf{B}\\mathbf{P}§ (platí aj ekvivalentný tvar, napríklad §\\mathbf{A}=\\mathbf{P}\\mathbf{B}\\mathbf{P}^{-1}§)"),
     trap = Trap(
         "Matice z §\\mathbb{C}^{n,n}§ jsou podobné, když mají stejné spektrum.",
         "To je len nutná podmienka (Věta 6.29): §\\begin{pmatrix}2&1\\\\0&2\\end{pmatrix}§ a §2\\mathbf{E}§ majú obe spektrum §\\{2\\}§ a podobné nie sú. Definícia hovorí o regulárnej §\\mathbf{P}§ s §\\mathbf{A}=\\mathbf{P}^{-1}\\mathbf{B}\\mathbf{P}§.",
@@ -403,7 +403,7 @@ internal val k6tEkvivalencia = Theorem(
         ),
     ),
     "Každá matica je podobná sebe (§\\mathbf{P}=\\mathbf{E}§), podobnosť platí oboma smermi (§\\mathbf{P}^{-1}§ namiesto §\\mathbf{P}§) a reťazí sa (súčin matíc podobnosti).",
-    noProof("""Skriptá dôkaz nechávajú čitateľovi: „vybízíme laskavého čtenáře aby si důkaz následující věty vyzkoušel sám. Jediné, co stačí využít, je definice podobnosti a základní vlastnosti práce s maticovým násobením.“ Tranzitivitu v tvare zo skúšky 19. 1. 2026 (cez maticu §\mathbf{H}§) dokazuješ v dôkaze „Dve matice podobné tej istej H sú podobné“.""", "Skriptá, pred Větou 6.27"),
+    shortProof("""Reflexivita: §\mathbf{A}=\mathbf{E}^{-1}\mathbf{A}\mathbf{E}§ a §\mathbf{E}§ je regulární. Symetrie: z §\mathbf{A}=\mathbf{P}^{-1}\mathbf{B}\mathbf{P}§ vynásobením §\mathbf{P}§ zleva a §\mathbf{P}^{-1}§ zprava je §\mathbf{B}=\mathbf{P}\mathbf{A}\mathbf{P}^{-1}=(\mathbf{P}^{-1})^{-1}\mathbf{A}\mathbf{P}^{-1}§ a §\mathbf{P}^{-1}§ je regulární. Tranzitivita: z §\mathbf{A}=\mathbf{P}^{-1}\mathbf{B}\mathbf{P}§ a §\mathbf{B}=\mathbf{Q}^{-1}\mathbf{C}\mathbf{Q}§ je §\mathbf{A}=\mathbf{P}^{-1}\mathbf{Q}^{-1}\mathbf{C}\mathbf{Q}\mathbf{P}=(\mathbf{Q}\mathbf{P})^{-1}\mathbf{C}(\mathbf{Q}\mathbf{P})§ a §\mathbf{Q}\mathbf{P}§ je regulární jako součin regulárních. Tranzitivitu v tvare zo skúšky 19. 1. 2026 (cez maticu §\mathbf{H}§) dokazuješ v dôkaze „Dve matice podobné tej istej H sú podobné“.""", "Kleprlík, 11. prednáška (1:12:55–1:17:00); skriptá ho nechávajú čitateľovi; Krásenský, 12. prednáška: „klidně to můžeme zkoušet“ (7:58), „důkaz je na půl řádku“ (8:34)"),
     short = "o vlastnostiach relácie podobnosti",
 )
 
@@ -434,7 +434,7 @@ internal val k6tPodobne = Theorem(
     ),
     "Podobné matice majú rovnaký charakteristický polynóm, a preto aj spektrum a §\\nu_a§; rovnaké majú aj §\\nu_g§. Keď sa niečo z toho líši, podobné nie sú. Vlastné vektory rovnaké mať nemusia.",
     proved(k6pPolynomPodobnych, k6pNuGPodobnych),
-    note = "Na skúške dôkaz rovnakého spektra (14. 1. a 26. 1. 2026, 7 b), algebraickej (4. 1. a 31. 1. 2024) a geometrickej násobnosti (4. 1. 2024, 15. 1. 2025), s pokynom dokázať aj každú použitú vlastnosť podobných matíc. 7. 2. 2024: „Napište alespoň 4 různé vlastnosti, které mají podobné matice nutně stejné“ (determinant, charakteristický polynóm, spektrum, §\\nu_a§, §\\nu_g§, diagonalizovateľnosť); 31. 1. 2024: „vlastnost, kterou nemusí mít podobné matice stejnou“ (napríklad vlastné vektory či samotné prvky matice).",
+    note = "Na skúške dôkaz rovnakého spektra (14. 1. a 26. 1. 2026, 7 b), algebraickej (4. 1. a 31. 1. 2024) a geometrickej násobnosti (4. 1. 2024, 15. 1. 2025), s pokynom dokázať aj každú použitú vlastnosť podobných matíc. 7. 2. 2024: „Napište alespoň 4 různé vlastnosti, které mají podobné matice nutně stejné“ (determinant, hodnosť, charakteristický polynóm, spektrum, §\\nu_a§, §\\nu_g§, diagonalizovateľnosť); 31. 1. 2024: „vlastnost, kterou nemusí mít podobné matice stejnou“ (napríklad vlastné vektory či samotné prvky matice). Krásenský (11. 12.) o bode 1: „tenhle důkaz po vás rozhodně v písemce můžeme chtít“; kto dokazuje rovnaké spektrum, dokáže najprv bod 1.",
     short = "o vlastnostiach podobných matíc",
 )
 
@@ -451,7 +451,7 @@ internal val k6tCastocna = Theorem(
     ),
     "Ak poznáš §k§ vlastných vektorov a doplníš ich na bázu, matica s touto bázou v stĺpcoch prevedie §\\mathbf{A}§ na podobnú, ktorá má v prvých §k§ stĺpcoch len vlastné čísla na diagonále.",
     shortProof("""Položme §\mathbf{P}=(\mathbf{x}_1\ \mathbf{x}_2\ \cdots\ \mathbf{x}_n)§. Jelikož matice §\mathbf{P}§ obsahuje ve svých sloupcích LN soubor, je regulární. Ukážeme, že §\mathbf{B}:=\mathbf{P}^{-1}\mathbf{A}\mathbf{P}§ je v požadovaném tvaru. Z vlastnosti maticového násobení obdržíme §\mathbf{A}\mathbf{P}=(\lambda_1\mathbf{x}_1\ \cdots\ \lambda_k\mathbf{x}_k\ \mathbf{A}\mathbf{x}_{k+1}\ \cdots\ \mathbf{A}\mathbf{x}_n)§. Jelikož je §\mathbf{P}^{-1}\mathbf{P}=\mathbf{E}§, pro §i§-tý sloupec platí §\mathbf{P}^{-1}\mathbf{x}_i=\mathbf{e}_i§. Tedy §\mathbf{P}^{-1}\mathbf{A}\mathbf{P}=(\lambda_1\mathbf{e}_1\ \cdots\ \lambda_k\mathbf{e}_k\ \mathbf{P}^{-1}\mathbf{A}\mathbf{x}_{k+1}\ \cdots\ \mathbf{P}^{-1}\mathbf{A}\mathbf{x}_n)§, což je matice v požadovaném tvaru.""", "Skriptá, dôkaz Tvrzení 6.32 (zhrnutý)"),
-    note = "Na skúške 7. 2. 2024 (Tarski), príklad 4 C za 9 b: formulácia a dôkaz tvrdenia o čiastočnej diagonalizácii. Skriptá ním dokazujú Větu 6.11 (§\\nu_g\\leq\\nu_a§).",
+    note = "Na skúške 7. 2. 2024 (Tarski), príklad 4 C za 9 b: formulácia a dôkaz tvrdenia o čiastočnej diagonalizácii. Krásenský ho 11. 12. dokázal, formuláciu ale „po vás asi nebudeme úplně chtít“. Skriptá aj prednáška ním dokazujú Větu 6.11 (§\\nu_g\\leq\\nu_a§) a to, že báza z vlastných vektorov dá diagonalizovateľnosť.",
     short = "o čiastočnej diagonalizácii",
 )
 
@@ -465,7 +465,7 @@ internal val k6tLnVektory = Theorem(
     ),
     "Vlastné vektory rôznych vlastných čísel sú vždy LN. Na skúške sa jeho myšlienka využíva pri vlastných číslach 3 a 4.",
     shortProof("""Indukcí podle délky souboru. Soubor §(\mathbf{x}_1)§ je LN, protože vlastní vektor je nenulový. Je-li §(\mathbf{x}_1,\ldots,\mathbf{x}_{j-1})§ LN a §\alpha_1\mathbf{x}_1+\dots+\alpha_j\mathbf{x}_j=\theta§, přenásobením maticí §\mathbf{A}§ dostaneme §\alpha_1\lambda_1\mathbf{x}_1+\dots+\alpha_j\lambda_j\mathbf{x}_j=\theta§ a přenásobením původní rovnosti číslem §\lambda_j§ rovnost §\alpha_1\lambda_j\mathbf{x}_1+\dots+\alpha_j\lambda_j\mathbf{x}_j=\theta§. Odečtením §\alpha_1(\lambda_1-\lambda_j)\mathbf{x}_1+\dots+\alpha_{j-1}(\lambda_{j-1}-\lambda_j)\mathbf{x}_{j-1}=\theta§, a z indukčního předpokladu a §\lambda_\ell\neq\lambda_j§ plyne §\alpha_\ell=0§ pro §\ell\in\widehat{j-1}§. Pak §\alpha_j\mathbf{x}_j=\theta§ a z §\mathbf{x}_j\neq\theta§ i §\alpha_j=0§.""", "Skriptá, dôkaz Lemmatu 6.35 (zhrnutý)"),
-    note = "Na skúške v konkrétnom tvare: §(\\mathbf{v},\\mathbf{w})§ k číslam 3 a 4 (17. 1. 2024, 7 b), báza §(\\mathbf{x},\\mathbf{y})§ k číslu 3 a §\\mathbf{w}§ k číslu 4 (27. 1. 2025, 7 b, s hintom na toto lemma; podobná úloha 17. 12. 2025). Oba sú dôkazy riadok po riadku.",
+    note = "Na skúške v konkrétnom tvare: §(\\mathbf{v},\\mathbf{w})§ k číslam 3 a 4 (17. 1. 2024, 7 b), báza §(\\mathbf{x},\\mathbf{y})§ k číslu 3 a §\\mathbf{w}§ k číslu 4 (27. 1. 2025, 7 b, s hintom na toto lemma; podobná úloha 17. 12. 2025). Oba sú dôkazy riadok po riadku. Krásenský lemma 11. 12. len vyslovil; jeho všeobecný dôkaz „není to to, z čeho bychom nějak zkoušeli“.",
     short = "o LN vlastných vektorov",
 )
 
@@ -482,6 +482,7 @@ internal val k6tRozneCisla = Theorem(
     ),
     "Keď má matica §n§ rôznych vlastných čísel, je diagonalizovateľná bez ďalšieho počítania. Opačne to neplatí: aj §\\mathbf{E}§ je diagonalizovateľná.",
     shortProof("""Najdeme-li ke každému vlastnímu číslu §\lambda_i§ vlastní vektor §\mathbf{x}_i§, bude díky Lemmatu 6.35 soubor §(\mathbf{x}_1,\dots, \mathbf{x}_n)§ LN. Z Tvrzení 6.32 potom přímo plyne, že matice §\mathbf{A}§ je podobná matici §\mathbf{D}§.""", "Skriptá, dôkaz Důsledku 6.36"),
+    note = "Krásenský (11. 12.) to dokázal cez násobnosti: §n§ rôznych koreňov má každý §\\nu_a=1§, preto aj §\\nu_g=1§ (Důsledek 6.39).",
     short = "o diagonalizovateľnosti matice s n vlastnými číslami",
 )
 
@@ -517,7 +518,7 @@ internal val k6tDiagonalizovatelnostC = Theorem(
     ),
     "Toto je test zo skúšky: pri každom vlastnom čísle porovnaj §\\nu_g§ s §\\nu_a§. Stačí jedno, kde §\\nu_g<\\nu_a§, a matica diagonalizovateľná nie je.",
     shortProof("""Pokud je matice diagonalizovatelná, tak z Pozorování 6.34 už víme, že pro každé vlastní číslo jsou geometrické a algebraické násobnosti stejné. Naopak předpokládejme, že pro každé vlastní číslo jsou geometrické a algebraické násobnosti stejné. Potom z Věty 6.22 víme, že součet algebraických násobností vlastních čísel je §n§. Díky předpokladu je tedy také i součet geometrických násobností roven §n§. Dle předchozí věty je proto matice diagonalizovatelná.""", "Skriptá, dôkaz Věty 6.38"),
-    note = "Príklad 1 skúšky „Dále rozhodněte, zda je tato matice diagonalizovatelná“ (4. 1. 2024 až 26. 1. 2026): jedno platné odôvodnenie je porovnanie §\\nu_g§ a §\\nu_a§.",
+    note = "Príklad 1 skúšky „Dále rozhodněte, zda je tato matice diagonalizovatelná“ (4. 1. 2024 až 26. 1. 2026): jedno platné odôvodnenie je porovnanie §\\nu_g§ a §\\nu_a§. Krásenský (11. 12.) ho pridal k Větě 6.37 ako bod 2' a nazval ho najpraktickejším kritériom; že je ekvivalentný so súčtom §\\nu_g§ rovným §n§ (cez §\\sum\\nu_a=n§ a §\\nu_g\\leq\\nu_a§), „chceme, abyste chápali“.",
     short = "o diagonalizovateľnosti komplexných matíc",
 )
 

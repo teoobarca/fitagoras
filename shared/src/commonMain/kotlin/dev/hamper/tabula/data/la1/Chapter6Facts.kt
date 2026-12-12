@@ -10,12 +10,11 @@ import kotlin.random.Random
  * the zero matrix (17. 12. 2025 4D, 27. 1. 2025 4D), the smallest spectrum (14. 1. 2026 Eukleides 4D), what the
  * characteristic polynomial tells (15. 1. 2025 Kurzweil 4D), p_G at a number for a matrix with a parameter
  * (17. 12. 2025 1B), an eigenvalue of A² + bA (4. 1. 2024 Abel 4D), whether (A² + bA + cE)x = αx must have a solution
- * (19. 1. 2026 3F, bonus) and the real eigenvalue of a real 3×3 matrix (17. 1. 2024 Boole and Jarník 1D, bonus); and two
- * proofs: A² = E gives σ(A) ⊆ {−1, 1} (31. 1. 2024 4E), n distinct eigenvalues give det A as their product
- * (4. 1. 2024 Dirichlet 4E).
+ * (19. 1. 2026 3F, bonus) and the real eigenvalue of a real 3×3 matrix (17. 1. 2024 Boole and Jarník 1D, bonus); and one
+ * proof: n distinct eigenvalues give det A as their product (4. 1. 2024 Dirichlet 4E). The app has no proof that A² = E
+ * gives σ(A) ⊆ {−1, 1} (31. 1. 2024 4E; coverage la1.prove-eigen-facts); k6pInvolucia in Chapter6DiagTheory.kt is the
+ * converse for a diagonalisable A (14. 1. 2026 Eukleides 4F).
  */
-
-// The proof that A² = E gives σ(A) ⊆ {−1, 1} (31. 1. 2024 4E) is k6pInvolucia in Chapter6DiagTheory.kt.
 
 internal val k6pDetSucin = Proof(
     "la1-k6-p-det-sucin",
