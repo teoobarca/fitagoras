@@ -55,6 +55,11 @@ HEARD_DML = {
     # Spěvák, 2. 12.: after equivalences and partitions (REL2) the whole of orders (REL3, planned for 9. 12.): partial
     # and strict order, the covering relation, Hasse diagrams, least/minimal/greatest/maximal, linear, product orders
     ("2", 11): ["REL2", "REL3"],
+    # 7. and 10. 12. (parallels 1 and 3): orders only, combinatorics not begun; 9. 12. (Spěvák, parallel 2, orders done on
+    # 2. 12.): combinatorics from the principles up to combinations and permutations with repetition and IN-EX for two sets
+    ("1", 12): ["REL3"],
+    ("2", 12): ["KOM1"],
+    ("3", 12): ["REL3"],
 }
 
 
