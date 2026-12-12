@@ -10,7 +10,7 @@ import dev.hamper.tabula.data.dsl.p
  * lectured (KOM1, 9. 12.: the principles, the classical probability space, variations, permutations, combinations, the
  * binomial coefficient and its properties, Pascal's triangle, the estimate of n! and the binomial theorem, combinations
  * and permutations with repetition; of the inclusion–exclusion only two sets). The textbook's {n \choose k} is written
- * \binom{n}{k} and its \ceq as :=; footnotes and the index are left out. Věta 8.3 is quoted whole, though only its case
+ * \binom{n}{k} and its \ceq as :=; footnotes and the index are left out, but for Tvrzení 8.4's (Σ n_i = n, without which the statement counts wrongly), set in as a sentence. Věta 8.3 is quoted whole, though only its case
  * n = 2 is lectured so far (its card asks only that).
  */
 val DmlRefNamesK8: List<RefName> = listOf(
@@ -77,7 +77,7 @@ val DmlRefNamesK8: List<RefName> = listOf(
         b("""\binom{n+k-1}{n-1} = \binom{n+k-1}{k} \softbreak[1]= \frac{(n+k-1)!}{(n-1)! \cdot k!}."""),
     )),
     RefName("tvrdenie", "8.4", "o permutáciách s opakovaním", "Permutácie s opakovaním", listOf(
-        p("""Nechť posloupnost §S§ délky §n§ (prvek kartézského součinu) obsahuje §n_1§ identických prvků typu 1, §n_2§ identických prvků typu 2, ... a §n_k§ identických prvků typu §k§. Potom je počet všech možných posloupností §S§ (tzv. **permutací s opakováním**) roven"""),
+        p("""Nechť posloupnost §S§ délky §n§ (prvek kartézského součinu) obsahuje §n_1§ identických prvků typu 1, §n_2§ identických prvků typu 2, ... a §n_k§ identických prvků typu §k§. Předpokládáme tedy §\sum_{i=1}^k n_i = n§. Potom je počet všech možných posloupností §S§ (tzv. **permutací s opakováním**) roven"""),
         b("""\frac{n!}{n_1! \cdot n_2! \cdots n_k!}."""),
     )),
     RefName("veta", "8.3", "o inklúzii a exklúzii", "Princíp inklúzie a exklúzie", listOf(

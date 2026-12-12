@@ -82,11 +82,15 @@ private fun bt(n: Int, k: Int) = "\\binom{$n}{$k}"
 /** A Slovak count with its noun: 1 pes, 2 psy, 5 psov. */
 private fun sk(n: Int, one: String, few: String, many: String) = "§$n§ " + when (n) { 1 -> one; 2, 3, 4 -> few; else -> many }
 
-/** One typed count; [known] wrong values with what they miss, [fallback] for any other. */
+/**
+ * One typed count; [known] wrong values with what they miss, [fallback] for any other. A value two mistakes give alike
+ * names both (fewer than four 1s of eight: 163 is "at most four" as well as "at least four").
+ */
 private fun count(answer: Long, shown: String, known: List<Pair<Long, String>>, fallback: String) =
     Answer.Numbers(listOf("\\#"), null, listOf(Frac.of(answer)), mm(shown), diagnose = { g ->
         val v = g.firstOrNull()?.takeIf { it.isInt }?.num
-        mm(known.firstOrNull { it.first == v && it.first != answer }?.second ?: fallback)
+        val why = known.filter { it.first == v && it.first != answer }.map { it.second }.distinct()
+        mm(when (why.size) { 0 -> fallback; 1 -> why[0]; else -> "K tomuto číslu vedú dve chyby. " + why.joinToString(" Alebo: ") })
     })
 
 /* ---- 1. A choice from groups under a condition ----------------------------------------------------------------------- */
@@ -407,7 +411,7 @@ fun komRetazceExercise(t: KomRetazec): Exercise {
         is KomVyvazene -> ex("Rovnako núl ako jednotiek", "Kvíz Kombinatorika (MARAST), rozstřel 15. 1. 2023",
             "Uvažujme binárne reťazce dĺžky aspoň §1§ a najviac §${t.nMax}§.",
             "Koľko z nich obsahuje rovnaký počet núl ako jednotiek?", listOf(
-                komBinom(2 * (t.nMax / 2), t.nMax / 2) to "Toto je len najdlhšia dĺžka. Sčítaj všetky párne dĺžky od §2§.",
+                komBinom(2 * (t.nMax / 2), t.nMax / 2) to "Toto je len najdlhšia párna dĺžka. Sčítaj všetky párne dĺžky od §2§.",
                 (t.answer + 1) to "Prázdny reťazec sa neráta, dĺžka je aspoň §1§.",
             ), "Rovnaký počet núl a jednotiek má len reťazec párnej dĺžky §2j§; spočítaj každú dĺžku zvlášť.",
             "Reťazec s rovnakým počtom núl a jednotiek má párnu dĺžku §2j§ a práve §j§ jednotiek.") {
@@ -431,7 +435,7 @@ fun komRetazceExercise(t: KomRetazec): Exercise {
             "Uvažujme binárne reťazce §w\\in\\{0,1\\}^{${t.n}}§ (dĺžky §${t.n}§).",
             "Koľko z nich obsahuje práve ${sk(t.z, "nulu", "nuly", "núl")}, z ktorých žiadne dve nie sú vedľa seba?", listOf(
                 komBinom(t.n, t.z) to "Toto sú všetky reťazce so §${t.z}§ nulami. Niektoré nuly v nich stoja vedľa seba.",
-                komBinom(t.n - t.z, t.z) to "Medzier medzi jednotkami je o jednu viac než jednotiek, rátaj aj oba okraje.",
+                komBinom(t.n - t.z, t.z) to "Rátaj aj oba okraje. Medzier spolu s okrajmi je o jednu viac než jednotiek.",
             ), "Napíš §${t.n - t.z}§ jednotiek; nuly idú do medzier medzi nimi a na okraje, do každej najviac jedna.",
             "Najprv jednotky, nuly do medzier medzi nimi.") {
             what(mm("Jednotiek je §${t.n - t.z}§; nuly nesmú byť vedľa seba, takže každá ide do inej medzery medzi jednotkami alebo na okraj."))
@@ -517,7 +521,7 @@ fun komPoradieExercise(t: KomPoradie): Exercise {
             "Vyber mužov, vyber ženy, potom ich spáruj.") {
             order(mm("Na poradí párov nezáleží, ale záleží na tom, kto je s kým."))
             rep(mm("Vyberiem §${t.p}§ mužov a §${t.p}§ ženy, potom mužom v pevnom poradí priradím ženy bez opakovania."), "${bt(t.a, t.p)}\\cdot${bt(t.b, t.p)}\\cdot ${t.p}!")
-            mult(mm("Voľby sú nezávislé, vynásobím ich."), "${komBinom(t.a, t.p)}\\cdot ${komBinom(t.b, t.p)}\\cdot ${komFact(t.p)}=${t.answer}")
+            mult(mm("Každý výber mužov a žien sa dá spárovať rovnako, §${t.p}!§ spôsobmi, preto násobím."), "${komBinom(t.a, t.p)}\\cdot ${komBinom(t.b, t.p)}\\cdot ${komFact(t.p)}=${t.answer}")
         }
     }
 }
@@ -745,7 +749,7 @@ fun komDoplnokExercise(t: KomDoplnok): Exercise {
         }
         is KomSusedne -> ex("Dve susedné jednotky", "Cvičenie k Příkladu 8.8 (prednáška 9. 12.)",
             "Uvažujme binárne reťazce dĺžky §${t.n}§.",
-            "Koľko z nich obsahuje dve jednotky vedľa seba (podreťazec §11§)?", listOf(
+            "Koľko z nich obsahuje aspoň jeden výskyt podreťazca §11§ (dve jednotky vedľa seba)?", listOf(
                 (t.n - 1).toLong() * komPow(2, t.n - 2) to "Prípady „dvojica §11§ na pozícii §i§“ sa prekrývajú, reťazec s viac dvojicami rátaš viackrát. Počítaj doplnkom.",
                 t.none to "Toto sú reťazce bez dvoch susedných jednotiek. Treba doplnok k nim.",
             ), "Doplnok: spočítaj reťazce bez dvoch susedných jednotiek podľa počtu jednotiek a odčítaj od §2^{${t.n}}§.",

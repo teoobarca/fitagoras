@@ -241,7 +241,8 @@ private fun ExerciseBody(
                                     "⌫" -> s.dropLast(1)
                                     "−" -> if (s.startsWith("−")) s.drop(1) else "−$s"
                                     "/" -> if ('/' in s || s.isEmpty()) s else "$s/"
-                                    else -> if (a.p != null) k else if (s.length < 6) s + k else s
+                                    // six digits a number, on each side of a fraction's bar (2101/3125)
+                                    else -> if (a.p != null) k else if ((if ('/' in s) s.substringAfter('/') else s.removePrefix("−")).length < 6) s + k else s
                                 }
                                 // in Z_p a cell is one digit: jump to the next one
                                 if (a.p != null && k != "⌫" && field < fields.size - 1) field++
