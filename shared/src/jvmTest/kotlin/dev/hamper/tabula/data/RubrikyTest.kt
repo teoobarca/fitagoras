@@ -25,6 +25,14 @@ class RubrikyTest {
     /** Types that are only a question of the exam's rozstřel (ticked in MARAST): which closures are an equivalence or an order. */
     private val dmlQuizOnly = setOf("dml-rel-uzavery")
 
+    /**
+     * Types answered by one typed number, as the rozstřel asks its counting questions ("zapište jednoduše číslem"):
+     * combinatorics, since 2023/24 asked only there and in the oral part (theory), never written out.
+     */
+    private val dmlOneNumber = setOf(
+        "dml-kom-vyber", "dml-kom-zvierata", "dml-kom-retazce", "dml-kom-poradie", "dml-kom-cifry", "dml-kom-rovnica", "dml-kom-slovo", "dml-kom-doplnok",
+    )
+
     @Test fun everyDeductionStandsOnItsSource() = listOf("dml", "la1").forEach { kurz ->
         val r = Rubriky.kurzu(kurz) ?: return@forEach
         val course = Courses.first { it.id == kurz }
@@ -57,7 +65,9 @@ class RubrikyTest {
         for (id in dmlQuizOnly) if ((0 until 20).any { seed -> Generators.getValue(id)(Random(seed)).let { ex -> val ans = ArrayList<Any>()
                 ex.parts.any { b -> val a = b(ans).answer; ans.add(if (a is Answer.Choice) a.correct else emptySet<Int>()); a !is Answer.Choice && a !is Answer.Pick } } })
             bad += "$id: not only ticked options, so not a rozstřel question"
-        for (id in DmlGenerators.keys - dmlQuizOnly) if (dml.typ(id) == null) bad += "$id: a DML type without its rubric"
+        for (id in dmlOneNumber) if ((0 until 20).any { seed -> Generators.getValue(id)(Random(seed)).parts.let { ps -> ps.size != 1 || (ps[0](emptyList()).answer as? Answer.Numbers)?.expected?.size != 1 } })
+            bad += "$id: not one typed number, so not a rozstřel question"
+        for (id in DmlGenerators.keys - dmlQuizOnly - dmlOneNumber) if (dml.typ(id) == null) bad += "$id: a DML type without its rubric"
         for (id in dmlQuizOnly) if (dml.typ(id) != null) bad += "$id: a rozstřel question with a rubric"
         for (r in listOfNotNull(dml, Rubriky.kurzu("la1"))) for (t in r.typy.values) {
             if (t.typ !in Generators) { bad += "${t.typ}: no such generator"; continue }

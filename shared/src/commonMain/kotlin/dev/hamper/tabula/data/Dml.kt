@@ -1,5 +1,6 @@
 package dev.hamper.tabula.data
 
+import dev.hamper.tabula.data.dml.DmlCombinatorics
 import dev.hamper.tabula.data.dml.DmlInduction
 import dev.hamper.tabula.data.dml.DmlNumbers
 import dev.hamper.tabula.data.dml.DmlRelations
@@ -17,7 +18,7 @@ import dev.hamper.tabula.compat.time.*
 private fun at(s: String) = LocalDateTime.parse(s)
 
 /** The topics of the 2nd test, in the order of the lectures. Adding content = filling one of these files. */
-val DmlTopics: List<Topic> = listOf(DmlInduction, DmlSets, DmlNumbers, DmlRelations)
+val DmlTopics: List<Topic> = listOf(DmlInduction, DmlSets, DmlNumbers, DmlRelations, DmlCombinatorics)
 
 /**
  * Past 2nd tests (fit-wiki, transcribed in the course sources outside the repository, zdroje/testy-dml-2.md, check images when unsure):
